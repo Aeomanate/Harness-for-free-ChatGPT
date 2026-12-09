@@ -5,15 +5,13 @@ Repository-neutral shell tools. This directory is owned by the Harness repositor
 - fetch_repo_snapshot.sh — validate and materialize a complete Git Data API snapshot from Connector responses.
 - build_snapshot.sh — package the exact checked-out tree and Git-blob manifest in CI.
 - install_snapshot.sh — safely install a snapshot archive after manifest, path, size and blob-hash verification.
-- run-adapter-checks.sh — execute adapter fast/full/PR/report command groups; includes contract self-tests.
+- run-adapter-checks.sh — execute adapter fast/full/PR command groups; includes contract self-tests.
 - check_syntax.sh — validate shell syntax under tools/harness/.
 - check_markdown_links.sh — validate local Markdown links, images and reference labels.
 
 ## Adapter contract
 
-A version-1 adapter config contains a non-empty adapter identifier and optional fast, full and pr arrays. Each check has a name, a non-empty command argument array, optional required_paths and optional working_directory. Repetition review is orchestrated by CI: fast runs inspect only the triggering commit's changed files with `--changed-from BASE_SHA --head COMMIT_SHA`, while the full repository inventory is reserved for the ready-for-review transition. A snapshot request may set `change_sha` to retry a missing or failed commit report without changing the snapshot's target head.
-
-Missing prerequisites skip only that check and are reported. A command failure fails the run. Working directories are isolated in subshells.
+The adapter schema and check semantics are documented in [Harness architecture](../ARCHITECTURE.md#adapter-contract). This README covers core entry points and porting only.
 
 Run the contract fixtures:
 

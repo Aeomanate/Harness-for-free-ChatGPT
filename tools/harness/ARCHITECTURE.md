@@ -19,7 +19,7 @@ The core uses shell utilities and has no Node, Python, CI-provider or repository
 
 ## Adapter contract
 
-A version-1 adapter config contains a non-empty adapter identifier and optional fast, full and pr arrays. Each check has a name, a non-empty command argument array, optional repository-relative required_paths and an optional safe repository-relative working_directory. Commit-scoped repetition review is a CI lifecycle step rather than an adapter command group; it scans the triggering commit's changed files using its explicit SHA, while the repository-wide inventory runs only on the ready-for-review transition.
+A version-1 adapter config contains a non-empty adapter identifier and optional fast, full and pr arrays. Each check has a name, a non-empty command argument array, optional repository-relative required_paths and an optional safe repository-relative working_directory. Fast commit-scoped repetition review and the ready-only repository inventory are CI lifecycle steps, not adapter command groups.
 
 Missing prerequisites skip only that check and are reported. A command failure fails the run. Working directories are isolated in subshells.
 
