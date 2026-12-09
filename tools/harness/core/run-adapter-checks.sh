@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 MODE="${1:-}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SCRIPT_PATH="$SCRIPT_DIR/$(basename -- "${BASH_SOURCE[0]}")"
 CONFIG="${2:-}"
 ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)}"
 [[ -d "$ROOT" ]] || { printf 'ERROR: workspace root does not exist: %s\n' "$ROOT" >&2; exit 2; }
@@ -24,17 +25,17 @@ if [[ "$MODE" == --self-test ]]; then
   cat > "$tmp/skip.json" <<'JSON'
 {"schema_version":1,"adapter":"skip-fixture","fast":[{"name":"skip missing prerequisite","required_paths":["tools/harness/core/.runner-fixture-missing"],"command":["bash","-c","exit 91"]},{"name":"continue after skip","command":["bash","-c","printf after-skip-ok"]}],"full":[],"pr":[],"snapshot_report":[]}
 JSON
-  output="$(bash "$0" fast "$rel/skip.json")" || fail 'Per-check prerequisite skip did not complete cleanly'
+  output="$(bash "$SCRIPT_PATH" fast "$rel/skip.json")" || fail 'Per-check prerequisite skip did not complete cleanly'
   grep -Fq 'check skipped' <<< "$output" || fail 'Missing prerequisite was not reported'
   grep -Fq 'after-skip-ok' <<< "$output" || fail 'Runner did not continue after a skipped check'
   mkdir -p "$tmp/nested"
   jq -cn --arg cwd "$rel/nested" '{schema_version:1,adapter:"dispatch-fixture",fast:[],full:[],pr:[{name:"dispatch",working_directory:$cwd,command:["pwd","-P"]}],snapshot_report:[]}' > "$tmp/dispatch.json"
-  output="$(bash "$0" pr "$rel/dispatch.json")" || fail 'PR adapter command did not execute'
+  output="$(bash "$SCRIPT_PATH" pr "$rel/dispatch.json")" || fail 'PR adapter command did not execute'
   grep -Fq "$tmp/nested" <<< "$output" || fail 'Configured working directory was not applied'
   cat > "$tmp/failure.json" <<'JSON'
 {"schema_version":1,"adapter":"failure-fixture","fast":[{"name":"first failure","command":["bash","-c","exit 23"]},{"name":"second failure","command":["bash","-c","exit 24"]},{"name":"after failures","command":["bash","-c","printf after-failures-ok"]}],"full":[],"pr":[],"snapshot_report":[]}
 JSON
-  if output="$(bash "$0" fast "$rel/failure.json" 2>&1)"; then fail 'Adapter command failures were swallowed'; fi
+  if output="$(bash "$SCRIPT_PATH" fast "$rel/failure.json" 2>&1)"; then fail 'Adapter command failures were swallowed'; fi
   grep -Fq 'first failure' <<< "$output" || fail 'First failure missing from summary'
   grep -Fq 'second failure' <<< "$output" || fail 'Second failure missing from summary'
   grep -Fq 'after-failures-ok' <<< "$output" || fail 'Runner stopped before later checks'
