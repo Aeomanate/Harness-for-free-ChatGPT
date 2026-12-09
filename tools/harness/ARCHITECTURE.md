@@ -29,7 +29,7 @@ The target overlay may invoke shared Harness utilities through the submodule pat
 
 CI workflows call adapter entry points and snapshot tools. GitHub event context, permissions and API actions stay in workflow YAML and GitHub-maintained actions; they are not imported into the portable core.
 
-Fast checks should be inexpensive. Full checks are deliberate repository-wide validation. The standard adapter's full group includes the Harness repetition inventory; consumer CI additionally scans the target repository on the user-triggered `ready_for_review` transition. Snapshot creation is independent of full validation: an exact-head snapshot is an input artifact, not evidence that validation passed.
+Fast checks should be inexpensive. Full checks are deliberate repository-wide validation. The standard adapter's full group includes the Harness repetition inventory; consumer CI additionally scans the target repository on every non-draft PR event. The [session workflow](../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) owns the trigger and report-review procedure. Snapshot creation is independent of full validation: an exact-head snapshot is an input artifact, not evidence that validation passed.
 
 ## Consumer CI lifecycle
 

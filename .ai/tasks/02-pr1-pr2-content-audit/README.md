@@ -41,3 +41,15 @@ Review the complete stacked changes in PR #1 and PR #2, then remove misleading, 
 ## Deliverable
 
 A compact audit table with: document/instruction, current behavior, classification, evidence (workflow/script/test), and action (keep, rewrite, link, or delete). Apply the cleanup in focused commits on the existing PR work, preserving the PR #1 → PR #2 dependency. Keep both PRs draft; do not merge or mark ready.
+
+
+## Progress
+
+- [x] Inventory repetition-review CLI and CI triggers.
+- [x] Compare documented root/path options with their executable interfaces.
+- [x] Audit lifecycle and ownership claims in the session workflow, architecture, core README and integration guide.
+- [x] Apply the verified documentation and dead-configuration corrections.
+- [ ] Run the changed-file repetition report and relevant validators from an exact-head snapshot.
+- [ ] Review the resulting reports and close remaining audit gaps.
+
+See [the evidence-backed audit](artefacts/content-audit.md). Hosted validation remains intentionally untriggered while both PRs are draft.

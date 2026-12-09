@@ -176,18 +176,5 @@
       ]
     }
   ],
-  "pr": [],
-  "snapshot_report": [
-    {
-      "name": "optional repetition report",
-      "command": [
-        "python3",
-        "tools/harness/utilities/repeated_phrases.py",
-        "--top",
-        "100",
-        "--output",
-        "snapshot/repetition-report.md"
-      ]
-    }
-  ]
+  "pr": []
 }

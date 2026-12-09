@@ -1,0 +1,25 @@
+# PR #1–#2 content and automation audit
+
+Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and the cleanup applied in this task.
+
+| Document / instruction | Verified behavior and evidence | Classification | Action |
+|---|---|---|---|
+| `.ai/workflows/WORKFLOW.md`: changed-file repetition review | Harness CI runs the profiler on PR events and uploads its report. Consumer CI runs it for routed target events; branch pushes owned by an open PR are skipped. Evidence: `.github/workflows/ci.yml`, `.github/workflows/consumer-ci.yml`. | Automated report; manual review | Corrected the local-only guidance; CI artifact review is canonical. |
+| `.ai/workflows/WORKFLOW.md`: full repetition inventory | Harness full validation runs on non-draft PR events. Consumer CI additionally inventories the target repository on non-draft PR events. | Automated report; manual triage | Corrected trigger and scope wording. |
+| `.ai/workflows/DOCUMENTATION_MAINTENANCE.md`: `--changed-from` | Profiler calls `git diff --name-only --diff-filter=ACMR BASE..HEAD`; it does not calculate a merge-base three-dot range. `--head` is optional and defaults to `HEAD`. Evidence: `tools/harness/utilities/repeated_phrases.py`. | Incorrect CLI description | Corrected to the two-commit tree diff and included file statuses. |
+| Repetition report views and limits | CLI supports `clusters` (default), `raw` and `both`; `--top` defaults to 200 rows per section, and 0 is unlimited. Fast CI uses clusters/top 30; full inventory uses both/top 30. | Automated generation; manual decision | Documented report scope and retained human review. |
+| `tools/harness/core/README.md` and standard `ci.json`: `snapshot_report` | Runner accepts only `fast`, `full` and `pr`; no workflow invokes a report mode. | Dead configuration / unsupported claim | Removed the unused `snapshot_report` array and report-mode wording. |
+| `tools/harness/ARCHITECTURE.md`: target inventory trigger | Consumer workflow runs target inventory for non-draft PR events, not only the ready transition. | Stale lifecycle claim | Corrected and linked to the session workflow. |
+| `tools/harness/integration/README.md`: `pr` overlay mode | Runner supports `pr`, but reusable consumer CI selects only `fast` or `full`. | Supported but not wired into CI | Clarified that `pr` requires an explicit runner invocation. |
+| Integration root options | English-only, Markdown-link and commit-message utilities expose the documented root selection; snapshot/context tools use the documented workspace-root environment. | Verified | Kept the examples. |
+
+## Repetition implementation facts
+
+- Git-backed inventory uses `git ls-files -z`; recursive filesystem discovery is the fallback when Git enumeration fails.
+- Markdown files supply prose segments; identical-content grouping covers all discovered files.
+- Changed-file scope includes added, copied, modified and renamed existing files; deleted paths are excluded.
+- Report generation is automated. Deciding whether repetition is harmful and editing it remain manual review work.
+
+## Validation state
+
+The workflow and CLI contracts were inspected through exact-head Connector reads. No exact-head working-tree snapshot was available for local execution in this pass; shell self-tests, link validation, actionlint and profiler execution remain pending. Draft PRs were not transitioned to ready, so hosted validation was not triggered.
