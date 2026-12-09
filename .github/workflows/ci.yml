@@ -88,14 +88,14 @@ jobs:
             if BASE_SHA="$(git rev-parse --verify "${CHANGE_SHA}^" 2>/dev/null)"; then
               echo "[repetition] reviewing changed files in ${BASE_SHA}..${CHANGE_SHA}"
               git worktree add --detach "$COMMIT_WORKTREE" "${CHANGE_SHA}"
-              python3 "$COMMIT_WORKTREE/tools/harness/utilities/repeated_phrases.py" "$COMMIT_WORKTREE" \\
-                --changed-from "$BASE_SHA" --head "${CHANGE_SHA}" \\
-                --view clusters --top 30 \\
+              python3 "$COMMIT_WORKTREE/tools/harness/utilities/repeated_phrases.py" "$COMMIT_WORKTREE" \
+                --changed-from "$BASE_SHA" --head "${CHANGE_SHA}" \
+                --view clusters --top 30 \
                 --output snapshot/fast-repetition-report.md
               git worktree remove --force "$COMMIT_WORKTREE"
             else
               echo "[repetition] triggering commit has no parent; no changed-file comparison is available"
-              printf '# Fast Repetition Review\\n\\nThe triggering commit has no parent; changed-file analysis was skipped.\\n' > snapshot/fast-repetition-report.md
+              printf '# Fast Repetition Review\n\nThe triggering commit has no parent; changed-file analysis was skipped.\n' > snapshot/fast-repetition-report.md
             fi
           } 2>&1 | tee snapshot/fast-repetition.log
 
