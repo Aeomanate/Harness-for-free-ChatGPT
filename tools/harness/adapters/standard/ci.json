@@ -32,6 +32,14 @@
       ]
     },
     {
+      "name": "consumer baseline and target overlay composition contract",
+      "command": [
+        "bash",
+        "tools/harness/core/run-consumer-checks.sh",
+        "--self-test"
+      ]
+    },
+    {
       "name": "Markdown link checker contract",
       "command": [
         "bash",

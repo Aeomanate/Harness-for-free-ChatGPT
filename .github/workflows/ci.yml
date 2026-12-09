@@ -107,6 +107,13 @@ jobs:
           set -o pipefail
           bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/full-checks.log
 
+      - name: Full repository repetition inventory
+        if: always() && steps.config.outputs.mode == 'full' && github.event_name == 'pull_request' && github.event.action == 'ready_for_review'
+        shell: bash
+        run: |
+          mkdir -p snapshot
+          python3 tools/harness/utilities/repeated_phrases.py . --view both --top 30 --output snapshot/repetition-report.md
+
       - name: Upload fast validation report
         if: always() && (steps.config.outputs.mode == 'fast' || steps.config.outputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
         uses: actions/upload-artifact@v4

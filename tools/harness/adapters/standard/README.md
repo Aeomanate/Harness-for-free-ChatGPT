@@ -1,9 +1,7 @@
 # Standard adapter
 
-The standard adapter config provides baseline checks for this repository. Consumer repositories should replace its commands and prerequisites with their own checks while keeping the portable core unchanged.
+The standard adapter is the Harness repository's own baseline. It validates the shared Harness implementation and is always executed by the reusable consumer workflow before any target-specific checks.
+
+Consumer repositories do not replace, copy or edit this configuration. They add an optional target-owned overlay at `.github/harness/ci.json` in the target repository, outside the Harness submodule. The consumer workflow detects that file and runs its checks after the Harness baseline in the same CI job.
 
 Configuration: ci.json.
-
-## Consumer adapter configuration
-
-A consuming repository owns its adapter config and should keep it outside the Harness submodule (for example, `.github/harness-ci.json`). The reusable consumer workflow sets `HARNESS_WORKSPACE_ROOT` to the target repository root so configured commands and paths resolve against the target. Do not copy project-specific checks into the shared standard adapter.

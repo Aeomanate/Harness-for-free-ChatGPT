@@ -8,11 +8,6 @@ on:
         required: false
         type: string
         default: .harness
-      adapter-config:
-        description: Target-owned adapter configuration path
-        required: false
-        type: string
-        default: .github/harness-ci.json
 
 permissions:
   contents: read
@@ -57,17 +52,18 @@ jobs:
             echo "value=fast" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Run target-owned adapter checks
+      - name: Run Harness baseline and optional target overlay
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
-          ADAPTER_CONFIG: ${{ inputs.adapter-config }}
           HARNESS_WORKSPACE_ROOT: ${{ github.workspace }}
           CHECK_MODE: ${{ steps.mode.outputs.value }}
         run: |
           mkdir -p "${RUNNER_TEMP}/harness-ci"
           set -o pipefail
-          bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" "$CHECK_MODE" "$ADAPTER_CONFIG" 2>&1 | tee "${RUNNER_TEMP}/harness-ci/checks.log"
+          bash "$HARNESS_DIR/tools/harness/core/run-consumer-checks.sh" \
+            "$CHECK_MODE" "$HARNESS_DIR" "$HARNESS_WORKSPACE_ROOT" \
+            2>&1 | tee "${RUNNER_TEMP}/harness-ci/checks.log"
 
       - name: Fast repetition review for the triggering commit
         if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'ready_for_review')
