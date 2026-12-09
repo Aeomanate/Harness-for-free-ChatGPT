@@ -1,6 +1,6 @@
 # Portable harness core
 
-Repository-neutral shell tools. This directory is owned by the Harness repository and is consumed through the Harness Git submodule. Never copy, vendor, fork, or independently version this directory inside a target repository.
+Repository-neutral shell tools, maintained and versioned as part of the Harness repository. This directory is not a standalone distribution unit.
 
 - fetch_repo_snapshot.sh — fetch and validate repository tree/blob snapshots through Connector responses.
 - build_snapshot.sh — package the exact checked-out tree and Git-blob manifest in CI.
@@ -21,4 +21,4 @@ bash tools/harness/core/run-adapter-checks.sh --self-test
 
 ## Porting
 
-Do not copy or vendor this directory. Follow the [target integration guide](../integration/README.md) to attach Harness and any separate domain modules as submodules. Keep consumer settings in the consumer's own configuration and workflow.
+For target setup and submodule requirements, follow the [target integration guide](../integration/README.md). Keep consumer settings in the consumer's own configuration and workflow.

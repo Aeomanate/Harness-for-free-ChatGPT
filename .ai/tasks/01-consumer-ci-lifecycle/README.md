@@ -19,7 +19,7 @@
 - [x] PR lifecycle | Gate full checks on ready state and restore draft on failure.
 - [x] Validation reports | Preserve fast/full/repetition reports as CI artifacts.
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
-- [ ] Commit repetition review | Generate and review changed-file repetition results on every commit.
+- [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.
 
 ## Pull-request allocation
