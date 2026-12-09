@@ -51,6 +51,13 @@ Use this subject format:
 - Group one coherent implementation unit into one or more commits. Keep subjects distinct; add a body when it provides useful implementation or verification context.
 - Do not squash, force-push or rewrite history without explicit user authorization.
 
+## Pull-request scope and reviewability
+
+- One pull request should deliver one independently reviewable outcome or a tightly coupled set of changes that cannot be reviewed separately.
+- Split independent domains, integrations, migrations and cleanup into separate task records and pull requests. Use dependency branches or sequential merges rather than bundling unrelated work into one oversized PR.
+- Prefer small, coherent commits with explicit task ownership. Do not treat a large file count or a long task list as a reason to keep unrelated changes together.
+- Before implementation, identify the PR boundary and list any dependent follow-up PRs. A PR that mixes unrelated domains must be split before review.
+
 ## Pull-request description
 
 The PR body is the concise review surface; the task artefact preserves detailed history.

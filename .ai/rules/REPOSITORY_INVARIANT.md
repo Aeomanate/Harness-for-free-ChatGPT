@@ -16,6 +16,12 @@
 - Use explicit unknown/not-applicable values rather than guessing.
 - Include dates and versions only when they materially support a decision or traceability; identify what a date/version refers to.
 
+## Reports
+
+- Keep user-facing progress and validation reports short. Prefer compact tables, status markers and progress bars over long narrative paragraphs.
+- Report only outcome, evidence, blockers and next action. Link to detailed logs or archives instead of reproducing them.
+- Do not repeat the same result in prose after showing it in a table.
+
 ## Change discipline
 
 1. Find the canonical owner.

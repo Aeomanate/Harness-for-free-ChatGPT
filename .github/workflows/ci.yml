@@ -1,91 +1,144 @@
 name: CI
 
 on:
-  push:
-    branches: ["**"]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       mode:
-        description: Select the work to run on this branch
+        description: Run fast checks or build an exact-head snapshot
         required: true
         type: choice
-        options: [fast, full, snapshot]
+        options: [fast, snapshot]
         default: fast
-      include_report:
-        description: Include the optional repetition report (snapshot mode only)
-        required: false
-        type: boolean
-        default: false
 
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
+  pull-requests: write
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, '[CI request consumed]') && github.run_id || 'branch' }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   ci:
     name: validate
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[CI request consumed]')
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout selected commit
-        uses: actions/checkout@v4
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Resolve and consume CI request
-        id: config
-        uses: actions/github-script@v7
-        with:
-          script: return await require(process.env.GITHUB_WORKSPACE + '/.github/scripts/resolve-ci-config.js')({ github, context, core });
-
-      - name: Checkout consumed request commit
-        if: steps.config.outputs.checkout_sha != github.sha
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.config.outputs.checkout_sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Discover associated pull request
-        id: pr
-        uses: actions/github-script@v7
-        with:
-          script: return await require(process.env.GITHUB_WORKSPACE + '/.github/scripts/discover-pr.js')({ github, context, core });
+      - name: Validate GitHub workflow definitions
+        id: workflow_validation
+        if: always() && steps.checkout.outcome == 'success'
+        shell: bash
+        run: bash .github/scripts/check-workflows.sh
 
       - name: Fast repository checks
-        if: steps.config.outputs.mode == 'fast'
+        id: fast_checks
+        if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
-        run: bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json
+        run: |
+          mkdir -p snapshot
+          set -o pipefail
+          bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/fast-checks.log
+
+      - name: Fast repetition review for the triggering commit
+        id: fast_repetition
+        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        shell: bash
+        env:
+          CHANGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p snapshot
+          set -o pipefail
+          {
+            COMMIT_WORKTREE="$RUNNER_TEMP/repetition-commit"
+            if BASE_SHA="$(git rev-parse --verify "${CHANGE_SHA}^" 2>/dev/null)"; then
+              echo "[repetition] reviewing changed files in ${BASE_SHA}..${CHANGE_SHA}"
+              git worktree add --detach "$COMMIT_WORKTREE" "${CHANGE_SHA}"
+              python3 "$COMMIT_WORKTREE/tools/harness/utilities/repeated_phrases.py" "$COMMIT_WORKTREE" \
+                --changed-from "$BASE_SHA" --head "${CHANGE_SHA}" \
+                --view clusters --top 30 \
+                --output snapshot/fast-repetition-report.md
+              git worktree remove --force "$COMMIT_WORKTREE"
+            else
+              echo "[repetition] triggering commit has no parent; changed-file comparison skipped"
+              printf '# Fast Repetition Review\n\nThe triggering commit has no parent; changed-file analysis was skipped.\n' > snapshot/fast-repetition-report.md
+            fi
+          } 2>&1 | tee snapshot/fast-repetition.log
 
       - name: Full repository checks
-        if: steps.config.outputs.mode == 'full'
+        id: full_checks
+        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
-        run: bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json
+        run: |
+          mkdir -p snapshot
+          set -o pipefail
+          bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/full-checks.log
+
+      - name: Upload fast validation report
+        if: always() && (inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fast-ci-report-${{ github.sha }}
+          path: snapshot/fast-checks.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload fast repetition review
+        if: always() && (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-repetition-report.md') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fast-repetition-report-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            snapshot/fast-repetition-report.md
+            snapshot/fast-repetition.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload full validation report
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-ci-report-${{ github.sha }}
+          path: |
+            snapshot/full-checks.log
+            snapshot/repetition-report.md
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Pull request body check
-        if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode != 'snapshot'
+        id: pr_body
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         env:
           PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
-        run: bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE"
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          node -e 'require("node:fs").writeFileSync(process.env.PR_BODY_FILE, process.env.PR_BODY ?? "", "utf8")'
+          bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE"
 
       - name: Build exact-head source snapshot
-        if: steps.config.outputs.mode == 'snapshot'
+        if: always() && steps.checkout.outcome == 'success' && inputs.mode == 'snapshot'
         shell: bash
         run: bash tools/harness/core/build_snapshot.sh
 
       - name: Upload source snapshot
-        if: steps.config.outputs.mode == 'snapshot'
-        uses: actions/upload-artifact@v4
+        if: always() && inputs.mode == 'snapshot' && hashFiles('snapshot/source.tar.gz') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: repo-snapshot-${{ steps.config.outputs.checkout_sha }}
+          name: repo-snapshot-${{ github.sha }}
           path: |
             snapshot/source.tar.gz
             snapshot/snapshot.json
@@ -93,16 +146,44 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-      - name: Generate optional repetition report
-        if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode == 'snapshot' && steps.config.outputs.include_report == 'true'
+      - name: Enforce full validation result
+        id: validation_result
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
-        run: bash tools/harness/core/run-adapter-checks.sh snapshot_report tools/harness/adapters/standard/ci.json
+        env:
+          WORKFLOW_OUTCOME: ${{ steps.workflow_validation.outcome }}
+          REPETITION_OUTCOME: ${{ steps.fast_repetition.outcome }}
+          FULL_CHECKS_OUTCOME: ${{ steps.full_checks.outcome }}
+          PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}
+        run: |
+          set -Eeuo pipefail
+          failed=0
+          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR body:$PR_BODY_OUTCOME"; do
+            label="${result%%:*}"
+            outcome="${result#*:}"
+            if [[ "$outcome" == success ]]; then
+              echo "[ci] passed: $label"
+            else
+              echo "[ci] failed or unavailable: $label ($outcome)" >&2
+              failed=1
+            fi
+          done
+          exit "$failed"
 
-      - name: Upload optional repetition report
-        if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode == 'snapshot' && steps.config.outputs.include_report == 'true' && hashFiles('snapshot/repetition-report.md') != ''
-        uses: actions/upload-artifact@v4
+      - name: Restore draft after failed full validation
+        if: always() && steps.validation_result.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
-          name: repetition-report-${{ steps.config.outputs.checkout_sha }}
-          path: snapshot/repetition-report.md
-          if-no-files-found: error
-          retention-days: 14
+          github-token: ${{ github.token }}
+          script: |
+            const number = context.payload.pull_request.number;
+            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
+            if (current.data.draft) {
+              core.info('[ci] PR #' + number + ' is already draft');
+            } else {
+              const result = await github.graphql(
+                'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }',
+                { id: current.data.node_id }
+              );
+              core.info('[ci] full validation failed; PR #' + result.convertPullRequestToDraft.pullRequest.number + ' restored to draft');
+            }
