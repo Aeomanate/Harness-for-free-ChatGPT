@@ -76,6 +76,22 @@ TMP="$(mktemp -d "$OUTPUT_PARENT/.work-context.XXXXXX")"
 cleanup() { rm -rf -- "$TMP"; }
 trap cleanup EXIT
 mkdir -p "$TMP/package/target" "$TMP/package/harness"
+collect_submodules() {
+  local repository="$1" revision="$2" output="$3" record meta path mode type sha
+  : > "$output"
+  while IFS= read -r -d '' record; do
+    meta="${record%%$'\t'*}"
+    path="${record#*$'\t'}"
+    read -r mode type sha <<< "$meta"
+    if [[ "$type" == commit && "$mode" == 160000 ]]; then
+      [[ "$path" != *$'\n'* && "$path" != *$'\r'* && "$path" != *$'\t'* ]] || fail "Control character in submodule path: $path"
+      jq -cn --arg path "$path" --arg commit "$sha" '{path:$path,commit:$commit}' >> "$output"
+    fi
+  done < <(git -C "$repository" ls-tree -r -z --full-tree "$revision")
+}
+printf '[work-context] record target and Harness gitlink pins\n'
+collect_submodules "$TARGET_DIR" "$TARGET_SHA" "$TMP/target-submodules.jsonl"
+collect_submodules "$HARNESS_ABS" "$HARNESS_SHA" "$TMP/harness-submodules.jsonl"
 
 printf '[work-context] archive target commit %s\n' "$TARGET_SHA"
 git -C "$TARGET_DIR" archive --format=tar "$TARGET_SHA" | tar -xf - -C "$TMP/package/target"
@@ -93,7 +109,7 @@ while IFS= read -r -d '' file; do
 done < <(find "$TMP/package/target" "$TMP/package/harness" -type f -print0 | LC_ALL=C sort -z)
 
 FILE_COUNT="$(wc -l < "$TMP/files.jsonl" | tr -d ' ')"
-jq -s --arg target_repo "$TARGET_REPOSITORY" --arg target_commit "$TARGET_SHA" --arg harness_repo "$HARNESS_REPOSITORY" --arg harness_main_commit "$HARNESS_SHA" --arg harness_submodule_path "$HARNESS_REL" --arg harness_pinned_commit "$PINNED_HARNESS_SHA" --arg generated_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{schema_version:1,generated_at_utc:$generated_at,target:{repository:$target_repo,commit:$target_commit,snapshot:"Git archive of committed HEAD; excludes Git internals and submodule contents"},harness:{repository:$harness_repo,branch:"main",commit:$harness_main_commit,submodule_path:$harness_submodule_path,pinned_commit:$harness_pinned_commit},file_count:length,files:.}' "$TMP/files.jsonl" > "$TMP/package/manifest.json"
+jq -s --arg target_repo "$TARGET_REPOSITORY" --arg target_commit "$TARGET_SHA" --arg harness_repo "$HARNESS_REPOSITORY" --arg harness_main_commit "$HARNESS_SHA" --arg harness_submodule_path "$HARNESS_REL" --arg harness_pinned_commit "$PINNED_HARNESS_SHA" --arg generated_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --slurpfile target_submodules "$TMP/target-submodules.jsonl" --slurpfile harness_submodules "$TMP/harness-submodules.jsonl" '{schema_version:1,generated_at_utc:$generated_at,target:{repository:$target_repo,commit:$target_commit,snapshot:"Git archive of committed HEAD; excludes Git internals and submodule contents",submodules:$target_submodules},harness:{repository:$harness_repo,branch:"main",commit:$harness_main_commit,submodule_path:$harness_submodule_path,pinned_commit:$harness_pinned_commit,submodules:$harness_submodules},file_count:length,files:.}' "$TMP/files.jsonl" > "$TMP/package/manifest.json"
 
 {
   printf '# Work Context Package Index\n\n'
@@ -109,7 +125,7 @@ jq -s --arg target_repo "$TARGET_REPOSITORY" --arg target_commit "$TARGET_SHA" -
   printf '## Complete file index\n\n'
   printf '| Owner | Path | Size (bytes) | SHA-256 |\n|---|---|---:|---|\n'
   jq -s -r '.[] | "| \(.owner) | `\(.path)` | \(.size_bytes) | `\(.sha256)` |"' "$TMP/files.jsonl"
-  printf '\nFiles: **%s**. Git metadata, uncommitted tracked changes, and submodule contents other than Harness are not included.\n' "$FILE_COUNT"
+  printf '\nFiles: **%s**. Git metadata and submodule contents are excluded; direct gitlink pins are recorded in `manifest.json`. Harness main is packaged separately under `harness/`.\n' "$FILE_COUNT"
 } > "$TMP/package/INDEX.md"
 
 printf '[work-context] create staged archive\n'

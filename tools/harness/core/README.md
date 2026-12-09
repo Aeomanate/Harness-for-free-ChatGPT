@@ -3,7 +3,7 @@
 Repository-neutral shell tools. Copy/version this directory as a unit.
 
 - fetch_repo_snapshot.sh — validate and materialize a complete Git Data API snapshot from Connector responses.
-- build_snapshot.sh — package the exact checked-out tree and Git-blob manifest in CI.
+- build_snapshot.sh — package committed regular files and record direct submodule gitlink pins in the CI manifest.
 - install_snapshot.sh — safely install a snapshot archive after manifest, path, size and blob-hash verification.
 - run-adapter-checks.sh — execute adapter fast/full/PR/report command groups; includes contract self-tests.
 - check_syntax.sh — validate shell syntax under tools/harness/.
@@ -23,4 +23,4 @@ bash tools/harness/core/run-adapter-checks.sh --self-test
 
 ## Porting
 
-Copy this directory into a repository, provide a repository-owned adapter config and call it from that repository's workflow. Keep consumer paths, commands and policy in the adapter. The core does not require Node or Python.
+Copy this directory into a repository, provide a repository-owned adapter config and call it from that repository's workflow. Keep consumer paths, commands and policy in the adapter. Snapshot archives exclude submodule contents; direct gitlink paths and pinned commits remain in the manifest. The installer verifies archive members and file contents against that manifest. The core does not require Node or Python.

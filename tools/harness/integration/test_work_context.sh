@@ -15,6 +15,7 @@ git config --global user.email "harness-test@example.invalid"
 
 mkdir -p "$TMP/harness-seed/tools/harness/core"
 cp "$BUILDER" "$TMP/harness-seed/tools/harness/core/create_work_context.sh"
+cp "$REPO_ROOT/tools/harness/core/build_snapshot.sh" "$TMP/harness-seed/tools/harness/core/build_snapshot.sh"
 printf 'Harness main v1\n' > "$TMP/harness-seed/README.md"
 git -C "$TMP/harness-seed" init -q -b main
 git -C "$TMP/harness-seed" add .
@@ -42,13 +43,19 @@ git -C "$TMP/harness-seed" commit -qm "Advance Harness main"
 git -C "$TMP/harness-seed" push -q origin main
 LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
 
+GITHUB_WORKSPACE="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" \
+  bash "$TMP/target/.harness/tools/harness/core/build_snapshot.sh"
+jq -e --arg pinned "$PINNED_SHA" 'any(.submodules[]; .path==".harness" and .commit==$pinned) and all(.files[]; .path != ".harness")' "$TMP/target/snapshot/snapshot.json" >/dev/null
+! tar -tzf "$TMP/target/snapshot/source.tar.gz" | grep -q '^\.harness/'
+printf 'untracked submodule content\n' > "$TMP/target/.harness/untracked.txt"
+
 [[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'submodule did not retain expected pinned revision' >&2; exit 1; }
 bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --target-dir "$TMP/target" --harness-dir .harness --output "$TMP/work-context.zip"
 
 unzip -tq "$TMP/work-context.zip"
 unzip -p "$TMP/work-context.zip" manifest.json > "$TMP/manifest.json"
 ! grep -q 'secret' "$TMP/manifest.json"
-jq -e --arg target "$TARGET_SHA" --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" '.target.commit==$target and .target.repository=="https://example.invalid/acme/target.git" and .harness.commit==$latest and .harness.pinned_commit==$pinned and .file_count>0' "$TMP/manifest.json" >/dev/null
+jq -e --arg target "$TARGET_SHA" --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" '.target.commit==$target and .target.repository=="https://example.invalid/acme/target.git" and any(.target.submodules[]; .path==".harness" and .commit==$pinned) and .harness.commit==$latest and .harness.pinned_commit==$pinned and .file_count>0' "$TMP/manifest.json" >/dev/null
 unzip -p "$TMP/work-context.zip" target/README.md | grep -qx 'Target fixture'
 unzip -p "$TMP/work-context.zip" target/AGENTS.md | grep -qx 'Target-specific instructions'
 unzip -p "$TMP/work-context.zip" harness/README.md | grep -qx 'Harness main v2'

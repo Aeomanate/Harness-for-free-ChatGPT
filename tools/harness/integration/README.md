@@ -59,4 +59,4 @@ git add .harness
 git commit -m "Update shared work harness"
 ```
 
-The builder includes fetched Harness main even when the target's pinned gitlink has not advanced. The manifest records both revisions.
+The builder includes fetched Harness main even when the target's pinned gitlink has not advanced. The manifest records both Harness revisions and direct gitlink pins for the target and Harness trees; submodule contents are not copied into either snapshot.
