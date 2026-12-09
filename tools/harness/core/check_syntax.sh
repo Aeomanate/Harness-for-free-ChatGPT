@@ -10,3 +10,13 @@ while IFS= read -r -d '' script; do
   count=$((count+1))
 done < <(find "$ROOT/tools/harness" -type f -name '*.sh' -print0)
 printf '[harness] shell syntax checks passed (%s scripts)\n' "$count"
+printf '[harness] validate JavaScript syntax under .github/scripts\n'
+js_count=0
+if [[ -d "$ROOT/.github/scripts" ]]; then
+  command -v node >/dev/null 2>&1 || fail 'Node.js is required to validate .github/scripts'
+  while IFS= read -r -d '' script; do
+    node --check "$script" || fail "JavaScript syntax: ${script#"$ROOT/"}"
+    js_count=$((js_count+1))
+  done < <(find "$ROOT/.github/scripts" -type f -name '*.js' -print0)
+fi
+printf '[harness] JavaScript syntax checks passed (%s scripts)\n' "$js_count"

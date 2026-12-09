@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 MODE="${1:-}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 CONFIG="${2:-}"
 ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)}"
 [[ -d "$ROOT" ]] || { printf 'ERROR: workspace root does not exist: %s\n' "$ROOT" >&2; exit 2; }
@@ -17,7 +18,7 @@ safe_relative_path() {
 
 if [[ "$MODE" == --self-test ]]; then
   command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
-  tmp="$(mktemp -d "$ROOT/tools/harness/core/.runner-test.XXXXXX")"
+  tmp="$(mktemp -d "$SCRIPT_DIR/.runner-test.XXXXXX")"
   trap 'rm -rf "$tmp"' EXIT
   rel="${tmp#"$ROOT"/}"
   cat > "$tmp/skip.json" <<'JSON'
