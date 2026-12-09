@@ -46,7 +46,7 @@ jobs:
         id: mode
         shell: bash
         run: |
-          if [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.pull_request.draft }}" == "false" ]]; then
+          if [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.action }}" == "ready_for_review" && "${{ github.event.pull_request.draft }}" == "false" ]]; then
             echo "value=full" >> "$GITHUB_OUTPUT"
           else
             echo "value=fast" >> "$GITHUB_OUTPUT"
@@ -126,7 +126,7 @@ jobs:
   restore-draft-after-failed-full:
     name: Restore draft after failed full checks
     needs: validate
-    if: always() && needs.validate.result == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    if: always() && needs.validate.result == 'failure' && github.event_name == 'pull_request' && github.event.action == 'ready_for_review' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
