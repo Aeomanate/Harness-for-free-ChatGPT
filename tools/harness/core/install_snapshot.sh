@@ -45,8 +45,26 @@ if ((SELF_TEST)); then
  cmp "$S/README.md" "$T/mirror/README.md"; cmp "$S/docs/sub dir/check.sh" "$T/mirror/docs/sub dir/check.sh"
  [[ -x "$T/mirror/docs/sub dir/check.sh" ]] || fail 'Executable mode lost'
  bash "$0" --archive "$T/source.tar.gz" --manifest "$T/snapshot.json" --output "$T/mirror" --replace
-  mkdir -p "$T/unsafe/docs/sub dir"
-  ln -s ../../outside "$T/unsafe/README.md"
+ printf 'preserve this file on rollback\n' > "$T/mirror/rollback-sentinel"
+ mkdir -p "$T/bin"
+ cat > "$T/bin/mv" <<'MV'
+#!/usr/bin/env bash
+count="$(cat "$SNAPSHOT_MV_COUNT_FILE" 2>/dev/null || printf '0')"
+count=$((count + 1))
+printf '%s\n' "$count" > "$SNAPSHOT_MV_COUNT_FILE"
+if ((count == 2)); then exit 91; fi
+exec /bin/mv "$@"
+MV
+ chmod +x "$T/bin/mv"
+ printf '0\n' > "$T/mv-count"
+ if output="$(PATH="$T/bin:$PATH" SNAPSHOT_MV_COUNT_FILE="$T/mv-count" bash "$0" --archive "$T/source.tar.gz" --manifest "$T/snapshot.json" --output "$T/mirror" --replace 2>&1)"; then
+   fail 'Replacement unexpectedly succeeded when the stage rename failed'
+ fi
+ grep -Fq 'Atomic install failed' <<< "$output" || fail 'Injected rename failure was not reported'
+ grep -qx 'preserve this file on rollback' "$T/mirror/rollback-sentinel" || fail 'Previous snapshot was not restored after install failure'
+ [[ -f "$T/mirror/_snapshot_manifest.json" ]] || fail 'Restored snapshot manifest is missing'
+ mkdir -p "$T/unsafe/docs/sub dir"
+  ln -s ../outside "$T/unsafe/README.md"
   cp "$S/docs/sub dir/check.sh" "$T/unsafe/docs/sub dir/check.sh"
   printf 'outside sentinel\n' > "$T/outside"
   tar -C "$T/unsafe" -czf "$T/symlink.tar.gz" README.md "docs/sub dir/check.sh"
