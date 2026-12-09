@@ -26,7 +26,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [ ] Separate provider checks | Keep provider-specific syntax requirements out of the portable core.
 - [ ] Validate workflow definitions | Add a maintained validator for workflow YAML and expressions.
 - [ ] Update action dependencies | Use supported action releases and verify their runtime requirements.
-- [ ] Repair task and PR records | Make task checklists, PR allocation and PR descriptions satisfy the repository's own validation rules.
+- [x] Repair task and PR records | Make task checklists, PR allocation and PR descriptions satisfy the repository's own validation rules.
 
 ## Pull-request allocation
 
@@ -34,6 +34,6 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 ## Implementation progress
 
-The PR #2 branch now contains implementation for credential isolation (non-persistent checkout auth; empty token variables for target commands; explicit token inputs only to Harness-owned Actions), pre-overlay evidence upload plus deletion of local evidence copies before target execution, configured-path containment, pinned nested submodules, non-draft validation triggers, duplicate-push routing, same-job draft restoration, tested-revision metadata, Harness-root syntax checks, provider-only workflow validation and current pinned Actions releases. All checklist items remain open until executable validation is available.
+The PR #2 branch now contains implementation for credential isolation (non-persistent checkout auth; empty token variables for target commands; explicit token inputs only to Harness-owned Actions), pre-overlay evidence upload plus deletion of local evidence copies before target execution, configured-path containment, pinned nested submodules, non-draft validation triggers, duplicate-push routing, same-job draft restoration, tested-revision metadata, Harness-root syntax checks, provider-only workflow validation and current pinned Actions releases. The record-repair item is complete. Implementation items remain open until executable validation is available.
 
 **Verification limitation:** No exact-head session snapshot is available for this branch. Changes were reviewed through focused Connector reads; no hosted CI was triggered because the PR is draft and the CI budget reserves runs for required debugging or explicit transitions.
