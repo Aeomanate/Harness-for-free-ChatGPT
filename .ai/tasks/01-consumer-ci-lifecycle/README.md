@@ -14,11 +14,16 @@
 
 ## Subtasks
 
-- [ ] Reusable consumer CI | Refresh Harness main and run target-owned adapter checks.
-- [ ] PR lifecycle | Gate full checks on ready state and restore draft on failure.
-- [ ] Validation reports | Preserve fast/full/repetition reports as CI artifacts.
-- [ ] Review discipline | Require focused PR scope and exact-head snapshot reuse.
+- [x] Reusable consumer CI | Refresh Harness main and run target-owned adapter checks.
+- [x] PR lifecycle | Gate full checks on ready state and restore draft on failure.
+- [x] Validation reports | Preserve fast/full/repetition reports as CI artifacts.
+- [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 
 ## Pull-request allocation
 
 - PR #2, based on PR #1 branch.
+
+## Validation status
+
+- Fast CI and exact-head snapshot/repetition inventory passed.
+- Full CI execution is intentionally pending the user's explicit ready-for-review transition.
