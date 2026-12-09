@@ -95,7 +95,7 @@ jq -s --arg target_repo "$(basename "$TARGET_DIR")" --arg target_commit "$TARGET
   printf '1. Read `manifest.json` and this index.\n2. Read `harness/README.md` and `harness/AGENTS.md`.\n3. Read `harness/.ai/workflows/WORKFLOW.md` and the relevant harness rules.\n4. Read `target/AGENTS.md`, then target-specific instructions and status files.\n5. Treat target-owned policy as authoritative for target-specific behavior; shared harness policy governs reusable procedure. Resolve conflicts explicitly.\n\n'
   printf '## Complete file index\n\n'
   printf '| Owner | Path | Size (bytes) | SHA-256 |\n|---|---|---:|---|\n'
-  jq -r '.[] | "| (.owner) | `\(.path)` | (.size_bytes) | `\(.sha256)` |"' "$TMP/files.jsonl"
+  jq -s -r '.[] | "| \(.owner) | `\(.path)` | \(.size_bytes) | `\(.sha256)` |"' "$TMP/files.jsonl"
   printf '\nFiles: **%s**. Git metadata, uncommitted tracked changes, and submodule contents other than Harness are not included.\n' "$FILE_COUNT"
 } > "$TMP/package/INDEX.md"
 
