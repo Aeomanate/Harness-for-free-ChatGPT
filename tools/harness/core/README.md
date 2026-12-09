@@ -7,7 +7,7 @@ Repository-neutral shell tools. Copy/version this directory as a unit.
 - install_snapshot.sh — safely install a snapshot archive after manifest, path, size and blob-hash verification.
 - run-adapter-checks.sh — execute adapter fast/full/PR/report command groups; includes contract self-tests.
 - check_syntax.sh — validate shell syntax under tools/harness/.
-- check_markdown_links.sh — validate local Markdown links, images and reference labels.
+- check_markdown_links.sh — validate local Markdown links/images, reference labels, GitHub-style heading fragments and explicit HTML IDs/names.
 
 ## Adapter contract
 

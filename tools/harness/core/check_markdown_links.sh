@@ -8,8 +8,7 @@ Usage: check_markdown_links.sh [MARKDOWN_FILE_OR_DIRECTORY ...]
 
 With no paths, scans every .md file in the repository (excluding .git and node_modules).
 Checks inline links/images and full, collapsed and shortcut reference links.
-External URLs and fragment-only targets are skipped. Exit 1 for missing targets or
-undefined full/collapsed reference labels.
+External URLs are skipped. Local file targets and heading/explicit-ID fragments are checked. Exit 1 for missing targets, fragments or undefined full/collapsed reference labels.
 USAGE
 }
 
@@ -34,7 +33,30 @@ FENCED
 [real link](missing-file.md)
 REAL
   if bash "$0" "$tmp/real.md" >/dev/null 2>&1; then fail 'Self-test ignored a real missing Markdown link'; fi
-  printf 'Markdown link checker self-test passed (fenced code ignored; real links checked).\n'
+  cat > "$tmp/fragment-target.md" <<'TARGET'
+# Existing heading
+## Duplicate
+## Duplicate
+Setext heading
+--------------
+<a id="custom-anchor"></a>
+TARGET
+  cat > "$tmp/fragments.md" <<'FRAGMENTS'
+[heading](fragment-target.md#existing-heading)
+[duplicate](fragment-target.md#duplicate-1)
+[setext](fragment-target.md#setext-heading)
+[custom](fragment-target.md#custom-anchor)
+[local](#local-heading)
+[shortcut]
+[shortcut]: fragment-target.md#existing-heading
+# Local heading
+FRAGMENTS
+  bash "$0" "$tmp/fragments.md" >/dev/null || fail 'Self-test rejected valid local fragments or shortcut references'
+  cat > "$tmp/bad-fragment.md" <<'BAD'
+[broken](fragment-target.md#missing-heading)
+BAD
+  if bash "$0" "$tmp/bad-fragment.md" >/dev/null 2>&1; then fail 'Self-test ignored a missing fragment'; fi
+  printf 'Markdown link checker self-test passed (fences, files, heading fragments, duplicate slugs, explicit IDs and shortcut references).\\n'
   exit 0
 fi
 
@@ -76,25 +98,88 @@ undefined=0
 normalize_label() {
   printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[[:space:]]+/ /g; s/^ //; s/ $//'
 }
+check_fragment() {
+  local target_file="$1" line="$2" fragment="$3" normalized filtered_target
+  normalized="$(printf '%s' "$fragment" | sed -E 's/%20/-/g' | tr '[:upper:]' '[:lower:]')"
+  filtered_target="$tmpdir/fragment-$fragment_index.md"
+  fragment_index=$((fragment_index + 1))
+  awk '
+    /^[[:space:]]*(\140{3,}|~~~+)/ {
+      match($0, /(\140{3,}|~~~+)/); marker=substr($0, RSTART, RLENGTH)
+      if (fence == "") fence=marker
+      else if (substr(marker,1,1) == substr(fence,1,1) && length(marker) >= length(fence)) fence=""
+      print ""; next
+    }
+    fence != "" { print ""; next }
+    { print }
+  ' "$target_file" > "$filtered_target"
+  if grep -Fq "id=\"$fragment\"" "$filtered_target" || grep -Fq "name=\"$fragment\"" "$filtered_target" \
+      || grep -Fq "id='$fragment'" "$filtered_target" || grep -Fq "name='$fragment'" "$filtered_target"; then
+    return 0
+  fi
+  if awk -v wanted="$normalized" '
+    function slug(value) {
+      value=tolower(value)
+      gsub(/\]\([^)]*\)/,"]",value)
+      gsub(/<[^>]*>/,"",value)
+      gsub(/[^[:alnum:] _-]/,"",value)
+      gsub(/[[:space:]]+/,"-",value)
+      gsub(/-+/,"-",value)
+      sub(/^-+/,"",value)
+      sub(/-+$/,"",value)
+      return value
+    }
+    function add_heading(value, current) {
+      current=slug(value)
+      if (current=="") return
+      seen[current]++
+      if (current==wanted || (seen[current]>1 && current "-" (seen[current]-1)==wanted)) found=1
+    }
+    {
+      if ($0 ~ /^ *#+ +/) {
+        heading=$0
+        sub(/^ *#+ +/,"",heading)
+        sub(/ +#+ *$/,"",heading)
+        add_heading(heading)
+      } else if ($0 ~ /^[[:space:]]*[=-][=-]*[[:space:]]*$/ && previous!="" && previous !~ /^ *#+ +/) {
+        add_heading(previous)
+      }
+      previous=$0
+    }
+    END { exit !found }
+  ' "$filtered_target"; then
+    return 0
+  fi
+  printf 'MISSING FRAGMENT %s:%s -> #%s\n' "${target_file#"$ROOT"/}" "$line" "$fragment"
+  ((missing += 1))
+}
+
 check_target() {
-  local file="$1" line="$2" target="$3" resolved
+  local file="$1" line="$2" target="$3" resolved fragment=""
   [[ -n "$target" ]] || return 0
   if [[ "$target" =~ ^[A-Za-z][A-Za-z0-9+.-]*: ]] || [[ "$target" == //* ]]; then
     ((external += 1)); return 0
   fi
-  target="${target%%#*}"
+  if [[ "$target" == *#* ]]; then
+    fragment="${target#*#}"
+    target="${target%%#*}"
+  fi
   target="${target%%\?*}"
-  [[ -n "$target" ]] || return 0
+  [[ -n "$target" || -n "$fragment" ]] || return 0
   ((checked += 1))
-  if [[ "$target" == /* ]]; then resolved="$ROOT/${target#/}"
+  if [[ -z "$target" ]]; then resolved="$file"
+  elif [[ "$target" == /* ]]; then resolved="$ROOT/${target#/}"
   else resolved="$(dirname -- "$file")/$target"; fi
   if [[ ! -e "$resolved" ]]; then
     printf 'MISSING %s:%s -> %s\n' "${file#"$ROOT"/}" "$line" "$target"
     ((missing += 1))
+  elif [[ -n "$fragment" ]]; then
+    check_fragment "$resolved" "$line" "$fragment"
   fi
 }
 
 tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+fragment_index=0
 file_index=0
 for file in "${files[@]}"; do
   filtered="$tmpdir/file-$file_index.md"; ((file_index += 1))
