@@ -4,8 +4,5 @@
     "mode": "fast",
     "include_report": false
   },
-  "request": {
-    "mode": "snapshot",
-    "include_report": true
-  }
+  "request": null
 }
