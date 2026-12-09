@@ -3,8 +3,6 @@ name: CI
 on:
   push:
     branches: ["**"]
-  pull_request:
-    types: [ready_for_review]
   workflow_dispatch:
     inputs:
       mode:
@@ -21,7 +19,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, '[CI request consumed]') && github.run_id || 'branch' }}
@@ -61,41 +59,26 @@ jobs:
         with:
           script: return await require(process.env.GITHUB_WORKSPACE + '/.github/scripts/discover-pr.js')({ github, context, core });
 
+      - name: Require a ready PR before full validation
+        if: steps.config.outputs.mode == 'full' && steps.pr.outputs.found == 'true'
+        shell: bash
+        env:
+          PR_DRAFT: ${{ steps.pr.outputs.draft }}
+        run: |
+          if [[ "$PR_DRAFT" != "false" ]]; then
+            echo "Full validation is blocked while the associated PR is draft; the user must mark it ready first." >&2
+            exit 2
+          fi
+
       - name: Fast repository checks
         if: steps.config.outputs.mode == 'fast'
         shell: bash
-        run: |
-          mkdir -p snapshot
-          set -o pipefail
-          bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/fast-checks.log
+        run: bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json
 
       - name: Full repository checks
         if: steps.config.outputs.mode == 'full'
         shell: bash
-        run: |
-          mkdir -p snapshot
-          set -o pipefail
-          bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/full-checks.log
-
-      - name: Upload fast validation report
-        if: always() && steps.config.outputs.mode == 'fast' && hashFiles('snapshot/fast-checks.log') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: fast-ci-report-${{ steps.config.outputs.checkout_sha }}
-          path: snapshot/fast-checks.log
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload full validation report
-        if: always() && steps.config.outputs.mode == 'full'
-        uses: actions/upload-artifact@v4
-        with:
-          name: full-ci-report-${{ steps.config.outputs.checkout_sha }}
-          path: |
-            snapshot/full-checks.log
-            snapshot/repetition-report.md
-          if-no-files-found: warn
-          retention-days: 14
+        run: bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json
 
       - name: Pull request body check
         if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode != 'snapshot'
@@ -134,19 +117,3 @@ jobs:
           path: snapshot/repetition-report.md
           if-no-files-found: error
           retention-days: 14
-
-  restore-draft-after-failed-full:
-    name: Restore draft after failed full checks
-    needs: ci
-    if: always() && needs.ci.result == 'failure' && github.event_name == 'pull_request' && github.event.action == 'ready_for_review' && github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-      - name: Convert failed PR back to draft
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const pullRequestId = context.payload.pull_request.node_id;
-            const result = await github.graphql(`mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }`, { id: pullRequestId });
-            core.info(`[ci] full validation failed; PR #${result.convertPullRequestToDraft.pullRequest.number} restored to draft`);
