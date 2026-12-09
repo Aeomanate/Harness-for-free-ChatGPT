@@ -52,7 +52,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
-          submodules: recursive
           persist-credentials: false
 
       - name: Refresh Harness main and pinned nested modules
@@ -75,15 +74,28 @@ jobs:
             current="$current/$part"
             [[ ! -L "$current" ]] || fail "Harness path contains a symlink: $current"
           done
-          [[ -d "$current" ]] || fail "missing Harness submodule: $HARNESS_DIR"
-          HARNESS_ABS="$(cd "$current" && pwd -P)"
-          case "$HARNESS_ABS/" in "$root/"*) ;; *) fail 'Harness path escapes target workspace' ;; esac
           gitlink="$(git -C "$root" ls-tree -z HEAD -- "$HARNESS_DIR")"
           [[ -n "$gitlink" ]] || fail "Harness path is not tracked in target HEAD: $HARNESS_DIR"
           meta="${gitlink%%$'\t'*}"
           gitlink_path="${gitlink#*$'\t'}"
           read -r mode type pinned_sha <<< "$meta"
           [[ "$mode" == 160000 && "$type" == commit && "$gitlink_path" == "$HARNESS_DIR" ]] || fail "Harness path is not a direct submodule gitlink: $HARNESS_DIR"
+          [[ -f "$root/.gitmodules" && ! -L "$root/.gitmodules" ]] || fail 'Target .gitmodules file is missing or unsafe'
+          submodule_url="$(git -C "$root" config -f "$root/.gitmodules" --get "submodule.$HARNESS_DIR.url")" || fail 'Harness submodule URL is missing'
+          case "$submodule_url" in
+            https://github.com/Aeomanate/Harness-for-free-ChatGPT|https://github.com/Aeomanate/Harness-for-free-ChatGPT.git|git@github.com:Aeomanate/Harness-for-free-ChatGPT.git|ssh://git@github.com/Aeomanate/Harness-for-free-ChatGPT.git) ;;
+            *) fail 'Harness submodule URL is not the canonical repository' ;;
+          esac
+          git -C "$root" submodule sync --recursive -- "$HARNESS_DIR"
+          git -C "$root" submodule update --init --recursive -- "$HARNESS_DIR"
+          [[ -d "$current" && ! -L "$current" ]] || fail "Harness submodule did not initialize safely: $HARNESS_DIR"
+          HARNESS_ABS="$(cd "$current" && pwd -P)"
+          case "$HARNESS_ABS/" in "$root/"*) ;; *) fail 'Harness path escapes target workspace' ;; esac
+          origin_url="$(git -C "$HARNESS_ABS" remote get-url origin)" || fail 'Harness submodule origin is missing'
+          case "$origin_url" in
+            https://github.com/Aeomanate/Harness-for-free-ChatGPT|https://github.com/Aeomanate/Harness-for-free-ChatGPT.git|git@github.com:Aeomanate/Harness-for-free-ChatGPT.git|ssh://git@github.com/Aeomanate/Harness-for-free-ChatGPT.git) ;;
+            *) fail 'Harness submodule origin is not the canonical repository' ;;
+          esac
           initial_pin="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
           [[ "$initial_pin" == "$pinned_sha" ]] || fail "Initialized Harness checkout does not match target gitlink: $initial_pin != $pinned_sha"
           printf '[harness-ci] refresh Harness origin/main; target pin=%s\n' "$pinned_sha"
