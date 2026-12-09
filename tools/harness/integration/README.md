@@ -4,7 +4,7 @@ The Harness is consumed as a Git submodule. The Harness repository supplies the 
 
 ## Add the submodule
 
-Choose one stable path; examples use .harness/.
+Choose one stable path; examples use `.harness/`.
 
 ~~~sh
 git submodule add https://github.com/Aeomanate/Harness-for-free-ChatGPT.git .harness
@@ -13,25 +13,25 @@ git add .gitmodules .harness
 git commit -m "Add shared work harness submodule"
 ~~~
 
-Commit the gitlink. The target records a pinned Harness commit, while the context builder fetches origin/main separately. This preserves reproducibility while providing current shared instructions at session start.
+Commit the gitlink. The target records a pinned Harness commit, while the context builder fetches `origin/main` separately. This preserves reproducibility while providing current shared instructions at session start.
 
-Initialize after cloning with git submodule update --init --recursive.
+Initialize after cloning with `git submodule update --init --recursive`.
 
 ## Add the target overlay
 
 The standard adapter is owned by Harness. Do not copy it, replace it or edit it from the target repository.
 
-Create .github/harness/ci.json in the target repository using [the consumer adapter example](examples/consumer-ci.json). This file is outside the .harness submodule and contains only target-specific checks. The reusable workflow detects it automatically. If it is absent, Harness baseline checks still run; if it exists but is malformed or a symlink, the workflow fails instead of silently ignoring it.
+Create `.github/harness/ci.json` in the target repository using [the consumer adapter example](examples/consumer-ci.json). This file is outside the `.harness` submodule and contains only target-specific checks. The reusable workflow detects it automatically. If it is absent, Harness baseline checks still run; if it exists but is malformed or a symlink, the workflow fails instead of silently ignoring it.
 
 A target config uses the same small command-array schema as the standard adapter:
 
-- fast: inexpensive project checks on each push and draft-PR update.
-- full: project-wide project checks.
-- pr: reserved for pull-request-specific checks when a caller uses that mode.
+- `fast`: inexpensive project checks on each push and draft-PR update.
+- `full`: project-wide project checks.
+- `pr`: reserved for pull-request-specific checks when a caller uses that mode.
 
-Commands execute from the target repository root by default. Set working_directory to a safe target-root-relative path when a command needs another directory. required_paths are optional capability prerequisites: if one is missing, only that check is skipped and the skip is logged. A check without required_paths is not skipped for missing files; its command runs and must report the failure.
+Commands execute from the target repository root by default. Set `working_directory` to a safe target-root-relative path when a command needs another directory. `required_paths` are optional capability prerequisites: if one is missing, only that check is skipped and the skip is logged. A check without `required_paths` is not skipped for missing files; its command runs and must report the failure.
 
-The overlay can call shared Harness utilities without copying them. For example, bash .harness/tools/harness/utilities/check_english_only.sh runs the shared English-script policy against target-root content because the command starts from the target root.
+The overlay can call shared Harness utilities without copying them. For example, `bash .harness/tools/harness/utilities/check_english_only.sh --root .` runs the shared English-script policy against target-root content. The explicit `--root .` matters because the utility otherwise defaults to scanning the Harness checkout containing the script.
 
 ## Build the work-context ZIP
 
@@ -41,22 +41,22 @@ Run from the repository root:
 bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
 ~~~
 
-Requires Git, tar, zip, unzip, jq and sha256sum. The script verifies the Harness path is a registered submodule, fetches origin/main, and leaves the submodule checkout pinned and unchanged.
+Requires Git, tar, zip, unzip, jq and sha256sum. The script verifies the Harness path is a registered submodule, fetches `origin/main`, and leaves the submodule checkout pinned and unchanged.
 
 The ZIP contains four top-level entries:
 
-- target/: exact committed target HEAD, without Git internals.
-- harness/: fresh origin/main snapshot, not the gitlink checkout.
-- manifest.json: source commit IDs, submodule pin, generation time and per-file SHA-256/size.
-- INDEX.md: ownership map, reading order and complete file inventory.
+- `target/`: exact committed target HEAD, without Git internals.
+- `harness/`: fresh `origin/main` snapshot, not the gitlink checkout.
+- `manifest.json`: source commit IDs, submodule pin, generation time and per-file SHA-256/size.
+- `INDEX.md`: ownership map, reading order and complete file inventory.
 
-The target snapshot is commit-based. Uncommitted tracked changes are rejected; untracked files are not included. Commit anything that must be included. Git metadata and nested submodule contents are not packaged. The target's .gitmodules records the Harness submodule; its actual files appear only under harness/.
+The target snapshot is commit-based. Uncommitted tracked changes are rejected; untracked files are not included. Commit anything that must be included. Git metadata and nested submodule contents are not packaged. The target's `.gitmodules` records the Harness submodule; its actual files appear only under `harness/`.
 
 ## Reading order and authority
 
-1. Read package INDEX.md and manifest.json first.
-2. Read harness/README.md, harness/INDEX.md, harness/AGENTS.md, then harness/.ai/workflows/WORKFLOW.md.
-3. Read target-root AGENTS.md, project instructions and status documents.
+1. Read package `INDEX.md` and `manifest.json` first.
+2. Read `harness/README.md`, `harness/INDEX.md`, `harness/AGENTS.md`, then `harness/.ai/workflows/WORKFLOW.md`.
+3. Read target-root `AGENTS.md`, project instructions and status documents.
 4. Load only relevant harness rules/workflows and target-specific documentation.
 5. Target instructions govern project behavior; Harness instructions govern shared procedures. Report conflicts before proceeding.
 
@@ -90,8 +90,8 @@ jobs:
       harness-dir: .harness
 ~~~
 
-The reusable workflow checks out the target with its recorded gitlinks, refreshes the Harness submodule to latest origin/main for that run, and initializes nested Harness submodules. It then composes the Harness baseline with the target-owned overlay described above in one job. The two phases use their respective repository roots and aggregate failures; no second workflow or runner is needed for the overlay.
+The reusable workflow checks out the target with its recorded gitlinks, refreshes the Harness submodule to latest `origin/main` for that run, and initializes nested Harness submodules. It then composes the Harness baseline with the target-owned overlay described above in one job. The two phases use their respective repository roots and aggregate failures; no second workflow or runner is needed for the overlay.
 
-Fast checks include a commit-scoped repetition report artifact. The full adapter suites and repository-wide repetition inventory are both limited to ready_for_review. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
+Fast checks include a commit-scoped repetition report artifact. The full adapter suites and repository-wide repetition inventory are both limited to `ready_for_review`. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
 
-Grant pull-requests: write to enable automatic draft restoration. Target workflows must not set the PR to ready automatically.
+Grant `pull-requests: write` to enable automatic draft restoration. Target workflows must not set the PR to ready automatically.

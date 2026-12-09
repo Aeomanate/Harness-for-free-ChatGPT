@@ -13,7 +13,9 @@
       "name": "shared English policy for target documentation",
       "command": [
         "bash",
-        ".harness/tools/harness/utilities/check_english_only.sh"
+        ".harness/tools/harness/utilities/check_english_only.sh",
+        "--root",
+        "."
       ]
     },
     {
