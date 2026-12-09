@@ -4,7 +4,12 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 HARNESS_ROOT="${HARNESS_DIR:-$(cd -- "$SCRIPT_DIR/../.." && pwd -P)}"
 TARGET_ROOT="${GITHUB_WORKSPACE:-$HARNESS_ROOT}"
 fail(){ printf '[workflow-check] ERROR: %s\n' "$*" >&2; exit 2; }
+[[ -d "$HARNESS_ROOT" ]] || fail "Harness root missing: $HARNESS_ROOT"
+[[ -d "$TARGET_ROOT" ]] || fail "Target root missing: $TARGET_ROOT"
+HARNESS_ROOT="$(cd "$HARNESS_ROOT" && pwd -P)" || fail "Cannot resolve Harness root"
+TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root"
 [[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
+command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT

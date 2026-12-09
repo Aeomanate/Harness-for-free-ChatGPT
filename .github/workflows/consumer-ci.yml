@@ -106,7 +106,10 @@ jobs:
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
-        run: bash "$HARNESS_DIR/.github/scripts/check-workflows.sh"
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          bash "$HARNESS_DIR/.github/scripts/check-workflows.sh" 2>&1 | tee "$RUNNER_TEMP/harness-ci/workflow-definitions.log"
 
       - name: Run Harness baseline checks
         id: baseline
@@ -180,6 +183,7 @@ jobs:
           path: |
             ${{ runner.temp }}/harness-ci/revisions.json
             ${{ runner.temp }}/harness-ci/harness-checks.log
+            ${{ runner.temp }}/harness-ci/workflow-definitions.log
             ${{ runner.temp }}/harness-ci/fast-repetition-report.md
             ${{ runner.temp }}/harness-ci/target-repetition-report.md
             ${{ runner.temp }}/harness-ci/work-context.zip

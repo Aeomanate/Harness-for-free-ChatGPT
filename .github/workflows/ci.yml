@@ -104,7 +104,7 @@ jobs:
           retention-days: 14
 
       - name: Upload full validation report
-        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: full-ci-report-${{ github.sha }}
@@ -115,7 +115,7 @@ jobs:
           retention-days: 14
 
       - name: Pull request body check
-        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         env:
           PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
