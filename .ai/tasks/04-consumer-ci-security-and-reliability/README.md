@@ -16,7 +16,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 - [ ] Isolate workflow credentials | Prevent target-controlled checks from reading credentials with write access.
 - [ ] Protect Harness evidence | Run Harness-owned checks and preserve their reports before executing target-controlled commands.
-- [ ] Validate configured paths | Reject unsafe Harness locations and symlink escapes in configuration and required paths.
+- [ ] Validate configured paths | Reject unsafe Harness locations and symlink escapes; require the canonical Harness remote and initialize only that submodule.
 - [ ] Preserve pinned dependencies | Initialize nested submodules from recorded revisions rather than remote branch tips.
 - [ ] Correct validation triggers | Run full validation for every non-draft PR update and ready transition.
 - [ ] Avoid duplicate consumer runs | Prevent branch pushes from duplicating pull-request validation.
@@ -34,6 +34,6 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 ## Implementation progress
 
-The PR #2 branch now contains implementation for credential isolation (non-persistent checkout auth; empty token variables for target commands; explicit token inputs only to Harness-owned Actions), pre-overlay evidence upload plus deletion of local evidence copies before target execution, configured-path containment, pinned nested submodules, non-draft validation triggers, duplicate-push routing, same-job draft restoration, tested-revision metadata, Harness-root syntax checks, provider-only workflow validation and current pinned Actions releases. The record-repair item is complete. Implementation items remain open until executable validation is available.
+The PR #2 branch now contains implementation for credential isolation (non-persistent checkout auth; empty token variables for target commands; explicit token inputs only to Harness-owned Actions), pre-overlay evidence upload plus deletion of local evidence copies before target execution, configured-path containment and canonical remote validation, selective Harness submodule initialization, pinned nested submodules, non-draft validation triggers, duplicate-push routing, same-job draft restoration, tested-revision metadata, Harness-root syntax checks, provider-only workflow validation and current pinned Actions releases. The record-repair item is complete. Implementation items remain open until executable validation is available.
 
 **Verification limitation:** No exact-head session snapshot is available for this branch. Changes were reviewed through focused Connector reads; no hosted CI was triggered because the PR is draft and the CI budget reserves runs for required debugging or explicit transitions.

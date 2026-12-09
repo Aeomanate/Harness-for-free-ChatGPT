@@ -90,7 +90,7 @@ jobs:
       harness-dir: .harness
 ~~~
 
-The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, refreshes Harness `origin/main`, then initializes nested modules at the gitlink revisions recorded by that refreshed commit (never remote branch tips). Checkout credentials are not persisted.
+The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It refreshes Harness `origin/main`, then initializes nested modules at the gitlink revisions recorded by that refreshed commit (never remote branch tips). Checkout credentials are not persisted.
 
 Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is then deleted before target commands start. The manifest records the tested target commit, PR head/base, refreshed Harness main SHA and target's pinned Harness SHA. Checkout credentials are not persisted, and the target overlay receives empty `GITHUB_TOKEN` and `GH_TOKEN` variables. The write-capable token is not passed to shell commands; Harness-owned Actions use it for checkout/routing and the final draft-restoration action in the same job, avoiding a second runner.
 
