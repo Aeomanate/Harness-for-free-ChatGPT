@@ -19,7 +19,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [x] Clarify repetition reports | Make defaults, file scope, worker limits and Git fallback behavior explicit and testable.
 - [x] Protect work-context output | Prevent overwrites, identify repositories reliably and handle symbolic links consistently.
 - [x] Define submodule snapshots | Make archive selection and manifest generation agree on nested repository entries.
-- [ ] Harden archive validation | Reject unsafe paths and file-directory collisions before changing the destination.
+- [x] Harden archive validation | Reject unsafe paths and file-directory collisions before changing the destination.
 - [ ] Add adversarial coverage | Test output collisions, unusual paths, symbolic links, nested submodules and rollback behavior.
 - [x] Correct ownership guidance | Align adapter ownership and give each verification result one canonical home.
 
@@ -35,3 +35,6 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - Source audit confirmed the documented repetition defaults, tracked-file scope, non-Git filesystem fallback and automatic worker limits against the profiler implementation; its existing self-test exercises the non-Git fallback.
 - The local fragment-function fixture passed for heading slugs, duplicate-heading suffixes, Setext headings, explicit IDs, fenced-code exclusion and missing-fragment detection. The checker self-test now covers inline, reference and fragment cases.
 - Full repository CI has not been run on this head.
+
+- `bash -n` passed for `install_snapshot.sh`.
+- `bash tools/harness/core/install_snapshot.sh --self-test` passed, including symlink-member and file/directory-collision rejection before destination changes.

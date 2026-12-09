@@ -23,4 +23,4 @@ bash tools/harness/core/run-adapter-checks.sh --self-test
 
 ## Porting
 
-Copy this directory into a repository, provide a repository-owned adapter config and call it from that repository's workflow. Keep consumer paths, commands and policy in the adapter. Snapshot archives exclude submodule contents; direct gitlink paths and pinned commits remain in the manifest. The installer verifies archive members and file contents against that manifest. The core does not require Node or Python.
+Copy this directory into a repository, provide a repository-owned adapter config and call it from that repository's workflow. Keep consumer paths, commands and policy in the adapter. Snapshot archives exclude submodule contents; direct gitlink paths and pinned commits remain in the manifest. The installer preflights member types and file/directory collisions before extraction, then verifies archive members and file contents against the manifest. The core does not require Node or Python.

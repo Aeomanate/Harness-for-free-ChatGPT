@@ -45,10 +45,30 @@ if ((SELF_TEST)); then
  cmp "$S/README.md" "$T/mirror/README.md"; cmp "$S/docs/sub dir/check.sh" "$T/mirror/docs/sub dir/check.sh"
  [[ -x "$T/mirror/docs/sub dir/check.sh" ]] || fail 'Executable mode lost'
  bash "$0" --archive "$T/source.tar.gz" --manifest "$T/snapshot.json" --output "$T/mirror" --replace
- printf 'Snapshot installer self-test passed (content, spaces, executable mode, replacement).\n'
- exit 0
+  mkdir -p "$T/unsafe/docs/sub dir"
+  ln -s ../../outside "$T/unsafe/README.md"
+  cp "$S/docs/sub dir/check.sh" "$T/unsafe/docs/sub dir/check.sh"
+  printf 'outside sentinel\n' > "$T/outside"
+  tar -C "$T/unsafe" -czf "$T/symlink.tar.gz" README.md "docs/sub dir/check.sh"
+  if output="$(bash "$0" --archive "$T/symlink.tar.gz" --manifest "$T/snapshot.json" --output "$T/symlink-mirror" 2>&1)"; then
+    fail 'Accepted an archive containing a symlink'
+  fi
+  grep -Fq 'Archive contains non-regular member' <<< "$output" || fail 'Symlink archive was not rejected during preflight'
+  [[ ! -e "$T/symlink-mirror" ]] || fail 'Symlink archive changed the destination'
+  grep -qx 'outside sentinel' "$T/outside" || fail 'Symlink archive changed a path outside staging'
+
+  jq '.files += [(.files[] | select(.path=="README.md") | . + {path:"README.md/child"})]' "$T/snapshot.json" > "$T/collision.json"
+  if output="$(bash "$0" --archive "$T/source.tar.gz" --manifest "$T/collision.json" --output "$T/collision-mirror" 2>&1)"; then
+    fail 'Accepted a file/directory path collision'
+  fi
+  grep -Fq 'File/directory path collision' <<< "$output" || fail 'Manifest path collision was not rejected during preflight'
+  [[ ! -e "$T/collision-mirror" ]] || fail 'Path collision changed the destination'
+  printf 'Snapshot installer self-test passed (content, spaces, executable mode, replacement, symlink rejection and path-collision rejection).\n'
+  exit 0
 fi
 [[ -n "$OUTPUT" ]] || { usage >&2; exit 2; }
+cleanup(){ [[ -z "$TMP" ]] || rm -rf -- "$TMP"; [[ -z "$ART_TMP" ]] || rm -rf -- "$ART_TMP"; }
+trap cleanup EXIT
 if [[ -n "$ARTIFACT" ]]; then
  need unzip
  [[ -f "$ARTIFACT" && ! -L "$ARTIFACT" ]] || fail "Artifact missing or symlink: $ARTIFACT"
@@ -65,16 +85,27 @@ fi
 need jq; need tar; need git; need sort
 [[ -f "$ARCHIVE" && ! -L "$ARCHIVE" ]] || fail "Archive missing or symlink: $ARCHIVE"
 [[ -f "$MANIFEST" && ! -L "$MANIFEST" ]] || fail "Manifest missing or symlink: $MANIFEST"
-jq -e '.schema_version==1 and (.repository|type=="string" and length>0) and (.ref|type=="string" and length>0) and (.commit|test("^[0-9a-f]{40}$")) and (.tree|test("^[0-9a-f]{40}$")) and (.files|type=="array" and length>0) and all(.files[]; (.path|type=="string" and length>0 and (startswith("/")|not) and (contains("\\")|not) and (contains("\t")|not) and (contains("\n")|not) and (split("/")|all(.[]; .!="" and .!="." and .!=".."))) and (.mode=="100644" or .mode=="100755") and (.blob_sha|test("^[0-9a-f]{40}$")) and (.size|type=="number" and .>=0)) and ([.files[].path]|length)==([.files[].path]|unique|length)' "$MANIFEST" >/dev/null || fail 'Malformed or unsafe snapshot manifest'
+jq -e '.schema_version==1 and (.repository|type=="string" and length>0) and (.ref|type=="string" and length>0) and (.commit|test("^[0-9a-f]{40}$")) and (.tree|test("^[0-9a-f]{40}$")) and (.files|type=="array" and length>0) and all(.files[]; (.path|type=="string" and length>0 and (startswith("/")|not) and (contains("\\")|not) and (contains("\t")|not) and (contains("\n")|not) and (contains("\r")|not) and (split("/")|all(.[]; .!="" and .!="." and .!=".."))) and (.mode=="100644" or .mode=="100755") and (.blob_sha|test("^[0-9a-f]{40}$")) and (.size|type=="number" and .>=0)) and ([.files[].path]|length)==([.files[].path]|unique|length)' "$MANIFEST" >/dev/null || fail 'Malformed or unsafe snapshot manifest'
 PARENT="$(dirname -- "$OUTPUT")"; mkdir -p "$PARENT"; PARENT="$(cd "$PARENT" && pwd -P)"; BASE="$(basename -- "$OUTPUT")"; TARGET="$PARENT/$BASE"
 [[ "$BASE" != . && "$BASE" != .. && ! -L "$TARGET" ]] || fail 'Unsafe output path'
 if [[ -e "$TARGET" ]]; then ((REPLACE)) || fail "Output exists; use --replace: $TARGET"; [[ -d "$TARGET" && -f "$TARGET/_snapshot_manifest.json" ]] || fail 'Refusing to replace non-snapshot directory'; fi
 TMP="$(mktemp -d "$PARENT/.$BASE.snapshot.XXXXXX")"; STAGE="$TMP/tree"; mkdir -p "$STAGE"
-cleanup(){ [[ -z "$TMP" ]] || rm -rf -- "$TMP"; [[ -z "$ART_TMP" ]] || rm -rf -- "$ART_TMP"; }
-trap cleanup EXIT
 tar -tzf "$ARCHIVE" > "$TMP/archive.list" || fail 'Cannot list archive'
-jq -r '.files[].path' "$MANIFEST" | LC_ALL=C sort > "$TMP/manifest.list"; LC_ALL=C sort "$TMP/archive.list" > "$TMP/archive.sorted"
+jq -r '.files[].path' "$MANIFEST" | LC_ALL=C sort > "$TMP/manifest.list"
+PREVIOUS=""
+while IFS= read -r path; do
+ valid_path "$path" || fail "Unsafe path: $path"
+ if [[ -n "$PREVIOUS" && "$path" == "$PREVIOUS/"* ]]; then
+  fail "File/directory path collision: $PREVIOUS and $path"
+ fi
+ PREVIOUS="$path"
+done < "$TMP/manifest.list"
+LC_ALL=C sort "$TMP/archive.list" > "$TMP/archive.sorted"
 cmp -s "$TMP/manifest.list" "$TMP/archive.sorted" || fail 'Archive members differ from manifest'
+tar -tvzf "$ARCHIVE" > "$TMP/archive.verbose" || fail 'Cannot inspect archive member types'
+while IFS= read -r member; do
+ [[ "${member:0:1}" == "-" ]] || fail "Archive contains non-regular member: ${member:0:1}"
+done < "$TMP/archive.verbose"
 tar -xzf "$ARCHIVE" -C "$STAGE" --no-same-owner --no-same-permissions || fail 'Extraction failed'
 COUNT=0
 while IFS=$'\t' read -r path mode sha size; do
