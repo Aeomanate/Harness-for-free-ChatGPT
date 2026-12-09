@@ -125,7 +125,7 @@ jobs:
 
       - name: Run Harness baseline checks
         id: baseline
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
         continue-on-error: true
         shell: bash
         env:
@@ -218,6 +218,15 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+      - name: Remove Harness evidence workspace before target commands
+        id: evidence_cleanup
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          rm -rf -- "$RUNNER_TEMP/harness-ci"
+          [[ ! -e "$RUNNER_TEMP/harness-ci" ]] || { echo "[harness-ci] failed to remove local Harness evidence" >&2; exit 2; }
+
       - name: Run optional target checks
         id: overlay
         if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
@@ -233,18 +242,15 @@ jobs:
           ACTIONS_RESULTS_URL: ''
         run: |
           set -Eeuo pipefail
-          mkdir -p "$RUNNER_TEMP/harness-ci"
           overlay="$GITHUB_WORKSPACE/.github/harness/ci.json"
           if [[ -L "$overlay" ]]; then
             echo "[harness-ci] target overlay must not be a symlink: $overlay" >&2
             exit 2
           elif [[ -e "$overlay" ]]; then
             [[ -f "$overlay" ]] || { echo "[harness-ci] target overlay is not a regular file: $overlay" >&2; exit 2; }
-            set -o pipefail
             HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
               bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" \
-                "$CHECK_MODE" .github/harness/ci.json \
-                2>&1 | tee "$RUNNER_TEMP/harness-ci/target-checks.log"
+                "$CHECK_MODE" .github/harness/ci.json
           else
             echo "[harness-ci] no target overlay at .github/harness/ci.json; Harness baseline only"
           fi
@@ -264,6 +270,7 @@ jobs:
           FULL_REPETITION_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && steps.full_repetition.outcome || 'success' }}
           WORK_CONTEXT_OUTCOME: ${{ steps.work_context.outcome }}
           EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
+          EVIDENCE_CLEANUP_OUTCOME: ${{ steps.evidence_cleanup.outcome }}
           OVERLAY_OUTCOME: ${{ steps.overlay.outcome }}
         run: |
           set -Eeuo pipefail
@@ -280,7 +287,7 @@ jobs:
             exit 1
           fi
           failed=0
-          for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Target overlay:$OVERLAY_OUTCOME"; do
+          for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Evidence cleanup:$EVIDENCE_CLEANUP_OUTCOME" "Target overlay:$OVERLAY_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"
             if [[ "$outcome" == success ]]; then
