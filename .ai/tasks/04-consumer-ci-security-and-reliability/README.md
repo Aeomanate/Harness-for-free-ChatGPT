@@ -20,7 +20,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [ ] Preserve pinned dependencies | Initialize nested submodules from recorded revisions rather than remote branch tips.
 - [ ] Correct validation triggers | Run full validation for every non-draft PR update and ready transition.
 - [ ] Avoid duplicate consumer runs | Prevent branch pushes from duplicating pull-request validation.
-- [ ] Scope draft restoration | Restore draft state only when the full validation result requires it.
+- [ ] Scope draft restoration | Restore draft state only when the aggregated required validation result fails.
 - [ ] Bind reports to tested revisions | Capture and verify the target and Harness revisions used by all checks and artifacts.
 - [ ] Fix syntax-check roots | Ensure the portable syntax check scans the Harness checkout and fails when expected inputs are absent.
 - [ ] Separate provider checks | Keep provider-specific syntax requirements out of the portable core.

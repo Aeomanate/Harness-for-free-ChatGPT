@@ -22,6 +22,6 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 Add this repository as a submodule, conventionally at `.harness/`. Target repositories keep project-specific checks in an optional overlay outside the submodule; the reusable workflow detects and composes it with the Harness baseline. Targets do not replace or copy Harness checks.
 
-At session start, build a work-context ZIP containing the target repository's exact committed snapshot and a fresh snapshot of this Harness repository's `main` branch. The package includes a revision manifest and an explicit ownership/file index; see `tools/harness/integration/README.md`.
+At session start, obtain the work-context ZIP for the exact target head, preferring the matching CI artifact. If it is unavailable or stale, build one containing the target's exact committed snapshot and a fresh snapshot of this Harness repository's `main` branch. The package includes a revision manifest and an explicit ownership/file index; see `tools/harness/integration/README.md`.
 
 The Harness contains no application implementation or target-specific requirements. Target repositories own their project rules, optional CI overlay and domain checks.

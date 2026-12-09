@@ -9,7 +9,7 @@
 - Hosted CI minutes are scarce: batch work, reuse exact-head session archives, and request CI only for a genuinely needed snapshot, CI debugging, or the user-requested ready transition.
 - This is a focused follow-up to the reusable Harness extraction; PR #1 remains the dependency and must not be merged by the assistant.
 - Consumer CI refreshes Harness main ephemerally without committing or pushing target gitlink changes.
-- Only the user may move a draft PR to ready. Failed full validation may restore draft automatically.
+- Only the user may move a draft PR to ready. A failed required validation job may restore a non-draft PR to draft automatically.
 - Full validation aggregates independent failures and includes repetition inventory.
 - Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the reusable workflow runs both sequentially in one job.
 - Recursive domain-module packaging is a separate follow-up so this PR remains reviewable.
@@ -23,7 +23,7 @@
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.
-  - Implemented: full checks and repository-wide repetition inventory now run on every non-draft PR update; changed-file repetition remains per commit. Draft restoration runs in the existing job after the aggregated full-validation result. Runtime verification is pending.
+  - Implemented: full checks and repository-wide repetition inventory run on every non-draft PR update; changed-file repetition remains per routed CI run. Draft restoration runs in the existing job when the aggregated validation result fails. Runtime verification is pending.
 - [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
 
 ## Native CI simplification follow-up
