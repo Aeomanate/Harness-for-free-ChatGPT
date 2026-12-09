@@ -15,7 +15,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 ## Subtasks
 
 - [ ] Resolve consumer paths | Make documented commands and tools work from a target repository with the Harness installed as a submodule.
-- [ ] Align link validation | Validate the Markdown link forms and fragments claimed by the documentation.
+- [x] Align link validation | Validate the Markdown link forms and fragments claimed by the documentation.
 - [x] Clarify repetition reports | Make defaults, file scope, worker limits and Git fallback behavior explicit and testable.
 - [x] Protect work-context output | Prevent overwrites, identify repositories reliably and handle symbolic links consistently.
 - [x] Define submodule snapshots | Make archive selection and manifest generation agree on nested repository entries.
@@ -33,4 +33,5 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - `bash tools/harness/integration/test_work_context.sh` passed in a local Git fixture.
 - The fixture verifies direct gitlink pin recording, submodule-content exclusion, preservation of the pinned checkout, remote credential redaction, rejection of existing outputs and rejection of symlink destinations.
 - Source audit confirmed the documented repetition defaults, tracked-file scope, non-Git filesystem fallback and automatic worker limits against the profiler implementation; its existing self-test exercises the non-Git fallback.
+- The local fragment-function fixture passed for heading slugs, duplicate-heading suffixes, Setext headings, explicit IDs, fenced-code exclusion and missing-fragment detection. The checker self-test now covers inline, reference and fragment cases.
 - Full repository CI has not been run on this head.
