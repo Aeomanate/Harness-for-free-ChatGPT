@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
 
 jobs:
   validate:
@@ -20,12 +20,13 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
     steps:
       - name: Route duplicate branch pushes
         id: route
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
+          github-token: ${{ github.token }}
           script: |
             if (context.eventName !== 'push') {
               core.setOutput('run', 'true');
@@ -176,6 +177,7 @@ jobs:
             --harness-dir "$HARNESS_DIR" --output "$RUNNER_TEMP/harness-ci/work-context.zip"
 
       - name: Preserve Harness-owned evidence before target commands
+        id: evidence
         if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -200,6 +202,8 @@ jobs:
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
           CHECK_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && 'full' || 'fast' }}
+          GITHUB_TOKEN: ''
+          GH_TOKEN: ''
         run: |
           set -Eeuo pipefail
           mkdir -p "$RUNNER_TEMP/harness-ci"
@@ -219,12 +223,17 @@ jobs:
           fi
 
       - name: Enforce combined check result
+        id: validation_result
         if: always()
         shell: bash
         env:
           ROUTE_OUTCOME: ${{ steps.route.outcome }}
           RUN_VALIDATION: ${{ steps.route.outputs.run }}
           CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          FAST_REPETITION_OUTCOME: ${{ steps.fast_repetition.outcome }}
+          FULL_REPETITION_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && steps.full_repetition.outcome || 'success' }}
+          WORK_CONTEXT_OUTCOME: ${{ steps.work_context.outcome }}
+          EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           WORKFLOW_OUTCOME: ${{ steps.workflow_definitions.outcome }}
           BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
@@ -244,7 +253,7 @@ jobs:
             exit 1
           fi
           failed=0
-          for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Target overlay:$OVERLAY_OUTCOME"; do
+          for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Target overlay:$OVERLAY_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"
             if [[ "$outcome" == success ]]; then
@@ -265,21 +274,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  restore-draft:
-    name: Restore draft after failed full validation
-    needs: validate
-    if: always() && needs.validate.result == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      pull-requests: write
-    steps:
-      - name: Restore draft
+      - name: Restore draft after failed full validation
+        if: always() && steps.validation_result.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
+          github-token: ${{ github.token }}
           script: |
             const number = context.payload.pull_request.number;
-            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
+            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_request_number: number });
             if (current.data.draft) {
               core.info('[harness-ci] PR #' + number + ' is already draft');
             } else {

@@ -14,7 +14,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
     steps:
       - name: Checkout selected commit
         id: checkout
@@ -39,11 +39,13 @@ jobs:
           persist-credentials: false
 
       - name: Validate GitHub workflow definitions
+        id: workflow_validation
         if: always() && steps.checkout.outcome == 'success'
         shell: bash
         run: bash .github/scripts/check-workflows.sh
 
       - name: Fast repository checks
+        id: fast_checks
         if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         run: |
@@ -52,6 +54,7 @@ jobs:
           bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/fast-checks.log
 
       - name: Fast repetition review for the triggering commit
+        id: fast_repetition
         if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         env:
@@ -76,6 +79,7 @@ jobs:
           } 2>&1 | tee snapshot/fast-repetition.log
 
       - name: Full repository checks
+        id: full_checks
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         run: |
@@ -115,6 +119,7 @@ jobs:
           retention-days: 14
 
       - name: Pull request body check
+        id: pr_body
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         env:
@@ -141,21 +146,38 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-  restore-draft:
-    name: Restore draft after failed full validation
-    needs: ci
-    if: always() && needs.ci.result == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      pull-requests: write
-    steps:
-      - name: Restore draft
+      - name: Enforce full validation result
+        id: validation_result
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        shell: bash
+        env:
+          WORKFLOW_OUTCOME: ${steps.workflow_validation.outcome}
+          REPETITION_OUTCOME: ${steps.fast_repetition.outcome}
+          FULL_CHECKS_OUTCOME: ${steps.full_checks.outcome}
+          PR_BODY_OUTCOME: ${steps.pr_body.outcome}
+        run: |
+          set -Eeuo pipefail
+          failed=0
+          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR body:$PR_BODY_OUTCOME"; do
+            label="${result%%:*}"
+            outcome="${result#*:}"
+            if [[ "$outcome" == success ]]; then
+              echo "[ci] passed: $label"
+            else
+              echo "[ci] failed or unavailable: $label ($outcome)" >&2
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Restore draft after failed full validation
+        if: always() && steps.validation_result.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
+          github-token: ${{ github.token }}
           script: |
             const number = context.payload.pull_request.number;
-            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
+            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_request_number: number });
             if (current.data.draft) {
               core.info('[ci] PR #' + number + ' is already draft');
             } else {
