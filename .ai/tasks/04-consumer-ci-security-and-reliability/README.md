@@ -34,6 +34,6 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 ## Implementation progress
 
-The PR #2 branch now contains implementation for credential isolation, pre-overlay evidence upload, configured-path containment, pinned nested submodules, non-draft validation triggers, duplicate-push routing, isolated draft restoration, tested-revision metadata, Harness-root syntax checks, provider-only workflow validation and current pinned Actions releases. All checklist items remain open until executable validation is available.
+The PR #2 branch now contains implementation for credential isolation (non-persistent checkout auth; empty token variables for target commands; explicit token input only to the final restore action), pre-overlay evidence upload, configured-path containment, pinned nested submodules, non-draft validation triggers, duplicate-push routing, same-job draft restoration, tested-revision metadata, Harness-root syntax checks, provider-only workflow validation and current pinned Actions releases. All checklist items remain open until executable validation is available.
 
 **Verification limitation:** No exact-head session snapshot is available for this branch. Changes were reviewed through focused Connector reads; no hosted CI was triggered because the PR is draft and the CI budget reserves runs for required debugging or explicit transitions.

@@ -265,15 +265,6 @@ jobs:
           done
           exit "$failed"
 
-      - name: Upload target check log
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: target-checks-${{ github.sha }}
-          path: ${{ runner.temp }}/harness-ci/target-checks.log
-          if-no-files-found: warn
-          retention-days: 14
-
       - name: Restore draft after failed full validation
         if: always() && steps.validation_result.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -281,7 +272,7 @@ jobs:
           github-token: ${{ github.token }}
           script: |
             const number = context.payload.pull_request.number;
-            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_request_number: number });
+            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
             if (current.data.draft) {
               core.info('[harness-ci] PR #' + number + ' is already draft');
             } else {
