@@ -20,7 +20,7 @@
 - [x] Validation reports | Preserve fast/full/repetition reports as CI artifacts.
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 - [ ] Commit repetition review | Generate and review changed-file repetition results on every commit.
-- [ ] Ready-transfer repetition audit | Run and review the full repository inventory only on ready-for-review.
+- [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.
 
 ## Pull-request allocation
 
