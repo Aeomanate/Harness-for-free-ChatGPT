@@ -19,7 +19,7 @@ Initialize after cloning with `git submodule update --init --recursive`.
 
 ## Build the work-context ZIP
 
-From the target repository root:
+Run from the repository root:
 
 ```sh
 bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
@@ -42,9 +42,9 @@ The target snapshot is commit-based. Uncommitted tracked changes are rejected; u
 2. Read `harness/README.md`, `harness/INDEX.md`, `harness/AGENTS.md`, then `harness/.ai/workflows/WORKFLOW.md`.
 3. Read target-root `AGENTS.md`, project instructions and status documents.
 4. Load only relevant harness rules/workflows and target-specific documentation.
-5. Target-owned rules define project scope and domain behavior. Harness rules define shared execution procedure. If they conflict, stop and report the conflict.
+5. Target instructions govern project behavior; Harness instructions govern shared procedures. Report conflicts before proceeding.
 
-Do not treat the alphabetical file inventory as a reading order. The generated index separates ownership and supplies the authoritative entry sequence.
+Use the generated index's prescribed reading order; the file list is only an inventory.
 
 ## CI example
 
@@ -91,6 +91,6 @@ jobs:
 
 The reusable workflow checks out the target with its recorded gitlinks, then refreshes the Harness submodule to the latest `origin/main` for that run. Nested Harness submodules are initialized and refreshed recursively. The target repository's committed gitlink is not changed or pushed; the workflow records the resolved Harness SHA independently.
 
-Pushes and ordinary pull-request updates run fast adapter checks plus commit-scoped repetition review. Its report is included with the CI artifacts and can be retried for an exact earlier commit through a snapshot request. Non-draft pull-request events run the full adapter suite, but the repository-wide inventory is bound specifically to the `ready_for_review` event, not subsequent synchronization pushes. Full validation failures restore the PR to draft; the workflow never marks a draft PR ready. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
+Fast checks include a commit-scoped report artifact and support exact-commit retries through snapshot requests. The full adapter suite runs for non-draft PR events; the repository-wide audit is triggered by `ready_for_review` only. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
 
 Grant `pull-requests: write` to enable automatic draft restoration. Target workflows must not set the PR to ready automatically.

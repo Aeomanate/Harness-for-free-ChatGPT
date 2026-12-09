@@ -28,5 +28,5 @@
 
 ## Validation status
 
-- Fast CI and exact-head snapshot/repetition inventory passed.
-- Full CI execution is intentionally pending the user's explicit ready-for-review transition.
+- Fast CI and commit-scoped repetition reviews passed for the reviewed commits.
+- Full CI is intentionally pending the user's explicit authorization.

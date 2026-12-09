@@ -25,12 +25,12 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 ## CI and pull-request lifecycle
 
 - Keep a draft PR in draft until the user explicitly commands the ready-for-review transition. Never mark a PR ready as an assistant convenience.
-- Every pushed commit runs fast checks plus a repetition report scoped to that commit's changed files. Review the report's up-to-30 longest clusters after each run; classify intentional repetition and fix accidental duplication before continuing. The fast report is not a repository-wide audit.
+- Every pushed commit runs fast checks plus a repetition report scoped to that commit's changed files. Review its clusters after each run; classify intentional repetition and fix accidental duplication before continuing. The fast report is not a repository-wide audit.
 - If the fast repetition step fails or its artifact is missing, do not treat the commit as reviewed. Fix the pipeline, then request a snapshot with `request.change_sha` set to the original commit SHA; this reruns the changed-file report for that commit while snapshotting the current branch head.
 - The repository-wide repetition inventory runs only on that user-triggered transition. Review its up-to-30 longest clusters and repeated sentences against the latest commit. If fixes are warranted, return the PR to draft unless another check already did so, fix the issues, and review the next commit's fast report. If no fixes are warranted, leave the PR ready.
 - Full validation must report every independent failure in one run.
 - If full validation fails, restore draft state automatically, inspect the complete report, and fix surfaced failures in the next 20–25 minute work block. Do not retry full CI while the PR remains draft.
-- At the end of a work session, request only an exact-head snapshot and fast validation, including the commit-scoped repetition report. Do not request full repository repetition inventory until the user explicitly makes the PR ready.
+- At the end of a work session, request only an exact-head snapshot and fast validation. Do not request the full repository inventory until the user explicitly makes the PR ready.
 - Before triggering snapshot CI, inspect the latest Actions run/artifact for the exact current head. Reuse a matching snapshot; do not trigger another run when a fresh exact-head snapshot is already available.
 - Keep the snapshot, fast-check report, commit-scoped repetition report and any ready-transfer inventory together in the session handoff archive.
 
@@ -38,7 +38,7 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 
 - Aim for 20–25 minutes of focused work per block. Do not stop after a trivial operation when a coherent next task is ready and time/context allow.
 - Finish a coherent unit with its relevant checks before moving to the next unit.
-- After each block, report completed/total subtasks with a compact progress bar, the exact current head and the next mini-plan.
+- After each block, report completed/total subtasks with a compact progress bar, branch and exact head SHA, and the next mini-plan.
 - Do not invent progress, validation or completion claims.
 
 ## Implementation and validation
