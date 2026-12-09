@@ -17,21 +17,24 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 
 1. Read the active task record and only the artefacts needed to establish its current state. Read the root README and `INDEX.md` for repository orientation.
 2. Load this workflow and only the rule/workflow owners relevant to the task. Read folder-management instructions and navigation indexes only when changing structure or navigation.
-3. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
+3. Prefer the exact-head snapshot already supplied in the session archive. Verify its manifest commit against the active branch head before broad scans or whole-repository checks. Inspect Actions for an artifact only when the archive is missing or stale; do not repeatedly poll GitHub for information already in the archive.
 4. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
 5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 6. Find the canonical content owner before reading or editing dependent files.
 
 ## CI and pull-request lifecycle
 
+Apply the CI resource budget in [Execution policy](../rules/EXECUTION_POLICY.md#ci-resource-budget).
+
 - Keep a draft PR in draft until the user explicitly commands the ready-for-review transition. Never mark a PR ready as an assistant convenience.
-- Every pushed commit runs fast checks plus a repetition report scoped to that commit's changed files. Review its clusters after each run; classify intentional repetition and fix accidental duplication before continuing. The fast report is not a repository-wide audit.
-- If the fast repetition step fails or its artifact is missing, do not treat the commit as reviewed. Fix the pipeline, then request a snapshot with `request.change_sha` set to the original commit SHA; this reruns the changed-file report for that commit while snapshotting the current branch head.
-- The repository-wide repetition inventory runs only on that user-triggered transition. Review its up-to-30 longest clusters and repeated sentences against the latest commit. If fixes are warranted, return the PR to draft unless another check already did so, fix the issues, and review the next commit's fast report. If no fixes are warranted, leave the PR ready.
+- Batch coherent changes. Review each commit's changed-file repetition locally; do not spend hosted CI minutes to produce routine per-commit reports. The changed-file review is not a repository-wide audit.
+- Ordinary pushes must not trigger Harness CI. The Harness workflow accepts a one-shot CI request through `.github/ci-config.json` and the ready-for-review transition; a normal code push consumes no Actions minutes.
+- If a requested CI run lacks its repetition report, do not treat the commit as reviewed. Fix the pipeline, then request a snapshot with `request.change_sha` set to the original commit SHA; this reruns the changed-file report for that commit while snapshotting the current branch head.
+- The repository-wide repetition inventory runs only on that user-triggered transition. Review its up-to-30 longest clusters and repeated sentences against the latest commit. If fixes are warranted, return the PR to draft unless another check already did so, fix the issues, and review the next commit's local changed-file report. If no fixes are warranted, leave the PR ready.
 - Full validation must report every independent failure in one run.
 - If full validation fails, restore draft state automatically, inspect the complete report, and fix surfaced failures in the next 20–25 minute work block. Do not retry full CI while the PR remains draft.
-- At the end of a work session, request only an exact-head snapshot and fast validation. Keep end-of-session validation fast-only; the full inventory belongs to the ready transition.
-- Before triggering snapshot CI, inspect the latest Actions run/artifact for the exact current head. Reuse a matching snapshot; do not trigger another run when a fresh exact-head snapshot is already available.
+- Do not trigger CI automatically at the end of a session. First reuse the exact-head snapshot and reports in the session archive. Request one snapshot/fast run only when a fresh exact-head package is required and the archive has none. The full inventory belongs to the ready transition.
+- Do not repeatedly inspect Actions. Check for a matching run/artifact only when the archive cannot establish the required exact-head snapshot; never rerun a successful unchanged head.
 - Keep the snapshot, fast-check report, commit-scoped repetition report and any ready-transfer inventory together in the session handoff archive.
 
 ## Work blocks

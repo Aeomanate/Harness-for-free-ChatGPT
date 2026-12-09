@@ -6,6 +6,7 @@
 
 ## Context and constraints
 
+- Hosted CI minutes are scarce: batch work, reuse exact-head session archives, and request CI only for a genuinely needed snapshot, CI debugging, or the user-requested ready transition.
 - This is a focused follow-up to the reusable Harness extraction; PR #1 remains the dependency and must not be merged by the assistant.
 - Consumer CI refreshes Harness main ephemerally without committing or pushing target gitlink changes.
 - Only the user may move a draft PR to ready. Failed full validation may restore draft automatically.
@@ -15,6 +16,7 @@
 
 ## Subtasks
 
+- [x] CI budget and reporting | Batch hosted runs, reuse archives, and keep progress reports compact.
 - [x] Reusable consumer CI | Refresh Harness main and run target-owned adapter checks.
 - [x] PR lifecycle | Gate full checks on ready state and restore draft on failure.
 - [x] Validation reports | Preserve fast/full/repetition reports as CI artifacts.

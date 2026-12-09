@@ -1,8 +1,10 @@
 name: CI
 
 on:
+  # Normal code pushes are free of CI runs; only explicit one-shot requests touch this path.
   push:
     branches: ["**"]
+    paths: [".github/ci-config.json"]
   pull_request:
     types: [ready_for_review]
   workflow_dispatch:
