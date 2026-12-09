@@ -22,15 +22,6 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - name: Checkout target with recorded submodules
-        id: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          submodules: recursive
-          persist-credentials: false
-
       - name: Route duplicate branch pushes
         id: route
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -53,9 +44,19 @@ jobs:
             core.setOutput('run', associated ? 'false' : 'true');
             if (associated) core.info('[harness-ci] skip duplicate push checks; pull-request event owns validation');
 
+      - name: Checkout target with recorded submodules
+        id: checkout
+        if: steps.route.outputs.run == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+
       - name: Refresh Harness main and pinned nested modules
         id: refresh
-        if: steps.route.outputs.run == 'true'
+        if: steps.route.outputs.run == 'true' && steps.checkout.outcome == 'success'
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
@@ -219,6 +220,7 @@ jobs:
         env:
           ROUTE_OUTCOME: ${{ steps.route.outcome }}
           RUN_VALIDATION: ${{ steps.route.outputs.run }}
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           WORKFLOW_OUTCOME: ${{ steps.workflow_definitions.outcome }}
           BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
@@ -232,6 +234,10 @@ jobs:
           if [[ "$RUN_VALIDATION" != true ]]; then
             echo "[harness-ci] duplicate push checks skipped; pull-request event owns validation"
             exit 0
+          fi
+          if [[ "$CHECKOUT_OUTCOME" != success ]]; then
+            echo "[harness-ci] target checkout failed: $CHECKOUT_OUTCOME" >&2
+            exit 1
           fi
           failed=0
           for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Target overlay:$OVERLAY_OUTCOME"; do

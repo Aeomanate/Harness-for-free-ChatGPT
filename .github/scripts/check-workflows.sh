@@ -15,7 +15,12 @@ files=()
 for root in "$HARNESS_ROOT" "$TARGET_ROOT"; do
   workflow_dir="$root/.github/workflows"
   [[ -d "$workflow_dir" ]] || continue
-  find "$workflow_dir" -type f \( -name '*.yml' -o -name '*.yaml' \) -print0 > "$TMP/workflows.list" || fail "Cannot enumerate workflows under $workflow_dir"
+  [[ ! -L "$root/.github" && ! -L "$workflow_dir" ]] || fail "Workflow directory contains a symlink: $workflow_dir"
+  resolved_dir="$(realpath -e -- "$workflow_dir")" || fail "Cannot resolve workflow directory: $workflow_dir"
+  [[ "$resolved_dir" == "$root/"* ]] || fail "Workflow directory escapes repository root: $workflow_dir"
+  find "$workflow_dir" -type f \( -name '*.yml' -o -name '*.yaml' \) -print0 | LC_ALL=C sort -z > "$TMP/workflows.list" || fail "Cannot enumerate workflows under $workflow_dir"
+  find "$workflow_dir" -type l -print -quit > "$TMP/workflow-symlink" || fail "Cannot inspect workflow symlinks under $workflow_dir"
+  [[ ! -s "$TMP/workflow-symlink" ]] || fail "Workflow files may not be symlinks: $(cat "$TMP/workflow-symlink")"
   while IFS= read -r -d '' file; do
     duplicate=0
     for existing in "${files[@]}"; do [[ "$existing" == "$file" ]] && duplicate=1 && break; done
