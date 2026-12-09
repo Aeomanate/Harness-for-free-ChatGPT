@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd -P)"
+BUILDER="$REPO_ROOT/tools/harness/core/create_work_context.sh"
+for tool in git tar zip unzip jq sha256sum; do command -v "$tool" >/dev/null 2>&1 || { printf 'missing test prerequisite: %s\n' "$tool" >&2; exit 2; }; done
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+export GIT_CONFIG_GLOBAL="$TMP/gitconfig"
+git config --global init.defaultBranch main
+git config --global user.name "Harness Test"
+git config --global user.email "harness-test@example.invalid"
+
+mkdir -p "$TMP/harness-seed/tools/harness/core"
+cp "$BUILDER" "$TMP/harness-seed/tools/harness/core/create_work_context.sh"
+printf 'Harness main v1\n' > "$TMP/harness-seed/README.md"
+git -C "$TMP/harness-seed" init -q -b main
+git -C "$TMP/harness-seed" add .
+git -C "$TMP/harness-seed" commit -qm "Harness fixture v1"
+git init -q --bare "$TMP/harness-origin.git"
+git -C "$TMP/harness-seed" remote add origin "$TMP/harness-origin.git"
+git -C "$TMP/harness-seed" push -q -u origin main
+PINNED_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
+
+printf 'Harness main v2\n' > "$TMP/harness-seed/README.md"
+git -C "$TMP/harness-seed" add README.md
+git -C "$TMP/harness-seed" commit -qm "Advance Harness main"
+git -C "$TMP/harness-seed" push -q origin main
+LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
+
+mkdir -p "$TMP/target"
+git -C "$TMP/target" init -q -b main
+printf 'Target fixture\n' > "$TMP/target/README.md"
+printf 'Target-specific instructions\n' > "$TMP/target/AGENTS.md"
+git -C "$TMP/target" add README.md AGENTS.md
+git -C "$TMP/target" commit -qm "Create target fixture"
+git -c protocol.file.allow=always -C "$TMP/target" submodule add -q "$TMP/harness-origin.git" .harness
+git -C "$TMP/target" add .gitmodules .harness
+git -C "$TMP/target" commit -qm "Add Harness submodule"
+TARGET_SHA="$(git -C "$TMP/target" rev-parse HEAD)"
+
+[[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'submodule did not retain expected pinned revision' >&2; exit 1; }
+bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --target-dir "$TMP/target" --harness-dir .harness --output "$TMP/work-context.zip"
+
+unzip -tq "$TMP/work-context.zip"
+unzip -p "$TMP/work-context.zip" manifest.json > "$TMP/manifest.json"
+jq -e --arg target "$TARGET_SHA" --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" '.target.commit==$target and .harness.commit==$latest and .harness.pinned_commit==$pinned and .file_count>0' "$TMP/manifest.json" >/dev/null
+unzip -p "$TMP/work-context.zip" target/README.md | grep -qx 'Target fixture'
+unzip -p "$TMP/work-context.zip" target/AGENTS.md | grep -qx 'Target-specific instructions'
+unzip -p "$TMP/work-context.zip" harness/README.md | grep -qx 'Harness main v2'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'Ownership'
+! unzip -Z1 "$TMP/work-context.zip" | grep -q '^target/\.harness/'
+[[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'builder changed submodule checkout' >&2; exit 1; }
+
+printf '[work-context-test] PASS target=%s harness_main=%s harness_pin=%s\n' "$TARGET_SHA" "$LATEST_SHA" "$PINNED_SHA"
