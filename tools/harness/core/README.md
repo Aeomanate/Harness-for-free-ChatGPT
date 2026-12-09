@@ -12,7 +12,7 @@ Repository-neutral shell tools, maintained and versioned as part of the Harness 
 
 ## Adapter contract
 
-The adapter schema and check semantics are documented in [Harness architecture](../ARCHITECTURE.md#adapter-contract). Commands execute from their configuration's repository root unless working_directory is set. The standard adapter is Harness-owned; a consumer overlay is target-owned and is never copied into this directory.
+The adapter schema and check semantics are documented in [Harness architecture](../ARCHITECTURE.md#adapter-contract). That document also defines repository-root and working-directory semantics. The standard adapter is Harness-owned; a consumer overlay is target-owned and is never copied into this directory.
 
 Run the runner contract fixtures:
 

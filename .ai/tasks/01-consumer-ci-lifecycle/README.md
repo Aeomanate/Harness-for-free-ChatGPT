@@ -10,7 +10,7 @@
 - Consumer CI refreshes Harness main ephemerally without committing or pushing target gitlink changes.
 - Only the user may move a draft PR to ready. Failed full validation may restore draft automatically.
 - Full validation aggregates independent failures and includes repetition inventory.
-- The Harness standard adapter is the Harness repository's baseline. A target adds only an optional overlay at .github/harness/ci.json outside the submodule; both run in one consumer CI job.
+- Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the shared runner composes both.
 - Recursive domain-module packaging is a separate follow-up so this PR remains reviewable.
 
 ## Subtasks
@@ -21,4 +21,4 @@
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.
-- [ ] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
+- [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.

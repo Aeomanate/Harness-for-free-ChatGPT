@@ -24,7 +24,7 @@ A version-1 adapter config contains a non-empty adapter identifier and optional 
 
 The standard adapter at tools/harness/adapters/standard/ci.json is the Harness repository's baseline, not a consumer template. A target may add an overlay at .github/harness/ci.json in its own repository. The reusable consumer workflow invokes run-consumer-checks.sh, which executes the standard adapter with the Harness submodule as its root, then executes the optional target overlay with the target repository as its root. Both phases run in one Actions job and their failures are aggregated.
 
-The target overlay may use shared utilities through paths such as .harness/tools/harness/utilities/check_english_only.sh. These commands run from the target root, so the submodule path is explicit. Keep all target-specific scripts and configuration outside the Harness submodule.
+The target overlay may invoke shared Harness utilities through the submodule path from the target root. Keep target-specific scripts and configuration outside the Harness submodule; do not copy shared utilities into the target.
 
 ## CI boundary
 

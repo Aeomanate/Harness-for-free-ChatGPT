@@ -26,7 +26,7 @@ Create .github/harness/ci.json in the target repository using [the consumer adap
 A target config uses the same small command-array schema as the standard adapter:
 
 - fast: inexpensive project checks on each push and draft-PR update.
-- full: project-wide checks on the ready-for-review transition.
+- full: project-wide project checks.
 - pr: reserved for pull-request-specific checks when a caller uses that mode.
 
 Commands execute from the target repository root by default. Set working_directory to a safe target-root-relative path when a command needs another directory. required_paths are optional capability prerequisites: if one is missing, only that check is skipped and the skip is logged. A check without required_paths is not skipped for missing files; its command runs and must report the failure.
@@ -90,8 +90,8 @@ jobs:
       harness-dir: .harness
 ~~~
 
-The reusable workflow checks out the target with its recorded gitlinks, refreshes the Harness submodule to latest origin/main for that run, and initializes nested Harness submodules. It then runs the Harness standard adapter and, when present, the target overlay from .github/harness/ci.json in the same job. The two phases use their respective repository roots and aggregate failures; no second workflow or runner is needed for the overlay.
+The reusable workflow checks out the target with its recorded gitlinks, refreshes the Harness submodule to latest origin/main for that run, and initializes nested Harness submodules. It then composes the Harness baseline with the target-owned overlay described above in one job. The two phases use their respective repository roots and aggregate failures; no second workflow or runner is needed for the overlay.
 
-Fast checks include a commit-scoped repetition report artifact. The full adapter suites run only on the ready_for_review transition; the repository-wide repetition inventory is also limited to that transition. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
+Fast checks include a commit-scoped repetition report artifact. The full adapter suites and repository-wide repetition inventory are both limited to ready_for_review. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
 
 Grant pull-requests: write to enable automatic draft restoration. Target workflows must not set the PR to ready automatically.
