@@ -26,6 +26,7 @@ PINNED_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
 
 mkdir -p "$TMP/target"
 git -C "$TMP/target" init -q -b main
+git -C "$TMP/target" remote add origin "https://fixture:secret@example.invalid/acme/target.git"
 printf 'Target fixture\n' > "$TMP/target/README.md"
 printf 'Target-specific instructions\n' > "$TMP/target/AGENTS.md"
 git -C "$TMP/target" add README.md AGENTS.md
@@ -46,7 +47,8 @@ bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --target-d
 
 unzip -tq "$TMP/work-context.zip"
 unzip -p "$TMP/work-context.zip" manifest.json > "$TMP/manifest.json"
-jq -e --arg target "$TARGET_SHA" --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" '.target.commit==$target and .harness.commit==$latest and .harness.pinned_commit==$pinned and .file_count>0' "$TMP/manifest.json" >/dev/null
+! grep -q 'secret' "$TMP/manifest.json"
+jq -e --arg target "$TARGET_SHA" --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" '.target.commit==$target and .target.repository=="https://example.invalid/acme/target.git" and .harness.commit==$latest and .harness.pinned_commit==$pinned and .file_count>0' "$TMP/manifest.json" >/dev/null
 unzip -p "$TMP/work-context.zip" target/README.md | grep -qx 'Target fixture'
 unzip -p "$TMP/work-context.zip" target/AGENTS.md | grep -qx 'Target-specific instructions'
 unzip -p "$TMP/work-context.zip" harness/README.md | grep -qx 'Harness main v2'
@@ -54,4 +56,16 @@ unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'Ownership'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^target/\.harness/'
 [[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'builder changed submodule checkout' >&2; exit 1; }
 
-printf '[work-context-test] PASS target=%s harness_main=%s harness_pin=%s\n' "$TARGET_SHA" "$LATEST_SHA" "$PINNED_SHA"
+ORIGINAL_ARCHIVE_SHA="$(sha256sum "$TMP/work-context.zip" | awk '{print $1}')"
+if bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --target-dir "$TMP/target" --harness-dir .harness --output "$TMP/work-context.zip" >/dev/null 2>&1; then
+  echo 'builder overwrote an existing output' >&2; exit 1
+fi
+[[ "$(sha256sum "$TMP/work-context.zip" | awk '{print $1}')" == "$ORIGINAL_ARCHIVE_SHA" ]] || { echo 'existing output changed after rejected overwrite' >&2; exit 1; }
+printf 'protected output\n' > "$TMP/protected.zip"
+ln -s "$TMP/protected.zip" "$TMP/symlink.zip"
+if bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --target-dir "$TMP/target" --harness-dir .harness --output "$TMP/symlink.zip" >/dev/null 2>&1; then
+  echo 'builder accepted a symlink output' >&2; exit 1
+fi
+[[ -L "$TMP/symlink.zip" ]] || { echo 'builder replaced the output symlink' >&2; exit 1; }
+grep -qx 'protected output' "$TMP/protected.zip"
+printf '[work-context-test] PASS target=%s harness_main=%s harness_pin=%s output-safety=verified\n' "$TARGET_SHA" "$LATEST_SHA" "$PINNED_SHA"

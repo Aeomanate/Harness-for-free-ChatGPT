@@ -32,19 +32,26 @@ while (($#)); do
   esac
 done
 
-for tool in git tar zip unzip jq sha256sum; do command -v "$tool" >/dev/null 2>&1 || fail "Required utility missing: $tool"; done
+for tool in git tar zip unzip jq sha256sum sed; do command -v "$tool" >/dev/null 2>&1 || fail "Required utility missing: $tool"; done
 TARGET_DIR="$(cd "$TARGET_DIR" && pwd -P)"
-if [[ "$HARNESS_DIR" = /* ]]; then HARNESS_ABS="$(cd "$HARNESS_DIR" && pwd -P)"; else HARNESS_ABS="$(cd "$TARGET_DIR/$HARNESS_DIR" && pwd -P)"; fi
+if [[ "$HARNESS_DIR" = /* ]]; then HARNESS_INPUT="$HARNESS_DIR"; else HARNESS_INPUT="$TARGET_DIR/$HARNESS_DIR"; fi
+[[ ! -L "$HARNESS_INPUT" ]] || fail 'Harness submodule path must not be a symbolic link'
+HARNESS_ABS="$(cd "$HARNESS_INPUT" 2>/dev/null && pwd -P)" || fail "Harness submodule path is missing: $HARNESS_DIR"
+TARGET_REMOTE="$(git -C "$TARGET_DIR" remote get-url origin 2>/dev/null)" || fail 'Target repository has no origin remote'
+HARNESS_REMOTE="$(git -C "$HARNESS_ABS" remote get-url origin 2>/dev/null)" || fail 'Harness submodule has no origin remote'
+[[ -n "$TARGET_REMOTE" && -n "$HARNESS_REMOTE" ]] || fail 'Target and Harness origin remotes must be non-empty'
+TARGET_REPOSITORY="$(printf '%s' "$TARGET_REMOTE" | sed -E 's#(https?://)[^/@]+@#\1#')"
+HARNESS_REPOSITORY="$(printf '%s' "$HARNESS_REMOTE" | sed -E 's#(https?://)[^/@]+@#\1#')"
 case "$HARNESS_ABS/" in "$TARGET_DIR/"*) ;; *) fail 'Harness submodule must be inside the target repository' ;; esac
 HARNESS_REL="${HARNESS_ABS#"$TARGET_DIR"/}"
 [[ -f "$TARGET_DIR/.gitmodules" ]] || fail 'Target repository has no .gitmodules'
 git -C "$TARGET_DIR" ls-files --stage -- "$HARNESS_REL" | grep -q '^160000 ' || fail "Not a registered submodule path: $HARNESS_REL"
 git -C "$HARNESS_ABS" rev-parse --show-toplevel >/dev/null 2>&1 || fail 'Harness submodule is not a Git worktree'
-[[ "$(git -C "$HARNESS_ABS" remote get-url origin 2>/dev/null || true)" != "" ]] || fail 'Harness submodule has no origin remote'
 git -C "$TARGET_DIR" diff --quiet HEAD -- ":!$HARNESS_REL" || fail 'Target tracked files have unstaged changes; commit or stash them first'
 git -C "$TARGET_DIR" diff --cached --quiet HEAD -- ":!$HARNESS_REL" || fail 'Target tracked files have staged changes; commit or stash them first'
 
 TARGET_SHA="$(git -C "$TARGET_DIR" rev-parse HEAD)"
+TARGET_GIT_DIR="$(git -C "$TARGET_DIR" rev-parse --absolute-git-dir)"
 PINNED_HARNESS_SHA="$(git -C "$TARGET_DIR" ls-tree HEAD -- "$HARNESS_REL" | awk '{print $3}')"
 [[ "$PINNED_HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Cannot resolve the recorded harness submodule commit'
 printf '[work-context] fetch Harness origin/main\n'
@@ -57,9 +64,15 @@ case "$OUTPUT" in /*) OUTPUT_ABS="$OUTPUT" ;; *) OUTPUT_ABS="$TARGET_DIR/$OUTPUT
 OUTPUT_PARENT="$(dirname "$OUTPUT_ABS")"
 mkdir -p "$OUTPUT_PARENT"
 OUTPUT_PARENT="$(cd "$OUTPUT_PARENT" && pwd -P)"
-OUTPUT_ABS="$OUTPUT_PARENT/$(basename "$OUTPUT_ABS")"
-[[ "$OUTPUT_ABS" != "$TARGET_DIR/.git/"* ]] || fail 'Output cannot be inside .git'
-TMP="$(mktemp -d)"
+OUTPUT_NAME="$(basename "$OUTPUT_ABS")"
+[[ -n "$OUTPUT_NAME" && "$OUTPUT_NAME" != . && "$OUTPUT_NAME" != .. ]] || fail 'Invalid output filename'
+[[ "$OUTPUT_NAME" != *$'\n'* && "$OUTPUT_NAME" != *$'\r'* ]] || fail 'Control character in output filename'
+OUTPUT_ABS="$OUTPUT_PARENT/$OUTPUT_NAME"
+[[ ! -L "$OUTPUT_ABS" ]] || fail "Output path is a symbolic link: $OUTPUT_ABS"
+[[ ! -e "$OUTPUT_ABS" ]] || fail "Output already exists; refusing to overwrite: $OUTPUT_ABS"
+case "$OUTPUT_ABS/" in "$TARGET_GIT_DIR/"*) fail 'Output cannot be inside the target Git directory' ;; esac
+case "$OUTPUT_ABS/" in "$HARNESS_ABS/"*) fail 'Output cannot be inside the Harness submodule' ;; esac
+TMP="$(mktemp -d "$OUTPUT_PARENT/.work-context.XXXXXX")"
 cleanup() { rm -rf -- "$TMP"; }
 trap cleanup EXIT
 mkdir -p "$TMP/package/target" "$TMP/package/harness"
@@ -80,7 +93,7 @@ while IFS= read -r -d '' file; do
 done < <(find "$TMP/package/target" "$TMP/package/harness" -type f -print0 | LC_ALL=C sort -z)
 
 FILE_COUNT="$(wc -l < "$TMP/files.jsonl" | tr -d ' ')"
-jq -s --arg target_repo "$(basename "$TARGET_DIR")" --arg target_commit "$TARGET_SHA" --arg harness_repo "$(git -C "$HARNESS_ABS" remote get-url origin)" --arg harness_main_commit "$HARNESS_SHA" --arg harness_submodule_path "$HARNESS_REL" --arg harness_pinned_commit "$PINNED_HARNESS_SHA" --arg generated_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{schema_version:1,generated_at_utc:$generated_at,target:{repository:$target_repo,commit:$target_commit,snapshot:"Git archive of committed HEAD; excludes Git internals and submodule contents"},harness:{repository:$harness_repo,branch:"main",commit:$harness_main_commit,submodule_path:$harness_submodule_path,pinned_commit:$harness_pinned_commit},file_count:length,files:.}' "$TMP/files.jsonl" > "$TMP/package/manifest.json"
+jq -s --arg target_repo "$TARGET_REPOSITORY" --arg target_commit "$TARGET_SHA" --arg harness_repo "$HARNESS_REPOSITORY" --arg harness_main_commit "$HARNESS_SHA" --arg harness_submodule_path "$HARNESS_REL" --arg harness_pinned_commit "$PINNED_HARNESS_SHA" --arg generated_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{schema_version:1,generated_at_utc:$generated_at,target:{repository:$target_repo,commit:$target_commit,snapshot:"Git archive of committed HEAD; excludes Git internals and submodule contents"},harness:{repository:$harness_repo,branch:"main",commit:$harness_main_commit,submodule_path:$harness_submodule_path,pinned_commit:$harness_pinned_commit},file_count:length,files:.}' "$TMP/files.jsonl" > "$TMP/package/manifest.json"
 
 {
   printf '# Work Context Package Index\n\n'
@@ -99,9 +112,11 @@ jq -s --arg target_repo "$(basename "$TARGET_DIR")" --arg target_commit "$TARGET
   printf '\nFiles: **%s**. Git metadata, uncommitted tracked changes, and submodule contents other than Harness are not included.\n' "$FILE_COUNT"
 } > "$TMP/package/INDEX.md"
 
-rm -f "$OUTPUT_ABS"
-printf '[work-context] create %s\n' "$OUTPUT_ABS"
-(cd "$TMP/package" && zip -qr "$OUTPUT_ABS" target harness manifest.json INDEX.md)
-unzip -tq "$OUTPUT_ABS" >/dev/null || fail 'ZIP integrity check failed'
+printf '[work-context] create staged archive\n'
+(cd "$TMP/package" && zip -qr "$TMP/work-context.zip" target harness manifest.json INDEX.md)
+unzip -tq "$TMP/work-context.zip" >/dev/null || fail 'ZIP integrity check failed'
+printf '[work-context] publish without overwriting %s\n' "$OUTPUT_ABS"
+ln "$TMP/work-context.zip" "$OUTPUT_ABS" || fail "Unable to publish output; destination may already exist: $OUTPUT_ABS"
+rm "$TMP/work-context.zip"
 printf '[work-context] OK files=%s target=%s harness_main=%s pinned=%s bytes=%s\n' "$FILE_COUNT" "$TARGET_SHA" "$HARNESS_SHA" "$PINNED_HARNESS_SHA" "$(wc -c < "$OUTPUT_ABS" | tr -d ' ')"
 printf '[work-context] archive=%s\n' "$OUTPUT_ABS"
