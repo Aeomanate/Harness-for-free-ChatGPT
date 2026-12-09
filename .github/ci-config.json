@@ -4,7 +4,5 @@
     "mode": "fast",
     "include_report": false
   },
-  "request": {
-    "mode": "full"
-  }
+  "request": null
 }
