@@ -73,7 +73,7 @@ jobs:
           fi
 
       - name: Fast repository checks
-        if: steps.config.outputs.mode == 'fast'
+        if: steps.config.outputs.mode == 'fast' || steps.config.outputs.mode == 'snapshot'
         shell: bash
         run: |
           mkdir -p snapshot
@@ -89,7 +89,7 @@ jobs:
           bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/full-checks.log
 
       - name: Upload fast validation report
-        if: always() && steps.config.outputs.mode == 'fast' && hashFiles('snapshot/fast-checks.log') != ''
+        if: always() && (steps.config.outputs.mode == 'fast' || steps.config.outputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
         uses: actions/upload-artifact@v4
         with:
           name: fast-ci-report-${{ steps.config.outputs.checkout_sha }}
