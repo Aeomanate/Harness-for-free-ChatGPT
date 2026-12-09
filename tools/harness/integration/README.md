@@ -39,12 +39,12 @@ The target snapshot is commit-based. Uncommitted tracked changes are rejected; u
 ## Reading order and authority
 
 1. Read package `INDEX.md` and `manifest.json` first.
-2. Read `harness/README.md`, `harness/AGENTS.md`, then `harness/.ai/workflows/WORKFLOW.md`.
+2. Read `harness/README.md`, `harness/INDEX.md`, `harness/AGENTS.md`, then `harness/.ai/workflows/WORKFLOW.md`.
 3. Read target-root `AGENTS.md`, project instructions and status documents.
 4. Load only relevant harness rules/workflows and target-specific documentation.
 5. Target-owned rules define project scope and domain behavior. Harness rules define shared execution procedure. If they conflict, stop and report the conflict.
 
-Do not treat the alphabetical file inventory as a reading order. The index separates ownership and supplies the authoritative entry sequence.
+Do not treat the alphabetical file inventory as a reading order. The generated index separates ownership and supplies the authoritative entry sequence.
 
 ## CI example
 

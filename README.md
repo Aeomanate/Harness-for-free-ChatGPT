@@ -4,7 +4,7 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 ## Start here
 
-1. Read `tools/harness/integration/FILE_INDEX.md` for the Harness repository map.
+1. Read `INDEX.md` for the Harness repository map.
 2. Read `.ai/workflows/WORKFLOW.md` for session startup and execution.
 3. Load only the rules and workflows relevant to the current task.
 4. In a consuming repository, read the generated work-context package `INDEX.md` and `manifest.json` before any project files.
@@ -15,7 +15,7 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 - `tools/harness/core/` — repository-neutral snapshots, adapter execution, validation and work-context packaging.
 - `tools/harness/utilities/` — optional repository-maintenance utilities.
 - `tools/harness/adapters/` — standard adapter configuration.
-- `tools/harness/integration/` — submodule contract, file index and CI example.
+- `tools/harness/integration/` — submodule contract, package builder and CI example.
 - `.github/` — CI wiring for validating this Harness repository.
 
 ## Consuming repositories

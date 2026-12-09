@@ -24,12 +24,6 @@ git -C "$TMP/harness-seed" remote add origin "$TMP/harness-origin.git"
 git -C "$TMP/harness-seed" push -q -u origin main
 PINNED_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
 
-printf 'Harness main v2\n' > "$TMP/harness-seed/README.md"
-git -C "$TMP/harness-seed" add README.md
-git -C "$TMP/harness-seed" commit -qm "Advance Harness main"
-git -C "$TMP/harness-seed" push -q origin main
-LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
-
 mkdir -p "$TMP/target"
 git -C "$TMP/target" init -q -b main
 printf 'Target fixture\n' > "$TMP/target/README.md"
@@ -40,6 +34,12 @@ git -c protocol.file.allow=always -C "$TMP/target" submodule add -q "$TMP/harnes
 git -C "$TMP/target" add .gitmodules .harness
 git -C "$TMP/target" commit -qm "Add Harness submodule"
 TARGET_SHA="$(git -C "$TMP/target" rev-parse HEAD)"
+
+printf 'Harness main v2\n' > "$TMP/harness-seed/README.md"
+git -C "$TMP/harness-seed" add README.md
+git -C "$TMP/harness-seed" commit -qm "Advance Harness main"
+git -C "$TMP/harness-seed" push -q origin main
+LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
 
 [[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'submodule did not retain expected pinned revision' >&2; exit 1; }
 bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --target-dir "$TMP/target" --harness-dir .harness --output "$TMP/work-context.zip"

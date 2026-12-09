@@ -2,13 +2,21 @@
 
 This file owns session lifecycle, repository synchronization and safe handoff. Load other owners only when their subject is part of the task.
 
-## Start
+## Start in a consuming repository
+
+1. Resolve the target repository's default branch, active branch/head and active pull request through the GitHub Connector. Record the exact target head SHA.
+2. Obtain the target's work-context ZIP. Prefer its CI artifact; otherwise initialize the Harness submodule and run `tools/harness/core/create_work_context.sh` from the target repository.
+3. Read the generated package `INDEX.md` and `manifest.json` before opening any other files. Confirm the target commit matches the intended target head and note both the Harness main SHA and the target's pinned submodule SHA.
+4. Follow the generated index reading order: Harness overview/instructions/workflow, then target instructions/status, then only relevant rules and documentation. Target-owned policy controls project scope and domain facts; Harness policy controls shared execution procedure.
+5. If the package is missing, stale, incomplete or has mismatched revisions, do not treat it as a complete context. Rebuild it or use exact-head focused Connector reads and state the limitation.
+
+## Start in the Harness repository itself
 
 1. Resolve the default branch, active branch/head and active pull request through the GitHub Connector. Record the exact head SHA.
-2. Read the active task record and only the artefacts needed to establish its current state. Read the root README when repository orientation is needed.
+2. Read the active task record and only the artefacts needed to establish its current state. Read the root README and `INDEX.md` for repository orientation.
 3. Load this workflow and only the rule/workflow owners relevant to the task. Read folder-management instructions and navigation indexes only when changing structure or navigation.
-4. Prefer the exact-head Actions artifact repo-snapshot-<head-sha>. Install it with tools/harness/core/install_snapshot.sh and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
-5. If unavailable, use tools/harness/core/fetch_repo_snapshot.sh with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
+4. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
+5. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
 6. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 7. Find the canonical content owner before reading or editing dependent files.
 
