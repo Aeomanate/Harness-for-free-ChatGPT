@@ -71,9 +71,21 @@ MV
   if output="$(bash "$0" --archive "$T/symlink.tar.gz" --manifest "$T/snapshot.json" --output "$T/symlink-mirror" 2>&1)"; then
     fail 'Accepted an archive containing a symlink'
   fi
-  grep -Fq 'Archive contains non-regular member' <<< "$output" || fail 'Symlink archive was not rejected during preflight'
+  grep -Eq 'Archive contains non-regular member|Archive members differ from manifest' <<< "$output" || fail "Symlink-parent archive was not rejected during preflight: $output"
   [[ ! -e "$T/symlink-mirror" ]] || fail 'Symlink archive changed the destination'
   grep -qx 'outside sentinel' "$T/outside/sub dir/check.sh" || fail 'Symlink archive changed a path outside staging'
+
+  mkdir -p "$T/file-link/docs/sub dir"
+  ln -s ../outside-file "$T/file-link/README.md"
+  cp "$S/docs/sub dir/check.sh" "$T/file-link/docs/sub dir/check.sh"
+  printf 'file-link sentinel\n' > "$T/outside-file"
+  tar -C "$T/file-link" -czf "$T/file-link.tar.gz" README.md "docs/sub dir/check.sh"
+  if output="$(bash "$0" --archive "$T/file-link.tar.gz" --manifest "$T/snapshot.json" --output "$T/file-link-mirror" 2>&1)"; then
+    fail 'Accepted an archive with a symlink at a manifest file path'
+  fi
+  grep -Fq 'Archive contains non-regular member' <<< "$output" || fail "Symlink file member was not rejected by type preflight: $output"
+  [[ ! -e "$T/file-link-mirror" ]] || fail 'Symlink file archive changed the destination'
+  grep -qx 'file-link sentinel' "$T/outside-file" || fail 'Symlink file archive changed its target'
 
   jq '.files += [(.files[] | select(.path=="README.md") | . + {path:"README.md/child"})]' "$T/snapshot.json" > "$T/collision.json"
   if output="$(bash "$0" --archive "$T/source.tar.gz" --manifest "$T/collision.json" --output "$T/collision-mirror" 2>&1)"; then
