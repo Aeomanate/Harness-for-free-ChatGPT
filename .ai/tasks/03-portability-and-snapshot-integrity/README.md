@@ -15,6 +15,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 ## Subtasks
 
 - [ ] Resolve consumer paths | Make documented commands and tools work from a target repository with the Harness installed as a submodule.
+  - Implementation and a target-submodule integration fixture are committed; completion awaits CI execution.
 - [x] Align link validation | Validate the Markdown link forms and fragments claimed by the documentation.
 - [x] Clarify repetition reports | Make defaults, file scope, worker limits and Git fallback behavior explicit and testable.
 - [x] Protect work-context output | Prevent overwrites, identify repositories reliably and handle symbolic links consistently.
@@ -35,6 +36,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - Source audit confirmed the documented repetition defaults, tracked-file scope, non-Git filesystem fallback and automatic worker limits against the profiler implementation; its existing self-test exercises the non-Git fallback.
 - The local fragment-function fixture passed for heading slugs, duplicate-heading suffixes, Setext headings, explicit IDs, fenced-code exclusion and missing-fragment detection. The checker self-test now covers inline, reference and fragment cases.
 - Full repository CI has not been run on this head.
+- Consumer-path changes add a target fixture that invokes the adapter runner, Markdown checker, commit-message checker, snapshot builder and work-context builder through `.harness/`; its execution is pending.
 
 - `bash -n` passed for `install_snapshot.sh`.
 - `bash tools/harness/core/install_snapshot.sh --self-test` passed, including symlink-member and file/directory-collision rejection before destination changes.
