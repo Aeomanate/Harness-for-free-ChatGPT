@@ -13,7 +13,7 @@ cd "$ROOT"
 export HARNESS_WORKSPACE_ROOT="$ROOT"
 safe_relative_path() {
   local path="$1" part; local -a parts
-  [[ -n "$path" && "$path" != /* && "$path" != *'\'* && "$path" != *'..'* && "$path" != * ]] || return 1
+  [[ -n "$path" && "$path" != /* && "$path" != *'\'* && "$path" != *'..'* && "$path" != *$'\t'* && "$path" != *$'\n'* && "$path" != *$'\r'* ]] || return 1
   IFS='/' read -r -a parts <<< "$path"
   for part in "${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
 }
@@ -25,6 +25,7 @@ resolve_inside_root() {
 
 if [[ "$MODE" == --self-test ]]; then
   command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
+  command -v realpath >/dev/null 2>&1 || fail 'Required utility missing: realpath'
   command -v realpath >/dev/null 2>&1 || fail 'Required utility missing: realpath'
   tmp="$(mktemp -d "$SCRIPT_DIR/.runner-test.XXXXXX")"
   outside="$(mktemp -d)"

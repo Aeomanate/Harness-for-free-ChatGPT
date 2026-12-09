@@ -11,7 +11,7 @@ if [[ "${1:-}" == --self-test ]]; then
   mkdir -p "$tmp/empty-root"
   if output="$(HARNESS_WORKSPACE_ROOT="$tmp/empty-root" bash "$SCRIPT_PATH" 2>&1)"; then fail 'Syntax checker accepted a workspace without tools/harness'; fi
   grep -Fq 'Expected Harness shell directory is missing' <<< "$output" || fail 'Missing Harness input was not diagnosed'
-  printf '[harness] syntax checker self-test passed (missing root inputs rejected)\\n'
+  printf '[harness] syntax checker self-test passed (missing root inputs rejected).\n'
   exit 0
 fi
 [[ -d "$ROOT" ]] || fail "Harness workspace root does not exist: $ROOT"
