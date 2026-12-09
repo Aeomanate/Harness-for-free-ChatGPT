@@ -12,6 +12,7 @@
 - Full validation aggregates independent failures and includes repetition inventory.
 - Every commit receives a fast repetition report limited to that commit's changed files; review up to 30 longest clusters after each run.
 - The full repository repetition inventory is generated only on the ready-for-review transition and exposes the 30 longest clusters for review.
+- A failed or missing fast report is retried against its original commit SHA through a one-shot snapshot request before that commit is considered reviewed.
 - Recursive domain-module packaging is a separate follow-up so this PR remains reviewable.
 
 ## Subtasks

@@ -18,10 +18,16 @@ module.exports = async ({ github, context, core }) => {
   }
   let mode = config.push.mode;
   let checkoutSha = context.sha;
-  const changeSha = context.sha;
+  let changeSha = context.sha;
   if (config.request !== null) {
     const request = config.request;
     if (request.mode !== "snapshot") fail("One-shot requests may request snapshot only; full validation is ready-for-review only");
+    if (request.change_sha !== undefined) {
+      if (typeof request.change_sha !== "string" || !/^[0-9a-f]{40}$/.test(request.change_sha)) {
+        fail("request.change_sha must be a full lowercase commit SHA when supplied");
+      }
+      changeSha = request.change_sha;
+    }
     mode = request.mode;
     const prefix = "refs/heads/";
     if (!context.ref.startsWith(prefix)) fail("One-shot requests require a branch ref, got " + context.ref);
