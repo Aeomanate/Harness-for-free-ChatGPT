@@ -75,7 +75,7 @@ jobs:
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
         run: |
-          python3 "$HARNESS_DIR/tools/harness/utilities/repeated_phrases.py" --root "$GITHUB_WORKSPACE" --view both --top 100 --output "${RUNNER_TEMP}/harness-ci/repetition-report.md"
+          python3 "$HARNESS_DIR/tools/harness/utilities/repeated_phrases.py" "$GITHUB_WORKSPACE" --view both --top 100 --output "${RUNNER_TEMP}/harness-ci/repetition-report.md"
 
       - name: Build fresh target and Harness work context
         if: always()
