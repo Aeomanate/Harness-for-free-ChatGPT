@@ -63,17 +63,17 @@ MV
  grep -Fq 'Atomic install failed' <<< "$output" || fail 'Injected rename failure was not reported'
  grep -qx 'preserve this file on rollback' "$T/mirror/rollback-sentinel" || fail 'Previous snapshot was not restored after install failure'
  [[ -f "$T/mirror/_snapshot_manifest.json" ]] || fail 'Restored snapshot manifest is missing'
- mkdir -p "$T/unsafe/docs/sub dir"
-  ln -s ../outside "$T/unsafe/README.md"
-  cp "$S/docs/sub dir/check.sh" "$T/unsafe/docs/sub dir/check.sh"
-  printf 'outside sentinel\n' > "$T/outside"
-  tar -C "$T/unsafe" -czf "$T/symlink.tar.gz" README.md "docs/sub dir/check.sh"
+ mkdir -p "$T/unsafe" "$T/outside/sub dir"
+  cp "$S/README.md" "$T/unsafe/README.md"
+  ln -s ../outside "$T/unsafe/docs"
+  printf 'outside sentinel\n' > "$T/outside/sub dir/check.sh"
+  tar -C "$T/unsafe" -czf "$T/symlink.tar.gz" README.md docs "docs/sub dir/check.sh"
   if output="$(bash "$0" --archive "$T/symlink.tar.gz" --manifest "$T/snapshot.json" --output "$T/symlink-mirror" 2>&1)"; then
     fail 'Accepted an archive containing a symlink'
   fi
   grep -Fq 'Archive contains non-regular member' <<< "$output" || fail 'Symlink archive was not rejected during preflight'
   [[ ! -e "$T/symlink-mirror" ]] || fail 'Symlink archive changed the destination'
-  grep -qx 'outside sentinel' "$T/outside" || fail 'Symlink archive changed a path outside staging'
+  grep -qx 'outside sentinel' "$T/outside/sub dir/check.sh" || fail 'Symlink archive changed a path outside staging'
 
   jq '.files += [(.files[] | select(.path=="README.md") | . + {path:"README.md/child"})]' "$T/snapshot.json" > "$T/collision.json"
   if output="$(bash "$0" --archive "$T/source.tar.gz" --manifest "$T/collision.json" --output "$T/collision-mirror" 2>&1)"; then
@@ -81,7 +81,7 @@ MV
   fi
   grep -Fq 'File/directory path collision' <<< "$output" || fail 'Manifest path collision was not rejected during preflight'
   [[ ! -e "$T/collision-mirror" ]] || fail 'Path collision changed the destination'
-  printf 'Snapshot installer self-test passed (content, spaces, executable mode, replacement, symlink rejection and path-collision rejection).\n'
+  printf 'Snapshot installer self-test passed (content, spaces, executable mode, replacement, rollback, symlink rejection and path-collision rejection).\n'
   exit 0
 fi
 [[ -n "$OUTPUT" ]] || { usage >&2; exit 2; }
