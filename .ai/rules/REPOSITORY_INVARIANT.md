@@ -1,0 +1,27 @@
+# Repository invariants
+
+## Language
+
+- English is the default language for human-authored repository content, commit messages and pull-request text.
+- Translate or summarize non-English source material before recording it. Preserve source links and technical identifiers when needed; do not retain long non-English quotations.
+- Automated script checks can detect some non-Latin writing systems but cannot prove that Latin-script prose is English. Human review remains necessary.
+
+## Documentation quality
+
+- Keep one canonical explanation for each fact, decision, constraint and procedure. Link to the owner instead of paraphrasing it elsewhere.
+- Keep identifiers only when they support exact identification, lookup or tooling.
+- Remove columns and prose that repeat derivable values or boilerplate. Preserve distinct decision dimensions, evidence and uncertainty.
+- Prefer concise headers and fragments over sentence-length table cells. Define repeated caveats once.
+- Keep source claims, observed behavior, compatibility conclusions, implementation state and test results distinct.
+- Use explicit unknown/not-applicable values rather than guessing.
+- Include dates and versions only when they materially support a decision or traceability; identify what a date/version refers to.
+
+## Change discipline
+
+1. Find the canonical owner.
+2. Update the owner first.
+3. Change dependents only when their meaning or navigation changes.
+4. Remove duplicated copies; do not replace them with paraphrases.
+5. Keep unrelated domains separate.
+6. Preserve uncertainty and conflicting evidence.
+7. Validate links, references, repeated facts and unexplained fields.

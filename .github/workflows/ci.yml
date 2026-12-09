@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Select the work to run on this branch
+        required: true
+        type: choice
+        options: [fast, full, snapshot]
+        default: fast
+      include_report:
+        description: Include the optional repetition report (snapshot mode only)
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, '[CI request consumed]') && github.run_id || 'branch' }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: validate
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[CI request consumed]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout selected commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and consume CI request
+        id: config
+        uses: actions/github-script@v7
+        with:
+          script: return await require(process.env.GITHUB_WORKSPACE + '/.github/scripts/resolve-ci-config.js')({ github, context, core });
+
+      - name: Checkout consumed request commit
+        if: steps.config.outputs.checkout_sha != github.sha
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.config.outputs.checkout_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Discover associated pull request
+        id: pr
+        uses: actions/github-script@v7
+        with:
+          script: return await require(process.env.GITHUB_WORKSPACE + '/.github/scripts/discover-pr.js')({ github, context, core });
+
+      - name: Fast repository checks
+        if: steps.config.outputs.mode == 'fast'
+        shell: bash
+        run: bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json
+
+      - name: Full repository checks
+        if: steps.config.outputs.mode == 'full'
+        shell: bash
+        run: bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json
+
+      - name: Pull request body check
+        if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode != 'snapshot'
+        shell: bash
+        env:
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE"
+
+      - name: Build exact-head source snapshot
+        if: steps.config.outputs.mode == 'snapshot'
+        shell: bash
+        run: bash tools/harness/core/build_snapshot.sh
+
+      - name: Upload source snapshot
+        if: steps.config.outputs.mode == 'snapshot'
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-snapshot-${{ github.sha }}
+          path: |
+            snapshot/source.tar.gz
+            snapshot/snapshot.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Generate optional repetition report
+        if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode == 'snapshot' && steps.config.outputs.include_report == 'true'
+        shell: bash
+        run: bash tools/harness/core/run-adapter-checks.sh snapshot_report tools/harness/adapters/standard/ci.json
+
+      - name: Upload optional repetition report
+        if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode == 'snapshot' && steps.config.outputs.include_report == 'true' && hashFiles('snapshot/repetition-report.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: repetition-report-${{ github.sha }}
+          path: snapshot/repetition-report.md
+          if-no-files-found: error
+          retention-days: 14
