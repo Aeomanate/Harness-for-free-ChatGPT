@@ -14,15 +14,15 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 ## Subtasks
 
-- [ ] Resolve consumer paths | Make documented commands and tools work from a target repository with the Harness installed as a submodule.
-  - Implementation and a target-submodule integration fixture are committed; completion awaits CI execution.
+- [x] Resolve consumer paths | Make documented commands and tools work from a target repository with the Harness installed as a submodule.
+  - CI passed for the target-submodule fixture: adapter runner, Markdown checker, commit-message checker, snapshot builder and work-context builder all resolve the consumer root.
 - [x] Align link validation | Validate the Markdown link forms and fragments claimed by the documentation.
 - [x] Clarify repetition reports | Make defaults, file scope, worker limits and Git fallback behavior explicit and testable.
 - [x] Protect work-context output | Prevent overwrites, identify repositories reliably and handle symbolic links consistently.
 - [x] Define submodule snapshots | Make archive selection and manifest generation agree on nested repository entries.
 - [x] Harden archive validation | Reject unsafe paths and file-directory collisions before changing the destination.
-- [ ] Add adversarial coverage | Test output collisions, unusual paths, symbolic links, nested submodules and rollback behavior.
-  - Added fixtures for a nested Harness submodule, a target path containing spaces, and restoration of the previous snapshot after an injected install-rename failure; CI execution is pending.
+- [x] Add adversarial coverage | Test output collisions, unusual paths, symbolic links, nested submodules and rollback behavior.
+  - CI passed for nested Harness gitlink recording, exclusion of nested submodule contents, a target path containing spaces, symlink-ancestor archive rejection and restoration of the previous snapshot after an injected install-rename failure.
 - [x] Correct ownership guidance | Align adapter ownership and give each verification result one canonical home.
 
 ## Pull-request allocation
@@ -37,7 +37,8 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - Source audit confirmed the documented repetition defaults, tracked-file scope, non-Git filesystem fallback and automatic worker limits against the profiler implementation; its existing self-test exercises the non-Git fallback.
 - The local fragment-function fixture passed for heading slugs, duplicate-heading suffixes, Setext headings, explicit IDs, fenced-code exclusion and missing-fragment detection. The checker self-test now covers inline, reference and fragment cases.
 - Full repository CI has not been run on this head.
-- Consumer-path changes add a target fixture that invokes the adapter runner, Markdown checker, commit-message checker, snapshot builder and work-context builder through `.harness/`; its execution is pending.
+- Consumer-path CI passed: the target fixture invokes the adapter runner, Markdown checker, commit-message checker, snapshot builder and work-context builder through `.harness/`.
+- Adversarial integration CI passed for nested submodule pins, spaced paths, output collisions, symlink destinations, symlink-ancestor archive rejection and install rollback.
 
 - `bash -n` passed for `install_snapshot.sh`.
 - `bash tools/harness/core/install_snapshot.sh --self-test` passed, including symlink-member and file/directory-collision rejection before destination changes.

@@ -54,7 +54,7 @@ FRAGMENTS
 [broken](fragment-target.md#missing-heading)
 BAD
   if bash "$0" "$tmp/bad-fragment.md" >/dev/null 2>&1; then fail 'Self-test ignored a missing fragment'; fi
-  printf 'Markdown link checker self-test passed (fences, files, heading fragments, duplicate slugs, explicit IDs and shortcut references).\\n'
+  printf 'Markdown link checker self-test passed (fences, files, heading fragments, duplicate slugs, explicit IDs and shortcut references).\n'
   exit 0
 fi
 

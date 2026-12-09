@@ -24,6 +24,17 @@
       ]
     },
     {
+      "name": "snapshot installer contract",
+      "command": [
+        "bash",
+        "tools/harness/core/install_snapshot.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/core/install_snapshot.sh"
+      ]
+    },
+    {
       "name": "adapter runner contract",
       "command": [
         "bash",
@@ -84,6 +95,17 @@
       "command": [
         "bash",
         "tools/harness/integration/test_work_context.sh"
+      ]
+    },
+    {
+      "name": "snapshot installer contract",
+      "command": [
+        "bash",
+        "tools/harness/core/install_snapshot.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/core/install_snapshot.sh"
       ]
     },
     {
