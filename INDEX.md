@@ -22,7 +22,7 @@ This is the static navigation map for the shared Harness repository. It describe
 | `.ai/templates/` | Reusable task/research templates | Creating those records |
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |
 | `tools/harness/utilities/` | Optional maintenance tools | Task requires the named validation |
-| `tools/harness/adapters/` | Example adapter configuration | Integrating or validating adapter contracts |
+| `tools/harness/adapters/standard/` | Harness-owned baseline adapter configuration | Changing or validating Harness baseline checks |
 | `tools/harness/integration/` | Submodule contract, package builder and CI example | Adding/updating the Harness in a target repository |
 | `.github/` | CI implementation for this Harness repository | Changing or debugging this repository's CI |
 
