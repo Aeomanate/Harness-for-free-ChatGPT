@@ -53,6 +53,10 @@ module.exports = async ({ github, context, core }) => {
     }
     checkoutSha = reset.data.commit.sha;
     core.info("[ci-config] consumed " + mode + " request; reset config in " + checkoutSha);
+  } else if (context.eventName === "pull_request" && context.payload.action === "ready_for_review") {
+    mode = "full";
+    includeReport = false;
+    core.info("[ci-config] ready-for-review event selects full validation");
   } else if (context.eventName === "workflow_dispatch") {
     const inputs = context.payload.inputs || {};
     if (inputs.mode) mode = inputs.mode;

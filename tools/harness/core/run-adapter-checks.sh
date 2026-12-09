@@ -3,7 +3,9 @@ set -Eeuo pipefail
 
 MODE="${1:-}"
 CONFIG="${2:-}"
-ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
+ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)}"
+[[ -d "$ROOT" ]] || { printf 'ERROR: workspace root does not exist: %s\n' "$ROOT" >&2; exit 2; }
+ROOT="$(cd "$ROOT" && pwd -P)"
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
 cd "$ROOT"
 safe_relative_path() {
@@ -29,10 +31,13 @@ JSON
   output="$(bash "$0" pr "$rel/dispatch.json")" || fail 'PR adapter command did not execute'
   grep -Fq "$tmp/nested" <<< "$output" || fail 'Configured working directory was not applied'
   cat > "$tmp/failure.json" <<'JSON'
-{"schema_version":1,"adapter":"failure-fixture","fast":[{"name":"failure","command":["bash","-c","exit 23"]}],"full":[],"pr":[],"snapshot_report":[]}
+{"schema_version":1,"adapter":"failure-fixture","fast":[{"name":"first failure","command":["bash","-c","exit 23"]},{"name":"second failure","command":["bash","-c","exit 24"]},{"name":"after failures","command":["bash","-c","printf after-failures-ok"]}],"full":[],"pr":[],"snapshot_report":[]}
 JSON
-  if bash "$0" fast "$rel/failure.json" >/dev/null 2>&1; then fail 'Adapter command failure was swallowed'; fi
-  printf '[harness] adapter runner self-test passed (prerequisites, dispatch, working directory and failure propagation)\n'
+  if output="$(bash "$0" fast "$rel/failure.json" 2>&1)"; then fail 'Adapter command failures were swallowed'; fi
+  grep -Fq 'first failure' <<< "$output" || fail 'First failure missing from summary'
+  grep -Fq 'second failure' <<< "$output" || fail 'Second failure missing from summary'
+  grep -Fq 'after-failures-ok' <<< "$output" || fail 'Runner stopped before later checks'
+  printf '[harness] adapter runner self-test passed (prerequisites, dispatch, working directory and aggregate failures)\n'
   exit 0
 fi
 
@@ -46,7 +51,7 @@ jq -e '.schema_version == 1 and (.adapter | type == "string" and length > 0)' "$
 for mode in fast full pr snapshot_report; do jq -e --arg mode "$mode" '(.[$mode] // []) | type == "array"' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter mode array: $mode"; done
 count="$(jq -r --arg mode "$MODE" '(.[$mode] // []) | length' "$CONFIG_PATH")"
 printf '[ci] adapter=%s mode=%s checks=%s\n' "$(jq -r '.adapter' "$CONFIG_PATH")" "$MODE" "$count"
-ran=0; skipped=0
+ran=0; skipped=0; failed=0; failures=()
 for ((index=0; index<count; index++)); do
   entry="$(jq -c --arg mode "$MODE" --argjson index "$index" '.[$mode][$index]' "$CONFIG_PATH")"
   jq -e '(.name | type == "string" and length > 0) and (.command | type == "array" and length > 0) and all(.command[]; type == "string" and length > 0) and ((.required_paths // []) | type == "array" and all(.[]; type == "string" and length > 0)) and ((.working_directory // "") | type == "string")' <<< "$entry" >/dev/null || fail "Malformed adapter check entry at $MODE[$index]"
@@ -65,7 +70,11 @@ for ((index=0; index<count; index++)); do
   if ((${#missing[@]})); then printf '[ci] check skipped: %s; missing prerequisites:\n' "$name"; printf '  - %s\n' "${missing[@]}"; skipped=$((skipped+1)); continue; fi
   mapfile -t command < <(jq -r '.command[]' <<< "$entry")
   printf '[ci] run %s:' "$name"; [[ -n "$workdir" ]] && printf ' cwd=%s' "$workdir"; printf ' %q' "${command[@]}"; printf '\n'
-  if [[ -n "$workdir" ]]; then (cd "$ROOT/$workdir" && "${command[@]}") || fail "Adapter check failed: $name"; else (cd "$ROOT" && "${command[@]}") || fail "Adapter check failed: $name"; fi
-  ran=$((ran+1))
+  if [[ -n "$workdir" ]]; then
+    if (cd "$ROOT/$workdir" && "${command[@]}"); then ran=$((ran+1)); else status=$?; failed=$((failed+1)); failures+=("$name (exit $status)"); printf '[ci] FAILED %s (exit %s)\n' "$name" "$status" >&2; fi
+  else
+    if (cd "$ROOT" && "${command[@]}"); then ran=$((ran+1)); else status=$?; failed=$((failed+1)); failures+=("$name (exit $status)"); printf '[ci] FAILED %s (exit %s)\n' "$name" "$status" >&2; fi
+  fi
 done
-printf '[ci] adapter checks complete: %s (%s); executed=%s skipped=%s\n' "$MODE" "$(jq -r '.adapter' "$CONFIG_PATH")" "$ran" "$skipped"
+printf '[ci] adapter checks complete: %s (%s); executed=%s skipped=%s failed=%s\n' "$MODE" "$(jq -r '.adapter' "$CONFIG_PATH")" "$ran" "$skipped" "$failed"
+if ((failed)); then printf '[ci] failure summary:\n' >&2; printf '  - %s\n' "${failures[@]}" >&2; exit 1; fi
