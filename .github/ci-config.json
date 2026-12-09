@@ -3,8 +3,5 @@
   "push": {
     "mode": "fast"
   },
-  "request": {
-    "mode": "snapshot",
-    "change_sha": "38b0e152efb33b27a65d6afb2032db0980048c9e"
-  }
+  "request": null
 }
