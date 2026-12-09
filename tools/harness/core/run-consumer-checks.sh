@@ -12,10 +12,23 @@ fail() { printf '[harness-ci] ERROR: %s\n' "$*" >&2; exit 2; }
 
 self_test() {
   command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
-  local tmp output
+  local tmp output example utility
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/harness-consumer-test.XXXXXX")"
   trap 'rm -rf "$tmp"' RETURN
   mkdir -p "$tmp/harness/tools/harness/adapters/standard" "$tmp/target/.github/harness"
+
+  example="$SCRIPT_DIR/../integration/examples/consumer-ci.json"
+  jq -e '.schema_version == 1 and (.fast | type == "array") and (.full | type == "array") and (.pr | type == "array")' "$example" >/dev/null || fail 'Consumer overlay example is not a valid adapter config'
+  jq -e '.fast | any(.[]; .name == "shared English policy for target documentation" and .command == ["bash", ".harness/tools/harness/utilities/check_english_only.sh", "--root", "."])' "$example" >/dev/null || fail 'Consumer example must scope the shared English policy utility to the target root'
+
+  utility="$SCRIPT_DIR/../utilities/check_english_only.sh"
+  printf 'Target test: %b\n' '\xD0\x90' > "$tmp/target/README.md"
+  if bash "$utility" --root "$tmp/target" > "$tmp/utility.log" 2>&1; then
+    fail 'Shared utility did not detect non-Latin target content'
+  fi
+  grep -Fq 'Non-Latin text remains' "$tmp/utility.log" || fail 'Shared utility failure was not reported'
+  printf 'Target documentation is Latin-script English.\n' > "$tmp/target/README.md"
+  bash "$utility" --root "$tmp/target" > "$tmp/utility.log" 2>&1 || fail 'Shared utility rejected valid target content'
 
   jq -cn '{schema_version:1,adapter:"standard-fixture",fast:[{name:"baseline marker",command:["bash","-c","printf harness-baseline-ok"]}],full:[],pr:[]}' > "$tmp/harness/tools/harness/adapters/standard/ci.json"
   jq -cn '{schema_version:1,adapter:"target-fixture",fast:[{name:"target marker",command:["bash","-c","printf target-overlay-ok"]}],full:[],pr:[]}' > "$tmp/target/.github/harness/ci.json"
@@ -35,7 +48,7 @@ self_test() {
   fi
   grep -Fq 'target-ran-after-baseline-failure' <<< "$output" || fail 'Target overlay did not run after baseline failure'
   grep -Fq 'phase failed: Harness baseline' <<< "$output" || fail 'Baseline failure was not reported'
-  printf '[harness-ci] consumer composition self-test passed (baseline, optional overlay, missing overlay and aggregated failures)\n'
+  printf '[harness-ci] consumer composition self-test passed (example config, target-root utility, baseline, optional overlay, missing overlay and aggregated failures)\n'
 }
 
 if [[ "$MODE" == --self-test ]]; then
