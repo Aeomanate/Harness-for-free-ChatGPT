@@ -48,7 +48,7 @@ Do not treat the alphabetical file inventory as a reading order. The generated i
 
 ## CI example
 
-`workflows/work-context.yml.example` is a minimal GitHub Actions workflow for a consuming repository. Copy it into the target repository's `.github/workflows/`, adjust the submodule path if needed, and retain the ZIP as an Actions artifact.
+`workflows/work-context.yml.example` is an illustrative target-side workflow caller. Do not copy or vendor Harness directories into the target. Keep a small target-owned workflow in the target repository's `.github/workflows/` and have it invoke the scripts through `.harness/`; use the example only as a reference when authoring that caller. The Harness implementation remains exclusively in the Harness Git submodule.
 
 ## Updating the shared Harness
 
