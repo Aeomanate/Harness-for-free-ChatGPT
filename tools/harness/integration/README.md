@@ -25,8 +25,8 @@ Create `.github/harness/ci.json` in the target repository using [the consumer ad
 
 A target config uses the same small command-array schema as the standard adapter:
 
-- `fast`: inexpensive project checks on each push and draft-PR update.
-- `full`: project-wide project checks.
+- `fast`: inexpensive project checks on branch pushes without an open PR and on draft-PR updates.
+- `full`: project-wide checks on every non-draft PR update, including the ready-for-review transition.
 - `pr`: reserved for pull-request-specific checks when a caller uses that mode.
 
 Commands execute from the target repository root by default. Set `working_directory` to a safe target-root-relative path when a command needs another directory. `required_paths` are optional capability prerequisites: if one is missing, only that check is skipped and the skip is logged. A check without `required_paths` is not skipped for missing files; its command runs and must report the failure.
@@ -80,7 +80,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: repository-ci-${{ github.workflow }}-${{ github.ref }}
+  group: repository-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -90,8 +90,10 @@ jobs:
       harness-dir: .harness
 ~~~
 
-The reusable workflow checks out the target with its recorded gitlinks, refreshes the Harness submodule to latest `origin/main` for that run, and initializes nested Harness submodules. It runs the Harness baseline and optional target overlay as separate sequential steps in that job. Both use the same runner with their respective repository roots; GitHub Actions continues after either failure and a final step combines their outcomes. No custom composition runner or extra job is needed.
+The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, refreshes Harness `origin/main`, then initializes nested modules at the gitlink revisions recorded by that refreshed commit (never remote branch tips). Checkout credentials are not persisted.
 
-Fast checks include a commit-scoped repetition report artifact. The full adapter suites and repository-wide repetition inventory are both limited to `ready_for_review`. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
+Harness checks, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run. The manifest records the tested target commit, PR head/base, refreshed Harness main SHA and target's pinned Harness SHA. The target overlay then runs sequentially with read-only permissions. Draft restoration is isolated in a separate job with only `pull-requests: write`; the validation job and target commands have read-only permissions.
 
-Grant `pull-requests: write` to enable automatic draft restoration. Target workflows must not set the PR to ready automatically.
+Every commit receives a changed-file repetition report. Full adapter checks and the repository-wide repetition inventory run on every non-draft PR update, starting with `ready_for_review`. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
+
+Grant `pull-requests: write` in the caller to enable automatic draft restoration; the reusable validation job reduces its own token to read-only and the write permission is used only by the isolated restoration job. Target workflows must not set the PR to ready automatically.

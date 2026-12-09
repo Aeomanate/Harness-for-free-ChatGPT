@@ -23,6 +23,7 @@
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.
+  - Implemented: full checks and repository-wide repetition inventory now run on every non-draft PR update; changed-file repetition remains per commit. Runtime verification is pending.
 - [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
 
 ## Native CI simplification follow-up
