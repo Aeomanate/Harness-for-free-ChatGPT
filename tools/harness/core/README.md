@@ -11,7 +11,7 @@ Repository-neutral shell tools. This directory is owned by the Harness repositor
 
 ## Adapter contract
 
-A version-1 adapter config contains a non-empty adapter identifier and optional fast, full, pr and snapshot_report arrays. Each check has a name, a non-empty command argument array, optional required_paths and optional working_directory.
+A version-1 adapter config contains a non-empty adapter identifier and optional fast, full and pr arrays. Each check has a name, a non-empty command argument array, optional required_paths and optional working_directory. Repetition review is orchestrated by CI: fast runs inspect the triggering commit's changed files, while the full repository inventory is reserved for the ready-for-review transition.
 
 Missing prerequisites skip only that check and are reported. A command failure fails the run. Working directories are isolated in subshells.
 

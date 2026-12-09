@@ -10,6 +10,8 @@
 - Consumer CI refreshes Harness main ephemerally without committing or pushing target gitlink changes.
 - Only the user may move a draft PR to ready. Failed full validation may restore draft automatically.
 - Full validation aggregates independent failures and includes repetition inventory.
+- Every commit receives a fast repetition report limited to that commit's changed files; review up to 30 longest clusters after each run.
+- The full repository repetition inventory is generated only on the ready-for-review transition and exposes the 30 longest clusters for review.
 - Recursive domain-module packaging is a separate follow-up so this PR remains reviewable.
 
 ## Subtasks
@@ -18,6 +20,8 @@
 - [x] PR lifecycle | Gate full checks on ready state and restore draft on failure.
 - [x] Validation reports | Preserve fast/full/repetition reports as CI artifacts.
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
+- [ ] Commit repetition review | Generate and review changed-file repetition results on every commit.
+- [ ] Ready-transfer repetition audit | Run and review the full repository inventory only on ready-for-review.
 
 ## Pull-request allocation
 

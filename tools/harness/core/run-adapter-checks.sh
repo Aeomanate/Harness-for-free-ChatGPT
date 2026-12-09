@@ -23,17 +23,17 @@ if [[ "$MODE" == --self-test ]]; then
   trap 'rm -rf "$tmp"' EXIT
   rel="${tmp#"$ROOT"/}"
   cat > "$tmp/skip.json" <<'JSON'
-{"schema_version":1,"adapter":"skip-fixture","fast":[{"name":"skip missing prerequisite","required_paths":["tools/harness/core/.runner-fixture-missing"],"command":["bash","-c","exit 91"]},{"name":"continue after skip","command":["bash","-c","printf after-skip-ok"]}],"full":[],"pr":[],"snapshot_report":[]}
+{"schema_version":1,"adapter":"skip-fixture","fast":[{"name":"skip missing prerequisite","required_paths":["tools/harness/core/.runner-fixture-missing"],"command":["bash","-c","exit 91"]},{"name":"continue after skip","command":["bash","-c","printf after-skip-ok"]}],"full":[],"pr":[]}
 JSON
   output="$(bash "$SCRIPT_PATH" fast "$rel/skip.json")" || fail 'Per-check prerequisite skip did not complete cleanly'
   grep -Fq 'check skipped' <<< "$output" || fail 'Missing prerequisite was not reported'
   grep -Fq 'after-skip-ok' <<< "$output" || fail 'Runner did not continue after a skipped check'
   mkdir -p "$tmp/nested"
-  jq -cn --arg cwd "$rel/nested" '{schema_version:1,adapter:"dispatch-fixture",fast:[],full:[],pr:[{name:"dispatch",working_directory:$cwd,command:["pwd","-P"]}],snapshot_report:[]}' > "$tmp/dispatch.json"
+  jq -cn --arg cwd "$rel/nested" '{schema_version:1,adapter:"dispatch-fixture",fast:[],full:[],pr:[{name:"dispatch",working_directory:$cwd,command:["pwd","-P"]}],}' > "$tmp/dispatch.json"
   output="$(bash "$SCRIPT_PATH" pr "$rel/dispatch.json")" || fail 'PR adapter command did not execute'
   grep -Fq "$tmp/nested" <<< "$output" || fail 'Configured working directory was not applied'
   cat > "$tmp/failure.json" <<'JSON'
-{"schema_version":1,"adapter":"failure-fixture","fast":[{"name":"first failure","command":["bash","-c","exit 23"]},{"name":"second failure","command":["bash","-c","exit 24"]},{"name":"after failures","command":["bash","-c","printf after-failures-ok"]}],"full":[],"pr":[],"snapshot_report":[]}
+{"schema_version":1,"adapter":"failure-fixture","fast":[{"name":"first failure","command":["bash","-c","exit 23"]},{"name":"second failure","command":["bash","-c","exit 24"]},{"name":"after failures","command":["bash","-c","printf after-failures-ok"]}],"full":[],"pr":[]}
 JSON
   if output="$(bash "$SCRIPT_PATH" fast "$rel/failure.json" 2>&1)"; then fail 'Adapter command failures were swallowed'; fi
   grep -Fq 'first failure' <<< "$output" || fail 'First failure missing from summary'
@@ -43,14 +43,14 @@ JSON
   exit 0
 fi
 
-case "$MODE" in fast|full|pr|snapshot_report) ;; *) fail 'mode must be fast, full, pr or snapshot_report';; esac
+case "$MODE" in fast|full|pr) ;; *) fail 'mode must be fast, full or pr';; esac
 [[ -n "$CONFIG" ]] || fail 'adapter config path is required'
 safe_relative_path "$CONFIG" || fail 'adapter config must be a safe repository-relative path'
 CONFIG_PATH="$ROOT/$CONFIG"
 [[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" ]] || fail "adapter config missing or unsafe: $CONFIG"
 command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
 jq -e '.schema_version == 1 and (.adapter | type == "string" and length > 0)' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter config header: $CONFIG"
-for mode in fast full pr snapshot_report; do jq -e --arg mode "$mode" '(.[$mode] // []) | type == "array"' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter mode array: $mode"; done
+for mode in fast full pr; do jq -e --arg mode "$mode" '(.[$mode] // []) | type == "array"' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter mode array: $mode"; done
 count="$(jq -r --arg mode "$MODE" '(.[$mode] // []) | length' "$CONFIG_PATH")"
 printf '[ci] adapter=%s mode=%s checks=%s\n' "$(jq -r '.adapter' "$CONFIG_PATH")" "$MODE" "$count"
 ran=0; skipped=0; failed=0; failures=()

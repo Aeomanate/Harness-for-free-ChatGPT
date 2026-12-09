@@ -23,11 +23,13 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 ## CI and pull-request lifecycle
 
 - Keep a draft PR in draft until the user explicitly commands the ready-for-review transition. Never mark a PR ready as an assistant convenience.
-- Draft PR pushes run fast checks; a ready-for-review transition triggers the full suite. Full checks include repetition inventory and must report every independent failure in one run.
+- Every pushed commit runs fast checks plus a repetition report scoped to that commit's changed files. Review the report's up-to-30 longest clusters after each run; classify intentional repetition and fix accidental duplication before continuing. The fast report is not a repository-wide audit.
+- The repository-wide repetition inventory runs only on the user-triggered ready-for-review transition. Review its up-to-30 longest clusters and repeated sentences against the latest commit. If fixes are warranted, return the PR to draft unless another check already did so, fix the issues, and review the next commit's fast report. If no fixes are warranted, leave the PR ready.
+- Draft pushes and ordinary commit updates run fast checks. The ready-for-review transition triggers full validation and the repository-wide repetition inventory. Full checks must report every independent failure in one run.
 - If full validation fails after the user transitions a PR to ready, restore draft state automatically, inspect the complete report, and fix surfaced failures in the next 20–25 minute work block. Do not retry full CI while the PR remains draft.
-- At the end of a work session, request only an exact-head snapshot and fast validation. Do not request full CI until the user explicitly makes the PR ready.
+- At the end of a work session, request only an exact-head snapshot and fast validation, including the commit-scoped repetition report. Do not request full repository repetition inventory until the user explicitly makes the PR ready.
 - Before triggering snapshot CI, inspect the latest Actions run/artifact for the exact current head. Reuse a matching snapshot; do not trigger another run when a fresh exact-head snapshot is already available.
-- Keep the snapshot, fast-check report and any repetition inventory together in the session handoff archive.
+- Keep the snapshot, fast-check report, commit-scoped repetition report and any ready-transfer inventory together in the session handoff archive.
 
 ## Work blocks
 
