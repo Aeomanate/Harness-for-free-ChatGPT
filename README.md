@@ -16,7 +16,7 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 - `tools/harness/utilities/` — optional repository-maintenance utilities.
 - `tools/harness/adapters/` — standard adapter configuration.
 - `tools/harness/integration/` — submodule contract, package builder and CI example.
-- `.github/` — CI wiring for validating this Harness repository.
+- `.github/` — CI wiring for validating this Harness repository and the reusable consumer workflow.
 
 ## Consuming repositories
 

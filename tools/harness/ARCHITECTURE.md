@@ -28,3 +28,7 @@ Missing prerequisites skip only that check and are reported. A command failure f
 CI workflows call adapter entry points and snapshot tools. Provider-specific authentication, API calls and event context remain in .github/scripts/; they are not imported into the portable core.
 
 Fast checks should be inexpensive and run on each push. Full checks are deliberate repository-wide validation. Snapshot creation is independent of full validation: an exact-head snapshot is an input artifact, not evidence that validation passed.
+
+## Consumer CI lifecycle
+
+The reusable workflow at `.github/workflows/consumer-ci.yml` owns target checkout, ephemeral Harness-main refresh, fast/full phase selection, work-context artifact creation and failed-full draft restoration. A target-owned adapter config supplies domain-specific checks. The gitlink in the target remains a reproducible historical pin; each CI run resolves and records the latest Harness main independently.

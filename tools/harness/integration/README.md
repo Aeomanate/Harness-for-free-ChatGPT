@@ -60,3 +60,37 @@ git commit -m "Update shared work harness"
 ```
 
 The builder includes fetched Harness main even when the target's pinned gitlink has not advanced. The manifest records both revisions.
+## Reusable target CI
+
+Call the shared workflow from the target repository; keep its adapter configuration in the target repository (for example, `.github/harness-ci.json`).
+
+```yaml
+name: Repository CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: repository-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  harness:
+    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main
+    with:
+      harness-dir: .harness
+      adapter-config: .github/harness-ci.json
+```
+
+The reusable workflow checks out the target with its recorded gitlinks, then refreshes the Harness submodule to the latest `origin/main` for that run. Nested Harness submodules are initialized and refreshed recursively. The target repository's committed gitlink is not changed or pushed; the workflow records the resolved Harness SHA independently.
+
+Draft pull requests and pushes run fast checks. Non-draft pull requests run the full adapter suite, including the repetition inventory. The full runner executes every configured check and reports all independent failures before returning a failing status. If full validation fails on a non-draft pull request, the workflow converts that PR back to draft automatically. The workflow never marks a draft PR ready.
+
+Grant `pull-requests: write` to enable automatic draft restoration. Target workflows must not set the PR to ready automatically.

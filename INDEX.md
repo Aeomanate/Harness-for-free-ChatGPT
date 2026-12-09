@@ -12,6 +12,7 @@ This is the static navigation map for the shared Harness repository. It describe
 | 4 | `.ai/workflows/WORKFLOW.md` | Session startup, execution and handoff |
 | 5 | `tools/harness/ARCHITECTURE.md` | Component boundaries and adapter contract |
 | 6 | `tools/harness/integration/README.md` | Submodule consumption and context packaging |
+| 7 | `.github/workflows/consumer-ci.yml` | Reusable target-repository CI lifecycle |
 
 ## Ownership map
 

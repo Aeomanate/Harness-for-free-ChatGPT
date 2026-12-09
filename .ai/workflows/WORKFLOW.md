@@ -20,6 +20,15 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 6. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 7. Find the canonical content owner before reading or editing dependent files.
 
+## CI and pull-request lifecycle
+
+- Keep a draft PR in draft until the user explicitly commands the ready-for-review transition. Never mark a PR ready as an assistant convenience.
+- Draft PR pushes run fast checks; a ready-for-review transition triggers the full suite. Full checks include repetition inventory and must report every independent failure in one run.
+- If full validation fails after the user transitions a PR to ready, restore draft state automatically, inspect the complete report, and fix surfaced failures in the next 20–25 minute work block. Do not retry full CI while the PR remains draft.
+- At the end of a work session, request only an exact-head snapshot and fast validation. Do not request full CI until the user explicitly makes the PR ready.
+- Before triggering snapshot CI, inspect the latest Actions run/artifact for the exact current head. Reuse a matching snapshot; do not trigger another run when a fresh exact-head snapshot is already available.
+- Keep the snapshot, fast-check report and any repetition inventory together in the session handoff archive.
+
 ## Work blocks
 
 - Aim for 20–25 minutes of focused work per block. Do not stop after a trivial operation when a coherent next task is ready and time/context allow.
