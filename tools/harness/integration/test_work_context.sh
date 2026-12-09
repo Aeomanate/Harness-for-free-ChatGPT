@@ -13,9 +13,12 @@ git config --global init.defaultBranch main
 git config --global user.name "Harness Test"
 git config --global user.email "harness-test@example.invalid"
 
-mkdir -p "$TMP/harness-seed/tools/harness/core"
+mkdir -p "$TMP/harness-seed/tools/harness/core" "$TMP/harness-seed/tools/harness/utilities"
 cp "$BUILDER" "$TMP/harness-seed/tools/harness/core/create_work_context.sh"
 cp "$REPO_ROOT/tools/harness/core/build_snapshot.sh" "$TMP/harness-seed/tools/harness/core/build_snapshot.sh"
+cp "$REPO_ROOT/tools/harness/core/run-adapter-checks.sh" "$TMP/harness-seed/tools/harness/core/run-adapter-checks.sh"
+cp "$REPO_ROOT/tools/harness/core/check_markdown_links.sh" "$TMP/harness-seed/tools/harness/core/check_markdown_links.sh"
+cp "$REPO_ROOT/tools/harness/utilities/check_commit_message.sh" "$TMP/harness-seed/tools/harness/utilities/check_commit_message.sh"
 printf 'Harness main v1\n' > "$TMP/harness-seed/README.md"
 git -C "$TMP/harness-seed" init -q -b main
 git -C "$TMP/harness-seed" add .
@@ -30,11 +33,35 @@ git -C "$TMP/target" init -q -b main
 git -C "$TMP/target" remote add origin "https://fixture:secret@example.invalid/acme/target.git"
 printf 'Target fixture\n' > "$TMP/target/README.md"
 printf 'Target-specific instructions\n' > "$TMP/target/AGENTS.md"
-git -C "$TMP/target" add README.md AGENTS.md
+mkdir -p "$TMP/target/.ai/tasks/archive" "$TMP/target/.ai/tasks/01-target-consumer" "$TMP/target/docs" "$TMP/target/.github/harness"
+cat > "$TMP/target/.ai/tasks/01-target-consumer/README.md" <<'TASK'
+# Target consumer task
+
+## Original request
+
+Exercise shared tools from a target repository.
+
+## Subtasks
+
+- [ ] Validate consumer workspace | Resolve tools from the target root.
+TASK
+cat > "$TMP/target/docs/index.md" <<'DOC'
+[Other](other.md#other-section)
+DOC
+cat > "$TMP/target/docs/other.md" <<'DOC'
+# Other Section
+DOC
+jq -cn '{schema_version:1,adapter:"target-consumer",fast:[{name:"target workspace",required_paths:["README.md"],command:["pwd","-P"]}],full:[],pr:[],snapshot_report:[]}' > "$TMP/target/.github/harness/ci.json"
+git -C "$TMP/target" add README.md AGENTS.md .ai docs .github
 git -C "$TMP/target" commit -qm "Create target fixture"
 git -c protocol.file.allow=always -C "$TMP/target" submodule add -q "$TMP/harness-origin.git" .harness
 git -C "$TMP/target" add .gitmodules .harness
 git -C "$TMP/target" commit -qm "Add Harness submodule"
+
+output="$(HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/run-adapter-checks.sh" fast .github/harness/ci.json)"
+grep -Fq "$TMP/target" <<< "$output" || { echo 'adapter runner ignored target workspace root' >&2; exit 1; }
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/check_markdown_links.sh" docs/index.md >/dev/null
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/utilities/check_commit_message.sh" --subject '[Target consumer task] Validate consumer workspace: Check root resolution from submodule commands' >/dev/null
 TARGET_SHA="$(git -C "$TMP/target" rev-parse HEAD)"
 
 printf 'Harness main v2\n' > "$TMP/harness-seed/README.md"
@@ -43,14 +70,14 @@ git -C "$TMP/harness-seed" commit -qm "Advance Harness main"
 git -C "$TMP/harness-seed" push -q origin main
 LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
 
-GITHUB_WORKSPACE="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" \
+HARNESS_WORKSPACE_ROOT="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" \
   bash "$TMP/target/.harness/tools/harness/core/build_snapshot.sh"
 jq -e --arg pinned "$PINNED_SHA" 'any(.submodules[]; .path==".harness" and .commit==$pinned) and all(.files[]; .path != ".harness")' "$TMP/target/snapshot/snapshot.json" >/dev/null
 ! tar -tzf "$TMP/target/snapshot/source.tar.gz" | grep -q '^\.harness/'
 printf 'untracked submodule content\n' > "$TMP/target/.harness/untracked.txt"
 
 [[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'submodule did not retain expected pinned revision' >&2; exit 1; }
-bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --target-dir "$TMP/target" --harness-dir .harness --output "$TMP/work-context.zip"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --output "$TMP/work-context.zip"
 
 unzip -tq "$TMP/work-context.zip"
 unzip -p "$TMP/work-context.zip" manifest.json > "$TMP/manifest.json"

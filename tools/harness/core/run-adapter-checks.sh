@@ -3,8 +3,9 @@ set -Eeuo pipefail
 
 MODE="${1:-}"
 CONFIG="${2:-}"
-ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
+ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)}"
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
+ROOT="$(cd -- "$ROOT" && pwd -P)" || fail "Workspace root is unavailable: $ROOT"
 cd "$ROOT"
 safe_relative_path() {
   local path="$1" part; local -a parts

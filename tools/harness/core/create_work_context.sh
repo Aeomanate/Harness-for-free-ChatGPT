@@ -19,7 +19,7 @@ USAGE
 }
 
 fail() { printf '[work-context] ERROR: %s\n' "$*" >&2; exit 2; }
-TARGET_DIR="$(git rev-parse --show-toplevel 2>/dev/null)" || fail 'Run inside a target Git repository'
+TARGET_DIR="${HARNESS_WORKSPACE_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}" || fail 'Run inside a target Git repository or set HARNESS_WORKSPACE_ROOT'
 HARNESS_DIR=".harness"
 OUTPUT=""
 while (($#)); do

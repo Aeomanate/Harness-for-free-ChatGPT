@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="${GITHUB_WORKSPACE:-$(git rev-parse --show-toplevel)}"
+ROOT="${HARNESS_WORKSPACE_ROOT:-${GITHUB_WORKSPACE:-$(git rev-parse --show-toplevel)}}"
 cd "$ROOT"
 
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }

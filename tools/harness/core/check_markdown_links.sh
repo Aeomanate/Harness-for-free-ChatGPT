@@ -4,7 +4,7 @@ set -Eeuo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: check_markdown_links.sh [MARKDOWN_FILE_OR_DIRECTORY ...]
+Usage: check_markdown_links.sh [--root REPO] [MARKDOWN_FILE_OR_DIRECTORY ...]
 
 With no paths, scans every .md file in the repository (excluding .git and node_modules).
 Checks inline links/images and full, collapsed and shortcut reference links.
@@ -15,10 +15,8 @@ USAGE
 if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then usage; exit 0; fi
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
-if GIT_ROOT="$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null)"; then
-  ROOT="$(cd -- "$GIT_ROOT" && pwd -P)"
-fi
+DEFAULT_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
+ROOT="${HARNESS_WORKSPACE_ROOT:-$DEFAULT_ROOT}"
 if [[ "${1:-}" == "--self-test" ]]; then
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
   cat > "$tmp/fenced.md" <<'FENCED'
@@ -61,14 +59,19 @@ BAD
 fi
 
 paths=()
+ROOT_OVERRIDE=""
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
+    --root) (($# >= 2)) || fail '--root requires a directory'; ROOT_OVERRIDE="$2"; shift 2 ;;
     --) shift; while (($#)); do paths+=("$1"); shift; done ;;
     -*) fail "unknown option: $1" ;;
     *) paths+=("$1"); shift ;;
   esac
 done
+[[ -z "$ROOT_OVERRIDE" ]] || ROOT="$ROOT_OVERRIDE"
+ROOT="$(cd -- "$ROOT" 2>/dev/null && pwd -P)" || fail "Workspace root is unavailable: $ROOT"
+if GIT_ROOT="$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null)"; then ROOT="$(cd -- "$GIT_ROOT" && pwd -P)"; fi
 
 files=()
 add_markdown_tree() {
