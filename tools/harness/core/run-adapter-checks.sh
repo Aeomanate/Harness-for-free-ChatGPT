@@ -16,11 +16,17 @@ safe_relative_path() {
   IFS='/' read -r -a parts <<< "$path"
   for part in "${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
 }
+resolve_inside_root() {
+  local candidate="$1" resolved
+  resolved="$(realpath -e -- "$candidate" 2>/dev/null)" || return 1
+  [[ "$resolved" == "$ROOT" || "$resolved" == "$ROOT/"* ]]
+}
 
 if [[ "$MODE" == --self-test ]]; then
   command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
   tmp="$(mktemp -d "$SCRIPT_DIR/.runner-test.XXXXXX")"
-  trap 'rm -rf "$tmp"' EXIT
+  outside="$(mktemp -d)"
+  trap 'rm -rf "$tmp" "$outside"' EXIT
   rel="${tmp#"$ROOT"/}"
   cat > "$tmp/skip.json" <<'JSON'
 {"schema_version":1,"adapter":"skip-fixture","fast":[{"name":"skip missing prerequisite","required_paths":["tools/harness/core/.runner-fixture-missing"],"command":["bash","-c","exit 91"]},{"name":"continue after skip","command":["bash","-c","printf after-skip-ok"]}],"full":[],"pr":[]}
@@ -29,9 +35,22 @@ JSON
   grep -Fq 'check skipped' <<< "$output" || fail 'Missing prerequisite was not reported'
   grep -Fq 'after-skip-ok' <<< "$output" || fail 'Runner did not continue after a skipped check'
   mkdir -p "$tmp/nested"
-  jq -cn --arg cwd "$rel/nested" '{schema_version:1,adapter:"dispatch-fixture",fast:[],full:[],pr:[{name:"dispatch",working_directory:$cwd,command:["pwd","-P"]}],}' > "$tmp/dispatch.json"
+  jq -cn --arg cwd "$rel/nested" '{schema_version:1,adapter:"dispatch-fixture",fast:[],full:[],pr:[{name:"dispatch",working_directory:$cwd,command:["pwd","-P"]}]}' > "$tmp/dispatch.json"
   output="$(bash "$SCRIPT_PATH" pr "$rel/dispatch.json")" || fail 'PR adapter command did not execute'
   grep -Fq "$tmp/nested" <<< "$output" || fail 'Configured working directory was not applied'
+  mkdir -p "$outside/required"
+  printf 'outside\n' > "$outside/required/sentinel"
+  ln -s "$outside" "$tmp/escape"
+  jq -cn --arg path "$rel/escape/required/sentinel" '{schema_version:1,adapter:"path-fixture",fast:[{name:"escape",required_paths:[$path],command:["bash","-c","exit 0"]}],full:[],pr:[]}' > "$tmp/escape-required.json"
+  if output="$(bash "$SCRIPT_PATH" fast "$rel/escape-required.json" 2>&1)"; then fail 'Runner accepted a required path that escapes the workspace'; fi
+  grep -Fq 'required path escapes workspace root' <<< "$output" || fail 'Required-path symlink escape was not diagnosed'
+  jq -cn --arg cwd "$rel/escape" '{schema_version:1,adapter:"path-fixture",fast:[{name:"escape",working_directory:$cwd,command:["pwd"]}],full:[],pr:[]}' > "$tmp/escape-cwd.json"
+  if output="$(bash "$SCRIPT_PATH" fast "$rel/escape-cwd.json" 2>&1)"; then fail 'Runner accepted a working directory that escapes the workspace'; fi
+  grep -Fq 'working directory escapes workspace root' <<< "$output" || fail 'Working-directory symlink escape was not diagnosed'
+  printf '{"schema_version":1,"adapter":"outside-config","fast":[],"full":[],"pr":[]}' > "$outside/config.json"
+  ln -s "$outside/config.json" "$tmp/outside-config.json"
+  if output="$(bash "$SCRIPT_PATH" fast "$rel/outside-config.json" 2>&1)"; then fail 'Runner accepted a config symlink that escapes the workspace'; fi
+  grep -Fq 'adapter config escapes workspace root' <<< "$output" || fail 'Config symlink escape was not diagnosed'
   cat > "$tmp/failure.json" <<'JSON'
 {"schema_version":1,"adapter":"failure-fixture","fast":[{"name":"first failure","command":["bash","-c","exit 23"]},{"name":"second failure","command":["bash","-c","exit 24"]},{"name":"after failures","command":["bash","-c","printf after-failures-ok"]}],"full":[],"pr":[]}
 JSON
@@ -46,9 +65,14 @@ fi
 case "$MODE" in fast|full|pr) ;; *) fail 'mode must be fast, full or pr';; esac
 [[ -n "$CONFIG" ]] || fail 'adapter config path is required'
 safe_relative_path "$CONFIG" || fail 'adapter config must be a safe repository-relative path'
-CONFIG_PATH="$ROOT/$CONFIG"
-[[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" ]] || fail "adapter config missing or unsafe: $CONFIG"
 command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
+command -v realpath >/dev/null 2>&1 || fail 'Required utility missing: realpath'
+CONFIG_PATH="$ROOT/$CONFIG"
+[[ -e "$CONFIG_PATH" || -L "$CONFIG_PATH" ]] || fail "adapter config missing: $CONFIG"
+resolved_config="$(realpath -e -- "$CONFIG_PATH" 2>/dev/null)" || fail "adapter config cannot be resolved: $CONFIG"
+[[ "$resolved_config" == "$ROOT/"* ]] || fail "adapter config escapes workspace root: $CONFIG"
+CONFIG_PATH="$resolved_config"
+[[ -f "$CONFIG_PATH" ]] || fail "adapter config is not a regular file: $CONFIG"
 jq -e '.schema_version == 1 and (.adapter | type == "string" and length > 0)' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter config header: $CONFIG"
 for mode in fast full pr; do jq -e --arg mode "$mode" '(.[$mode] // []) | type == "array"' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter mode array: $mode"; done
 count="$(jq -r --arg mode "$MODE" '(.[$mode] // []) | length' "$CONFIG_PATH")"
@@ -61,19 +85,31 @@ for ((index=0; index<count; index++)); do
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
     safe_relative_path "$path" || fail "Unsafe required path in adapter config: $path"
-    [[ -e "$ROOT/$path" ]] || missing+=("$path")
+    candidate="$ROOT/$path"
+    if [[ -e "$candidate" || -L "$candidate" ]]; then
+      resolve_inside_root "$candidate" || fail "required path escapes workspace root or cannot be resolved: $path"
+    else
+      missing+=("$path")
+    fi
   done < <(jq -r '.required_paths[]?' <<< "$entry")
   workdir="$(jq -r '.working_directory // ""' <<< "$entry")"
+  workdir_abs=""
   if [[ -n "$workdir" ]]; then
     safe_relative_path "$workdir" || fail "Unsafe working directory: $workdir"
-    [[ ! -L "$ROOT/$workdir" ]] || fail "Working directory must not be a symlink: $workdir"
-    [[ -d "$ROOT/$workdir" ]] || missing+=("$workdir/")
+    candidate="$ROOT/$workdir"
+    if [[ -e "$candidate" || -L "$candidate" ]]; then
+      workdir_abs="$(realpath -e -- "$candidate" 2>/dev/null)" || fail "working directory cannot be resolved: $workdir"
+      [[ "$workdir_abs" == "$ROOT/"* ]] || fail "working directory escapes workspace root: $workdir"
+      [[ -d "$workdir_abs" ]] || fail "working directory is not a directory: $workdir"
+    else
+      missing+=("$workdir/")
+    fi
   fi
   if ((${#missing[@]})); then printf '[ci] check skipped: %s; missing prerequisites:\n' "$name"; printf '  - %s\n' "${missing[@]}"; skipped=$((skipped+1)); continue; fi
   mapfile -t command < <(jq -r '.command[]' <<< "$entry")
   printf '[ci] run %s:' "$name"; [[ -n "$workdir" ]] && printf ' cwd=%s' "$workdir"; printf ' %q' "${command[@]}"; printf '\n'
   if [[ -n "$workdir" ]]; then
-    if (cd "$ROOT/$workdir" && "${command[@]}"); then ran=$((ran+1)); else status=$?; failed=$((failed+1)); failures+=("$name (exit $status)"); printf '[ci] FAILED %s (exit %s)\n' "$name" "$status" >&2; fi
+    if (cd "$workdir_abs" && "${command[@]}"); then ran=$((ran+1)); else status=$?; failed=$((failed+1)); failures+=("$name (exit $status)"); printf '[ci] FAILED %s (exit %s)\n' "$name" "$status" >&2; fi
   else
     if (cd "$ROOT" && "${command[@]}"); then ran=$((ran+1)); else status=$?; failed=$((failed+1)); failures+=("$name (exit $status)"); printf '[ci] FAILED %s (exit %s)\n' "$name" "$status" >&2; fi
   fi
