@@ -1,9 +1,8 @@
 name: CI
 
 on:
-  # Normal pushes do not consume hosted CI minutes.
   pull_request:
-    types: [ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       mode:
@@ -15,28 +14,37 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   ci:
     name: validate
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Checkout selected commit
         id: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Validate GitHub workflow definitions
+        if: steps.checkout.outcome == 'success'
+        shell: bash
+        run: bash .github/scripts/check-workflows.sh
+
       - name: Fast repository checks
-        if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: steps.checkout.outcome == 'success' && (inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         run: |
           mkdir -p snapshot
@@ -44,7 +52,7 @@ jobs:
           bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/fast-checks.log
 
       - name: Fast repetition review for the triggering commit
-        if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         env:
           CHANGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -68,7 +76,7 @@ jobs:
           } 2>&1 | tee snapshot/fast-repetition.log
 
       - name: Full repository checks
-        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request' && github.event.action == 'ready_for_review'
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         run: |
           mkdir -p snapshot
@@ -76,8 +84,8 @@ jobs:
           bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/full-checks.log
 
       - name: Upload fast validation report
-        if: always() && (inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
-        uses: actions/upload-artifact@v4
+        if: (inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-ci-report-${{ github.sha }}
           path: snapshot/fast-checks.log
@@ -85,8 +93,8 @@ jobs:
           retention-days: 14
 
       - name: Upload fast repetition review
-        if: always() && (inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-repetition-report.md') != ''
-        uses: actions/upload-artifact@v4
+        if: (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-repetition-report.md') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-repetition-report-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
@@ -96,8 +104,8 @@ jobs:
           retention-days: 14
 
       - name: Upload full validation report
-        if: always() && github.event_name == 'pull_request' && github.event.action == 'ready_for_review'
-        uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: full-ci-report-${{ github.sha }}
           path: |
@@ -107,7 +115,7 @@ jobs:
           retention-days: 14
 
       - name: Pull request body check
-        if: always() && github.event_name == 'pull_request' && github.event.action == 'ready_for_review'
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         env:
           PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
@@ -117,13 +125,13 @@ jobs:
           bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE"
 
       - name: Build exact-head source snapshot
-        if: always() && steps.checkout.outcome == 'success' && inputs.mode == 'snapshot'
+        if: steps.checkout.outcome == 'success' && inputs.mode == 'snapshot'
         shell: bash
         run: bash tools/harness/core/build_snapshot.sh
 
       - name: Upload source snapshot
-        if: always() && inputs.mode == 'snapshot' && hashFiles('snapshot/source.tar.gz') != ''
-        uses: actions/upload-artifact@v4
+        if: inputs.mode == 'snapshot' && hashFiles('snapshot/source.tar.gz') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repo-snapshot-${{ github.sha }}
           path: |
@@ -133,16 +141,27 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-      - name: Restore draft after failed full validation
-        if: failure() && github.event_name == 'pull_request' && github.event.action == 'ready_for_review' && github.event.pull_request.draft == false
-        uses: actions/github-script@v7
+  restore-draft:
+    name: Restore draft after failed full validation
+    needs: ci
+    if: always() && needs.ci.result == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Restore draft
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const number = context.payload.pull_request.number;
             const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
             if (current.data.draft) {
-              core.info(`[ci] PR #${number} is already draft`);
+              core.info('[ci] PR #' + number + ' is already draft');
             } else {
-              const result = await github.graphql(`mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }`, { id: current.data.node_id });
-              core.info(`[ci] full validation failed; PR #${result.convertPullRequestToDraft.pullRequest.number} restored to draft`);
+              const result = await github.graphql(
+                'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }',
+                { id: current.data.node_id }
+              );
+              core.info('[ci] full validation failed; PR #' + result.convertPullRequestToDraft.pullRequest.number + ' restored to draft');
             }
