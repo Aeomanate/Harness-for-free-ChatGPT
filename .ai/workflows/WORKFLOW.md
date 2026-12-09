@@ -28,8 +28,8 @@ Apply the CI resource budget in [Execution policy](../rules/EXECUTION_POLICY.md#
 
 - Keep a draft PR in draft until the user explicitly commands the ready-for-review transition. Never mark a PR ready as an assistant convenience.
 - Batch coherent changes. Review each commit's changed-file repetition locally; do not spend hosted CI minutes to produce routine per-commit reports. The changed-file review is not a repository-wide audit.
-- Ordinary pushes must not trigger Harness CI. The Harness workflow accepts a one-shot CI request through `.github/ci-config.json` and the ready-for-review transition; a normal code push consumes no Actions minutes.
-- If a requested CI run lacks its repetition report, do not treat the commit as reviewed. Fix the pipeline, then request a snapshot with `request.change_sha` set to the original commit SHA; this reruns the changed-file report for that commit while snapshotting the current branch head.
+- Ordinary pushes must not trigger Harness CI. Use the native `workflow_dispatch` inputs for explicit fast checks or exact-head snapshot creation; full validation runs only on the user-triggered `ready_for_review` transition.
+- If a manually dispatched run lacks its repetition report, do not treat the commit as reviewed. Fix the pipeline and dispatch again against the intended branch head.
 - The repository-wide repetition inventory runs only on that user-triggered transition. Review its up-to-30 longest clusters and repeated sentences against the latest commit. If fixes are warranted, return the PR to draft unless another check already did so, fix the issues, and review the next commit's local changed-file report. If no fixes are warranted, leave the PR ready.
 - Full validation must report every independent failure in one run.
 - If full validation fails, restore draft state automatically, inspect the complete report, and fix surfaced failures in the next 20–25 minute work block. Do not retry full CI while the PR remains draft.

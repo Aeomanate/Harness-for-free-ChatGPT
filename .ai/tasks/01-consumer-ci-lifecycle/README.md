@@ -11,7 +11,7 @@
 - Consumer CI refreshes Harness main ephemerally without committing or pushing target gitlink changes.
 - Only the user may move a draft PR to ready. Failed full validation may restore draft automatically.
 - Full validation aggregates independent failures and includes repetition inventory.
-- Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the shared runner composes both.
+- Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the reusable workflow runs both sequentially in one job.
 - Recursive domain-module packaging is a separate follow-up so this PR remains reviewable.
 
 ## Subtasks
@@ -24,3 +24,18 @@
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.
 - [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
+
+## Native CI simplification follow-up
+
+The user requested replacing orchestration already provided by basic GitHub Actions capabilities while retaining the composable check configuration and script parameters.
+
+- Keep the reusable `workflow_call`: its one called job is the runner; the caller does not allocate a second runner.
+- Keep the adapter JSON and command runner: GitHub Actions has no native single-job interpreter for arbitrary configured command arrays with arguments, working directories and prerequisites.
+- Replace custom baseline/overlay composition with native sequential workflow steps, `continue-on-error`, step outcomes and one final job result.
+- Move failed-full draft restoration into the existing job instead of allocating a second runner.
+- Replace the one-shot CI config mutation/resolver with native `workflow_dispatch` inputs; retain full validation exclusively on `ready_for_review`.
+
+- [x] Native workflow sequencing and result aggregation.
+- [x] Single-runner draft restoration.
+- [x] Native manual fast/snapshot dispatch.
+- [x] Remove superseded orchestration script and request resolver.

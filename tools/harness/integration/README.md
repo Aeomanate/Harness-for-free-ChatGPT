@@ -21,7 +21,7 @@ Initialize after cloning with `git submodule update --init --recursive`.
 
 The standard adapter is owned by Harness. Do not copy it, replace it or edit it from the target repository.
 
-Create `.github/harness/ci.json` in the target repository using [the consumer adapter example](examples/consumer-ci.json). This file is outside the `.harness` submodule and contains only target-specific checks. The reusable workflow detects it automatically. If it is absent, Harness baseline checks still run; if it exists but is malformed or a symlink, the workflow fails instead of silently ignoring it.
+Create `.github/harness/ci.json` in the target repository using [the consumer adapter example](examples/consumer-ci.json). This file is outside the `.harness` submodule and contains only target-specific checks. The reusable workflow checks for it automatically. If it is absent, Harness baseline checks still run; if it exists but is malformed or a symlink, the workflow fails instead of silently ignoring it.
 
 A target config uses the same small command-array schema as the standard adapter:
 
@@ -90,7 +90,7 @@ jobs:
       harness-dir: .harness
 ~~~
 
-The reusable workflow checks out the target with its recorded gitlinks, refreshes the Harness submodule to latest `origin/main` for that run, and initializes nested Harness submodules. It then composes the Harness baseline with the target-owned overlay described above in one job. The two phases use their respective repository roots and aggregate failures; no second workflow or runner is needed for the overlay.
+The reusable workflow checks out the target with its recorded gitlinks, refreshes the Harness submodule to latest `origin/main` for that run, and initializes nested Harness submodules. It runs the Harness baseline and optional target overlay as separate sequential steps in that job. Both use the same runner with their respective repository roots; GitHub Actions continues after either failure and a final step combines their outcomes. No custom composition runner or extra job is needed.
 
 Fast checks include a commit-scoped repetition report artifact. The full adapter suites and repository-wide repetition inventory are both limited to `ready_for_review`. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
 

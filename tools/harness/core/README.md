@@ -6,7 +6,6 @@ Repository-neutral shell tools, maintained and versioned as part of the Harness 
 - `build_snapshot.sh` — package the exact checked-out tree and Git-blob manifest in CI.
 - `install_snapshot.sh` — safely install a snapshot archive after manifest, path, size and blob-hash verification.
 - `run-adapter-checks.sh` — execute one adapter's fast/full/PR command group; includes contract self-tests.
-- `run-consumer-checks.sh` — compose the Harness baseline and an optional target-owned overlay in one CI job.
 - `check_syntax.sh` — validate shell syntax under `tools/harness/`.
 - `check_markdown_links.sh` — validate local Markdown links, images and reference labels.
 
@@ -18,12 +17,6 @@ Run the runner contract fixtures:
 
 ~~~bash
 bash tools/harness/core/run-adapter-checks.sh --self-test
-~~~
-
-Run the composition contract fixtures:
-
-~~~bash
-bash tools/harness/core/run-consumer-checks.sh --self-test
 ~~~
 
 ## Porting
