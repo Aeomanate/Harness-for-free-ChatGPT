@@ -13,6 +13,14 @@
       ]
     },
     {
+      "name": "syntax checker contract",
+      "command": [
+        "bash",
+        "tools/harness/core/check_syntax.sh",
+        "--self-test"
+      ]
+    },
+    {
       "name": "work-context submodule packaging contract",
       "command": [
         "bash",

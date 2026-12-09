@@ -3,7 +3,17 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 DEFAULT_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
 ROOT="${HARNESS_WORKSPACE_ROOT:-$DEFAULT_ROOT}"
+SCRIPT_PATH="$SCRIPT_DIR/$(basename -- "${BASH_SOURCE[0]}")"
 fail(){ printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+if [[ "${1:-}" == --self-test ]]; then
+  tmp="$(mktemp -d)"
+  trap 'rm -rf -- "$tmp"' EXIT
+  mkdir -p "$tmp/empty-root"
+  if output="$(HARNESS_WORKSPACE_ROOT="$tmp/empty-root" bash "$SCRIPT_PATH" 2>&1)"; then fail 'Syntax checker accepted a workspace without tools/harness'; fi
+  grep -Fq 'Expected Harness shell directory is missing' <<< "$output" || fail 'Missing Harness input was not diagnosed'
+  printf '[harness] syntax checker self-test passed (missing root inputs rejected)\\n'
+  exit 0
+fi
 [[ -d "$ROOT" ]] || fail "Harness workspace root does not exist: $ROOT"
 ROOT="$(cd -- "$ROOT" && pwd -P)" || fail "Cannot resolve Harness workspace root: $ROOT"
 SHELL_ROOT="$ROOT/tools/harness"
