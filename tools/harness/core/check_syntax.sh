@@ -13,7 +13,7 @@ trap 'rm -f -- "$TMP"' EXIT
 printf '[harness] validate shell syntax under %s\n' "$SHELL_ROOT"
 find "$SHELL_ROOT" -type f -name '*.sh' -print0 > "$TMP" || fail "Cannot enumerate shell scripts under $SHELL_ROOT"
 mapfile -d '' scripts < "$TMP"
-(("${#scripts[@]} > 0")) || fail "No shell scripts found under $SHELL_ROOT"
+(( ${#scripts[@]} > 0 )) || fail "No shell scripts found under $SHELL_ROOT"
 for script in "${scripts[@]}"; do
   bash -n "$script" || fail "Shell syntax: ${script#"$ROOT/"}"
 done

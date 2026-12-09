@@ -24,7 +24,7 @@ for root in "$HARNESS_ROOT" "$TARGET_ROOT"; do
 done
 example="$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example"
 [[ ! -f "$example" ]] || files+=("$example")
-(("${#files[@]} > 0")) || fail 'No workflow definitions found'
+(( ${#files[@]} > 0 )) || fail 'No workflow definitions found'
 printf '[workflow-check] validate %s workflow definitions\n' "${#files[@]}"
 "$TMP/bin/actionlint" "${files[@]}"
 printf '[workflow-check] PASS\n'

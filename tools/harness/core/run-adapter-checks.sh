@@ -24,6 +24,7 @@ resolve_inside_root() {
 
 if [[ "$MODE" == --self-test ]]; then
   command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
+  command -v realpath >/dev/null 2>&1 || fail 'Required utility missing: realpath'
   tmp="$(mktemp -d "$SCRIPT_DIR/.runner-test.XXXXXX")"
   outside="$(mktemp -d)"
   trap 'rm -rf "$tmp" "$outside"' EXIT
