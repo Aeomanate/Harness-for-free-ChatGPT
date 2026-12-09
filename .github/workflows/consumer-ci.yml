@@ -69,6 +69,14 @@ jobs:
           set -o pipefail
           bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" "$CHECK_MODE" "$ADAPTER_CONFIG" 2>&1 | tee "${RUNNER_TEMP}/harness-ci/checks.log"
 
+      - name: Full repository repetition inventory
+        if: always() && steps.mode.outputs.value == 'full'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          python3 "$HARNESS_DIR/tools/harness/utilities/repeated_phrases.py" --root "$GITHUB_WORKSPACE" --view both --top 100 --output "${RUNNER_TEMP}/harness-ci/repetition-report.md"
+
       - name: Build fresh target and Harness work context
         if: always()
         shell: bash
@@ -86,6 +94,7 @@ jobs:
           name: harness-ci-${{ github.sha }}
           path: |
             ${{ runner.temp }}/harness-ci/checks.log
+            ${{ runner.temp }}/harness-ci/repetition-report.md
             ${{ runner.temp }}/harness-ci/work-context.zip
           if-no-files-found: warn
           retention-days: 14
@@ -103,6 +112,11 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const pullRequestId = context.payload.pull_request.node_id;
-            const result = await github.graphql(`mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }`, { id: pullRequestId });
-            core.info(`[harness-ci] validation failed; PR #${result.convertPullRequestToDraft.pullRequest.number} restored to draft`);
+            const number = context.payload.pull_request.number;
+            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
+            if (current.data.draft) {
+              core.info(`[harness-ci] PR #${number} is already draft`);
+            } else {
+              const result = await github.graphql(`mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }`, { id: current.data.node_id });
+              core.info(`[harness-ci] validation failed; PR #${result.convertPullRequestToDraft.pullRequest.number} restored to draft`);
+            }
