@@ -10,6 +10,7 @@ ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../..
 ROOT="$(cd "$ROOT" && pwd -P)"
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
 cd "$ROOT"
+export HARNESS_WORKSPACE_ROOT="$ROOT"
 safe_relative_path() {
   local path="$1" part; local -a parts
   [[ -n "$path" && "$path" != /* && "$path" != *'\'* && "$path" != *'..'* && "$path" != *$'\t'* && "$path" != *$'\n'* ]] || return 1
