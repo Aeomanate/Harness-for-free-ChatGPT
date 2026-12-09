@@ -14,7 +14,7 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 | Integration root options | English-only, Markdown-link and commit-message utilities expose the documented root selection; snapshot/context tools use the documented workspace-root environment. | Verified | Kept the examples. |
 | Startup snapshot guidance | The session workflow prefers an exact-head CI artifact and rebuilds only when it is missing or stale. | Stale startup instruction | Updated the root README to prefer the matching artifact. |
 | CI budget policy | Full validation runs on all non-draft PR events, not only the ready transition. | Incomplete lifecycle wording | Updated the policy to include subsequent non-draft updates. |
-| Draft restoration wording | The consumer job restores draft after the aggregated required validation result fails, not only a narrowly defined full-check step. | Overly narrow task wording | Corrected the task record to match the workflow aggregator. |
+| Draft restoration wording | The consumer job restores draft after the aggregated required validation result fails, not only a narrowly defined full-check step. | Overly narrow task wording | Corrected the task record and canonical session workflow to match the aggregator. |
 
 ## Repetition implementation facts
 
