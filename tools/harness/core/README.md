@@ -1,6 +1,6 @@
 # Portable harness core
 
-Repository-neutral shell tools. Copy/version this directory as a unit.
+Repository-neutral shell tools. This directory is owned by the Harness repository and is consumed through the Harness Git submodule. Never copy, vendor, fork, or independently version this directory inside a target repository.
 
 - fetch_repo_snapshot.sh — validate and materialize a complete Git Data API snapshot from Connector responses.
 - build_snapshot.sh — package the exact checked-out tree and Git-blob manifest in CI.
@@ -23,4 +23,4 @@ bash tools/harness/core/run-adapter-checks.sh --self-test
 
 ## Porting
 
-Copy this directory into a repository, provide a repository-owned adapter config and call it from that repository's workflow. Keep consumer paths, commands and policy in the adapter. The core does not require Node or Python.
+Do not port this directory by copying it. Add the whole Harness repository as a Git submodule (normally at `.harness/`) and invoke the tools through that submodule path. Keep consumer paths, commands and policy in a target-owned adapter config and target-owned workflow; do not duplicate Harness implementation files. If a target needs domain-specific knowledge modules maintained in separate repositories, attach those repositories as Git submodules at their declared integration paths and initialize them recursively. The core does not require Node or Python.
