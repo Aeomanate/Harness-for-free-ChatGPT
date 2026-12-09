@@ -34,7 +34,7 @@ The user requested replacing orchestration already provided by basic GitHub Acti
 - Keep the adapter JSON and command runner: GitHub Actions has no native single-job interpreter for arbitrary configured command arrays with arguments, working directories and prerequisites.
 - Replace custom baseline/overlay composition with native sequential workflow steps, `continue-on-error`, step outcomes and one final job result.
 - Move failed-full draft restoration into the existing job instead of allocating a second runner.
-- Replace the one-shot CI config mutation/resolver with native `workflow_dispatch` inputs; retain full validation exclusively on `ready_for_review`.
+- Replace the one-shot CI config mutation/resolver with native `workflow_dispatch` inputs; run full validation on `ready_for_review` and every subsequent non-draft PR update.
 
 - [x] Native workflow sequencing and result aggregation.
 - [x] Single-runner draft restoration.
