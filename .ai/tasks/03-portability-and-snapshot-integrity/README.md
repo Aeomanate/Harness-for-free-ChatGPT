@@ -21,7 +21,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [ ] Define submodule snapshots | Make archive selection and manifest generation agree on nested repository entries.
 - [ ] Harden archive validation | Reject unsafe paths and file-directory collisions before changing the destination.
 - [ ] Add adversarial coverage | Test output collisions, unusual paths, symbolic links, nested submodules and rollback behavior.
-- [ ] Correct ownership guidance | Align adapter ownership and give each verification result one canonical home.
+- [x] Correct ownership guidance | Align adapter ownership and give each verification result one canonical home.
 
 ## Pull-request allocation
 
