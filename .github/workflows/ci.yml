@@ -85,7 +85,7 @@ jobs:
         if: steps.config.outputs.mode == 'snapshot'
         uses: actions/upload-artifact@v4
         with:
-          name: repo-snapshot-${{ github.sha }}
+          name: repo-snapshot-${{ steps.config.outputs.checkout_sha }}
           path: |
             snapshot/source.tar.gz
             snapshot/snapshot.json
@@ -102,7 +102,7 @@ jobs:
         if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode == 'snapshot' && steps.config.outputs.include_report == 'true' && hashFiles('snapshot/repetition-report.md') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: repetition-report-${{ github.sha }}
+          name: repetition-report-${{ steps.config.outputs.checkout_sha }}
           path: snapshot/repetition-report.md
           if-no-files-found: error
           retention-days: 14
