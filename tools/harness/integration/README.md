@@ -1,0 +1,62 @@
+# Target repository integration
+
+The Harness is consumed as a Git submodule. Target repositories retain their own rules, adapter configuration and project documentation; the shared Harness supplies portable procedures and tools.
+
+## Add the submodule
+
+Choose one stable path; examples use `.harness/`.
+
+```sh
+git submodule add https://github.com/Aeomanate/Harness-for-free-ChatGPT.git .harness
+git -C .harness checkout main
+git add .gitmodules .harness
+git commit -m "Add shared work harness submodule"
+```
+
+Commit the gitlink. The target records a pinned Harness commit, while the context builder fetches `origin/main` separately. This preserves reproducibility while providing current shared instructions at session start.
+
+Initialize after cloning with `git submodule update --init --recursive`.
+
+## Build the work-context ZIP
+
+From the target repository root:
+
+```sh
+bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
+```
+
+Requires Git, tar, zip, unzip, jq and sha256sum. The script verifies the Harness path is a registered submodule, fetches `origin/main`, and leaves the submodule checkout pinned and unchanged.
+
+The ZIP contains four top-level entries:
+
+- `target/`: exact committed target `HEAD`, without Git internals.
+- `harness/`: fresh `origin/main` snapshot, not the gitlink checkout.
+- `manifest.json`: source commit IDs, submodule pin, generation time and per-file SHA-256/size.
+- `INDEX.md`: ownership map, reading order and complete file inventory.
+
+The target snapshot is commit-based. Uncommitted tracked changes are rejected; untracked files are not included. Commit anything that must be included. Git metadata and nested submodule contents are not packaged. The target's `.gitmodules` records the Harness submodule; its actual files appear only under `harness/`.
+
+## Reading order and authority
+
+1. Read package `INDEX.md` and `manifest.json` first.
+2. Read `harness/README.md`, `harness/AGENTS.md`, then `harness/.ai/workflows/WORKFLOW.md`.
+3. Read target-root `AGENTS.md`, project instructions and status documents.
+4. Load only relevant harness rules/workflows and target-specific documentation.
+5. Target-owned rules define project scope and domain behavior. Harness rules define shared execution procedure. If they conflict, stop and report the conflict.
+
+Do not treat the alphabetical file inventory as a reading order. The index separates ownership and supplies the authoritative entry sequence.
+
+## CI example
+
+`workflows/work-context.yml.example` is a minimal GitHub Actions workflow for a consuming repository. Copy it into the target repository's `.github/workflows/`, adjust the submodule path if needed, and retain the ZIP as an Actions artifact.
+
+## Updating the shared Harness
+
+```sh
+git -C .harness fetch origin main
+git -C .harness checkout FETCH_HEAD
+git add .harness
+git commit -m "Update shared work harness"
+```
+
+The builder includes fetched Harness main even when the target's pinned gitlink has not advanced. The manifest records both revisions.

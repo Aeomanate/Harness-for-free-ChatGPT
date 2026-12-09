@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  create_work_context.sh [--target-dir DIR] [--harness-dir DIR] [--output FILE]
+
+Run from a target repository containing the Harness repository as a Git submodule.
+The package contains:
+  target/   exact committed target-repository snapshot (Git archive; no .git data)
+  harness/  current origin/main snapshot of the Harness repository
+  INDEX.md  authoritative directory map and per-file inventory
+  manifest.json  source revisions, hashes and package metadata
+
+The harness submodule must be initialized and registered in .gitmodules.
+The script fetches origin/main without changing the submodule checkout.
+USAGE
+}
+
+fail() { printf '[work-context] ERROR: %s\n' "$*" >&2; exit 2; }
+TARGET_DIR="$(git rev-parse --show-toplevel 2>/dev/null)" || fail 'Run inside a target Git repository'
+HARNESS_DIR=".harness"
+OUTPUT=""
+while (($#)); do
+  case "$1" in
+    --target-dir) (($# >= 2)) || fail '--target-dir requires a value'; TARGET_DIR="$2"; shift 2 ;;
+    --harness-dir) (($# >= 2)) || fail '--harness-dir requires a value'; HARNESS_DIR="$2"; shift 2 ;;
+    --output) (($# >= 2)) || fail '--output requires a value'; OUTPUT="$2"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) fail "Unknown argument: $1" ;;
+  esac
+done
+
+for tool in git tar zip unzip jq sha256sum; do command -v "$tool" >/dev/null 2>&1 || fail "Required utility missing: $tool"; done
+TARGET_DIR="$(cd "$TARGET_DIR" && pwd -P)"
+if [[ "$HARNESS_DIR" = /* ]]; then HARNESS_ABS="$(cd "$HARNESS_DIR" && pwd -P)"; else HARNESS_ABS="$(cd "$TARGET_DIR/$HARNESS_DIR" && pwd -P)"; fi
+case "$HARNESS_ABS/" in "$TARGET_DIR/"*) ;; *) fail 'Harness submodule must be inside the target repository' ;; esac
+HARNESS_REL="${HARNESS_ABS#"$TARGET_DIR"/}"
+[[ -f "$TARGET_DIR/.gitmodules" ]] || fail 'Target repository has no .gitmodules'
+git -C "$TARGET_DIR" ls-files --stage -- "$HARNESS_REL" | grep -q '^160000 ' || fail "Not a registered submodule path: $HARNESS_REL"
+git -C "$HARNESS_ABS" rev-parse --show-toplevel >/dev/null 2>&1 || fail 'Harness submodule is not a Git worktree'
+[[ "$(git -C "$HARNESS_ABS" remote get-url origin 2>/dev/null || true)" != "" ]] || fail 'Harness submodule has no origin remote'
+git -C "$TARGET_DIR" diff --quiet HEAD -- ":!$HARNESS_REL" || fail 'Target tracked files have unstaged changes; commit or stash them first'
+git -C "$TARGET_DIR" diff --cached --quiet HEAD -- ":!$HARNESS_REL" || fail 'Target tracked files have staged changes; commit or stash them first'
+
+TARGET_SHA="$(git -C "$TARGET_DIR" rev-parse HEAD)"
+PINNED_HARNESS_SHA="$(git -C "$TARGET_DIR" ls-tree HEAD -- "$HARNESS_REL" | awk '{print $3}')"
+[[ "$PINNED_HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Cannot resolve the recorded harness submodule commit'
+printf '[work-context] fetch Harness origin/main\n'
+git -C "$HARNESS_ABS" fetch --quiet origin main || fail 'Unable to fetch Harness origin/main'
+HARNESS_SHA="$(git -C "$HARNESS_ABS" rev-parse FETCH_HEAD)"
+[[ "$HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid fetched Harness main commit'
+
+if [[ -z "$OUTPUT" ]]; then OUTPUT="${TMPDIR:-/tmp}/work-context-${TARGET_SHA:0:12}-${HARNESS_SHA:0:12}.zip"; fi
+case "$OUTPUT" in /*) OUTPUT_ABS="$OUTPUT" ;; *) OUTPUT_ABS="$TARGET_DIR/$OUTPUT" ;; esac
+OUTPUT_PARENT="$(dirname "$OUTPUT_ABS")"
+mkdir -p "$OUTPUT_PARENT"
+OUTPUT_PARENT="$(cd "$OUTPUT_PARENT" && pwd -P)"
+OUTPUT_ABS="$OUTPUT_PARENT/$(basename "$OUTPUT_ABS")"
+[[ "$OUTPUT_ABS" != "$TARGET_DIR/.git/"* ]] || fail 'Output cannot be inside .git'
+TMP="$(mktemp -d)"
+cleanup() { rm -rf -- "$TMP"; }
+trap cleanup EXIT
+mkdir -p "$TMP/package/target" "$TMP/package/harness"
+
+printf '[work-context] archive target commit %s\n' "$TARGET_SHA"
+git -C "$TARGET_DIR" archive --format=tar "$TARGET_SHA" | tar -xf - -C "$TMP/package/target"
+printf '[work-context] archive Harness main %s (submodule pin %s)\n' "$HARNESS_SHA" "$PINNED_HARNESS_SHA"
+git -C "$HARNESS_ABS" archive --format=tar "$HARNESS_SHA" | tar -xf - -C "$TMP/package/harness"
+
+: > "$TMP/files.jsonl"
+while IFS= read -r -d '' file; do
+  rel="${file#"$TMP/package/"}"
+  [[ "$rel" != *$'\n'* && "$rel" != *$'\r'* ]] || fail "Unsupported control character in path: $rel"
+  size="$(wc -c < "$file" | tr -d ' ')"
+  digest="$(sha256sum "$file" | awk '{print $1}')"
+  owner="${rel%%/*}"
+  jq -cn --arg path "$rel" --arg owner "$owner" --arg sha256 "$digest" --argjson size "$size" '{path:$path,owner:$owner,size_bytes:$size,sha256:$sha256}' >> "$TMP/files.jsonl"
+done < <(find "$TMP/package/target" "$TMP/package/harness" -type f -print0 | LC_ALL=C sort -z)
+
+FILE_COUNT="$(wc -l < "$TMP/files.jsonl" | tr -d ' ')"
+jq -s --arg target_repo "$(basename "$TARGET_DIR")" --arg target_commit "$TARGET_SHA" --arg harness_repo "$(git -C "$HARNESS_ABS" remote get-url origin)" --arg harness_main_commit "$HARNESS_SHA" --arg harness_submodule_path "$HARNESS_REL" --arg harness_pinned_commit "$PINNED_HARNESS_SHA" --arg generated_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{schema_version:1,generated_at_utc:$generated_at,target:{repository:$target_repo,commit:$target_commit,snapshot:"Git archive of committed HEAD; excludes Git internals and submodule contents"},harness:{repository:$harness_repo,branch:"main",commit:$harness_main_commit,submodule_path:$harness_submodule_path,pinned_commit:$harness_pinned_commit},file_count:length,files:.}' "$TMP/files.jsonl" > "$TMP/package/manifest.json"
+
+{
+  printf '# Work Context Package Index\n\n'
+  printf 'This index is authoritative. Do not infer ownership or instructions from filenames alone.\n\n'
+  printf '## Package roots\n\n'
+  printf '| Root | Ownership | Purpose |\n|---|---|---|\n'
+  printf '| `target/` | Target repository | Exact committed target snapshot at `%s`. |\n' "$TARGET_SHA"
+  printf '| `harness/` | Shared Harness | Fresh snapshot of Harness `main` at `%s`; not the pinned submodule checkout. |\n' "$HARNESS_SHA"
+  printf '| `manifest.json` | Generated metadata | Exact source revisions and per-file SHA-256/size records. |\n'
+  printf '| `INDEX.md` | Generated navigation | This ownership map and complete file listing. |\n\n'
+  printf '## Reading order\n\n'
+  printf '1. Read `manifest.json` and this index.\n2. Read `harness/README.md` and `harness/AGENTS.md`.\n3. Read `harness/.ai/workflows/WORKFLOW.md` and the relevant harness rules.\n4. Read `target/AGENTS.md`, then target-specific instructions and status files.\n5. Treat target-owned policy as authoritative for target-specific behavior; shared harness policy governs reusable procedure. Resolve conflicts explicitly.\n\n'
+  printf '## Complete file index\n\n'
+  printf '| Owner | Path | Size (bytes) | SHA-256 |\n|---|---|---:|---|\n'
+  jq -r '.[] | "| (.owner) | `\(.path)` | (.size_bytes) | `\(.sha256)` |"' "$TMP/files.jsonl"
+  printf '\nFiles: **%s**. Git metadata, uncommitted tracked changes, and submodule contents other than Harness are not included.\n' "$FILE_COUNT"
+} > "$TMP/package/INDEX.md"
+
+rm -f "$OUTPUT_ABS"
+printf '[work-context] create %s\n' "$OUTPUT_ABS"
+(cd "$TMP/package" && zip -qr "$OUTPUT_ABS" target harness manifest.json INDEX.md)
+unzip -tq "$OUTPUT_ABS" >/dev/null || fail 'ZIP integrity check failed'
+printf '[work-context] OK files=%s target=%s harness_main=%s pinned=%s bytes=%s\n' "$FILE_COUNT" "$TARGET_SHA" "$HARNESS_SHA" "$PINNED_HARNESS_SHA" "$(wc -c < "$OUTPUT_ABS" | tr -d ' ')"
+printf '[work-context] archive=%s\n' "$OUTPUT_ABS"
