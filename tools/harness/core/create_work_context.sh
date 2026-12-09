@@ -92,7 +92,7 @@ jq -s --arg target_repo "$(basename "$TARGET_DIR")" --arg target_commit "$TARGET
   printf '| `manifest.json` | Generated metadata | Exact source revisions and per-file SHA-256/size records. |\n'
   printf '| `INDEX.md` | Generated navigation | This ownership map and complete file listing. |\n\n'
   printf '## Reading order\n\n'
-  printf '1. Read `manifest.json` and this index.\n2. Read `harness/README.md` and `harness/AGENTS.md`.\n3. Read `harness/.ai/workflows/WORKFLOW.md` and the relevant harness rules.\n4. Read `target/AGENTS.md`, then target-specific instructions and status files.\n5. Treat target-owned policy as authoritative for target-specific behavior; shared harness policy governs reusable procedure. Resolve conflicts explicitly.\n\n'
+  printf '1. Read `manifest.json` and this index.\n2. Read `harness/README.md`, `harness/INDEX.md` and `harness/AGENTS.md`.\n3. Read `harness/.ai/workflows/WORKFLOW.md` and the relevant harness rules.\n4. Read `target/AGENTS.md` if present, then target-specific instructions and status files.\n5. Treat target-owned policy as authoritative for target-specific behavior; shared harness policy governs reusable procedure. Resolve conflicts explicitly.\n\n'
   printf '## Complete file index\n\n'
   printf '| Owner | Path | Size (bytes) | SHA-256 |\n|---|---|---:|---|\n'
   jq -s -r '.[] | "| \(.owner) | `\(.path)` | \(.size_bytes) | `\(.sha256)` |"' "$TMP/files.jsonl"
