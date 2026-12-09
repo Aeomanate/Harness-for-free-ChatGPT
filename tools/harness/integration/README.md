@@ -15,7 +15,7 @@ git commit -m "Add shared work harness submodule"
 
 Commit the gitlink. The target records a pinned Harness commit, while the context builder fetches `origin/main` separately. This preserves reproducibility while providing current shared instructions at session start.
 
-Use the canonical URL `https://github.com/Aeomanate/Harness-for-free-ChatGPT.git`. Initialize after cloning with `git submodule update --init --recursive`.
+Use the canonical URL `https://github.com/Aeomanate/Harness-for-free-ChatGPT.git`. Initialize only the Harness submodule after cloning with `git submodule update --init --recursive -- .harness`.
 
 ## Run shared tools from the target repository
 
@@ -106,7 +106,7 @@ jobs:
 
 The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It refreshes Harness `origin/main`, then initializes nested modules at the gitlink revisions recorded by that refreshed commit (never remote branch tips). Checkout credentials are not persisted.
 
-Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is then deleted before target commands start. The manifest records the tested target commit, PR head/base, refreshed Harness main SHA and target's pinned Harness SHA. Checkout credentials are not persisted, and the target overlay receives empty `GITHUB_TOKEN` and `GH_TOKEN` variables. The write-capable token is not passed to shell commands; Harness-owned Actions use it for checkout/routing and the final draft-restoration action in the same job, avoiding a second runner.
+Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is then deleted before target commands start. The manifest records the tested target commit, PR head/base, refreshed Harness main SHA, target's pinned Harness SHA and the work-context ZIP's own target/Harness revisions. The work-context target and pin are checked against the tested values; its Harness main SHA is recorded separately. Checkout credentials are not persisted, and the target overlay receives empty `GITHUB_TOKEN` and `GH_TOKEN` variables. The write-capable token is not passed to shell commands; Harness-owned Actions use it for checkout/routing and the final draft-restoration action in the same job, avoiding a second runner.
 
 Every commit receives a changed-file repetition report. Full adapter checks and the repository-wide repetition inventory run on every non-draft PR update, starting with `ready_for_review`. A failed full run returns the PR to draft. See the [session workflow](../../../.ai/workflows/WORKFLOW.md#ci-and-pull-request-lifecycle) for the report-review procedure.
 

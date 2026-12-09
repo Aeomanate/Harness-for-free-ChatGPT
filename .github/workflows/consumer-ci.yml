@@ -193,6 +193,7 @@ jobs:
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
+          HARNESS_WORKSPACE_ROOT: ${{ github.workspace }}
         run: |
           set -Eeuo pipefail
           mkdir -p "$RUNNER_TEMP/harness-ci"
