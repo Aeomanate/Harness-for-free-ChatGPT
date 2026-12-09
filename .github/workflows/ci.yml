@@ -71,7 +71,7 @@ jobs:
           fi
 
       - name: Fast repository checks
-        if: steps.config.outputs.mode == 'fast'
+        if: steps.config.outputs.mode == 'fast' || steps.config.outputs.mode == 'snapshot'
         shell: bash
         run: bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json
 
