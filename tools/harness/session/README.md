@@ -24,7 +24,7 @@ depends<TAB>harness/consumer-ci-lifecycle<TAB>harness/extract-common-workflows
 
 Each series file contains tab-separated patch paths (relative to `patches/`) and one-line English commit messages. A `depends` record means the child branch is prepared on top of the prepared parent candidate, preserving stacked-PR changes. The parent branch record must appear first.
 
-ZIP archives may include ordinary directory entries such as `patches/` and `patches/pr1/`. Unsafe paths, symlinks, unexpected files, duplicate entries, incomplete manifests and invalid patch records are rejected before branch preparation.
+ZIP archives may include ordinary directory entries such as `patches/` and `patches/pr1/`. Absolute paths, traversal, backslashes, control characters, symlinks, special files, unexpected files, duplicate entries, incomplete manifests and invalid patch records are rejected before branch preparation.
 
 ## Execution contract
 

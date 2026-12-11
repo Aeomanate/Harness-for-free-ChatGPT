@@ -54,6 +54,19 @@ git -C "$TMP_PATCH" format-patch -1 --stdout > "$BUNDLE/patches/pr2/update.patch
 git -C "$WORK" worktree remove -f "$TMP_PATCH"
 
 (cd "$BUNDLE" && sha256sum patches.conf patches/pr1/series.tsv patches/pr2/series.tsv patches/pr1/add.patch patches/pr2/update.patch > MANIFEST.sha256)
+# Reject path separators that could be reinterpreted on another platform.
+printf 'not a patch\\n' > "$BUNDLE/patches/pr1/bad\\\\path.patch"
+if (cd "$WORK" && "$SCRIPT" "$BUNDLE") >"$ROOT/backslash.log" 2>&1; then echo 'expected backslash path rejection'; exit 1; fi
+rm "$BUNDLE/patches/pr1/bad\\\\path.patch"
+printf 'PASS: unsafe backslash paths rejected\n'
+if command -v mkfifo >/dev/null 2>&1; then
+  mkfifo "$BUNDLE/patches/pr1/special.pipe"
+  if (cd "$WORK" && "$SCRIPT" "$BUNDLE") >"$ROOT/special.log" 2>&1; then echo 'expected special-file rejection'; exit 1; fi
+  rm "$BUNDLE/patches/pr1/special.pipe"
+  printf 'PASS: special bundle files rejected\n'
+else
+  printf 'SKIP: mkfifo unavailable; special-file fixture not run\n'
+fi
 # Omitted payload files must be rejected before any branch is prepared.
 cp "$BUNDLE/MANIFEST.sha256" "$ROOT/full.manifest"
 sed '/patches\/pr2\/update.patch/d' "$BUNDLE/MANIFEST.sha256" > "$ROOT/partial.manifest"
@@ -91,7 +104,7 @@ git -C "$WORK" fetch -q origin pr2
 git -C "$WORK" merge-base --is-ancestor "$PR1" origin/pr2
 [[ "$ORIGINAL" == "$(git -C "$WORK" rev-parse HEAD)" ]]
 [[ "$LOCAL_REFS_BEFORE" == "$(git -C "$WORK" show-ref --heads)" ]]
-printf 'PASS: failed second branch left remote/local refs and checkout unchanged\n'
+printf 'PASS: unsafe backslash paths and incomplete manifests rejected\n'\nprintf 'PASS: failed second branch left remote/local refs and checkout unchanged\n'
 printf 'PASS: ZIP directory entries accepted; retry published stacked branches atomically\n'
 printf 'PASS: PR2 contains prepared PR1 candidate and its own patch\n'
 printf 'PASS: original checkout preserved\n'
