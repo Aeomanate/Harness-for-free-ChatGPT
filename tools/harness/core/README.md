@@ -28,4 +28,18 @@ Copy this directory into a repository, provide a repository-owned adapter config
 
 ## Patch bundle integration
 
-The patch runner expects a ZIP containing `commits.txt`, `patches/*.patch` and `MANIFEST.sha256`. `commits.txt` must pin `# base-commit: SHA` and `# base-tree: SHA`, followed by ordered tab-separated patch filenames and one-line English commit messages. Check out the intended base branch with a clean working tree, then run `bash tools/harness/core/integrate_patch_bundle.sh --bundle PATH --dry-run`; publish the prepared chain by repeating the command without `--dry-run`. Optionally pass `--base-branch NAME` to pin the selected branch explicitly. The runner never modifies the original checkout, pushes the base branch, force-pushes or merges.
+The patch runner stays in the repository at `tools/harness/core/integrate_patch_bundle.sh`; patch bundles contain no runner or helper scripts. Invoke it with exactly one argument: a patch folder or ZIP archive.
+
+A bundle contains `patches.conf`, `MANIFEST.sha256`, and `patches/`. The tab-separated config lists target branches and their ordered series files:
+
+~~~text
+branch<TAB>target-branch<TAB>patches/target/series.tsv
+~~~
+
+Each series file contains tab-separated patch paths (relative to `patches/`) and one-line English commit messages. The runner fetches each target branch's current remote content, switches branches, applies each patch using its content context, and commits it. It does not pin or compare a base commit/tree SHA and does not depend on the branch checked out when invoked. After every series applies, it publishes all target branches with one atomic push and restores the original checkout. A patch that does not apply, or that produces no change, is an error; already-applied patches are not silently skipped.
+
+Run from any clean checkout in the target repository:
+
+~~~bash
+bash tools/harness/core/integrate_patch_bundle.sh PATH_TO_PATCH_FOLDER_OR_ZIP
+~~~
