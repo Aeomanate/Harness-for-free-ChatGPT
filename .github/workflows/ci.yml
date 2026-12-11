@@ -45,7 +45,7 @@ jobs:
 
       - name: Fast repository checks
         id: fast_checks
-        if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'pull_request' && github.event.pull_request.draft == true) || inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         run: |
           mkdir -p snapshot

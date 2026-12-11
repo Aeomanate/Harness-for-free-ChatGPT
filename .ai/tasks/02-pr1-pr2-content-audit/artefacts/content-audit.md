@@ -25,6 +25,9 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 | Shared workflow command paths | Consumer procedures must invoke tools through the configured Harness submodule path and set the target root where required. | Consumer portability defect | Updated the canonical workflow and task/documentation procedures to use .harness/ examples. |
 | Integration guide duplication | Caller YAML must have one canonical example; broad recursive submodule initialization would initialize unrelated target submodules. | Documentation and integration defect | Linked the README to workflows/target-ci.yml.example and scoped initialization to .harness. |
 
+
+| Draft PR Harness checks | The draft PR event selected neither fast nor full adapter checks in the Harness CI workflow; only repetition and snapshot work ran. | Confirmed CI condition defect | Add an explicit draft-PR condition to the fast adapter step; retain full checks for non-draft PRs. |
+
 ## Repetition implementation facts
 
 - Git-backed inventory uses `git ls-files -z`; recursive filesystem discovery is the fallback when Git enumeration fails.

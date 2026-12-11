@@ -22,6 +22,7 @@ Harden the reusable consumer workflow against target-controlled execution and ve
 - [x] Avoid duplicate consumer runs | Route branch pushes away when an open PR owns validation.
 - [x] Scope draft restoration | Restore draft only after the final validation gate fails on a non-draft PR.
 - [x] Bind reports to tested revisions | Pass the refresh step's exact Harness SHA to the work-context builder; verify target commit, Harness main commit and pinned gitlink against the revision manifest.
+- [x] Preserve draft fast checks | Run the fast Harness adapter suite on every draft PR update; reserve full validation for non-draft PRs.
 - [x] Fix syntax-check roots | Run Harness checks from the Harness root and reject missing root inputs.
 - [x] Separate provider checks | Keep workflow/API validation in provider-specific workflow tooling, outside portable core.
 - [x] Validate workflow definitions | Maintain a pinned actionlint validator for Harness and target workflow files.
