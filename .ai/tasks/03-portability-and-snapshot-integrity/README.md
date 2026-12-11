@@ -24,6 +24,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [x] Correct ownership guidance | Align adapter ownership, keep session-only delivery outside consumer core and assign each verification result one canonical home.
 - [x] Harden multi-branch patch transactions | Prepare every branch in detached worktrees and publish only after all series succeed.
 - [x] Define staged PR review progression | Limit the first pass to architecture inventory and deepen all subsequent implementation reviews.
+- [x] Keep CI actions on supported Node runtime | Pin Node 24-compatible releases in the Harness workflow and standalone example.
 
 ## Pull-request allocation
 
