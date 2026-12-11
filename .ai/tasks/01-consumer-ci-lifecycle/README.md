@@ -45,5 +45,5 @@ The user requested replacing orchestration already provided by basic GitHub Acti
 
 ## Verification
 
-- Draft PR CI run #48822862131 uploaded the fast adapter log, fast repetition report and exact-head snapshot; 10 fast checks passed with 0 skipped. Full checks were correctly skipped because the PR remained draft.
+- Draft PR CI run #48823274615 on code head 5cbc3d5c7f62610e7d273d945fea17a01dbdeb69 uploaded the fast adapter log, fast repetition report and exact-head snapshot; 10 fast checks passed with 0 skipped. Full checks were correctly skipped because the PR remained draft.
 - The ready-transfer repetition audit remains open for the first non-draft consumer PR lifecycle run.
