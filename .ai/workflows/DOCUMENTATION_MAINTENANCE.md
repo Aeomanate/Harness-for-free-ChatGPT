@@ -26,7 +26,7 @@ python3 tools/harness/utilities/repeated_phrases.py --view raw --top 0
 python3 tools/harness/utilities/repeated_phrases.py --view both --top 0
 ```
 
-Treat profiler output as review evidence, not an auto-delete list. Preserve repeated domain terms, required labels, independent constraints and intentional summaries. State each fact once, link to its canonical owner and remove repeated prose only when it adds no new constraint or evidence. CI triggers and the human review lifecycle are owned by the [session workflow](WORKFLOW.md#ci-and-pull-request-lifecycle).
+Treat profiler output as review evidence, not an auto-delete list. Preserve repeated domain terms, required labels, independent constraints and intentional summaries. State each fact once, link to its canonical owner and remove repeated prose only when it adds no new constraint or evidence. CI triggers and report production are implemented by the repository workflows; the [session workflow](WORKFLOW.md#implementation-and-validation) owns assistant-side validation review and handoff.
 
 ## Link and density checks
 

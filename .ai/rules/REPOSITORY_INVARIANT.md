@@ -16,6 +16,13 @@
 - Use explicit unknown/not-applicable values rather than guessing.
 - Include dates and versions only when they materially support a decision or traceability; identify what a date/version refers to.
 
+## Product maturity
+
+- Until at least two independent real users rely on a solution, maintain one current implementation and one documented path.
+- Do not add or retain compatibility layers, alternate paths, lifecycle labels or archival copies for hypothetical users.
+- Remove material that no longer serves the current implementation; preserve historical rationale in Git history, not active repository content.
+- Reconsider compatibility overhead only when at least two real users demonstrably depend on it.
+
 ## Reports
 
 - Keep user-facing progress and validation reports short. Prefer compact tables, status markers and progress bars over long narrative paragraphs.
