@@ -4,6 +4,10 @@
 
 Verify that every maintained Markdown file has a clear owner and contains only the information its role is expected to own. Correct misplaced procedures, duplicated facts, stale navigation, ambiguous references and unexplained fields without flattening distinct domains or inventing certainty.
 
+## Severity
+
+Substantial
+
 ## Scope
 
 - Audit every maintained `.md` file in the repository, including root documentation, AI guidance, workflows, rules, task records, templates and tool/component documentation.
@@ -43,12 +47,12 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Current findings
 
-- Moved Change discipline from `.ai/rules/REPOSITORY_INVARIANT.md` to `.ai/workflows/DOCUMENTATION_MAINTENANCE.md`; it is a documentation-maintenance procedure, not a repository invariant.
+- Moved Change discipline from `.ai/rules/REPOSITORY_INVARIANT.md` to `.ai/workflows/DOCUMENTATION_MAINTENANCE.md`; it is a content-maintenance procedure, not a repository invariant.
 - Moved out-of-scope task capture from `.ai/rules/EXECUTION_POLICY.md` to `.ai/workflows/TASKS_AND_COMMITS.md`; it is a task-management procedure.
 - Removed duplicated research steps from `.ai/rules/EVIDENCE_AND_RESEARCH.md`; the research workflow owns the procedure and the rule file owns evidence handling.
 - Reduced repeated work-context package and patch-bundle contract details by linking to their canonical component documents.
 - Made repository, rule, workflow and tool entry-point navigation clickable; corrected relative link paths against the exact Git tree.
 - Removed an unsupported domain-module packaging constraint from Task 01. Task 01 now points to Task 04 for the single real-consumer acceptance run.
-- Clarified Task 05's dependency on Task 04 and identified its source as [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling).
-- PR #1 and PR #2 remain open, non-draft and mergeable. PR #4 is open, draft and mergeable at head `17d3e1c628c041c6086cc36529e5d997660e05e1`.
-- The latest PR #2 run did not publish a matching source snapshot artifact. The full repository link scan and repetition inventory have not yet been run on the post-edit exact head; they remain the final validation step.
+- Clarified Task 05's dependency on Task 04 and linked the verified ClaudeTooling source documents.
+- PR #1 and PR #2 remain open, non-draft and mergeable. PR #4 is open and draft; its current mergeability is rechecked at handoff.
+- The latest PR #2 run did not publish a matching source snapshot artifact. Full repository link scanning and repetition inventory have not run on this exact head; they remain the final validation gate.
