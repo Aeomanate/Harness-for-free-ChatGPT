@@ -2,7 +2,19 @@
 
 ## Original request
 
-“Are you sure that all md files do what they should? Ensure that each file consists of what it is expected to consist of. Is Change discipline in the right place? It seems to be part of a workflow, not an invariant. Define the task and progress first, then execute.”
+> Are you sure that all md files do what they should?
+>
+> # Change discipline
+>
+> 1. Find the canonical owner.
+> 2. Update the owner first.
+> 3. Change dependents only when their meaning or navigation changes.
+> 4. Remove duplicated copies; do not replace them with paraphrases.
+> 5. Keep unrelated domains separate.
+> 6. Preserve uncertainty and conflicting evidence.
+> 7. Validate links, references, repeated facts and unexplained fields.
+>
+> Is it in the right place? I think, it's a part of some workflow, and not an invariant. Ensure that each file consists of what it is expected to consist of. It may be a large task, so write its definition and progress first and execute.
 
 ## Severity
 
