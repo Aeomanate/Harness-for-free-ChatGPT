@@ -10,7 +10,7 @@ Every durable fact, decision, requirement and work-state record has one canonica
 | Implementation progress and next actions | Active task record | Design/specification documents |
 | Verification results | Check report; otherwise the task verification section | PR bodies and progress summaries (summarize status and link to the owner) |
 | Reusable operating policy | .ai/standards/ owner | Workflow files and task notes |
-| Reusable procedure | .ai/workflows/ owner | Rules and unrelated task records |
+| Reusable procedure | .ai/workflows/ owner | Standards and unrelated task records |
 
 ## Rules
 
