@@ -1,6 +1,6 @@
 # Workflows
 
-Load the workflow that matches the current task.
+Load the matching workflow and its relevant shared rules together.
 
 - [WORKFLOW.md](WORKFLOW.md) — repository startup, exact-head snapshots, staged PR review progression, work blocks, session delivery and handoff.
 - [TASKS_AND_COMMITS.md](TASKS_AND_COMMITS.md) — task ownership and capture, severity, checklist organization, commit subjects and pull-request records.
