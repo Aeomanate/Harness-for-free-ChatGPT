@@ -55,15 +55,16 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 ## Link and reference validation
 
 - The link checker source confirms it checks local inline/reference links, images, file targets, heading fragments and explicit HTML IDs/names. It skips external URLs; it does not verify remote URL availability.
-- Newly introduced local link targets and the updated relative paths were checked against the exact PR #4 Git tree. The Documentation Maintenance and session workflow heading fragments were checked against their owning files.
+- A connector-based path/fragment pass across the 34-file inventory at head `0b67245013c6f56eb3bde830f6849b09d4074edf` found 56 local targets, 2 heading fragments and 0 missing targets/fragments. The only later link changes were external ClaudeTooling references; the changed Task 05/Task 07 files were rechecked at head `5fce3bd8460a8e81fb662fd03f29e60cc6c37424` with no broken local targets.
+- Seven external GitHub links in the changed task/audit files were checked against the public `Aeomanate/ClaudeTooling` repository tree. All five referenced source documents exist; the repository's local-link checker itself skips external URLs.
 - The link checker's full repository scan is in the standard adapter's full group. The draft fast group runs its self-test, not the full repository scan.
-- The latest PR #2 run did not contain a source snapshot artifact, so a full local scan against an exact-head installed snapshot was not available during this audit. Post-edit full validation remains pending.
+- The latest PR #2 run did not contain a source snapshot artifact, so the repository's own full link-check command has not run against this exact head. Post-edit full validation remains pending.
 - Repetition-profiler CI configuration was inspected: changed-file repetition runs on PR commits; full repository repetition inventory belongs to full validation. The existing documentation workflow remains the CLI procedure owner.
 
 ## Task and status reconciliation
 
 - PR #1 and PR #2 were refreshed through GitHub during this audit: both remain open, non-draft and mergeable. PR #2 is based on PR #1.
-- PR #4 remains open and draft. Its current mergeability must be rechecked before handoff; no merge or ready transition was performed.
+- PR #4 remains open and draft, with `mergeable=true` at head `5fce3bd8460a8e81fb662fd03f29e60cc6c37424`; no merge or ready transition was performed.
 - Task 04 owns the single real-consumer acceptance run. Task 01 references it. Task 05 depends on Task 04 acceptance. Task 06 depends on PR #1 and PR #2 being merged.
 - The ClaudeTooling reference is identified as [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling); Task 05 names the relevant source documents.
 - Archived task records remain historical evidence and are not used as current status sources.
@@ -72,4 +73,4 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 
 - Run the draft fast CI after the final documentation edits and inspect the exact-head report.
 - Run the full Markdown link scan and full repetition inventory against the exact current tree when the repository's full validation path is available. Do not mark either as passed based only on the checker self-test or a prior commit's run.
-- Recheck PR #4 mergeability and the final changed-file list before handoff.
+- Recheck PR #4 mergeability and the final changed-file list after the last documentation commit.
