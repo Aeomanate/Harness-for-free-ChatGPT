@@ -1,6 +1,6 @@
 # Tasks and commits
 
-This file owns task decomposition, task records, commit identity and cumulative pull-request descriptions. The root `INDEX.md` owns the mandatory reading order.
+This file owns task decomposition, task records, commit identity and cumulative pull-request descriptions.
 
 ## Original tasks
 
