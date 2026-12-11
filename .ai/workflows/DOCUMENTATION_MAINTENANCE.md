@@ -45,4 +45,3 @@ Treat profiler output as review evidence, not an auto-delete list. Preserve repe
 ## Link and density checks
 
 - Run `HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/check_markdown_links.sh` after moving or editing Markdown files.
-- Apply table/prose density rules from ../rules/REPOSITORY_INVARIANT.md; this workflow owns only the review procedure.
