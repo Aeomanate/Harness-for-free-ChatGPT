@@ -4,7 +4,7 @@ This index defines repository ownership and the mandatory reading order. A gener
 
 ## Mandatory reading before any response or repository action
 
-Load these files in order. Do not answer a repository-work request or begin repository work until the complete shared reading set is loaded.
+Load these files in order. Do not answer or take repository action until the complete shared reading set is loaded.
 
 1. [`README.md`](README.md) — repository overview.
 2. [`AGENTS.md`](AGENTS.md) — repository instructions.
