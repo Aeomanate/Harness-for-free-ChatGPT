@@ -1,4 +1,4 @@
-# Content ownership
+# Content ownership standards
 
 Every durable fact, decision, requirement and work-state record has one canonical owner.
 
