@@ -1,6 +1,6 @@
 # Documentation maintenance
 
-Use this workflow for repository-wide Markdown reviews and documentation changes. Read it together with the relevant shared rules, especially [Content ownership](../rules/CONTENT_OWNERSHIP.md).
+Use this workflow for repository-wide Markdown reviews and documentation changes. Load the complete shared rule and workflow sets before any response or repository action, as defined by the root INDEX.md.
 
 ## Review workflow
 
