@@ -27,7 +27,7 @@ done
 if ((SELF_TEST)); then
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
-  mkdir -p "$tmp/.ai/tasks/01-commit-message-validation" "$tmp/.ai/tasks/archive"
+  mkdir -p "$tmp/.ai/tasks/01-commit-message-validation"
   cat > "$tmp/.ai/tasks/01-commit-message-validation/README.md" <<'BACKLOG'
 # Commit message validation
 
@@ -69,7 +69,7 @@ if [[ -n "$MESSAGE_FILE" ]]; then
   IFS= read -r SUBJECT < "$MESSAGE_FILE" || true
 fi
 ROOT="$(cd -- "$ROOT" && pwd -P)"
-[[ -d "$ROOT/.ai/tasks" && -d "$ROOT/.ai/tasks/archive" ]] || fail "Missing backlog task directories: $ROOT/.ai/tasks"
+[[ -d "$ROOT/.ai/tasks" ]] || fail "Missing backlog task directories: $ROOT/.ai/tasks"
 if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
   fail 'Subject must be: [Original task] actual backlog label: concise detail'
 fi

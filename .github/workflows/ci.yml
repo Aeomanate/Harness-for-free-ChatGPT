@@ -69,6 +69,11 @@ jobs:
         shell: bash
         run: bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json
 
+      - name: ChatGPT-session patch applier contract
+        if: steps.config.outputs.mode == 'fast' || steps.config.outputs.mode == 'full'
+        shell: bash
+        run: bash tools/harness/session/test_apply_patch_bundle.sh
+
       - name: Pull request body check
         if: steps.pr.outputs.found == 'true' && steps.config.outputs.mode != 'snapshot'
         shell: bash

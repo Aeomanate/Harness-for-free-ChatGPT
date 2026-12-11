@@ -13,7 +13,7 @@ git add .gitmodules .harness
 git commit -m "Add shared work harness submodule"
 ```
 
-Commit the gitlink. The target records a pinned Harness commit, while the context builder fetches `origin/main` separately. This preserves reproducibility while providing current shared instructions at session start.
+Commit the gitlink. The target records a pinned Harness commit. The context builder packages an explicitly selected Harness commit; CI passes the exact SHA it refreshed and tested, while a manual invocation without `--harness-commit` fetches `origin/main`.
 
 Initialize after cloning with `git submodule update --init --recursive`.
 
@@ -26,17 +26,17 @@ HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/run-adapter-check
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/check_markdown_links.sh
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/utilities/check_commit_message.sh --subject "[Task name] Backlog item: concise detail"
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/build_snapshot.sh
-HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
+HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip
 ```
 
-The Markdown link checker and commit-message checker also accept `--root PATH` for explicit root selection.
+For CI, pass the resolved Harness SHA explicitly: `HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --harness-commit "$HARNESS_SHA" --output /tmp/work-context.zip`. The Markdown link checker and commit-message checker also accept `--root PATH` for explicit root selection.
 
 ## Build the work-context ZIP
 
 From the target repository root:
 
 ```sh
-bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
+bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip
 ```
 
 Requires Git, tar, zip, unzip, jq and sha256sum. The script verifies the Harness path is a registered submodule, fetches `origin/main`, and leaves the submodule checkout pinned and unchanged.
@@ -44,7 +44,7 @@ Requires Git, tar, zip, unzip, jq and sha256sum. The script verifies the Harness
 The ZIP contains four top-level entries:
 
 - `target/`: exact committed target `HEAD`, without Git internals.
-- `harness/`: fresh `origin/main` snapshot, not the gitlink checkout.
+- `harness/`: exact Harness commit selected by `--harness-commit`; without that option, the latest fetched `origin/main`, not the gitlink checkout.
 - `manifest.json`: source commit IDs, submodule pin, generation time and per-file SHA-256/size.
 - `INDEX.md`: ownership map, reading order and complete file inventory.
 

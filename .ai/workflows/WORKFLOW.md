@@ -1,11 +1,11 @@
 # Session workflow
 
-This file owns session lifecycle, repository synchronization and safe handoff. Load other owners only when their subject is part of the task.
+This file owns session lifecycle, repository synchronization, PR review progression and safe handoff. Load other owners only when their subject is part of the task.
 
 ## Start in a consuming repository
 
 1. Resolve the target repository's default branch, active branch/head and active pull request through the GitHub Connector. Record the exact target head SHA.
-2. Obtain the target's work-context ZIP. Prefer its CI artifact; otherwise initialize the Harness submodule and run `tools/harness/core/create_work_context.sh` from the target repository.
+2. Obtain the target's work-context ZIP. Prefer its CI artifact; otherwise initialize only the Harness submodule with `git submodule update --init -- .harness`, then run `HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip`. If CI has already resolved the exact tested Harness SHA, also pass `--harness-commit "$HARNESS_SHA".
 3. Read the generated package `INDEX.md` and `manifest.json` before opening any other files. Confirm the target commit matches the intended target head and note both the Harness main SHA and the target's pinned submodule SHA.
 4. Follow the generated index reading order: Harness overview/instructions/workflow, then target instructions/status, then only relevant rules and documentation. Target-owned policy controls project scope and domain facts; Harness policy controls shared execution procedure.
 5. If the package is missing, stale, incomplete or has mismatched revisions, do not treat it as a complete context. Rebuild it or use exact-head focused Connector reads and state the limitation.
@@ -19,6 +19,18 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 5. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
 6. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 7. Find the canonical content owner before reading or editing dependent files.
+
+## PR review progression
+
+A PR review has deliberate stages; do not pretend the first pass is a complete implementation audit.
+
+1. **First review — architecture inventory.** For every changed file, state what it contains or owns, why it belongs in that location, and whether its responsibility is appropriately scoped for extension and reuse in other repositories. Do not imply that runtime behavior, edge cases, security or tests have been fully verified at this stage.
+2. **Subsequent reviews — implementation review.** Review every changed file for behavior, contracts, error paths, security, portability, dependency direction, extension points, tests and documentation consistency. Inspect relevant callers and consumers, not only the changed lines. Mark each file as architecturally sound/in the right place, misplaced but reusable, or harmful to extension/reuse; explain the reason.
+3. **Pass-to-pass difference.** Put a concise difference line in each file's review comment: new finding, unchanged finding, resolved, regressed, or not rechecked. Link to the previous pass and compare against its exact reviewed head.
+4. **Evidence and disposition.** Separate confirmed defects from risks or suggestions. Give each finding its reproduction/evidence, impact, required change and validation. Recheck trivial blockers and fix them when authorized before reporting a blocker.
+5. **Review conclusion.** State the exact PR head, base, CI run and mode, checks executed/skipped, remaining findings and whether the PR is ready. Green CI does not erase defects found by code review; post-merge consumer acceptance must remain clearly separate from pre-merge code review.
+
+The first review is intentionally limited to file descriptions and architectural placement/reuse relevance. Every later review must deepen the assessment rather than repeat the inventory as if it were a fresh review.
 
 ## Work blocks
 
@@ -37,12 +49,14 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 ## Git and handoff
 
 - Use the GitHub Connector for repository access and writes. Do not use shell network clients, git clone or curl.
-- Prefer direct GitHub Connector file/tree/commit writes for small changes. Use patch bundles only when the change spans many files and the bundle materially simplifies transport or review; do not create one-off patch scripts for small edits.
-- The patch runner stays in the repository at `tools/harness/core/integrate_patch_bundle.sh`. Bundles contain only `patches.conf`, `MANIFEST.sha256` and ordered patch files; never put runner/helper scripts in a bundle.
-- Invoke the runner with exactly one argument: a patch folder or ZIP archive. Its config identifies target branches and ordered patch series. The runner fetches each target branch's current remote content, applies patches by content context, commits each patch, atomically publishes all target branches after every series succeeds, and restores the original checkout.
-- Do not pin a bundle to a commit or tree SHA. Do not require the caller to start on a particular branch. A patch that does not apply, or that produces no change, is an error; already-applied patches are not silently skipped.
-- Before running the patch applier, inspect the config, manifest and complete ordered patch series. Confirm every target branch is intended and the working tree is clean. Use the runner's validation/dry-run mode when available; inspect its prepared result before publishing.
-- Work on a new task branch. Do not modify the default branch directly.
+- Prefer direct GitHub Connector file/tree/commit writes for small changes. Use a patch archive only when a large batch was produced in the ChatGPT local working container and one bulk handoff is materially more reliable or efficient than Connector updates for every file.
+- The patch applier is ChatGPT-session delivery tooling, not a Harness consumer feature. It lives at `tools/harness/session/apply_patch_bundle.sh`; do not install it in target repositories or invoke it from reusable consumer CI. Small edits continue through the GitHub Connector.
+- A patch bundle contains only `patches.conf`, `MANIFEST.sha256` and ordered patch files. The manifest must cover every payload file exactly once. Never put the runner or helper scripts in the bundle.
+- Invoke the runner with exactly one argument: a patch folder or ZIP archive. It fetches current remote branch tips, prepares changes in detached temporary worktrees, and publishes all target branches in one atomic push only after every series succeeds. It does not switch the user's checkout or update local branch refs; it restores `FETCH_HEAD` after use.
+- Use `branch<TAB>target-branch<TAB>series-path` records for each branch. Use `depends<TAB>child-branch<TAB>parent-branch` when a later branch must include the prepared parent candidate, as with stacked PRs. List parent branches before dependent branches.
+- Bundles are content-based and do not pin a base commit/tree SHA. A patch that does not apply, or that produces no change, is an error; already-applied patches are not silently skipped. If a remote branch changes before publication, atomic push must reject the batch rather than overwrite the newer branch.
+- Before running the patch applier, inspect the config, manifest and complete ordered patch series. Confirm every target branch and dependency is intended and the working tree is clean. Run `bash tools/harness/session/test_apply_patch_bundle.sh` when changing the applier; do not claim a dry-run mode unless one is implemented.
+- Work on a task branch. Do not modify the default branch directly.
 - Commit coherent units to the active branch. Create blobs/tree/commit and advance the branch ref with an expected-head check; verify the resulting head.
 - Use only a base tree SHA returned by a successful create_tree call or verified by the exact-head snapshot/fallback manifest.
 - Before advancing the branch ref, compare parent-to-candidate and inspect all changed paths. Abort on unexpected deletions or suspiciously small file sets.

@@ -6,24 +6,24 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 ## Context and constraints
 
-- Keep the reusable core independent of a particular consuming repository layout.
-- Treat the Harness checkout and the consuming repository as separate ownership roots.
+- Keep the portable core independent of a particular consuming repository layout.
+- Treat the Harness checkout and consuming repository as separate ownership roots.
 - Preserve tracked user data and repository state during snapshot creation and installation.
 - Keep documentation aligned with executable behavior.
-- Keep this work within the reusable tooling changes.
+- Keep ChatGPT-session delivery tools outside the consumer dependency surface.
 
 ## Subtasks
 
 - [x] Resolve consumer paths | Make documented commands and tools work from a target repository with the Harness installed as a submodule.
-  - CI passed for the target-submodule fixture: adapter runner, Markdown checker, commit-message checker, snapshot builder and work-context builder all resolve the consumer root.
 - [x] Align link validation | Validate the Markdown link forms and fragments claimed by the documentation.
 - [x] Clarify repetition reports | Make defaults, file scope, worker limits and Git fallback behavior explicit and testable.
 - [x] Protect work-context output | Prevent overwrites, identify repositories reliably and handle symbolic links consistently.
 - [x] Define submodule snapshots | Make archive selection and manifest generation agree on nested repository entries.
 - [x] Harden archive validation | Reject unsafe paths and file-directory collisions before changing the destination.
 - [x] Add adversarial coverage | Test output collisions, unusual paths, symbolic links, nested submodules and rollback behavior.
-  - CI passed for nested Harness gitlink recording, exclusion of nested submodule contents, a target path containing spaces and output-symlink protection. The new installer self-test adds symlink-ancestor rejection and rollback injection; its CI run is pending.
-- [x] Correct ownership guidance | Align adapter ownership and give each verification result one canonical home.
+- [x] Correct ownership guidance | Align adapter ownership, keep session-only delivery outside consumer core and assign each verification result one canonical home.
+- [x] Harden multi-branch patch transactions | Prepare every branch in detached worktrees and publish only after all series succeed.
+- [x] Define staged PR review progression | Limit the first pass to architecture inventory and deepen all subsequent implementation reviews.
 
 ## Pull-request allocation
 
@@ -31,15 +31,12 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 ## Verification
 
-- `bash -n` passed for the snapshot builder, work-context builder and integration test.
-- `bash tools/harness/integration/test_work_context.sh` passed in a local Git fixture.
-- The fixture verifies direct gitlink pin recording, submodule-content exclusion, preservation of the pinned checkout, remote credential redaction, rejection of existing outputs and rejection of symlink destinations.
-- Source audit confirmed the documented repetition defaults, tracked-file scope, non-Git filesystem fallback and automatic worker limits against the profiler implementation; its existing self-test exercises the non-Git fallback.
-- The local fragment-function fixture passed for heading slugs, duplicate-heading suffixes, Setext headings, explicit IDs, fenced-code exclusion and missing-fragment detection. The checker self-test now covers inline, reference and fragment cases.
-- Fast CI passed on the exact branch head: 9 checks executed, 0 skipped. This includes shell syntax (11 scripts), the target-submodule integration fixture, snapshot-installer rollback/archive-safety self-test, adapter/link/commit/PR-body contracts, English-script policy and repetition-profiler self-test.
-- Full-mode repository checks were not run.
-- Consumer-path CI passed: the target fixture invokes the adapter runner, Markdown checker, commit-message checker, snapshot builder and work-context builder through `.harness/`.
-- Adversarial integration CI passed for nested submodule pins, spaced paths, output collisions and symlink destinations. The installer rollback and symlink-ancestor self-tests are wired into fast/full CI and passed in the latest fast run.
-
-- `bash -n` passed for `install_snapshot.sh`.
-- `bash tools/harness/core/install_snapshot.sh --self-test` passed, including symlink-member and file/directory-collision rejection before destination changes.
+- Previous exact PR #1 head `e7655b03b7080c59762b6191b35aadde07538ce0` passed fast CI run #88: 9 checks executed, 0 skipped. This is prior-head evidence, not validation of the new commit.
+- PR #2 full-mode CI run #91 passed on the combined tree at merge commit `762e75441989b1f0686817823059c9ab8c466a91`; full checks were not run on the standalone previous PR #1 head.
+- The work-context fixture passed locally with explicit tested Harness SHA selection, a remote-main advance after that SHA was fetched, tracked-symlink rejection, output-inside-target rejection, output symlink rejection, submodule pin preservation and manifest checks.
+- Snapshot-builder fixture passed locally for symlink output-root and output-file rejection without writing through the symlinks.
+- The session patch-applier fixture passed locally: complete manifest coverage, injected second-branch failure, unchanged local/remote refs, preserved checkout and `FETCH_HEAD`, ZIP directory entries, stacked-branch integration and successful atomic publication.
+- Adapter runner self-test passed locally, including symlink containment and a legal filename containing `v1..2`; commit checker self-test passed without an `.ai/tasks/archive/` directory.
+- Repetition-profiler self-test passed and confirmed that failed Git file enumeration emits a warning before filesystem fallback.
+- A temporary local adapter configuration with the session contract check added passed fast and full modes: 11 checks each, 0 skipped and 0 failed. The final placement is a Harness-only CI step, not part of the consumer adapter.
+- Hosted validation for the new PR #1 commit remains pending.

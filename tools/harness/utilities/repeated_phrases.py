@@ -296,7 +296,16 @@ def discover_paths(root: Path, excludes: list[str], candidates=None) -> list[Pat
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             paths = [root / Path(os.fsdecode(value))
                      for value in result.stdout.split(b"\0") if value]
-        except (OSError, subprocess.CalledProcessError):
+        except FileNotFoundError as error:
+            print(f"WARNING: Git is unavailable ({error}); falling back to a filesystem scan.", file=sys.stderr)
+            paths = root.rglob("*")
+        except subprocess.CalledProcessError as error:
+            detail = error.stderr.decode("utf-8", "replace").strip().splitlines()
+            suffix = f": {detail[0]}" if detail else ""
+            print(f"WARNING: git ls-files failed with exit {error.returncode}{suffix}; falling back to a filesystem scan.", file=sys.stderr)
+            paths = root.rglob("*")
+        except OSError as error:
+            print(f"WARNING: Git file enumeration failed ({error}); falling back to a filesystem scan.", file=sys.stderr)
             paths = root.rglob("*")
     else:
         paths = candidates
