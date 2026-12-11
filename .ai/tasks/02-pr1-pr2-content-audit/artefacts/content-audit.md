@@ -28,6 +28,12 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 | Draft PR Harness checks | The draft PR event selected neither fast nor full adapter checks in the Harness CI workflow; only repetition and snapshot work ran. | Confirmed CI condition defect | Add an explicit draft-PR condition to the fast adapter step; retain full checks for non-draft PRs. |
 
+| Harness-root syntax scan | The syntax checker used the target's GITHUB_WORKSPACE/HARNESS_WORKSPACE_ROOT when invoked through a Harness submodule, so it could inspect the wrong tree. | Confirmed consumer-portability defect | Resolve the Harness repository from the script path, expose HARNESS_REPOSITORY_ROOT only as an explicit override, and test with both target-root variables set. |
+
+| GitHub Actions runtime | PR1's checkout, github-script and artifact actions still used Node 20 releases after GitHub's Node 20 runner removal. | Confirmed workflow runtime compatibility defect | Pin checkout v7.0.1, github-script v9.0.0 and upload-artifact v7.0.2; their action metadata declares Node 24. PR2 workflows already use Node 24 releases. |
+
+| Runtime dependency documentation | The adapter runner resolves canonical paths with realpath, but the integration guide did not list it. | Documentation gap | Declare realpath and jq requirements in the core and integration references. |
+
 ## Repetition implementation facts
 
 - Git-backed inventory uses `git ls-files -z`; recursive filesystem discovery is the fallback when Git enumeration fails.

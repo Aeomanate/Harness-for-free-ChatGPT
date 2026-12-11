@@ -56,5 +56,6 @@ A compact audit table with: document/instruction, current behavior, classificati
 - [x] Run and review the per-commit report and relevant validators from the exact-head package.
 - [x] Review the resulting reports and close the identified content-audit gaps.
 - [x] Reconcile implementation corrections | Update the audit against the revised session-only patch applier, exact Harness SHA binding, consumer-root commands and duplicate workflow removal.
+- [x] Reconcile portability and runtime review findings | Cover Harness-root syntax scanning, Node 24 action pins and declared realpath dependency.
 
 See [the evidence-backed audit](artefacts/content-audit.md). Draft and non-draft behavior is owned by the session workflow; this task records the audit evidence.
