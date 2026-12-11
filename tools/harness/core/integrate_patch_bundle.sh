@@ -9,6 +9,7 @@ info() { printf '\n==> %s\n' "$*"; }
 
 [[ $# -eq 1 ]] || { usage >&2; fail 'Provide exactly one patch folder or ZIP archive'; }
 INPUT=$1
+if [[ -d "$INPUT" ]]; then INPUT="$(cd "$INPUT" && pwd)"; elif [[ -f "$INPUT" ]]; then INPUT="$(cd "$(dirname "$INPUT")" && pwd)/$(basename "$INPUT")"; fi
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Run inside the target Git repository'
 cd "$ROOT"
 [[ -z "$(git status --porcelain)" ]] || fail 'Working tree must be clean before applying a multi-branch bundle'
@@ -48,7 +49,7 @@ elif [[ -f "$INPUT" ]]; then
   [[ -n "$ZIP_NAMES" ]] || fail 'Bundle ZIP is empty'
   while IFS= read -r entry; do
     [[ "$entry" =~ ^(patches.conf|MANIFEST.sha256|patches/[A-Za-z0-9._/-]+)$ ]] || fail "Unsafe or unexpected ZIP entry: $entry"
-    [[ "$entry != *../* && "$entry != /* ]] || fail "Unsafe ZIP path: $entry"
+    [[ "$entry" != *../* && "$entry" != /* ]] || fail "Unsafe ZIP path: $entry"
   done <<< "$ZIP_NAMES"
   [[ -z "$(zipinfo -l "$INPUT" | awk 'substr($1,1,1)=="l" {print; exit}')" ]] || fail 'ZIP symlinks are not allowed'
   unzip -q "$INPUT" -d "$BUNDLE" || fail 'ZIP extraction failed'
