@@ -18,6 +18,14 @@ Additive
 - Keep the tool's distribution separate from Harness runtime/consumer-CI integration.
 - Inspect the existing implementation and its contracts before choosing packaging or distribution mechanics; do not duplicate the applier or add compatibility layers without demonstrated need.
 
+## Acceptance criteria
+
+- A user can obtain and run the applier without first installing or integrating Harness in the target repository.
+- The same canonical implementation works across Harness and unrelated Git repositories.
+- Multi-branch/multi-PR patch application is tested and does not depend on the current branch.
+- No consumer CI workflow, target-side installation or Harness runtime dependency is introduced.
+- Documentation and tests demonstrate the complete agent-assisted workflow from obtaining the tool through validation.
+
 ## Subtasks
 
 - [ ] Audit the existing applier | Identify its true runtime dependencies, repository assumptions, inputs, outputs and safety guarantees.
@@ -28,14 +36,6 @@ Additive
 - [ ] Document agent workflow | Specify how an agent obtains, configures, invokes and validates the tool with only the patch bundle/configuration inputs intended by the workflow.
 - [ ] Validate independent use | Exercise the delivered tool against Harness and at least one unrelated consumer repository without Harness CI integration.
 - [ ] Record maintenance ownership | Define where the canonical implementation lives and how updates reach users of the portable tool.
-
-## Acceptance criteria
-
-- A user can obtain and run the applier without first installing or integrating Harness in the target repository.
-- The same canonical implementation works across Harness and unrelated Git repositories.
-- Multi-branch/multi-PR patch application is tested and does not depend on the current branch.
-- No consumer CI workflow, target-side installation or Harness runtime dependency is introduced.
-- Documentation and tests demonstrate the complete agent-assisted workflow from obtaining the tool through validation.
 
 ## Pull-request allocation
 
