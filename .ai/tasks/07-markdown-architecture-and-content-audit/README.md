@@ -66,7 +66,7 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 ## Current findings
 
 - The [audit artefact](artefacts/content-audit.md) contains the file-by-file ownership map, corrections, validation evidence and repetition-cluster disposition.
-- [Content ownership](../../rules/CONTENT_OWNERSHIP.md) defines the rule/workflow boundary; [Documentation maintenance](../../workflows/DOCUMENTATION_MAINTENANCE.md) verifies it during future reviews.
+- [Content ownership standards](../../standards/content-ownership-standards.md) defines the rule/workflow boundary; [Documentation maintenance](../../workflows/DOCUMENTATION_MAINTENANCE.md) verifies it during future reviews.
 
 ## Pull-request allocation
 
