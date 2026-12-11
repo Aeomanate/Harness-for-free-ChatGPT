@@ -94,11 +94,12 @@ for i in "${!TARGETS[@]}"; do
   git fetch --no-tags "$REMOTE" "refs/heads/$target:refs/remotes/$REMOTE/$target" || fail "Cannot fetch target branch: $target"
   if git show-ref --verify --quiet "refs/heads/$target"; then
     git switch "$target"
+    RESTORE_NEEDED=1
     git merge --ff-only "refs/remotes/$REMOTE/$target" || fail "Local branch $target diverges from its remote; reconcile it first"
   else
     git switch --track -c "$target" "refs/remotes/$REMOTE/$target"
+    RESTORE_NEEDED=1
   fi
-  RESTORE_NEEDED=1
 
   while IFS=$'\t' read -r patch message extra || [[ -n "${patch:-}${message:-}${extra:-}" ]]; do
     [[ -z "${patch:-}" || "$patch" == \#* ]] && continue
