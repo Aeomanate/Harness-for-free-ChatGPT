@@ -23,8 +23,6 @@
 - [x] Draft fast report artifact | Upload the fast adapter log on draft PR updates, not only workflow_dispatch runs.
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
-- [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.
-  - Implemented: full checks and repository-wide repetition inventory run on every non-draft PR update; changed-file repetition remains per routed CI run. Draft restoration runs in the existing job when the aggregated validation result fails. Runtime verification is pending.
 - [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
 
 ## Native CI simplification follow-up
@@ -42,8 +40,6 @@ The user requested replacing orchestration already provided by basic GitHub Acti
 - [x] Native manual fast/snapshot dispatch.
 - [x] Remove superseded orchestration script and request resolver.
 
+## Runtime acceptance ownership
 
-## Verification
-
-- Draft PR CI run #48823274615 on code head 5cbc3d5c7f62610e7d273d945fea17a01dbdeb69 uploaded the fast adapter log, fast repetition report and exact-head snapshot; 10 fast checks passed with 0 skipped. Full checks were correctly skipped because the PR remained draft.
-- The ready-transfer repetition audit remains open for the first non-draft consumer PR lifecycle run.
+The first real consumer run must also verify the ready-transfer repetition report and review handoff. That runtime acceptance is tracked once in [Task 04](../04-consumer-ci-security-and-reliability/README.md), alongside credential isolation and revision integrity; do not create a second checklist for the same run.
