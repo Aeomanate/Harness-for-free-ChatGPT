@@ -6,12 +6,12 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 1. Read the [repository index](INDEX.md) for the Harness map.
 2. Read the [session workflow](.ai/workflows/WORKFLOW.md) for the operating procedure.
-3. Load only the rules and workflows relevant to the current task.
+3. Load every shared standard and every workflow listed in their indexes before responding or acting.
 4. In a consuming repository, read the generated work-context package `INDEX.md` and `manifest.json` before any project files.
 
 ## Contents
 
-- [`.ai/`](.ai/README.md) — shared operating rules, workflows and templates.
+- [`.ai/`](.ai/README.md) — shared standards, workflows and templates.
 - [`tools/harness/core/`](tools/harness/core/README.md) — repository-neutral snapshots, adapter execution, validation and work-context packaging.
 - [`tools/harness/utilities/`](tools/harness/utilities/README.md) — optional reusable maintenance tools.
 - [`tools/harness/adapters/standard/`](tools/harness/adapters/standard/README.md) — shared baseline validation used by Harness CI.
