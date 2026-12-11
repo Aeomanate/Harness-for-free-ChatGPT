@@ -1,6 +1,6 @@
 # Assistant operations folder instructions
 
-This folder owns assistant operating rules, reusable workflows and task templates.
+This folder owns assistant operating standards, reusable workflows and task templates.
 
 - standards/ contains cross-cutting policies that apply across tasks.
 - workflows/ contains procedures for specific kinds of work and session lifecycle.
