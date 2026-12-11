@@ -21,7 +21,7 @@ The core uses shell utilities and has no Node, Python, CI-provider or repository
 
 ## Session delivery tools
 
-`tools/harness/session/` is for the assistant's online-session handoff only. Its patch applier transfers large batches created in the ChatGPT local working container to a user's local checkout through one reviewed archive. It is not installed in consuming repositories and is not called by reusable consumer CI. See its [contract and usage](session/README.md).
+`tools/harness/session/` is for the assistant's online-session handoff only. Its patch applier transfers large batches created in the ChatGPT local working container to a user's local checkout through one reviewed archive. It is not installed in consuming repositories and is not called by reusable consumer CI. The [session tool README](session/README.md) owns its bundle and execution contract.
 
 ## Adapter contract
 
@@ -33,10 +33,6 @@ The target overlay may invoke shared Harness utilities through the submodule pat
 
 ## CI boundary
 
-CI workflows call adapter entry points and snapshot tools. GitHub event context, permissions and API actions stay in workflow YAML and GitHub-maintained actions; they are not imported into the portable core.
+CI workflows own event routing, permissions, artifact production and job sequencing. Provider-specific event context and API actions stay in workflow YAML and GitHub-maintained actions; they are not imported into the portable core.
 
-Fast checks should be inexpensive. Full checks are deliberate repository-wide validation. The standard adapter's full group includes the Harness repetition inventory; consumer CI additionally scans the target repository on every non-draft PR event. The consumer workflow owns event routing and report production; the [session workflow](../../.ai/workflows/WORKFLOW.md#implementation-and-validation) owns assistant-side validation review and handoff. Snapshot creation is independent of full validation: an exact-head snapshot is an input artifact, not evidence that validation passed.
-
-## Consumer CI lifecycle
-
-The reusable workflow at `.github/workflows/consumer-ci.yml` owns target checkout, ephemeral Harness-main refresh, baseline/overlay sequencing, work-context artifact creation and failed-full draft restoration. GitHub Actions handles step conditions and failure aggregation inside one job; no custom composition runner or second restoration job is needed. The target gitlink remains a reproducible historical pin; each CI run resolves and records the latest Harness main independently. The work-context builder receives that exact tested SHA and verifies it in the package manifest.
+The standard adapter's full group validates the Harness repository. Consumer CI additionally runs the target-owned overlay and target-wide repetition inventory. The [integration guide](integration/README.md) owns the consumer setup and lifecycle contract; the reusable implementation is `.github/workflows/consumer-ci.yml`. Snapshot creation is an input-artifact operation, not evidence that validation passed.
