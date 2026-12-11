@@ -1,6 +1,6 @@
 # Session workflow
 
-This file owns session lifecycle, repository synchronization, PR review progression and safe handoff. Load other owners only when their subject is part of the task.
+This file owns session lifecycle, repository synchronization, PR review progression and safe handoff. Read it with all relevant shared rules in the same pass; load other owners only when their subject is part of the task.
 
 ## Resolve repository state
 
