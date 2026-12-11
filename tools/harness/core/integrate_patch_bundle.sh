@@ -62,7 +62,7 @@ fi
 
 declare -a TARGETS=() SERIES_FILES=() BRANCHES=() PUSH_REFS=()
 while IFS=$'\t' read -r kind target series extra || [[ -n "${kind:-}${target:-}${series:-}${extra:-}" ]]; do
-  [[ -z "${kind:-}" || "$kind" == \\#* ]] && continue
+  [[ -z "${kind:-}" || "$kind" == \#* ]] && continue
   [[ "$kind" == branch && -z "${extra:-}" ]] || fail 'Invalid patches.conf record; expected: branch<TAB>target-branch<TAB>series-path'
   [[ "$target" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ && "$target" != *..* ]] || fail "Invalid target branch: $target"
   [[ "$series" =~ ^patches/[A-Za-z0-9._/-]+\.tsv$ && "$series" != *..* ]] || fail "Invalid series path: $series"
@@ -77,7 +77,7 @@ done < "$BUNDLE/patches.conf"
 for i in "${!TARGETS[@]}"; do
   count=0
   while IFS=$'\t' read -r patch message extra || [[ -n "${patch:-}${message:-}${extra:-}" ]]; do
-    [[ -z "${patch:-}" || "$patch" == \\#* ]] && continue
+    [[ -z "${patch:-}" || "$patch" == \#* ]] && continue
     [[ -z "${extra:-}" && "$patch" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*\.patch$ && "$patch" != *..* && "$patch" != *//* ]] || fail "Invalid patch record in ${SERIES_FILES[$i]}"
     [[ -n "${message:-}" && "$message" == "${message# }" && "$message" == "${message% }" && "$message" != *$'\n'* ]] || fail "Invalid commit message for $patch"
     [[ -f "$BUNDLE/patches/$patch" ]] || fail "Patch file missing: $patch"
@@ -101,7 +101,7 @@ for i in "${!TARGETS[@]}"; do
   RESTORE_NEEDED=1
 
   while IFS=$'\t' read -r patch message extra || [[ -n "${patch:-}${message:-}${extra:-}" ]]; do
-    [[ -z "${patch:-}" || "$patch" == \\#* ]] && continue
+    [[ -z "${patch:-}" || "$patch" == \#* ]] && continue
     info "Applying $target: $patch"
     git apply --check "$BUNDLE/patches/$patch" || fail "Patch does not match current $target content: $patch"
     git apply "$BUNDLE/patches/$patch"
