@@ -36,5 +36,7 @@ example="$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example
 [[ ! -f "$example" ]] || files+=("$example")
 (( ${#files[@]} > 0 )) || fail 'No workflow definitions found'
 printf '[workflow-check] validate %s workflow definitions\n' "${#files[@]}"
-"$TMP/bin/actionlint" "${files[@]}"
+# actionlint v1.7.12 predates GitHub's documented job.workflow_* properties.
+# Ignore only these three schema false positives; GitHub evaluates them in reusable workflows.
+"$TMP/bin/actionlint" -ignore 'property "workflow_(repository|ref|sha)" is not defined in object type' "${files[@]}"
 printf '[workflow-check] PASS\n'
