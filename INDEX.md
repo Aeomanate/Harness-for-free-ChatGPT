@@ -24,9 +24,9 @@ This is the static navigation map for the shared Harness repository. It describe
 | `.ai/tasks/` | Active and archived work records | Selecting, continuing or closing a task |
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |
 | `tools/harness/utilities/` | Optional maintenance tools | Task requires the named validation |
-| `tools/harness/adapters/standard/` | Harness repository's own baseline checks | Changing or validating Harness CI |
+| [`tools/harness/adapters/standard/`](tools/harness/adapters/standard/README.md) | Standard adapter configuration and ownership | Changing or validating Harness CI |
 | `tools/harness/integration/` | Submodule contract, target overlay example, package builder and CI example | Adding/updating the Harness in a target repository |
-| `tools/harness/session/` | ChatGPT-session-only bulk patch delivery; not a consumer dependency | Delivering a large assistant-generated change set to a local checkout |
+| [`tools/harness/session/`](tools/harness/session/README.md) | Session patch tool documentation and ownership | Using or changing the session patch tool |
 | `.github/` | CI implementation for this Harness repository and reusable consumer CI | Changing or debugging CI |
 
 ## Consumer work-context package
