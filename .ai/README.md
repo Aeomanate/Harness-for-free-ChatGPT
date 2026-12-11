@@ -2,7 +2,7 @@
 
 This directory defines reusable assistant operating practices.
 
-**Mandatory before any response or repository action:** load every shared standard and every workflow. Do not select only the files that appear relevant.
+The root [INDEX.md](../INDEX.md) defines the mandatory reading order. This page links to canonical owners without repeating their contents.
 
 - Standards: [standards/README.md](standards/README.md) — index of the complete shared policy set; read every listed file.
 - Workflows: [workflows/README.md](workflows/README.md) — index of the complete procedure set; read every listed file.
