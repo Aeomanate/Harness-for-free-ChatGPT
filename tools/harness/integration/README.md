@@ -15,7 +15,7 @@ git commit -m "Add shared work harness submodule"
 
 Commit the gitlink. The target records a pinned Harness commit. The context builder packages an explicitly selected Harness commit; CI passes the exact SHA it refreshed and tested, while a manual invocation without `--harness-commit` fetches `origin/main`.
 
-Initialize after cloning with `git submodule update --init --recursive`.
+Initialize only the Harness after cloning with `git submodule update --init -- .harness`; this leaves unrelated target submodules untouched.
 
 ## Run shared tools from the target repository
 
@@ -39,7 +39,7 @@ From the target repository root:
 bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip
 ```
 
-Requires Git, tar, zip, unzip, jq and sha256sum. The script verifies the Harness path is a registered submodule, fetches `origin/main`, and leaves the submodule checkout pinned and unchanged.
+Requires Git, tar, zip, unzip, jq, sha256sum and sed. The script verifies the Harness path is a registered submodule and leaves the submodule checkout pinned and unchanged. By default it fetches `origin/main`; CI must pass `--harness-commit "$HARNESS_SHA"` using the exact SHA already refreshed and validated in that run. Tracked symlinks are rejected rather than omitted from the manifest. The output parent must already exist and the output must be outside the target working tree.
 
 The ZIP contains four top-level entries:
 

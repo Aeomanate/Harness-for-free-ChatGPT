@@ -7,8 +7,12 @@ The builder emits:
 | Entry | Source | Ownership |
 |---|---|---|
 | `target/` | Exact committed target HEAD | Target-owned policy and project facts |
-| `harness/` | Fresh Harness `origin/main` | Shared execution procedure and reusable tools |
+| `harness/` | Exact Harness commit selected for this run | Shared execution procedure and reusable tools |
 | `manifest.json` | Generated from both Git trees | Machine-readable revisions and file-integrity records |
 | `INDEX.md` | Generated from packaged files | Mandatory navigation and reading order |
 
-The manifest distinguishes the target's Harness gitlink SHA from the fetched Harness main SHA. Never assume they match. The ZIP contains source snapshots, not Git history or working-tree changes.
+The manifest distinguishes three revisions: the target's Harness gitlink SHA, the selected Harness source SHA, and the target commit. CI must pass the exact Harness SHA it refreshed and validated through `--harness-commit`; without that option, the builder fetches `origin/main` for manual use. The builder does not move the checked-out submodule revision.
+
+Tracked symbolic links in either archived source tree are rejected before inventory generation. They are never silently omitted from the manifest. The output parent must already exist, the output must be outside the target working tree, and existing outputs are never overwritten.
+
+The ZIP contains committed source snapshots, not Git history, staged changes, unstaged changes or untracked working-tree files. Target tracked changes outside the Harness submodule must be committed or stashed before packaging. Nested submodule contents are excluded; their gitlink pins are recorded in the manifest.
