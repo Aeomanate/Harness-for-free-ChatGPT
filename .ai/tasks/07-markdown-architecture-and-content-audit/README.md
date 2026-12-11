@@ -77,4 +77,4 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Pull-request allocation
 
-- PR #4; the task record and audit changes are included on the active branch. Task 06 implementation remains a separate follow-up after PR #1 and PR #2 merge.
+- PR #4; the task record and audit changes are included on the active branch. Task 06 remains a separate follow-up; its [task record](../06-portable-session-patch-applier-distribution/README.md) owns its dependency and acceptance criteria.
