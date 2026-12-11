@@ -63,7 +63,7 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Review repetition inventory | No identical file contents or repeated sentences; remaining phrase clusters are classified in the audit artefact.
 - [x] Align standards/workflow ownership and reading sets | Workflow-specific instructions stay with workflows; cross-workflow policy lives in `standards/`; both complete sets are mandatory reads.
 - [x] Consolidate shared policies under `.ai/standards/` | Rename owners with explicit `*-standards.md` names and update every navigation/reference owner.
-- [x] Revalidate final standards layout | Exact head `41efbe8a523eb5cc07ac1d33c2681ae2402b0b46`; full standard adapter 10/10, link checker 34 Markdown/81 local targets/0 missing/0 undefined, repetition inventory no identical files or repeated sentences.
+- [x] Revalidate final standards layout | Full standard adapter 10/10; link checker 34 Markdown/81 local targets/0 missing/0 undefined; repetition inventory found no identical files or repeated sentences.
 
 ## Current findings
 
