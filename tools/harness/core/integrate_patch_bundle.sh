@@ -46,7 +46,9 @@ done
 BUNDLE="$(cd -- "$(dirname -- "$BUNDLE")" && pwd)/$(basename -- "$BUNDLE")"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || fail 'Run this script inside the target Git repository'
 cd "$ROOT"
-[[ "$(git branch --show-current)" == "$BASE_BRANCH" ]] || fail "Start from '$BASE_BRANCH'; the user's checkout will remain there"
+[[ -n "$BASE_BRANCH" ]] || BASE_BRANCH="$(git branch --show-current)"
+[[ -n "$BASE_BRANCH" ]] || fail "Detached HEAD: provide --base-branch NAME"
+[[ "$(git branch --show-current)" == "$BASE_BRANCH" ]] || fail "Check out the intended base branch '$BASE_BRANCH' before running this script"
 [[ -z "$(git status --porcelain)" ]] || fail 'Working tree is not clean; commit or stash changes first'
 git remote get-url "$REMOTE" >/dev/null 2>&1 || fail "Git remote '$REMOTE' does not exist"
 GIT_USER_NAME="$(git config user.name || true)"
@@ -154,7 +156,7 @@ if ((DRY_RUN)); then
   if [[ -f "$STATE_FILE" ]]; then
     fail 'This exact bundle already has prepared state. Run without --dry-run to publish it, or remove its prepared state/worktree deliberately.'
   fi
-  [[ -z "$BRANCH" ]] && BRANCH="integrate/atw-session-$(date +%Y%m%d-%H%M%S)"
+  [[ -z "$BRANCH" ]] && BRANCH="integrate/harness-session-$(date +%Y%m%d-%H%M%S)"
   git check-ref-format --branch "$BRANCH" >/dev/null || fail "Invalid branch name: $BRANCH"
   if git ls-remote --exit-code --heads "$REMOTE" "refs/heads/$BRANCH" >/dev/null 2>&1; then fail "Remote branch already exists: $BRANCH"; fi
   if git show-ref --verify --quiet "refs/heads/$BRANCH"; then fail "Local branch already exists: $BRANCH"; fi
