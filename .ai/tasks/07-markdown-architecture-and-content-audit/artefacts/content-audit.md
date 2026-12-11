@@ -8,11 +8,11 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 |---|---|---|
 | `.ai/AGENTS.md` | Folder-specific instructions for assistant operating rules, workflows, templates and task records. | Correct scope; retains folder boundaries and single-owner requirement. |
 | `.ai/README.md` | Entry point for assistant operating practices and navigation to rule/workflow/template owners. | Correct scope; clarified task records include active and archived records; links now target canonical owners. |
-| ``.ai/standards/content-ownership-standards.md`` | Policy assigning one canonical owner to facts, decisions, evidence, progress and reusable rules/procedures. | Correct policy owner; kept separate from the step-by-step change procedure. |
-| ``.ai/standards/evidence-standards.md`` | Evidence classes, confidence handling and research scope boundary. | Removed duplicated research steps; the file now owns evidence policy and links to the research workflow. |
-| ``.ai/standards/execution-standards.md`` | Shell-first operations, CI resource budget and observable execution requirements. | Removed task-list capture procedure; it now lives in the task workflow. |
-| ``.ai/standards/README.md` | Navigation index for standard owners. | Correct index; updated invariant description and linked each rule file. |
-| ``.ai/standards/repository-standards.md`` | Cross-task repository invariants: language, documentation quality, product maturity, reports and blocker handling. | Removed Change discipline; that seven-step sequence is procedural and now belongs to Documentation Maintenance. |
+| `.ai/standards/content-ownership-standards.md` | Policy assigning one canonical owner to facts, decisions, evidence, progress and reusable rules/procedures. | Correct policy owner; kept separate from the step-by-step change procedure. |
+| `.ai/standards/evidence-standards.md` | Evidence classes, confidence handling and research scope boundary. | Removed duplicated research steps; the file now owns evidence policy and links to the research workflow. |
+| `.ai/standards/execution-standards.md` | Shell-first operations, CI resource budget and observable execution requirements. | Removed task-list capture procedure; it now lives in the task workflow. |
+| `.ai/standards/README.md` | Navigation index for standard owners. | Correct index; lists every shared standard and links to each owner. |
+| `.ai/standards/repository-standards.md` | Cross-task repository invariants: language, documentation quality, product maturity, reports and blocker handling. | Removed Change discipline; that seven-step sequence is procedural and now belongs to Documentation Maintenance. |
 | `.ai/tasks/01-consumer-ci-lifecycle/README.md` | Original consumer-CI lifecycle task, implementation checklist and task-specific context. | Removed an unsupported domain-module packaging constraint. Ready-transfer runtime acceptance now points to Task 04 rather than maintaining a duplicate checklist. |
 | `.ai/tasks/04-consumer-ci-security-and-reliability/README.md` | Consumer-CI hardening implementation and real-consumer runtime acceptance. | Canonical owner for the real-consumer run, credential/evidence isolation, revision integrity and ready-transfer repetition handoff. |
 | `.ai/tasks/05-portable-pr-review-workflow/README.md` | Planned portable PR-review workflow task and its dependency order. | Explicitly gates work on PR1/PR2 merge and Task 04 acceptance; identifies the ClaudeTooling source repository and relevant source documents. |
@@ -26,7 +26,7 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 | `.ai/templates/TASK.md` | Blank reusable task record structure. | Added explicit severity and acceptance-criteria fields so new records reflect the task workflow contract. |
 | `.ai/workflows/DOCUMENTATION_MAINTENANCE.md` | Procedure for content ownership changes, repetition review, link validation and documentation density. | Now owns Change discipline; no longer duplicates invariant text. |
 | `.ai/workflows/README.md` | Navigation index for reusable workflows. | Correct index; summaries now reflect the owners' actual responsibilities and link to each workflow. |
-| `.ai/workflows/RESEARCH.md` | Step-by-step research procedure. | Correct procedure owner; evidence classes and handling policy are delegated to EVIDENCE_AND_RESEARCH. |
+| `.ai/workflows/RESEARCH.md` | Step-by-step research procedure. | Correct procedure owner; evidence classes and handling policy are delegated to evidence standards. |
 | `.ai/workflows/TASKS_AND_COMMITS.md` | Task decomposition, ownership, severity, records, commit conventions and PR descriptions. | Added out-of-scope task capture here; it is a task-management procedure, not a general execution policy. |
 | `.ai/workflows/WORKFLOW.md` | Session lifecycle, repository synchronization, PR review stages, work blocks, implementation and handoff. | Correct procedure owner; detailed patch-bundle contract now links to the session tool README rather than duplicating it. |
 | `AGENTS.md` | Root-level repository instructions and default working boundaries. | Correct scope; concise and consistent with the session workflow. |
@@ -45,9 +45,9 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 
 | Concern | Canonical owner | Dependent changes |
 |---|---|---|
-| Change discipline sequence | `.ai/workflows/DOCUMENTATION_MAINTENANCE.md` | Removed from REPOSITORY_INVARIANT; refreshed standards index. |
-| Out-of-scope task capture | `.ai/workflows/TASKS_AND_COMMITS.md` | Removed from EXECUTION_POLICY; refreshed workflow index. |
-| Research steps | `.ai/workflows/RESEARCH.md` | Removed duplicated procedure from EVIDENCE_AND_RESEARCH; rule now links to workflow. |
+| Change discipline sequence | `.ai/workflows/DOCUMENTATION_MAINTENANCE.md` | Removed from repository standards; refreshed standards index. |
+| Out-of-scope task capture | `.ai/workflows/TASKS_AND_COMMITS.md` | Removed from execution standards; refreshed workflow index. |
+| Research steps | `.ai/workflows/RESEARCH.md` | Removed duplicated procedure from evidence standards; standard now links to workflow. |
 | Work-context package format | `tools/harness/core/WORK_CONTEXT.md` | Integration guide now links to the format owner. |
 | Patch-bundle and runner contract | `tools/harness/session/README.md` | Session workflow now describes when/how to use the tool and links to its contract. |
 | Real-consumer lifecycle acceptance | Task 04 | Task 01 now references Task 04 instead of duplicating the acceptance checklist. |
