@@ -1,6 +1,6 @@
 # Tasks and commits
 
-This file owns task decomposition, task records, commit identity and cumulative pull-request descriptions.
+This file owns task decomposition, task records, commit identity and cumulative pull-request descriptions. Read it with relevant shared rules, especially [Content ownership](../rules/CONTENT_OWNERSHIP.md).
 
 ## Original tasks
 
