@@ -4,7 +4,7 @@
 
 | Location | Owns | Must not contain |
 |---|---|---|
-| `.ai/rules/`, `.ai/workflows/` | Assistant policies and operating procedures | Executable scripts |
+| `.ai/standards/`, `.ai/workflows/` | Shared standards and operating procedures | Executable scripts |
 | `tools/harness/core/` | Repository-neutral snapshots, adapter runner and Markdown/shell utilities | Repository identity, domain checks, session delivery or CI-provider API code |
 | `tools/harness/adapters/standard/` | Harness repository's own baseline checks | Consumer-specific checks or target configuration |
 | Target repository CI overlay | Optional target-owned checks | Copies or modifications of Harness core |
