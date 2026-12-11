@@ -9,7 +9,7 @@
 | `tools/harness/adapters/standard/` | Harness repository's own baseline checks | Consumer-specific checks or target configuration |
 | Target repository CI overlay | Optional target-owned checks | Copies or modifications of Harness core |
 | `tools/harness/utilities/` | Optional reusable maintenance utilities | Consumer-specific assumptions |
-| `tools/harness/session/` | ChatGPT-session-only bulk patch delivery to a user's local checkout | Consumer runtime dependencies or reusable CI entry points |
+| `tools/harness/session/` | Session-only tool boundary | Consumer runtime dependencies or reusable CI entry points |
 | `.github/workflows/` | CI event wiring and job sequencing | Domain validation implementation |
 | `.github/scripts/` | Provider-specific API helpers using the runner's authenticated toolkit | Portable core or consumer policy |
 
@@ -21,7 +21,7 @@ The core uses shell utilities and has no Node, Python, CI-provider or repository
 
 ## Session delivery tools
 
-`tools/harness/session/` is for the assistant's online-session handoff only. Its patch applier transfers large batches created in the ChatGPT local working container to a user's local checkout through one reviewed archive. It is not installed in consuming repositories and is not called by reusable consumer CI. The [session tool README](session/README.md) owns its bundle and execution contract.
+The session tool remains outside portable core and consumer CI. Its purpose, bundle format and execution contract are owned by the [session tool README](session/README.md).
 
 ## Adapter contract
 
