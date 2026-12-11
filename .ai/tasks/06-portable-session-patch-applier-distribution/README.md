@@ -4,6 +4,10 @@
 
 Make the session patch applier available as a portable agent-workflow tool, not merely as a script stored inside the Harness repository.
 
+## Severity
+
+Additive
+
 ## Context and constraints
 
 - Start after PR #1 and PR #2 are merged.
