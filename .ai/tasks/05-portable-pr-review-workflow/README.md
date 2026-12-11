@@ -4,6 +4,10 @@
 
 Create a general pull-request review workflow that applies to the Harness repository and to repositories that consume the Harness.
 
+## Severity
+
+Additive
+
 ## Context and constraints
 
 - Complete PR #1 and PR #2, then finish Task 04's real-consumer runtime acceptance before starting this workflow.
@@ -15,6 +19,14 @@ Create a general pull-request review workflow that applies to the Harness reposi
 - Keep the procedure independent of Claude-specific tools, GitLab conventions, personal machine setup and project-specific naming.
 - Do not include commit identifiers, temporary paths, session artifacts or internal prompt text.
 - Separate review findings from implementation, approval and merge decisions.
+
+## Acceptance criteria
+
+- The roles and workflows are modular, independently loadable and portable across the Harness and consuming repositories.
+- The dedicated PR reviewer role defines scope, evidence classes, severity, actionable reporting and decision boundaries.
+- Reviews verify automated claims against their actual triggers, implementation and results.
+- Corrected PRs are reviewed again and findings are compared across passes.
+- The workflow is validated against the Harness and a consuming-repository example and does not assume authority to implement, approve or merge.
 
 ## Execution order
 
