@@ -14,8 +14,46 @@ command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned acti
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 mkdir -p "$TMP/bin"
-printf '[workflow-check] install actionlint v1.7.12\n'
-GOBIN="$TMP/bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+printf '[workflow-check] install actionlint fork v1.17.1 (GitHub context schema support)\n'
+GOBIN="$TMP/bin" go install actionlint.kjanat.dev/cmd/actionlint@v1.17.1
+# Prove the validator accepts all documented reusable-workflow identity fields
+# while still rejecting unknown job properties; no diagnostic suppression.
+cat > "$TMP/known-context.yml" <<'YAML'
+name: actionlint-known-job-context
+on:
+  workflow_call:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+YAML
+"$TMP/bin/actionlint" "$TMP/known-context.yml" || fail 'actionlint rejected documented job.workflow_* properties'
+cat > "$TMP/unknown-context.yml" <<'YAML'
+name: actionlint-unknown-job-context
+on:
+  workflow_call:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+        env:
+          TYPO: ${{ job.workflow_shaa }}
+YAML
+if "$TMP/bin/actionlint" "$TMP/unknown-context.yml" > "$TMP/unknown-context.log" 2>&1; then
+  fail 'actionlint accepted unknown job.workflow_shaa property'
+fi
+grep -F 'property "workflow_shaa" is not defined in object type' "$TMP/unknown-context.log" >/dev/null || {
+  cat "$TMP/unknown-context.log" >&2
+  fail 'actionlint rejected the negative fixture for an unexpected reason'
+}
+printf '[workflow-check] actionlint context compatibility passed (4 documented fields accepted; typo rejected)\n'
 files=()
 for root in "$HARNESS_ROOT" "$TARGET_ROOT"; do
   workflow_dir="$root/.github/workflows"
@@ -36,7 +74,5 @@ example="$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example
 [[ ! -f "$example" ]] || files+=("$example")
 (( ${#files[@]} > 0 )) || fail 'No workflow definitions found'
 printf '[workflow-check] validate %s workflow definitions\n' "${#files[@]}"
-# actionlint v1.7.12 predates GitHub's documented job.workflow_* properties.
-# Ignore only these three schema false positives; GitHub evaluates them in reusable workflows.
-"$TMP/bin/actionlint" -ignore 'property "workflow_(repository|ref|sha)" is not defined in object type' "${files[@]}"
+"$TMP/bin/actionlint" "${files[@]}"
 printf '[workflow-check] PASS\n'
