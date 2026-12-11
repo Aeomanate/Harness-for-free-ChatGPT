@@ -252,7 +252,13 @@ jobs:
           GH_TOKEN: ''
           ACTIONS_RUNTIME_TOKEN: ''
           ACTIONS_RUNTIME_URL: ''
-          ACTIONS_RESULTS_URL: ''\n          ACTIONS_ID_TOKEN_REQUEST_URL: ''\n          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''\n          GITHUB_ENV: ''\n          GITHUB_OUTPUT: ''\n          GITHUB_PATH: ''\n          GITHUB_STATE: ''
+          ACTIONS_RESULTS_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_URL: ''
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
+          GITHUB_ENV: ''
+          GITHUB_OUTPUT: ''
+          GITHUB_PATH: ''
+          GITHUB_STATE: ''
         run: |
           set -Eeuo pipefail
           overlay="$GITHUB_WORKSPACE/.github/harness/ci.json"
