@@ -4,6 +4,10 @@
 
 “Could we reuse our ci parts from here in the target repo? ... each target's ci run must update the pin to fetch the freshest harness. ... Ensure the full run includes repetition checks ... full ci run should be after moving the PR to the not-draft state ... The draft state should be switched only by my command ... harness instructs you to check the freshest snapshot in the ci ... At the end ... trigger only the snapshot ci + fast checks and put the report of all checks to the archive ... if the draft-to-ready transition fails by checks, the PR should be marked as draft again and you automatically fix all surfaced by ci problems.”
 
+## Severity
+
+Substantial
+
 ## Context and constraints
 
 - Hosted CI minutes are scarce: batch work, reuse exact-head session archives, and request CI only for a genuinely needed snapshot, CI debugging, or the user-requested ready transition.
@@ -12,6 +16,15 @@
 - Only the user may move a draft PR to ready. A failed required validation job may restore a non-draft PR to draft automatically.
 - Full validation aggregates independent failures and includes repetition inventory.
 - Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the reusable workflow runs both sequentially in one job.
+
+## Acceptance criteria
+
+- A consuming repository can call the reusable workflow and run the Harness baseline plus its optional target-owned overlay.
+- Each run uses and records the exact Harness workflow revision resolved for that run.
+- Branch pushes without an open PR and draft PR updates use fast validation; non-draft PR updates use full validation and repetition inventory.
+- Fast/full validation reports and the exact-head work-context evidence are uploaded for the relevant lifecycle events.
+- Only the user initiates the ready transition; failed required validation restores the PR to draft.
+- Real-consumer runtime acceptance, including the ready-transfer repetition handoff, is tracked by Task 04.
 
 ## Subtasks
 
