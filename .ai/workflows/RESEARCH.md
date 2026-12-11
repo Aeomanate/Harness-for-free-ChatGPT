@@ -1,7 +1,5 @@
 # Research workflow
 
-The root `INDEX.md` owns the mandatory reading order.
-
 1. State the question, decision affected and scope boundary.
 2. Identify primary sources and the exact version/revision relevant to the question.
 3. Inspect the source directly where possible. Use secondary summaries only with their limitations recorded.
