@@ -1,0 +1,43 @@
+# Portable pull request review workflow
+
+## Original request
+
+Create a general pull-request review workflow that applies to the Harness repository and to repositories that consume the Harness.
+
+## Context and constraints
+
+- Complete the intended fixes in the existing Harness extraction and consumer CI pull requests before designing this workflow.
+- Keep the review procedure in a separate pull request from those fixes.
+- Use the reusable workflow and documentation principles identified in the ClaudeTooling reference repository.
+- Store reusable roles and workflows as independently loadable components; load only the roles and procedures relevant to the current task.
+- Include a dedicated `PR reviewer` role with explicit review responsibilities, evidence standards and boundaries.
+- After the workflow is implemented, use it to review the corrected pull requests again and compare its findings with the earlier review.
+- Keep the procedure independent of Claude-specific tools, GitLab conventions, personal machine setup and project-specific naming.
+- Do not include commit identifiers, temporary paths, session artifacts or internal prompt text.
+- Separate review findings from implementation, approval and merge decisions.
+
+## Execution order
+
+1. Finish the intended corrections in the existing extraction and consumer CI pull requests.
+2. Design and implement the reusable, optionally-loaded role and workflow structure in a separate pull request.
+3. Add and validate the `PR reviewer` role and its supporting review procedures.
+4. Re-review the corrected pull requests with the new workflow; record coverage, findings and differences from the earlier review.
+
+## Subtasks
+
+- [ ] Define modular role structure | Specify discovery, loading, ownership and composition of reusable roles and workflows.
+- [ ] Define the PR reviewer role | Set review scope, evidence standards, severity, reporting and decision boundaries.
+- [ ] Define portable review scope | Specify how to identify the intended base, proposed changes and complete review range.
+- [ ] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
+- [ ] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
+- [ ] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
+- [ ] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
+- [ ] Re-review corrections | Verify fixes against the original findings and check for regressions.
+- [ ] Compare review effectiveness | Record additional, missed, changed and correctly dismissed findings across review passes.
+- [ ] Keep review independent | Define review as separate from implementation, approval and merge authority.
+- [ ] Validate consumer portability | Exercise the procedure against both the Harness and a consuming-repository example.
+- [ ] Integrate navigation | Add the workflow and role entry points to canonical indexes and repository navigation.
+
+## Pull-request allocation
+
+- Unassigned

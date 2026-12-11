@@ -13,13 +13,15 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 - `.ai/` — shared operating rules, workflows and templates.
 - `tools/harness/core/` — repository-neutral snapshots, adapter execution, validation and work-context packaging.
-- `tools/harness/utilities/` — optional repository-maintenance utilities.
-- `tools/harness/adapters/` — standard adapter configuration.
-- `tools/harness/integration/` — submodule contract, package builder and CI example.
-- `.github/` — CI wiring for validating this Harness repository.
+- `tools/harness/utilities/` — optional reusable maintenance tools.
+- `tools/harness/adapters/standard/` — shared baseline validation used by Harness CI.
+- `tools/harness/integration/` — consumer setup guide and examples.
+- `.github/` — CI wiring for validating this Harness repository and the reusable consumer workflow.
 
 ## Consuming repositories
 
-Add this repository as a submodule, conventionally at `.harness/`. At session start, build a work-context ZIP containing the target repository's exact committed snapshot and a fresh snapshot of this Harness repository's `main` branch. The package includes a revision manifest and an explicit ownership/file index; see `tools/harness/integration/README.md`.
+Add this repository as a submodule, conventionally at `.harness/`. Target repositories keep project-specific checks in an optional overlay outside the submodule; the reusable workflow detects and composes it with the Harness baseline. Targets do not replace or copy Harness checks.
 
-The Harness contains no application implementation or target-specific requirements. Target repositories own their project rules, adapter configuration and domain checks.
+At session start, obtain the work-context ZIP for the exact target head, preferring the matching CI artifact. If it is unavailable or stale, build one containing the target's exact committed snapshot and a fresh snapshot of this Harness repository's `main` branch. The package includes a revision manifest and an explicit ownership/file index; see `tools/harness/integration/README.md`.
+
+The Harness contains no application implementation or target-specific requirements. Target repositories own their project rules, optional CI overlay and domain checks.

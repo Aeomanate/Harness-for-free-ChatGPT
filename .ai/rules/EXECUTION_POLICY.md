@@ -8,6 +8,14 @@
 - Prefer a maintained script over a large inline command when logic is reusable, complex or needs tests.
 - Use parallelism only for independent work with a clear benefit. Bound workers by available CPU and memory, preserve deterministic results and retain a serial path when appropriate.
 
+## CI resource budget
+
+- Treat hosted CI minutes as scarce. Batch coherent changes and use local focused checks during iteration.
+- Do not trigger hosted CI for every commit, routine reassurance or checks that can run locally.
+- Reuse the exact-head snapshot and reports already present in the session archive. Inspect Actions only when the archive is missing or stale.
+- Request one snapshot/fast run only when a fresh exact-head snapshot is genuinely needed. Rerun CI only to diagnose a CI failure or verify a change to the CI pipeline.
+- Full validation on non-draft PR events, including the user-requested ready-for-review transition and subsequent non-draft updates, is the deliberate lifecycle exception.
+
 ## Observable execution
 
 - Every executable script logs meaningful operations that can fail: discovery, path resolution, validation, patch selection, preflight, application, staging, checks, commit, push, cleanup and resume-state changes.

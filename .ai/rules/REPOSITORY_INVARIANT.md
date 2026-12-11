@@ -23,6 +23,12 @@
 - Remove material that no longer serves the current implementation; preserve historical rationale in Git history, not active repository content.
 - Reconsider compatibility overhead only when at least two real users demonstrably depend on it.
 
+## Reports
+
+- Keep user-facing progress and validation reports short. Prefer compact tables, status markers and progress bars over long narrative paragraphs.
+- Report only outcome, evidence, blockers and next action. Link to detailed logs or archives instead of reproducing them.
+- Do not repeat the same result in prose after showing it in a table.
+
 ## Blocker handling
 
 - Before reporting a blocker, inspect the available repository state and tools and attempt straightforward, low-risk fixes within the user's authorization.

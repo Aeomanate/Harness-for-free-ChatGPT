@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "adapter": "my-project",
+  "fast": [
+    {
+      "name": "project fast checks",
+      "command": [
+        "bash",
+        "scripts/ci/fast.sh"
+      ]
+    },
+    {
+      "name": "shared English policy for target documentation",
+      "command": [
+        "bash",
+        ".harness/tools/harness/utilities/check_english_only.sh",
+        "--root",
+        "."
+      ]
+    },
+    {
+      "name": "optional generated documentation checks",
+      "required_paths": [
+        "docs/generated"
+      ],
+      "command": [
+        "bash",
+        "scripts/ci/check-generated-docs.sh"
+      ]
+    }
+  ],
+  "full": [
+    {
+      "name": "project full test suite",
+      "command": [
+        "bash",
+        "scripts/ci/full.sh"
+      ]
+    }
+  ],
+  "pr": []
+}

@@ -12,7 +12,7 @@ Defaults: current directory as root; 4–18-word phrase windows; at least 2 inde
 - `--view raw`: raw repeated phrase windows; pass `--top 0` to inspect all windows.
 - `--view both`: clusters and raw windows; pass `--top 0` for exhaustive output.
 - `--top 30`: limit each report section to the 30 highest-ranked rows.
-- `--changed-from`: compare the full base commit already present locally with `HEAD`, using the three-dot PR range; only changed, existing files are included.
+- `--changed-from BASE_SHA`: compare an explicit full base commit with `HEAD` (or the commit supplied by `--head`) using the two-commit tree diff `BASE..HEAD`, not a merge-base three-dot PR range. Only added, copied, modified and renamed files that still exist are included.
 - `--exclude`: add a directory or relative path to the exclusions.
 - `--output`: write a report; an output file inside the scan root is excluded from its own inventory.
 
@@ -26,7 +26,7 @@ python3 tools/harness/utilities/repeated_phrases.py --view raw --top 0
 python3 tools/harness/utilities/repeated_phrases.py --view both --top 0
 ```
 
-Treat profiler output as review evidence, not an auto-delete list. Preserve repeated domain terms, required labels, independent constraints and intentional summaries. State each fact once, link to its canonical owner and remove repeated prose only when it adds no new constraint or evidence.
+Treat profiler output as review evidence, not an auto-delete list. Preserve repeated domain terms, required labels, independent constraints and intentional summaries. State each fact once, link to its canonical owner and remove repeated prose only when it adds no new constraint or evidence. CI triggers and report production are implemented by the repository workflows; the [session workflow](WORKFLOW.md#implementation-and-validation) owns assistant-side validation review and handoff.
 
 ## Link and density checks
 

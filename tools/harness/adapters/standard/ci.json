@@ -13,6 +13,14 @@
       ]
     },
     {
+      "name": "syntax checker contract",
+      "command": [
+        "bash",
+        "tools/harness/core/check_syntax.sh",
+        "--self-test"
+      ]
+    },
+    {
       "name": "work-context submodule packaging contract",
       "command": [
         "bash",
@@ -91,6 +99,14 @@
       ]
     },
     {
+      "name": "syntax checker contract",
+      "command": [
+        "bash",
+        "tools/harness/core/check_syntax.sh",
+        "--self-test"
+      ]
+    },
+    {
       "name": "work-context submodule packaging contract",
       "command": [
         "bash",
@@ -151,25 +167,14 @@
       "command": [
         "python3",
         "tools/harness/utilities/repeated_phrases.py",
+        "--view",
+        "both",
         "--top",
-        "100",
+        "30",
         "--output",
         "snapshot/repetition-report.md"
       ]
     }
   ],
-  "pr": [],
-  "snapshot_report": [
-    {
-      "name": "optional repetition report",
-      "command": [
-        "python3",
-        "tools/harness/utilities/repeated_phrases.py",
-        "--top",
-        "100",
-        "--output",
-        "snapshot/repetition-report.md"
-      ]
-    }
-  ]
+  "pr": []
 }
