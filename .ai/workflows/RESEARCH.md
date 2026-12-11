@@ -1,6 +1,6 @@
 # Research workflow
 
-The complete shared rule and workflow sets are mandatory before any response or repository action, as defined by the root INDEX.md.
+The complete shared standards and workflow sets are mandatory before any response or repository action, as defined by the root INDEX.md.
 
 1. State the question, decision affected and scope boundary.
 2. Identify primary sources and the exact version/revision relevant to the question.
