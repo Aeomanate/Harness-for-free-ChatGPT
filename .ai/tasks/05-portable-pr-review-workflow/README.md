@@ -2,7 +2,7 @@
 
 ## Original request
 
-Create a general pull-request review workflow that applies to the Harness repository and to repositories that consume the Harness.
+Reconstruction from the user's request: create a general pull-request review workflow that applies to the Harness repository and to repositories that consume the Harness.
 
 ## Severity
 
@@ -10,7 +10,6 @@ Additive
 
 ## Context and constraints
 
-- Complete PR #1 and PR #2, then finish Task 04's real-consumer runtime acceptance before starting this workflow.
 - Keep the review procedure in a separate pull request from those fixes.
 - Use reusable workflow and documentation principles from [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling), especially its [workflow](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/workflow.md), [agent](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/agents.md), [documentation](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/documentation.md) and [style](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/style.md) rules, [plan rules](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/rules/plan.md), and independently loadable role workflows.
 - Store reusable roles and workflows as independently loadable components; load only the roles and procedures relevant to the current task.
