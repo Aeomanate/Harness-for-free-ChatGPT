@@ -54,12 +54,12 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 
 ## Link and reference validation
 
-- The link checker source confirms it checks local inline/reference links, images, file targets, heading fragments and explicit HTML IDs/names. It skips external URLs; it does not verify remote URL availability.
-- A connector-based path/fragment pass across the 34-file inventory at head `0b67245013c6f56eb3bde830f6849b09d4074edf` found 56 local targets, 2 heading fragments and 0 missing targets/fragments. The only later link changes were external ClaudeTooling references; the changed Task 05/Task 07 files were rechecked at head `5fce3bd8460a8e81fb662fd03f29e60cc6c37424` with no broken local targets.
-- Seven external GitHub links in the changed task/audit files were checked against the public `Aeomanate/ClaudeTooling` repository tree. All five referenced source documents exist; the repository's local-link checker itself skips external URLs.
-- The link checker's full repository scan is in the standard adapter's full group. The draft fast group runs its self-test, not the full repository scan.
-- The latest PR #2 run did not contain a source snapshot artifact, so the repository's own full link-check command has not run against this exact head. Post-edit full validation remains pending.
-- Repetition-profiler CI configuration was inspected: changed-file repetition runs on PR commits; full repository repetition inventory belongs to full validation. The existing documentation workflow remains the CLI procedure owner.
+- The canonical checker behavior is documented in the [core README](../../../tools/harness/core/README.md); the checker skips external URLs, so external availability is validated separately.
+- The repository's actual link checker ran on the installed CI snapshot at head `c4dac45d540c3fbe9924a8d8a0aaf6190e043764`: 34 Markdown files, 66 local targets, 7 external URLs skipped, 0 missing targets and 0 undefined references.
+- The seven external GitHub links in the changed task/audit files were checked against the public `Aeomanate/ClaudeTooling` repository tree. All five referenced source documents exist.
+- The full standard adapter ran locally on the installed exact-head snapshot: 10 checks executed, 0 skipped and 0 failed. This includes shell syntax, work-context packaging, snapshot installer, adapter runner, Markdown links, English-script policy, commit/PR checker self-tests and the full repetition inventory.
+- The exact-head draft CI run #48846535259 passed workflow validation, fast repository checks, changed-file repetition review, patch-applier contract and source-snapshot upload. Hosted full checks were skipped because PR #4 remained draft; the full adapter was executed locally instead.
+- The repetition profiler ran against the exact 55-file source manifest (34 Markdown files, 861 paragraphs/table cells). It found no identical file contents and no repeated sentences. Remaining phrase clusters were reviewed: exact user-request wording in Task 07 is intentionally preserved; archive-only historical evidence remains in archive records; active duplicate technical explanations were replaced with links to canonical owners. The profiler used the manifest's tracked path list in a local Git index to avoid counting the installer's extra manifest file.
 
 ## Task and status reconciliation
 
@@ -71,6 +71,5 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 
 ## Remaining validation
 
-- Run the draft fast CI after the final documentation edits and inspect the exact-head report.
-- Run the full Markdown link scan and full repetition inventory against the exact current tree when the repository's full validation path is available. Do not mark either as passed based only on the checker self-test or a prior commit's run.
+- Re-run the exact-head full adapter after the final owner-first deduplication edits; the recorded c4dac snapshot results apply only to that head.
 - Recheck PR #4 mergeability and the final changed-file list after the last documentation commit.
