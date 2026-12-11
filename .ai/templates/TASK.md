@@ -24,4 +24,4 @@
 
 - <PR number or Unassigned>
 
-Use `artefacts/` for intermediate research, evidence, drafts and handoff material. Artefacts support the canonical owners; they do not replace committed changes.
+For task-folder and artefact ownership rules, see [TASKS_AND_COMMITS.md](../workflows/TASKS_AND_COMMITS.md).
