@@ -16,7 +16,7 @@ For either a consuming repository or the Harness repository, use the GitHub Conn
 ## Start in the Harness repository itself
 
 1. Read the active task record and only the artefacts needed to establish its current state. Read the root README and `INDEX.md` for repository orientation.
-2. Load this workflow and the complete shared standards and workflow sets. Read folder-management instructions and navigation indexes only when changing structure or navigation.
+2. Load this workflow and follow the root `INDEX.md` reading order. Read folder-management instructions and navigation indexes only when changing structure or navigation.
 3. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
 4. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
 5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
