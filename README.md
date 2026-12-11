@@ -5,7 +5,7 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 ## Start here
 
 1. Read the [repository index](INDEX.md) for the Harness map.
-2. Read the [session workflow](.ai/workflows/WORKFLOW.md) for startup, staged PR review, execution and handoff.
+2. Read the [session workflow](.ai/workflows/WORKFLOW.md) for the operating procedure.
 3. Load only the rules and workflows relevant to the current task.
 4. In a consuming repository, read the generated work-context package `INDEX.md` and `manifest.json` before any project files.
 
