@@ -20,6 +20,7 @@
 - [x] Reusable consumer CI | Refresh Harness main and run target-owned adapter checks.
 - [x] PR lifecycle | Gate full checks on ready state and restore draft on failure.
 - [x] Validation reports | Preserve fast/full/repetition reports as CI artifacts.
+- [x] Draft fast report artifact | Upload the fast adapter log on draft PR updates, not only workflow_dispatch runs.
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [ ] Ready-transfer repetition audit | Verify the ready-event gate and review handoff.

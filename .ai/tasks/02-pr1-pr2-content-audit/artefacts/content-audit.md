@@ -34,6 +34,8 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 | Runtime dependency documentation | The adapter runner resolves canonical paths with realpath, but the integration guide did not list it. | Documentation gap | Declare realpath and jq requirements in the core and integration references. |
 
+| Draft fast report artifact | Draft PRs ran fast adapter checks but the fast-log upload was gated only on workflow_dispatch inputs. | Confirmed reporting defect | Include draft pull_request events in the fast report upload condition; keep fast repetition upload on all PR events. |
+
 ## Repetition implementation facts
 
 - Git-backed inventory uses `git ls-files -z`; recursive filesystem discovery is the fallback when Git enumeration fails.
