@@ -17,7 +17,7 @@ This file owns session lifecycle, repository synchronization and safe handoff. L
 
 1. Read the active task record and only the artefacts needed to establish its current state. Read the root README and `INDEX.md` for repository orientation.
 2. Load this workflow and only the rule/workflow owners relevant to the task. Read folder-management instructions and navigation indexes only when changing structure or navigation.
-3. Prefer the exact-head snapshot already supplied in the session archive. Verify its manifest commit against the active branch head before broad scans or whole-repository checks. Inspect Actions for an artifact only when the archive is missing or stale; do not repeatedly poll GitHub for information already in the archive.
+3. Prefer the exact-head snapshot already supplied in the session archive. Verify its manifest commit against the active branch head before broad scans or whole-repository checks. Inspect Actions only when the archive lacks a matching artifact.
 4. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
 5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 6. Find the canonical content owner before reading or editing dependent files.
@@ -34,7 +34,7 @@ Apply the CI resource budget in [Execution policy](../rules/EXECUTION_POLICY.md#
 - Full validation must report every independent failure in one run.
 - If any required validation step fails on a non-draft PR, the final action in the same job restores draft state. Inspect the complete report and fix surfaced failures in the next 20–25 minute work block. Do not allocate a second runner for restoration or retry full CI while the PR remains draft.
 - Do not trigger Harness CI automatically at the end of a session. First reuse the exact-head snapshot and reports in the session archive. For draft PR work, the latest synchronize run supplies the exact-head snapshot; after the workflow is on the default branch, dispatch `snapshot` only when no matching artifact exists. The full inventory belongs to non-draft PR validation.
-- Do not repeatedly inspect Actions. Check for a matching run/artifact only when the archive cannot establish the required exact-head snapshot; never rerun a successful unchanged head.
+- Do not poll Actions repeatedly; a successful unchanged head needs no rerun.
 - Keep the snapshot, fast-check report, commit-scoped repetition report and any ready-transfer inventory together in the session handoff archive.
 
 ## Work blocks

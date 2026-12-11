@@ -52,4 +52,4 @@ A compact audit table with: document/instruction, current behavior, classificati
 - [ ] Run the changed-file repetition report and relevant validators from an exact-head snapshot.
 - [ ] Review the resulting reports and close remaining audit gaps.
 
-See [the evidence-backed audit](artefacts/content-audit.md). Draft PR updates now run workflow-definition validation, changed-file repetition review and exact-head snapshot generation; full checks and repository-wide inventory remain gated until non-draft PR validation.
+See [the evidence-backed audit](artefacts/content-audit.md). The session workflow owns draft/non-draft lifecycle behavior; this task records the supporting audit evidence.

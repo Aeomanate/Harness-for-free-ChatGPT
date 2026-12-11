@@ -20,7 +20,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [ ] Preserve pinned dependencies | Initialize nested submodules from recorded revisions rather than remote branch tips.
 - [ ] Correct validation triggers | Run full validation for every non-draft PR update and ready transition.
 - [ ] Avoid duplicate consumer runs | Prevent branch pushes from duplicating pull-request validation.
-- [ ] Scope draft restoration | Restore draft state only when the aggregated required validation result fails.
+- [ ] Scope draft restoration | Restore draft state only after the final validation gate reports failure.
 - [ ] Bind reports to tested revisions | Capture and verify the target and Harness revisions used by all checks and artifacts.
 - [ ] Fix syntax-check roots | Ensure the portable syntax check scans the Harness checkout and fails when expected inputs are absent.
 - [ ] Separate provider checks | Keep provider-specific syntax requirements out of the portable core.
@@ -34,6 +34,6 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 ## Implementation progress
 
-The PR #2 branch now contains implementation for credential isolation (non-persistent checkout auth; empty token variables for target commands; explicit token inputs only to Harness-owned Actions), pre-overlay evidence upload plus deletion of local evidence copies before target execution, configured-path containment and canonical remote validation, selective Harness submodule initialization, pinned nested submodules, non-draft validation triggers, duplicate-push routing, same-job draft restoration, tested-revision metadata, Harness-root syntax checks, provider-only workflow validation and current pinned Actions releases. The record-repair item is complete. Implementation items remain open until executable validation is available.
+The PR #2 branch implements credential isolation, evidence preservation and cleanup, configured-path containment, canonical remote validation, selective submodule initialization, duplicate-push routing, same-job draft restoration, revision metadata, Harness-root syntax checks, provider-only workflow validation and pinned Actions releases. Record repair is complete; other implementation items await their applicable runtime checks.
 
-**Verification status:** An exact-head snapshot is available. Draft-PR CI passed workflow-definition validation, changed-file repetition and snapshot generation. The standard fast adapter suite passed all 10 checks; work-context integration and the full Markdown-link scan also passed locally. Consumer target runtime checks and full repository inventory remain unverified because this PR is draft and no consuming target event is being exercised. Implementation items remain open until applicable end-to-end validation.
+**Verification status:** The latest draft run passed its lightweight checks and generated an exact-head snapshot. The standard fast adapter suite passed all 10 checks; work-context integration and the full Markdown-link scan also passed locally. Consumer target runtime checks and full repository inventory remain pending because this PR is draft and no consuming target event is being exercised.
