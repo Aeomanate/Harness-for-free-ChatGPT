@@ -23,7 +23,7 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 Add this repository as a submodule, conventionally at `.harness/`. Target repositories keep project-specific checks in an optional overlay outside the submodule; the reusable workflow detects and composes it with the Harness baseline. Targets do not replace or copy Harness checks.
 
-At session start, obtain the work-context ZIP for the exact target head, preferring the matching CI artifact. If it is unavailable or stale, build one containing the target's exact committed snapshot and the exact Harness `main` SHA refreshed and validated by that CI run. The package includes a revision manifest and an explicit ownership/file index; see `tools/harness/integration/README.md`.
+At session start, obtain the work-context ZIP for the exact target head, preferring the matching CI artifact. If it is unavailable or stale, build one containing the target's exact committed snapshot and the exact Harness workflow SHA resolved by GitHub for that CI run. A caller using `@main` resolves the main commit at run start. The package includes a revision manifest and an explicit ownership/file index; see `tools/harness/integration/README.md`.
 
 The session patch applier is used only to transfer large change sets from an online ChatGPT local container to the user's local checkout; small changes continue through the GitHub Connector. It is not part of the portable core or consumer CI.
 

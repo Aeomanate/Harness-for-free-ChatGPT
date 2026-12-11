@@ -58,5 +58,6 @@ A compact audit table with: document/instruction, current behavior, classificati
 - [x] Reconcile implementation corrections | Update the audit against the revised session-only patch applier, exact Harness SHA binding, consumer-root commands and duplicate workflow removal.
 - [x] Reconcile portability and runtime review findings | Cover Harness-root syntax scanning, Node 24 action pins and declared realpath dependency.
 - [x] Reconcile draft report artifact behavior | Ensure draft PR fast adapter logs are uploaded alongside the fast repetition report.
+- [x] Bind reusable workflow provenance | Use job.workflow_sha rather than refetching origin/main after GitHub resolves the workflow.
 
 See [the evidence-backed audit](artefacts/content-audit.md). Draft and non-draft behavior is owned by the session workflow; this task records the audit evidence.

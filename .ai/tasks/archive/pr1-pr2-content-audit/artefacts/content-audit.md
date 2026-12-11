@@ -36,6 +36,8 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 | Draft fast report artifact | Draft PRs ran fast adapter checks but the fast-log upload was gated only on workflow_dispatch inputs. | Confirmed reporting defect | Include draft pull_request events in the fast report upload condition; keep fast repetition upload on all PR events. |
 
+| Reusable workflow revision provenance | Consumer CI fetched origin/main after GitHub had already resolved the reusable workflow, so the workflow implementation and Harness tools could come from different commits. | Confirmed revision-integrity defect | Use job.workflow_repository, job.workflow_ref and job.workflow_sha; fetch/checkout that exact SHA, record it in revisions.json and package the same commit. |
+
 ## Repetition implementation facts
 
 - Git-backed inventory uses `git ls-files -z`; recursive filesystem discovery is the fallback when Git enumeration fails.

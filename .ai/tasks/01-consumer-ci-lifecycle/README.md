@@ -8,7 +8,7 @@
 
 - Hosted CI minutes are scarce: batch work, reuse exact-head session archives, and request CI only for a genuinely needed snapshot, CI debugging, or the user-requested ready transition.
 - This is a focused follow-up to the reusable Harness extraction; PR #1 remains the dependency and must not be merged by the assistant.
-- Consumer CI refreshes Harness main ephemerally without committing or pushing target gitlink changes.
+- Consumer CI selects the exact reusable-workflow commit resolved by GitHub; a caller using @main receives the main commit resolved when the run starts. The target gitlink is never committed or pushed.
 - Only the user may move a draft PR to ready. A failed required validation job may restore a non-draft PR to draft automatically.
 - Full validation aggregates independent failures and includes repetition inventory.
 - Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the reusable workflow runs both sequentially in one job.
@@ -17,7 +17,7 @@
 ## Subtasks
 
 - [x] CI budget and reporting | Batch hosted runs, reuse archives, and keep progress reports compact.
-- [x] Reusable consumer CI | Refresh Harness main and run target-owned adapter checks.
+- [x] Reusable consumer CI | Use the resolved Harness workflow revision and run target-owned adapter checks.
 - [x] PR lifecycle | Gate full checks on ready state and restore draft on failure.
 - [x] Validation reports | Preserve fast/full/repetition reports as CI artifacts.
 - [x] Draft fast report artifact | Upload the fast adapter log on draft PR updates, not only workflow_dispatch runs.
