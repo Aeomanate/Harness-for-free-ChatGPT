@@ -9,22 +9,22 @@ Load these files in order. Do not answer a repository-work request or begin repo
 1. [`README.md`](README.md) — repository overview.
 2. [`AGENTS.md`](AGENTS.md) — repository instructions.
 3. [`.ai/README.md`](.ai/README.md) — assistant operations and ownership map.
-4. [`.ai/rules/README.md`](.ai/rules/README.md) — shared rules index.
+4. [`.ai/standards/README.md`](.ai/standards/README.md) — shared standards index.
 5. [`.ai/workflows/README.md`](.ai/workflows/README.md) — workflow index.
-6. **Every rule** listed in `.ai/rules/README.md`.
+6. **Every standard** listed in `.ai/standards/README.md`.
 7. **Every workflow** listed in `.ai/workflows/README.md`.
 8. The active task record and only the task artefacts needed to establish current state.
 
-The complete rule and workflow sets are mandatory, not optional or relevance-filtered. Task-specific references and component documentation are additional reads, not substitutes.
+The complete standards and workflow sets are mandatory, not optional or relevance-filtered. Task-specific references and component documentation are additional reads, not substitutes.
 
-## Canonical shared rules
+## Canonical shared standards
 
 | File | Owns |
 |---|---|
-| [`.ai/rules/EXECUTION_POLICY.md`](.ai/rules/EXECUTION_POLICY.md) | Shell-first operations, diagnostics, safe execution and CI resource budgeting |
-| [`.ai/rules/REPOSITORY_INVARIANT.md`](.ai/rules/REPOSITORY_INVARIANT.md) | Language, product maturity, documentation quality, reports and blocker handling |
-| [`.ai/rules/CONTENT_OWNERSHIP.md`](.ai/rules/CONTENT_OWNERSHIP.md) | Canonical content owners and policy/workflow boundaries |
-| [`.ai/rules/EVIDENCE_AND_RESEARCH.md`](.ai/rules/EVIDENCE_AND_RESEARCH.md) | Evidence classes, source quality and confidence boundaries |
+| [`.ai/standards/repository-standards.md`](.ai/standards/repository-standards.md) | Language, product maturity, documentation quality, reports and blocker handling |
+| [`.ai/standards/execution-standards.md`](.ai/standards/execution-standards.md) | Shell-first operations, diagnostics, safe execution and CI resource budgeting |
+| [`.ai/standards/content-ownership-standards.md`](.ai/standards/content-ownership-standards.md) | Canonical content owners and standards/workflow boundaries |
+| [`.ai/standards/evidence-standards.md`](.ai/standards/evidence-standards.md) | Evidence classes, source quality and confidence boundaries |
 
 ## Canonical workflows
 
