@@ -20,6 +20,16 @@ Before creating a task:
 4. Add implementation as a subtask under the best existing task whenever it fits. Split cross-cutting work among existing tasks rather than creating duplicate parents.
 5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
 
+## Out-of-scope task capture
+
+When work on an active pull request reveals an actionable task outside that PR's scope:
+
+- Check the canonical task list and update an existing matching task rather than creating a duplicate.
+- Add or update the task record on the same working branch so it is included in the active PR; do not defer the record to a separate PR, an untracked note or a later session.
+- Record the purpose, scope, dependencies/order and acceptance criteria.
+- Keep the task record separate from the current PR's implementation; recording the follow-up does not expand the PR's code scope.
+- If the repository has no canonical task list, identify or establish its canonical location before adding the record.
+
 ## Severity
 
 Assign exactly one severity to each general original task. Severity describes the kind of change, not urgency, effort, risk or line count.
