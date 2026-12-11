@@ -9,18 +9,13 @@
 - Test result: the outcome of a named check under stated conditions.
 - Unknown: a question not resolved by available evidence.
 
-Do not promote a source claim or inference into a confirmed fact. Do not present a static check as proof of runtime behavior, compatibility, persistence or deployment correctness.
+## Evidence handling
 
-## Research procedure
-
-1. State the question and the decision it may affect.
-2. Identify primary sources before relying on summaries or secondary catalogues.
-3. Record the source, revision/version when relevant, observation and limitations.
-4. Compare alternatives against the same capability and constraint set.
-5. Separate confirmed findings, reports, inferences and unresolved questions.
-6. State what evidence would change the conclusion.
-
-Never invent identifiers, APIs, versions, capabilities, compatibility claims or test results. Preserve links and enough context for another reviewer to reproduce important findings.
+- Do not promote a source claim or inference into a confirmed fact.
+- Do not present a static check as proof of runtime behavior, compatibility, persistence or deployment correctness.
+- Never invent identifiers, APIs, versions, capabilities, compatibility claims or test results.
+- Preserve source links and enough context for another reviewer to reproduce important findings.
+- Follow the step-by-step process in [the research workflow](../workflows/RESEARCH.md).
 
 ## Scope boundary
 
