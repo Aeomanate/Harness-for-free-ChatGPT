@@ -8,7 +8,7 @@ Create a general pull-request review workflow that applies to the Harness reposi
 
 - Complete PR #1 and PR #2, then finish Task 04's real-consumer runtime acceptance before starting this workflow.
 - Keep the review procedure in a separate pull request from those fixes.
-- Use the reusable workflow and documentation principles identified in the ClaudeTooling reference repository. Its URL or stable repository identifier is not present in this task record and must be resolved from the original request before relying on it.
+- Use reusable workflow and documentation principles from [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling), especially `shared/rules/workflow.md`, `shared/rules/agents.md`, `shared/rules/documentation.md`, `shared/rules/style.md`, `rules/plan.md` and the role workflows.
 - Store reusable roles and workflows as independently loadable components; load only the roles and procedures relevant to the current task.
 - Include a dedicated `PR reviewer` role with explicit review responsibilities, evidence standards and boundaries.
 - After the workflow is implemented, use it to review the corrected pull requests again and compare its findings with the earlier review.
