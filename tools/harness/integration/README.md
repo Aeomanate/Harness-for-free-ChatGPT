@@ -62,7 +62,7 @@ The package's exact entries, revision fields, integrity records and inclusion/ex
 1. Read package `INDEX.md` and `manifest.json` first.
 2. Read `harness/README.md`, `harness/INDEX.md`, `harness/AGENTS.md`, then `harness/.ai/workflows/WORKFLOW.md`.
 3. Read target-root `AGENTS.md`, project instructions and status documents.
-4. Load only relevant harness rules/workflows and target-specific documentation.
+4. Load every Harness standard and workflow listed by the Harness indexes, then target-specific instructions and documentation.
 5. Target instructions govern project behavior; Harness instructions govern shared procedures. Report conflicts before proceeding.
 
 Use the generated index's prescribed reading order; the file list is only an inventory.
