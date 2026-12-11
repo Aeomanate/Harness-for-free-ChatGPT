@@ -43,4 +43,4 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 ## Validation state
 
-The draft run produced an exact-head package and passed workflow definition validation. The per-commit report contained no repeated sentences; remaining overlaps were short shared terms in status records. All 10 standard fast checks passed, along with shell, link and work-context tests. The full link scan found no unresolved local targets. Whole-repository inventory is deferred until the PR is non-draft.
+PR2 code head a4a51d5ed71c0df2234210ee15a15f3d3deec551 passed draft CI run #48822317333: actionlint validated 3 workflow definitions, all 10 standard fast checks passed with 0 skipped, changed-file repetition passed, the session patch-applier fixture passed and an exact-head source snapshot was uploaded. The work-context integration fixture verified the exact Harness SHA, target-root syntax behavior and output safety. Full hosted checks and whole-repository repetition inventory remain deferred while the PR is draft; the local full adapter suite passed 10 checks with 0 skipped.
