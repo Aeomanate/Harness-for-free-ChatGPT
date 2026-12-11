@@ -47,7 +47,7 @@ Use this subject format:
 - Copy the exact task title and checklist label. Never use a placeholder.
 - Task-item labels are at most eight words; detail after the colon is at most fifteen words.
 - Reject unresolved placeholders such as TODO, TBD, angle-bracket templates and generic commit subjects.
-- Run tools/harness/utilities/check_commit_message.sh --message-file <message-file> before committing.
+- In a consuming repository, run `HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/utilities/check_commit_message.sh --message-file <message-file>`; when working inside the Harness repository, use `tools/harness/utilities/check_commit_message.sh` directly.
 - Group one coherent implementation unit into one or more commits. Keep subjects distinct; add a body when it provides useful implementation or verification context.
 - Do not squash, force-push or rewrite history without explicit user authorization.
 
@@ -66,5 +66,5 @@ The PR body is the concise review surface; the task artefact preserves detailed 
 - Preserve every general original task in the three-row severity table.
 - Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.
-- Run tools/harness/utilities/check_pr_body.sh --file <body> before publishing.
+- In a consuming repository, run `.harness/tools/harness/utilities/check_pr_body.sh --file <body>`; when working inside the Harness repository, use `tools/harness/utilities/check_pr_body.sh` directly.
 - Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair, and the body preserves earlier scope and outcomes.

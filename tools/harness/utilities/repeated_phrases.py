@@ -2,6 +2,8 @@
 """Profile repeated prose and table-cell phrases in a Markdown repository."""
 from __future__ import annotations
 import argparse
+import contextlib
+import io
 from concurrent.futures import ProcessPoolExecutor
 import html
 import multiprocessing
@@ -296,7 +298,16 @@ def discover_paths(root: Path, excludes: list[str], candidates=None) -> list[Pat
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             paths = [root / Path(os.fsdecode(value))
                      for value in result.stdout.split(b"\0") if value]
-        except (OSError, subprocess.CalledProcessError):
+        except FileNotFoundError as error:
+            print(f"WARNING: Git is unavailable ({error}); falling back to a filesystem scan.", file=sys.stderr)
+            paths = root.rglob("*")
+        except subprocess.CalledProcessError as error:
+            detail = error.stderr.decode("utf-8", "replace").strip().splitlines()
+            suffix = f": {detail[0]}" if detail else ""
+            print(f"WARNING: git ls-files failed with exit {error.returncode}{suffix}; falling back to a filesystem scan.", file=sys.stderr)
+            paths = root.rglob("*")
+        except OSError as error:
+            print(f"WARNING: Git file enumeration failed ({error}); falling back to a filesystem scan.", file=sys.stderr)
             paths = root.rglob("*")
     else:
         paths = candidates
@@ -537,7 +548,10 @@ def self_test():
             "| Name | Note |\n|---|---|\n"
             "| The same useful sentence appears across several documents. | Other |\n",
             encoding="utf-8")
-        report = analyze(root, 4, 12, 2, 5, 100)
+        fallback_log = io.StringIO()
+        with contextlib.redirect_stderr(fallback_log):
+            report = analyze(root, 4, 12, 2, 5, 100)
+        assert "git ls-files failed" in fallback_log.getvalue()
         parallel_report = analyze(root, 4, 12, 2, 5, 100, jobs=2)
         raw_report = analyze(root, 4, 12, 2, 5, 100, view="raw")
         assert "Repeated sentences" in report

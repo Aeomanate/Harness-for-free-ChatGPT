@@ -43,7 +43,7 @@ git -C "$TMP/target" init -q -b main
 git -C "$TMP/target" remote add origin "https://fixture:secret@example.invalid/acme/target.git"
 printf 'Target fixture\n' > "$TMP/target/README.md"
 printf 'Target-specific instructions\n' > "$TMP/target/AGENTS.md"
-mkdir -p "$TMP/target/.ai/tasks/archive" "$TMP/target/.ai/tasks/01-target-consumer" "$TMP/target/docs/sub dir" "$TMP/target/.github/harness"
+mkdir -p "$TMP/target/.ai/tasks/01-target-consumer" "$TMP/target/docs/sub dir" "$TMP/target/.github/harness"
 cat > "$TMP/target/.ai/tasks/01-target-consumer/README.md" <<'TASK'
 # Target consumer task
 
@@ -80,15 +80,40 @@ git -C "$TMP/harness-seed" add README.md
 git -C "$TMP/harness-seed" commit -qm "Advance Harness main"
 git -C "$TMP/harness-seed" push -q origin main
 LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
+git -C "$TMP/target/.harness" fetch -q origin main
+FETCHED_V2_SHA="$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)"
+[[ "$FETCHED_V2_SHA" == "$LATEST_SHA" ]] || { echo "Harness v2 fetch SHA mismatch" >&2; exit 1; }
+ln -s README.md "$TMP/harness-seed/README-link.md"
+git -C "$TMP/harness-seed" add README-link.md
+git -C "$TMP/harness-seed" commit -qm "Add tracked symlink fixture"
+git -C "$TMP/harness-seed" push -q origin main
+SYMLINK_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
+git -C "$TMP/target/.harness" fetch -q origin main
+[[ "$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)" == "$SYMLINK_SHA" ]] || { echo "Harness symlink fixture fetch SHA mismatch" >&2; exit 1; }
 
 HARNESS_WORKSPACE_ROOT="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" \
   bash "$TMP/target/.harness/tools/harness/core/build_snapshot.sh"
 jq -e --arg pinned "$PINNED_SHA" 'any(.submodules[]; .path==".harness" and .commit==$pinned) and all(.files[]; .path != ".harness")' "$TMP/target/snapshot/snapshot.json" >/dev/null
 ! tar -tzf "$TMP/target/snapshot/source.tar.gz" | grep -q '^\.harness/'
+mv "$TMP/target/snapshot" "$TMP/snapshot-original"
+mkdir -p "$TMP/snapshot-outside"
+ln -s "$TMP/snapshot-outside" "$TMP/target/snapshot"
+if HARNESS_WORKSPACE_ROOT="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" bash "$TMP/target/.harness/tools/harness/core/build_snapshot.sh" >/dev/null 2>&1; then echo "snapshot builder accepted a symlink output root" >&2; exit 1; fi
+[[ -z "$(find "$TMP/snapshot-outside" -mindepth 1 -print -quit)" ]] || { echo "snapshot builder wrote through an output symlink" >&2; exit 1; }
+rm "$TMP/target/snapshot"
+mv "$TMP/snapshot-original" "$TMP/target/snapshot"
+ln -s "$TMP/outside-files.jsonl" "$TMP/target/snapshot/files.jsonl"
+if HARNESS_WORKSPACE_ROOT="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" bash "$TMP/target/.harness/tools/harness/core/build_snapshot.sh" >/dev/null 2>&1; then echo "snapshot builder accepted a symlink output file" >&2; exit 1; fi
+[[ ! -e "$TMP/outside-files.jsonl" ]] || { echo "snapshot builder followed an output-file symlink" >&2; exit 1; }
+rm "$TMP/target/snapshot/files.jsonl"
 printf 'untracked submodule content\n' > "$TMP/target/.harness/untracked.txt"
 
 [[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'submodule did not retain expected pinned revision' >&2; exit 1; }
-HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --output "$TMP/work-context.zip"
+if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$SYMLINK_SHA" --output "$TMP/symlink-context.zip" >/dev/null 2>&1; then echo "work-context builder accepted a tracked symlink" >&2; exit 1; fi
+[[ ! -e "$TMP/symlink-context.zip" ]] || { echo "work-context builder published a partial symlink package" >&2; exit 1; }
+if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/target/context.zip" >/dev/null 2>&1; then echo "work-context builder allowed output inside target tree" >&2; exit 1; fi
+[[ ! -e "$TMP/target/context.zip" ]] || { echo "work-context builder created target-tree output" >&2; exit 1; }
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context.zip"
 
 unzip -tq "$TMP/work-context.zip"
 unzip -p "$TMP/work-context.zip" manifest.json > "$TMP/manifest.json"

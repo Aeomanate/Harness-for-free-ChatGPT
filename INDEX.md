@@ -9,7 +9,7 @@ This is the static navigation map for the shared Harness repository. It describe
 | 1 | `README.md` | Repository overview and entry point |
 | 2 | `AGENTS.md` | Root-level assistant instructions |
 | 3 | `.ai/README.md` | Operating-policy map |
-| 4 | `.ai/workflows/WORKFLOW.md` | Session startup, execution and handoff |
+| 4 | `.ai/workflows/WORKFLOW.md` | Session startup, staged PR review, execution and handoff |
 | 5 | `tools/harness/ARCHITECTURE.md` | Component boundaries and adapter contract |
 | 6 | `tools/harness/integration/README.md` | Submodule consumption, target overlay and context packaging |
 | 7 | `.github/workflows/consumer-ci.yml` | Reusable target-repository CI lifecycle |
@@ -26,6 +26,7 @@ This is the static navigation map for the shared Harness repository. It describe
 | `tools/harness/utilities/` | Optional maintenance tools | Task requires the named validation |
 | `tools/harness/adapters/standard/` | Harness repository's own baseline checks | Changing or validating Harness CI |
 | `tools/harness/integration/` | Submodule contract, target overlay example, package builder and CI example | Adding/updating the Harness in a target repository |
+| `tools/harness/session/` | ChatGPT-session-only bulk patch delivery; not a consumer dependency | Delivering a large assistant-generated change set to a local checkout |
 | `.github/` | CI implementation for this Harness repository and reusable consumer CI | Changing or debugging CI |
 
 ## Consumer work-context package

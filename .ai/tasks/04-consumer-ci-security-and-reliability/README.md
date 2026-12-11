@@ -21,7 +21,7 @@ Harden the reusable consumer workflow against target-controlled execution and ve
 - [x] Correct validation triggers | Select full checks for non-draft PR events; document the caller event set, including `synchronize`.
 - [x] Avoid duplicate consumer runs | Route branch pushes away when an open PR owns validation.
 - [x] Scope draft restoration | Restore draft only after the final validation gate fails on a non-draft PR.
-- [x] Bind reports to tested revisions | Record target, PR base/head, refreshed Harness main and pinned Harness revisions; verify work-context target and pin.
+- [x] Bind reports to tested revisions | Pass the refresh step's exact Harness SHA to the work-context builder; verify target commit, Harness main commit and pinned gitlink against the revision manifest.
 - [x] Fix syntax-check roots | Run Harness checks from the Harness root and reject missing root inputs.
 - [x] Separate provider checks | Keep workflow/API validation in provider-specific workflow tooling, outside portable core.
 - [x] Validate workflow definitions | Maintain a pinned actionlint validator for Harness and target workflow files.
@@ -42,7 +42,7 @@ Harden the reusable consumer workflow against target-controlled execution and ve
 
 ## Verification status
 
-- Exact PR2 snapshot at `339e581f570931a9bf56002ab6168783566bc93e` was verified against its CI artifact manifest.
+- Previous PR2 snapshot at `339e581f570931a9bf56002ab6168783566bc93e` was verified against its CI artifact manifest. The work-context builder now accepts the refresh step's full SHA without fetching again, and the workflow compares the packaged `.harness.commit` to the tested `harness_main_sha`.
 - Full adapter initially found three broken links to a missing session-workflow fragment. PR2 commit `65cefe137f52fd41cc00737ab3689970bc902045` corrected the references, aligned inherited policy/docs with PR1 and blanked runner command-file variables in the target overlay environment.
-- A local full-adapter rerun on the snapshot with those same link corrections passed all 10 checks. Exact-head CI for the new commit and a non-draft consumer run are not yet evidenced.
+- A local full-adapter rerun on the previous snapshot with those same link corrections passed all 10 checks. The new exact-head PR2 CI run is pending; a non-draft consumer run remains post-merge acceptance.
 - No accessible repository currently has this Harness installed as a submodule with a caller workflow. PR2 refreshes `origin/main`; the required `run-adapter-checks.sh` is on PR1 but not yet on main. Consumer runtime validation therefore waits for PR1 to be merged and a real consumer target to be selected.

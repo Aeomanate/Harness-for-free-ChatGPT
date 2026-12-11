@@ -1,10 +1,12 @@
 # Documentation maintenance
 
+In a consuming repository, prefix shared tool paths with the configured Harness submodule path (the examples use `.harness/`). When working inside the Harness repository itself, use `tools/harness/` directly. The repetition profiler requires Python 3.10+.
+
 Load the language and density rules from ../rules/REPOSITORY_INVARIANT.md and canonical ownership from ../rules/CONTENT_OWNERSHIP.md.
 
 ## Repetition review
 
-Run `python3 tools/harness/utilities/repeated_phrases.py` from the repository root. The profiler scans tracked files when Git is available; if `git ls-files` fails, it falls back to a recursive filesystem scan. Both paths exclude the configured build, vendor, cache and VCS directories. Only Markdown files contribute prose segments; identical-content detection covers all discovered files.
+Run `python3 .harness/tools/harness/utilities/repeated_phrases.py` from a consuming repository root. The profiler scans tracked files when Git is available; if `git ls-files` fails, it logs a warning and falls back to a recursive filesystem scan. Both paths exclude the configured build, vendor, cache and VCS directories. Only Markdown files contribute prose segments; identical-content detection covers all discovered files.
 
 Defaults: current directory as root; 4–18-word phrase windows; at least 2 independent segments; 5-word minimum sentences; clustered view; 200 rows per report section; automatic worker selection. The report includes identical-file groups, repeated sentences and clustered phrase windows. The row limit applies separately to each section; `--top 0` removes the limit.
 
@@ -21,14 +23,14 @@ Automatic workers respect available CPUs, container CPU quotas and memory limits
 Examples:
 
 ```sh
-python3 tools/harness/utilities/repeated_phrases.py --view clusters --top 30
-python3 tools/harness/utilities/repeated_phrases.py --view raw --top 0
-python3 tools/harness/utilities/repeated_phrases.py --view both --top 0
+python3 .harness/tools/harness/utilities/repeated_phrases.py --view clusters --top 30
+python3 .harness/tools/harness/utilities/repeated_phrases.py --view raw --top 0
+python3 .harness/tools/harness/utilities/repeated_phrases.py --view both --top 0
 ```
 
 Treat profiler output as review evidence, not an auto-delete list. Preserve repeated domain terms, required labels, independent constraints and intentional summaries. State each fact once, link to its canonical owner and remove repeated prose only when it adds no new constraint or evidence. CI triggers and report production are implemented by the repository workflows; the [session workflow](WORKFLOW.md#implementation-and-validation) owns assistant-side validation review and handoff.
 
 ## Link and density checks
 
-- Run bash tools/harness/core/check_markdown_links.sh after moving or editing Markdown files.
+- Run `HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/check_markdown_links.sh` after moving or editing Markdown files.
 - Apply table/prose density rules from ../rules/REPOSITORY_INVARIANT.md; this workflow owns only the review procedure.

@@ -5,20 +5,23 @@
 | Location | Owns | Must not contain |
 |---|---|---|
 | `.ai/rules/`, `.ai/workflows/` | Assistant policies and operating procedures | Executable scripts |
-| `tools/harness/core/` | Repository-neutral snapshots, adapter runner, patch integration and Markdown/shell utilities | Repository identity, domain checks or CI-provider API code |
+| `tools/harness/core/` | Repository-neutral snapshots, adapter runner and Markdown/shell utilities | Repository identity, domain checks, session delivery or CI-provider API code |
 | `tools/harness/adapters/standard/` | Harness repository's own baseline checks | Consumer-specific checks or target configuration |
 | Target repository CI overlay | Optional target-owned checks | Copies or modifications of Harness core |
 | `tools/harness/utilities/` | Optional reusable maintenance utilities | Consumer-specific assumptions |
+| `tools/harness/session/` | ChatGPT-session-only bulk patch delivery to a user's local checkout | Consumer runtime dependencies or reusable CI entry points |
 | `.github/workflows/` | CI event wiring and job sequencing | Domain validation implementation |
 | `.github/scripts/` | Provider-specific API helpers using the runner's authenticated toolkit | Portable core or consumer policy |
 
 ## Portable core
 
-The core owns exact-head Git Data API snapshot ingestion and verification, CI snapshot packaging, safe snapshot installation, a versioned adapter command runner, local Markdown link validation, shell syntax checks and ordered multi-branch patch integration.
-
-The patch integration runner consumes one folder or ZIP argument. Bundle configuration selects target branches and ordered patch series; the runner applies patches against each branch's current remote content, commits each patch and publishes all target branches atomically. Bundles contain patch data and configuration, never executable runner copies. See `tools/harness/core/README.md` for the bundle contract.
+The core owns exact-head Git Data API snapshot ingestion and verification, CI snapshot packaging, safe snapshot installation, a versioned adapter command runner, local Markdown link validation and shell syntax checks.
 
 The core uses shell utilities and has no Node, Python, CI-provider or repository-identity dependency. Authenticated API calls are supplied by the connected GitHub service or CI toolkit outside the core.
+
+## Session delivery tools
+
+`tools/harness/session/` is for the assistant's online-session handoff only. Its patch applier transfers large batches created in the ChatGPT local working container to a user's local checkout through one reviewed archive. It is not installed in consuming repositories and is not called by reusable consumer CI. See its [contract and usage](session/README.md).
 
 ## Adapter contract
 
@@ -36,4 +39,4 @@ Fast checks should be inexpensive. Full checks are deliberate repository-wide va
 
 ## Consumer CI lifecycle
 
-The reusable workflow at `.github/workflows/consumer-ci.yml` owns target checkout, ephemeral Harness-main refresh, baseline/overlay sequencing, work-context artifact creation and failed-full draft restoration. GitHub Actions handles step conditions and failure aggregation inside one job; no custom composition runner or second restoration job is needed. The target gitlink remains a reproducible historical pin; each CI run resolves and records the latest Harness main independently.
+The reusable workflow at `.github/workflows/consumer-ci.yml` owns target checkout, ephemeral Harness-main refresh, baseline/overlay sequencing, work-context artifact creation and failed-full draft restoration. GitHub Actions handles step conditions and failure aggregation inside one job; no custom composition runner or second restoration job is needed. The target gitlink remains a reproducible historical pin; each CI run resolves and records the latest Harness main independently. The work-context builder receives that exact tested SHA and verifies it in the package manifest.

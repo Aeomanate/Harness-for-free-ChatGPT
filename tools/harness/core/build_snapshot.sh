@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT="${HARNESS_WORKSPACE_ROOT:-${GITHUB_WORKSPACE:-$(git rev-parse --show-toplevel)}}"
+ROOT="$(cd "$ROOT" && pwd -P)" || { printf 'ERROR: Workspace root is unavailable\n' >&2; exit 1; }
 cd "$ROOT"
 
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -13,8 +14,15 @@ git diff --cached --quiet HEAD -- || fail 'Index differs from HEAD; refusing a n
 : "${GITHUB_REF_NAME:?GITHUB_REF_NAME is required}"
 
 OUT="$ROOT/snapshot"
+[[ ! -L "$OUT" ]] || fail "Snapshot output directory must not be a symbolic link: $OUT"
+[[ ! -e "$OUT" || -d "$OUT" ]] || fail "Snapshot output path is not a directory: $OUT"
 printf '[snapshot] prepare exact-head output directory\n'
 mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd -P)" || fail "Cannot resolve snapshot output directory: $OUT"
+[[ "$OUT" == "$ROOT/snapshot" ]] || fail "Snapshot output escaped the workspace: $OUT"
+for name in files.jsonl submodules.jsonl paths.list source.tar.gz snapshot.json; do
+  [[ ! -L "$OUT/$name" ]] || fail "Snapshot output file must not be a symbolic link: $OUT/$name"
+done
 : > "$OUT/files.jsonl"
 : > "$OUT/submodules.jsonl"
 : > "$OUT/paths.list"

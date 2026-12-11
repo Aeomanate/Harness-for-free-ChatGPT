@@ -86,6 +86,11 @@ jobs:
           set -o pipefail
           bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/full-checks.log
 
+      - name: ChatGPT-session patch applier contract
+        if: always() && steps.checkout.outcome == 'success'
+        shell: bash
+        run: bash tools/harness/session/test_apply_patch_bundle.sh
+
       - name: Upload fast validation report
         if: always() && (inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

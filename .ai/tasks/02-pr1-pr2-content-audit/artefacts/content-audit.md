@@ -18,12 +18,19 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 | Consumer workflow path guard | ShellCheck reported SC1003 for the single-quoted backslash pattern in the Harness path guard. | Workflow validation failure | Replaced the ambiguous quoting with a direct escaped-backslash pattern; hosted validation passed. |
 | Draft PR snapshot behavior | The draft-safe path checks out the PR head in a detached worktree and packages its committed files. | Automated lightweight validation | Added a draft-only snapshot path without enabling full checks. |
 
+
+| Session patch applier ownership | The bulk patch applier is used only to transfer large assistant-generated batches from a ChatGPT online-session container to the user's local checkout. It is not a consumer dependency. | Session-only tooling | Moved it to tools/harness/session/; Harness CI runs its local bare-remote regression fixture. |
+| Work-context revision race and symlink inventory | The builder accepts the exact tested Harness SHA, rejects tracked symlinks rather than omitting them, and refuses output inside the target worktree. | Confirmed packaging-integrity risk | Added --harness-commit, manifest verification in consumer CI and adversarial fixture coverage. |
+| Patch-bundle transaction behavior | A later branch failure previously left local refs partially committed; bundles also needed complete manifest coverage and ordinary ZIP directory-entry support. | Confirmed delivery-tool defect | Replaced the portable-core entry point with a session-only detached-worktree runner, exact manifest validation and one atomic push; fixture verifies rollback and stacked branches. |
+| Shared workflow command paths | Consumer procedures must invoke tools through the configured Harness submodule path and set the target root where required. | Consumer portability defect | Updated the canonical workflow and task/documentation procedures to use .harness/ examples. |
+| Integration guide duplication | Caller YAML must have one canonical example; broad recursive submodule initialization would initialize unrelated target submodules. | Documentation and integration defect | Linked the README to workflows/target-ci.yml.example and scoped initialization to .harness. |
+
 ## Repetition implementation facts
 
 - Git-backed inventory uses `git ls-files -z`; recursive filesystem discovery is the fallback when Git enumeration fails.
 - Markdown files supply prose segments; identical-content grouping covers all discovered files.
 - Changed-file scope includes added, copied, modified and renamed existing files; deleted paths are excluded.
-- The profiler emits evidence; maintainers decide which passages need edits.
+- The profiler emits evidence; maintainers decide which passages need edits. Git enumeration failures are logged before the filesystem fallback, and the profiler's Python minimum is 3.10+.
 
 ## Validation state
 

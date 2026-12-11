@@ -43,6 +43,10 @@ Review the complete stacked changes in PR #1 and PR #2, then remove misleading, 
 A compact audit table with: document/instruction, current behavior, classification, evidence (workflow/script/test), and action (keep, rewrite, link, or delete). Apply the cleanup in focused commits on the existing PR work, preserving the PR #1 → PR #2 dependency. Keep both PRs draft; do not merge or mark ready.
 
 
+## Pull-request allocation
+
+- PR #1 and PR #2; PR #2 depends on PR #1.
+
 ## Progress
 
 - [x] Inventory repetition-review CLI and CI triggers.
@@ -51,5 +55,6 @@ A compact audit table with: document/instruction, current behavior, classificati
 - [x] Apply the verified documentation and dead-configuration corrections.
 - [x] Run and review the per-commit report and relevant validators from the exact-head package.
 - [x] Review the resulting reports and close the identified content-audit gaps.
+- [x] Reconcile implementation corrections | Update the audit against the revised session-only patch applier, exact Harness SHA binding, consumer-root commands and duplicate workflow removal.
 
 See [the evidence-backed audit](artefacts/content-audit.md). Draft and non-draft behavior is owned by the session workflow; this task records the audit evidence.

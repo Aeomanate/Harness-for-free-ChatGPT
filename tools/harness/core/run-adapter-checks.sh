@@ -14,7 +14,7 @@ export HARNESS_WORKSPACE_ROOT="$ROOT"
 
 safe_relative_path() {
   local path="$1" part; local -a parts
-  [[ -n "$path" && "$path" != /* && "$path" != *'\'* && "$path" != *'..'* && "$path" != *$'\t'* && "$path" != *$'\n'* && "$path" != *$'\r'* ]] || return 1
+  [[ -n "$path" && "$path" != /* && "$path" != *'\'* && "$path" != *$'\t'* && "$path" != *$'\n'* && "$path" != *$'\r'* ]] || return 1
   IFS='/' read -r -a parts <<< "$path"
   for part in "${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
 }
@@ -66,7 +66,12 @@ JSON
   grep -Fq 'first failure' <<< "$output" || fail 'First failure missing from summary'
   grep -Fq 'second failure' <<< "$output" || fail 'Second failure missing from summary'
   grep -Fq 'after-failures-ok' <<< "$output" || fail 'Runner stopped before later checks'
-  printf '[harness] adapter runner self-test passed (prerequisites, dispatch, path containment and aggregate failures)\n'
+  mkdir -p "$tmp/docs/v1..2"
+  printf 'safe dotted path\n' > "$tmp/docs/v1..2/readme.md"
+  jq -cn --arg path "$rel/docs/v1..2/readme.md" '{schema_version:1,adapter:"dotted-path-fixture",fast:[{name:"legal double-dot filename",required_paths:[$path],command:["bash","-c","printf dotted-path-ok"]}],full:[],pr:[]}' > "$tmp/dotted-path.json"
+  output="$(bash "$SCRIPT_PATH" fast "$rel/dotted-path.json")" || fail 'Runner rejected a legal path containing two dots in a filename'
+  grep -Fq 'dotted-path-ok' <<< "$output" || fail 'Legal dotted path check did not execute'
+  printf '[harness] adapter runner self-test passed (prerequisites, dispatch, path containment, legal dotted names and aggregate failures)\n'
   exit 0
 fi
 

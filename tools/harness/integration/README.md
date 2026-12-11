@@ -13,9 +13,9 @@ git add .gitmodules .harness
 git commit -m "Add shared work harness submodule"
 ~~~
 
-Commit the gitlink. The target records a pinned Harness commit, while the context builder fetches `origin/main` separately. This preserves reproducibility while providing current shared instructions at session start.
+Commit the gitlink. The target records a pinned Harness commit. The context builder packages an explicitly selected Harness commit; CI passes the exact SHA it refreshed and tested, while a manual invocation without `--harness-commit` fetches `origin/main`.
 
-Use the canonical URL `https://github.com/Aeomanate/Harness-for-free-ChatGPT.git`. Initialize only the Harness submodule after cloning with `git submodule update --init --recursive -- .harness`.
+Use the canonical URL `https://github.com/Aeomanate/Harness-for-free-ChatGPT.git`. Initialize only the Harness submodule after cloning with `git submodule update --init -- .harness`.
 
 ## Run shared tools from the target repository
 
@@ -26,7 +26,7 @@ HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/run-adapter-check
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/check_markdown_links.sh
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/utilities/check_commit_message.sh --subject "[Task name] Backlog item: concise detail"
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/build_snapshot.sh
-HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
+HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip
 ~~~
 
 The Markdown link checker and commit-message checker also accept `--root PATH` for explicit root selection.
@@ -55,12 +55,12 @@ Run from the repository root:
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
 ~~~
 
-Requires Git, tar, zip, unzip, jq, sha256sum and sed. The script verifies the Harness path is a registered submodule, fetches `origin/main`, and leaves the submodule checkout pinned and unchanged.
+Requires Git, tar, zip, unzip, jq, sha256sum and sed. The script verifies the Harness path is a registered submodule and leaves the submodule checkout pinned and unchanged. By default it fetches `origin/main`; CI passes the exact refreshed/tested SHA with `--harness-commit`. Tracked symlinks are rejected rather than omitted from the file manifest. The output parent must already exist and the output must be outside the target working tree.
 
 The ZIP contains four top-level entries:
 
 - `target/`: exact committed target HEAD, without Git internals.
-- `harness/`: fresh `origin/main` snapshot, not the gitlink checkout.
+- `harness/`: exact Harness commit selected by `--harness-commit`; without that option, the latest fetched `origin/main`, not the gitlink checkout.
 - `manifest.json`: source commit IDs, submodule pin, generation time and per-file SHA-256/size.
 - `INDEX.md`: ownership map, reading order and complete file inventory.
 
@@ -78,35 +78,11 @@ Use the generated index's prescribed reading order; the file list is only an inv
 
 ## Reusable target CI
 
-Add a small target-owned workflow caller. The caller does not copy Harness implementation or a baseline adapter config:
-
-~~~yaml
-name: Repository CI
-
-on:
-  push:
-    branches: ["**"]
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-
-permissions:
-  contents: read
-  pull-requests: write
-
-concurrency:
-  group: repository-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
-  cancel-in-progress: true
-
-jobs:
-  harness:
-    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main
-    with:
-      harness-dir: .harness
-~~~
+Use the canonical caller example at [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example); keep the actual workflow YAML in that file rather than duplicating it here.
 
 The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It refreshes Harness `origin/main`, then initializes nested modules at the gitlink revisions recorded by that refreshed commit (never remote branch tips). Checkout credentials are not persisted.
 
-Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is deleted before target commands start. The manifest records the tested target commit, PR head/base, refreshed Harness main SHA, target's pinned Harness SHA and the work-context ZIP's target/Harness revisions. The work-context target and pin are checked against the tested values; its Harness main SHA is recorded separately. The target overlay receives empty `GITHUB_TOKEN`, `GH_TOKEN`, `ACTIONS_RUNTIME_TOKEN`, `ACTIONS_RUNTIME_URL` and `ACTIONS_RESULTS_URL` variables; the write-capable token is reserved for Harness-owned routing and the final draft-restoration action.
+Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is deleted before target commands start. The manifest records the tested target commit, PR head/base, refreshed Harness main SHA, target's pinned Harness SHA and the work-context ZIP's target/Harness revisions. The work-context builder receives the exact refreshed Harness SHA through `--harness-commit`; the workflow verifies that the package's `.harness.commit` equals the SHA recorded in the revision manifest, as well as checking the target revision and pinned gitlink. The target overlay receives empty `GITHUB_TOKEN`, `GH_TOKEN`, `ACTIONS_RUNTIME_TOKEN`, `ACTIONS_RUNTIME_URL` and `ACTIONS_RESULTS_URL` variables; the write-capable token is reserved for Harness-owned routing and the final draft-restoration action.
 
 Each routed CI run produces a changed-file repetition report. A branch-push run is skipped when an open PR owns that branch, leaving the PR event as the validation source. Full adapter checks and the target-wide repetition inventory run on non-draft PR `opened`, `reopened`, `synchronize` and `ready_for_review` events; branch pushes without an open PR and draft-PR updates use fast checks. A failed validation job restores a non-draft PR to draft. The reusable workflow owns CI event routing and report production; the [session workflow](../../../.ai/workflows/WORKFLOW.md#implementation-and-validation) owns assistant-side report review and handoff.
 

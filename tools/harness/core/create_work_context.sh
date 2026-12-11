@@ -4,7 +4,7 @@ set -Eeuo pipefail
 usage() {
   cat <<'USAGE'
 Usage:
-  create_work_context.sh [--target-dir DIR] [--harness-dir DIR] [--output FILE]
+  create_work_context.sh [--target-dir DIR] [--harness-dir DIR] [--harness-commit SHA] [--output FILE]
 
 Run from a target repository containing the Harness repository as a Git submodule.
 The package contains:
@@ -14,18 +14,20 @@ The package contains:
   manifest.json  source revisions, hashes and package metadata
 
 The harness submodule must be initialized and registered in .gitmodules.
-The script fetches origin/main without changing the submodule checkout.
+By default the script fetches origin/main without changing the submodule checkout. Pass --harness-commit to package the exact revision already tested by CI.
 USAGE
 }
 
 fail() { printf '[work-context] ERROR: %s\n' "$*" >&2; exit 2; }
 TARGET_DIR="${HARNESS_WORKSPACE_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}" || fail 'Run inside a target Git repository or set HARNESS_WORKSPACE_ROOT'
 HARNESS_DIR=".harness"
+HARNESS_COMMIT=""
 OUTPUT=""
 while (($#)); do
   case "$1" in
     --target-dir) (($# >= 2)) || fail '--target-dir requires a value'; TARGET_DIR="$2"; shift 2 ;;
     --harness-dir) (($# >= 2)) || fail '--harness-dir requires a value'; HARNESS_DIR="$2"; shift 2 ;;
+    --harness-commit) (($# >= 2)) || fail '--harness-commit requires a value'; HARNESS_COMMIT="$2"; shift 2 ;;
     --output) (($# >= 2)) || fail '--output requires a value'; OUTPUT="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) fail "Unknown argument: $1" ;;
@@ -54,20 +56,29 @@ TARGET_SHA="$(git -C "$TARGET_DIR" rev-parse HEAD)"
 TARGET_GIT_DIR="$(git -C "$TARGET_DIR" rev-parse --absolute-git-dir)"
 PINNED_HARNESS_SHA="$(git -C "$TARGET_DIR" ls-tree HEAD -- "$HARNESS_REL" | awk '{print $3}')"
 [[ "$PINNED_HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Cannot resolve the recorded harness submodule commit'
-printf '[work-context] fetch Harness origin/main\n'
-git -C "$HARNESS_ABS" fetch --quiet origin main || fail 'Unable to fetch Harness origin/main'
-HARNESS_SHA="$(git -C "$HARNESS_ABS" rev-parse FETCH_HEAD)"
-[[ "$HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid fetched Harness main commit'
+if [[ -n "$HARNESS_COMMIT" ]]; then
+  [[ "$HARNESS_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail '--harness-commit must be a full 40-character commit SHA'
+  git -C "$HARNESS_ABS" cat-file -e "$HARNESS_COMMIT^{commit}" 2>/dev/null || fail "Harness commit is unavailable locally: $HARNESS_COMMIT"
+  HARNESS_SHA="$(git -C "$HARNESS_ABS" rev-parse --verify "$HARNESS_COMMIT^{commit}")"
+  [[ "$HARNESS_SHA" == "$HARNESS_COMMIT" ]] || fail 'Resolved Harness commit does not match requested SHA'
+  printf '[work-context] use exact Harness commit %s\n' "$HARNESS_SHA"
+else
+  printf '[work-context] fetch Harness origin/main\n'
+  git -C "$HARNESS_ABS" fetch --quiet origin main || fail 'Unable to fetch Harness origin/main'
+  HARNESS_SHA="$(git -C "$HARNESS_ABS" rev-parse FETCH_HEAD)"
+fi
+[[ "$HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid Harness commit'
 
 if [[ -z "$OUTPUT" ]]; then OUTPUT="${TMPDIR:-/tmp}/work-context-${TARGET_SHA:0:12}-${HARNESS_SHA:0:12}.zip"; fi
 case "$OUTPUT" in /*) OUTPUT_ABS="$OUTPUT" ;; *) OUTPUT_ABS="$TARGET_DIR/$OUTPUT" ;; esac
 OUTPUT_PARENT="$(dirname "$OUTPUT_ABS")"
-mkdir -p "$OUTPUT_PARENT"
+[[ -d "$OUTPUT_PARENT" ]] || fail "Output parent directory must already exist: $OUTPUT_PARENT"
 OUTPUT_PARENT="$(cd "$OUTPUT_PARENT" && pwd -P)"
 OUTPUT_NAME="$(basename "$OUTPUT_ABS")"
 [[ -n "$OUTPUT_NAME" && "$OUTPUT_NAME" != . && "$OUTPUT_NAME" != .. ]] || fail 'Invalid output filename'
 [[ "$OUTPUT_NAME" != *$'\n'* && "$OUTPUT_NAME" != *$'\r'* ]] || fail 'Control character in output filename'
 OUTPUT_ABS="$OUTPUT_PARENT/$OUTPUT_NAME"
+case "$OUTPUT_ABS/" in "$TARGET_DIR/"*) fail 'Output cannot be inside the target working tree' ;; esac
 [[ ! -L "$OUTPUT_ABS" ]] || fail "Output path is a symbolic link: $OUTPUT_ABS"
 [[ ! -e "$OUTPUT_ABS" ]] || fail "Output already exists; refusing to overwrite: $OUTPUT_ABS"
 case "$OUTPUT_ABS/" in "$TARGET_GIT_DIR/"*) fail 'Output cannot be inside the target Git directory' ;; esac
@@ -97,6 +108,8 @@ printf '[work-context] archive target commit %s\n' "$TARGET_SHA"
 git -C "$TARGET_DIR" archive --format=tar "$TARGET_SHA" | tar -xf - -C "$TMP/package/target"
 printf '[work-context] archive Harness main %s (submodule pin %s)\n' "$HARNESS_SHA" "$PINNED_HARNESS_SHA"
 git -C "$HARNESS_ABS" archive --format=tar "$HARNESS_SHA" | tar -xf - -C "$TMP/package/harness"
+SYMLINK_PATH="$(find "$TMP/package/target" "$TMP/package/harness" -type l -print -quit)"
+[[ -z "$SYMLINK_PATH" ]] || fail "Tracked symlink cannot be represented in the work-context manifest: ${SYMLINK_PATH#"$TMP/package/"}"
 
 : > "$TMP/files.jsonl"
 while IFS= read -r -d '' file; do
