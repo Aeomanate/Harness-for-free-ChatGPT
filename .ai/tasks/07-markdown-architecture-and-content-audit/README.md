@@ -59,7 +59,8 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Build the file ownership/content-boundary map for all 34 files.
 - [x] Audit content placement, duplication, references and unexplained fields.
 - [x] Apply owner-first corrections and dependent navigation updates.
-- [ ] Run exact-head validators and record evidence, exceptions and remaining work.
+- [x] Run connector-based local link audit | 56 local targets and 2 fragments checked across 34 files; 0 missing targets/fragments. Rechecked changed task files and verified all 5 external ClaudeTooling source documents.
+- [ ] Run the repository-owned full Markdown link scan and full repetition inventory on the exact current head.
 
 ## Current findings
 
@@ -72,7 +73,7 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - Clarified Task 05's dependency on Task 04 and linked the verified ClaudeTooling source documents.
 - Added severity and acceptance criteria to active task records and aligned the task template/workflow contract.
 - PR #1 and PR #2 remain open, non-draft and mergeable. PR #4 is open and draft; its mergeability is rechecked at handoff.
-- The latest PR #2 run did not publish a matching source snapshot artifact. Full repository link scanning and repetition inventory have not run on this exact head; they remain the final validation gate.
+- The latest PR #2 run did not publish a matching source snapshot artifact. The repository-owned full link scan and full repetition inventory have not run on this exact head; they remain the final validation gate.
 
 ## Pull-request allocation
 
