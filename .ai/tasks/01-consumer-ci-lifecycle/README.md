@@ -41,3 +41,9 @@ The user requested replacing orchestration already provided by basic GitHub Acti
 - [x] Single-runner draft restoration.
 - [x] Native manual fast/snapshot dispatch.
 - [x] Remove superseded orchestration script and request resolver.
+
+
+## Verification
+
+- Draft PR CI run #48822862131 uploaded the fast adapter log, fast repetition report and exact-head snapshot; 10 fast checks passed with 0 skipped. Full checks were correctly skipped because the PR remained draft.
+- The ready-transfer repetition audit remains open for the first non-draft consumer PR lifecycle run.
