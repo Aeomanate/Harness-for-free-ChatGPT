@@ -6,5 +6,3 @@ These tools are optional; use them when their output is relevant to the task.
 - [`check_commit_message.sh`](check_commit_message.sh) — validate task-linked commit subjects against .ai/tasks/ records.
 - [`check_pr_body.sh`](check_pr_body.sh) — validate the standard Original task / Execution / Handoff section order and severity rows.
 - [`repeated_phrases.py`](repeated_phrases.py) — profile repeated prose and table-cell phrases in Markdown; defaults, scope and worker behavior are documented in [DOCUMENTATION_MAINTENANCE.md](../../../.ai/workflows/DOCUMENTATION_MAINTENANCE.md).
-
-The shell tools are invoked through Bash. The repetition profiler requires Python 3.10+ and the standard library only. If Git file enumeration is unavailable or fails, it logs a warning and falls back to a filesystem scan.
