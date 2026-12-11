@@ -2,7 +2,7 @@
 
 ## Original request
 
-Create tasks for the confirmed gaps found while reviewing the reusable Harness and its consumer integration.
+Harden the reusable consumer workflow against target-controlled execution and verify its revision-bound evidence in a real consuming repository.
 
 ## Context and constraints
 
@@ -12,28 +12,37 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - Keep the CI resource model simple and avoid duplicate workflow runs.
 - Preserve the PR #1 dependency.
 
-## Subtasks
+## Implementation
 
-- [ ] Isolate workflow credentials | Prevent target-controlled checks from reading credentials with write access.
-- [ ] Protect Harness evidence | Run Harness-owned checks and preserve their reports before executing target-controlled commands.
-- [ ] Validate configured paths | Reject unsafe Harness locations and symlink escapes; require the canonical Harness remote and initialize only that submodule.
-- [ ] Preserve pinned dependencies | Initialize nested submodules from recorded revisions rather than remote branch tips.
-- [ ] Correct validation triggers | Run full validation for every non-draft PR event, including `synchronize`.
-- [ ] Avoid duplicate consumer runs | Prevent branch pushes from duplicating pull-request validation.
-- [ ] Scope draft restoration | Restore draft state only after the final validation gate reports failure.
-- [ ] Bind reports to tested revisions | Capture and verify the target and Harness revisions used by all checks and artifacts.
-- [ ] Fix syntax-check roots | Ensure the portable syntax check scans the Harness checkout and fails when expected inputs are absent.
-- [ ] Separate provider checks | Keep provider-specific syntax requirements out of the portable core.
-- [ ] Validate workflow definitions | Add a maintained validator for workflow YAML and expressions.
-- [ ] Update action dependencies | Use supported action releases and verify their runtime requirements.
-- [x] Repair task and PR records | Make task checklists, PR allocation and PR descriptions satisfy the repository's own validation rules.
+- [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted. Runner command-file variables are blanked for target commands.
+- [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove the local evidence workspace first.
+- [x] Validate configured paths | Reject unsafe Harness paths, symlinks and escapes; require the canonical remote and direct submodule gitlink.
+- [x] Preserve pinned dependencies | Initialize nested submodules at recorded gitlink revisions and verify their status.
+- [x] Correct validation triggers | Select full checks for non-draft PR events; document the caller event set, including `synchronize`.
+- [x] Avoid duplicate consumer runs | Route branch pushes away when an open PR owns validation.
+- [x] Scope draft restoration | Restore draft only after the final validation gate fails on a non-draft PR.
+- [x] Bind reports to tested revisions | Record target, PR base/head, refreshed Harness main and pinned Harness revisions; verify work-context target and pin.
+- [x] Fix syntax-check roots | Run Harness checks from the Harness root and reject missing root inputs.
+- [x] Separate provider checks | Keep workflow/API validation in provider-specific workflow tooling, outside portable core.
+- [x] Validate workflow definitions | Maintain a pinned actionlint validator for Harness and target workflow files.
+- [x] Update action dependencies | Pin supported checkout, artifact and GitHub-script action releases.
+- [x] Align dependent documentation | Apply the current two-user maturity invariant and content-based patch-runner contract to PR2; fix broken lifecycle links.
+- [x] Run full Harness inventory | Full adapter passed locally after the link corrections: 10 executed, 0 skipped, 0 failed; 52 files and 31 Markdown files inventoried.
+
+## Runtime acceptance
+
+- [ ] Exercise an actual consumer | Run the reusable workflow from a real consuming repository, not a Harness self-test.
+- [ ] Verify credential and evidence isolation | Use a target-controlled probe to confirm no write-capable credentials or mutable Harness evidence are accessible.
+- [ ] Verify revision integrity | Confirm the consumer artifact identifies the exact target, PR and Harness revisions used by the run.
+- [ ] Run the non-draft consumer lifecycle | Exercise full checks and the target-wide repetition inventory on an exact non-draft PR event.
 
 ## Pull-request allocation
 
-- PR #2
+- PR #2; depends on PR #1.
 
-## Implementation progress
+## Verification status
 
-The PR #2 branch implements credential isolation, evidence preservation and cleanup, configured-path containment, canonical remote validation, selective submodule initialization, duplicate-push routing, same-job draft restoration, revision metadata, Harness-root syntax checks, provider-only workflow validation and pinned Actions releases. Record repair is complete; other implementation items await their applicable runtime checks.
-
-**Verification status:** Local fast checks passed 10/10. Work-context integration and Markdown validation passed. Consumer target runtime checks and the whole-repository inventory remain pending because no consumer event was exercised and the PR is draft.
+- Exact PR2 snapshot at `339e581f570931a9bf56002ab6168783566bc93e` was verified against its CI artifact manifest.
+- Full adapter initially found three broken links to a missing session-workflow fragment. PR2 commit `65cefe137f52fd41cc00737ab3689970bc902045` corrected the references, aligned inherited policy/docs with PR1 and blanked runner command-file variables in the target overlay environment.
+- A local full-adapter rerun on the snapshot with those same link corrections passed all 10 checks. Exact-head CI for the new commit and a non-draft consumer run are not yet evidenced.
+- No accessible repository currently has this Harness installed as a submodule with a caller workflow. PR2 refreshes `origin/main`; the required `run-adapter-checks.sh` is on PR1 but not yet on main. Consumer runtime validation therefore waits for PR1 to be merged and a real consumer target to be selected.
