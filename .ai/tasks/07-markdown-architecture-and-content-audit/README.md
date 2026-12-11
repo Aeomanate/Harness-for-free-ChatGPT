@@ -59,21 +59,12 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Build the file ownership/content-boundary map for all 34 files.
 - [x] Audit content placement, duplication, references and unexplained fields.
 - [x] Apply owner-first corrections and dependent navigation updates.
-- [x] Run connector-based local link audit | 56 local targets and 2 fragments checked across 34 files; 0 missing targets/fragments. Rechecked changed task files and verified all 5 external ClaudeTooling source documents.
-- [ ] Run the repository-owned full Markdown link scan and full repetition inventory on the exact current head.
+- [x] Run exact-head Markdown validation | Full standard adapter passed 10 checks, 0 skipped and 0 failed; Markdown checker scanned 34 files with 66 local targets, 7 external URLs skipped and 0 missing/undefined references.
+- [x] Review full repetition inventory | 55 source files and 34 Markdown files; no identical file contents or repeated sentences. Remaining phrase clusters are classified in the audit artefact.
 
 ## Current findings
 
-- Moved Change discipline from `.ai/rules/REPOSITORY_INVARIANT.md` to `.ai/workflows/DOCUMENTATION_MAINTENANCE.md`; it is a content-maintenance procedure, not a repository invariant.
-- Moved out-of-scope task capture from `.ai/rules/EXECUTION_POLICY.md` to `.ai/workflows/TASKS_AND_COMMITS.md`; it is a task-management procedure.
-- Removed duplicated research steps from `.ai/rules/EVIDENCE_AND_RESEARCH.md`; the research workflow owns the procedure and the rule file owns evidence handling.
-- Reduced repeated work-context package and patch-bundle contract details by linking to their canonical component documents.
-- Made repository, rule, workflow and tool entry-point navigation clickable; corrected relative link paths against the exact Git tree.
-- Removed an unsupported domain-module packaging constraint from Task 01. Task 01 now points to Task 04 for the single real-consumer acceptance run.
-- Clarified Task 05's dependency on Task 04 and linked the verified ClaudeTooling source documents.
-- Added severity and acceptance criteria to active task records and aligned the task template/workflow contract.
-- PR #1 and PR #2 remain open, non-draft and mergeable. PR #4 is open and draft; its mergeability is rechecked at handoff.
-- The latest PR #2 run did not publish a matching source snapshot artifact. The repository-owned full link scan and full repetition inventory have not run on this exact head; they remain the final validation gate.
+- The [audit artefact](artefacts/content-audit.md) contains the complete file-by-file ownership map, corrections, validation evidence and repetition-cluster disposition.
 
 ## Pull-request allocation
 
