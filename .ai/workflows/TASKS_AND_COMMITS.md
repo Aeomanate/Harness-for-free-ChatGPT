@@ -43,7 +43,8 @@ Assign exactly one severity to each general original task. Severity describes th
 ## Task records
 
 - Active tasks live under .ai/tasks/NN-<task-name>/. Two-digit prefixes define priority and must be unique.
-- Each task folder contains README.md (request, context, constraints, PR allocation and subtask checklist) and artefacts/ (supporting research, evidence, drafts and handoff material).
+- Each active task folder contains README.md with the original request, exactly one severity, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; artefacts/ holds supporting research, evidence, drafts and handoff material.
+- Keep acceptance criteria focused on the completed outcome; subtasks track implementation progress and next actions.
 - Keep subtasks short and actionable. Check an item only when its stated result is complete.
 - When every subtask is complete, move the folder to .ai/tasks/archive/<task-name>/ and remove the numeric prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
