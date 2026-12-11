@@ -7,6 +7,7 @@ info() { printf '[patch-applier] %s\n' "$*"; }
 safe_relative_path() {
   local path=$1
   [[ -n "$path" && "$path" != /* && "$path" != *$'\n'* && "$path" != *$'\r'* ]] || return 1
+  [[ "$path" != *'\'* ]] || return 1
   case "/$path/" in *'//'*|*'/./'*|*'/../'*) return 1 ;; esac
 }
 
@@ -71,6 +72,7 @@ fi
 [[ -f "$BUNDLE/patches.conf" && -f "$BUNDLE/MANIFEST.sha256" && -d "$BUNDLE/patches" ]] || fail 'Bundle must contain patches.conf, MANIFEST.sha256 and patches/'
 [[ ! -L "$BUNDLE/patches.conf" && ! -L "$BUNDLE/MANIFEST.sha256" && ! -L "$BUNDLE/patches" ]] || fail 'Bundle entries must not be symbolic links'
 [[ -z "$(find "$BUNDLE" -type l -print -quit)" ]] || fail 'Bundle contains symbolic links'
+[[ -z "$(find "$BUNDLE" ! -type f ! -type d -print -quit)" ]] || fail 'Bundle contains a special file; only regular files and directories are allowed'
 
 # The manifest must cover every payload file exactly once; sha256sum alone does
 # not reject omitted files, so compare its path set with the extracted bundle.
