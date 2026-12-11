@@ -59,8 +59,9 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Build the file ownership/content-boundary map for all 34 files.
 - [x] Audit content placement, duplication, references and unexplained fields.
 - [x] Apply owner-first corrections and dependent navigation updates.
-- [x] Run exact-head Markdown validation | Full standard adapter passed 10 checks, 0 skipped and 0 failed; Markdown checker scanned 34 files with 66 local targets, 7 external URLs skipped and 0 missing/undefined references.
-- [x] Review full repetition inventory | 55 source files and 34 Markdown files; no identical file contents or repeated sentences. Remaining phrase clusters are classified in the audit artefact.
+- [x] Run exact-head Markdown validation on `c4dac45d540c3fbe9924a8d8a0aaf6190e043764` | Full standard adapter passed 10 checks, 0 skipped and 0 failed; link checker scanned 34 files with 66 local targets, 7 external URLs skipped and 0 missing/undefined references.
+- [x] Review repetition inventory on the same head | 55 source files and 34 Markdown files; no identical file contents or repeated sentences. Remaining phrase clusters are classified in the audit artefact.
+- [ ] Re-run full adapter after the final owner-first deduplication edits.
 
 ## Current findings
 
