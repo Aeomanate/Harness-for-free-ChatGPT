@@ -27,6 +27,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [x] Keep CI actions on supported Node runtime | Pin Node 24-compatible releases in the Harness workflow and standalone example.
 - [x] Anchor Harness-only syntax scans to the submodule | Resolve the Harness repository from the script path, not the consumer's GITHUB_WORKSPACE or target-root override.
 - [x] Document portable tool dependencies | Declare jq and realpath requirements in the core and integration guides.
+- [x] Keep workflow commands syntactically exact | Validate inline command examples and close all code spans.
 
 ## Pull-request allocation
 
