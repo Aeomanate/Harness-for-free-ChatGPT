@@ -78,7 +78,7 @@ for i in "${!TARGETS[@]}"; do
   count=0
   while IFS=$'\t' read -r patch message extra || [[ -n "${patch:-}${message:-}${extra:-}" ]]; do
     [[ -z "${patch:-}" || "$patch" == \\#* ]] && continue
-    [[ -z "${extra:-}" && "$patch" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*\.patch$ ]] || fail "Invalid patch record in ${SERIES_FILES[$i]}"
+    [[ -z "${extra:-}" && "$patch" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*\.patch$ && "$patch" != *..* && "$patch" != *//* ]] || fail "Invalid patch record in ${SERIES_FILES[$i]}"
     [[ -n "${message:-}" && "$message" == "${message# }" && "$message" == "${message% }" && "$message" != *$'\n'* ]] || fail "Invalid commit message for $patch"
     [[ -f "$BUNDLE/patches/$patch" ]] || fail "Patch file missing: $patch"
     count=$((count + 1))
