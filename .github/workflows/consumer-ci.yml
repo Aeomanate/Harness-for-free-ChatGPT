@@ -66,7 +66,7 @@ jobs:
           set -Eeuo pipefail
           fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
           root="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
-          [[ -n "$HARNESS_DIR" && "$HARNESS_DIR" != /* && "$HARNESS_DIR" != *'\'* && "$HARNESS_DIR" != *$'\t'* && "$HARNESS_DIR" != *$'\n'* && "$HARNESS_DIR" != *$'\r'* ]] || fail "unsafe Harness path: $HARNESS_DIR"
+          [[ -n "$HARNESS_DIR" && "$HARNESS_DIR" != /* && "$HARNESS_DIR" != *\\* && "$HARNESS_DIR" != *$'\t'* && "$HARNESS_DIR" != *$'\n'* && "$HARNESS_DIR" != *$'\r'* ]] || fail "unsafe Harness path: $HARNESS_DIR"
           IFS='/' read -r -a parts <<< "$HARNESS_DIR"
           current="$root"
           for part in "${parts[@]}"; do

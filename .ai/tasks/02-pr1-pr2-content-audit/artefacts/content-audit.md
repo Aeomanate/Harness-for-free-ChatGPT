@@ -15,6 +15,7 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 | Startup snapshot guidance | The session workflow prefers an exact-head CI artifact and rebuilds only when it is missing or stale. | Stale startup instruction | Updated the root README to prefer the matching artifact. |
 | CI budget policy | Full validation runs on all non-draft PR events, not only the ready transition. | Incomplete lifecycle wording | Updated the policy to include subsequent non-draft updates. |
 | Draft restoration wording | The consumer job restores draft after the aggregated required validation result fails, not only a narrowly defined full-check step. | Overly narrow task wording | Corrected the task record and canonical session workflow to match the aggregator. |
+| Consumer workflow path guard | ShellCheck reported SC1003 for the single-quoted backslash pattern in the Harness path guard. | Workflow validation failure | Replaced the ambiguous quoting with a direct escaped-backslash pattern; hosted rerun pending. |
 
 ## Repetition implementation facts
 
@@ -25,4 +26,4 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 ## Validation state
 
-The workflow and CLI contracts were inspected through exact-head Connector reads. No exact-head working-tree snapshot was available for local execution in this pass; shell self-tests, link validation, actionlint and profiler execution remain pending. Draft PRs were not transitioned to ready, so hosted validation was not triggered.
+A draft-PR run built an exact-head source snapshot and uploaded the changed-file repetition report. Workflow validation then failed because ShellCheck reported SC1003 in the consumer workflow's Harness path guard; the quoting fix is committed and awaits a fresh run. Shell self-tests, link validation, actionlint revalidation and review of the new profiler report remain pending.
