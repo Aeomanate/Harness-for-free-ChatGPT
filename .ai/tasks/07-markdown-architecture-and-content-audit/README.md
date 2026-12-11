@@ -34,8 +34,8 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Progress
 
-- [x] Created this task record before beginning the audit, on the active working branch.
-- [ ] Read repository instructions and inventory every maintained Markdown file.
+- [x] Create task record before beginning the audit, on the active working branch.
+- [x] Read repository instructions and inventory all 33 maintained Markdown files.
 - [ ] Build file ownership/content-boundary map.
 - [ ] Audit content placement, duplication, references and unexplained fields.
 - [ ] Apply owner-first corrections and dependent navigation updates.
@@ -43,5 +43,8 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Current findings
 
-- The user's proposed change-discipline sequence is procedural. Its canonical home must be selected by examining the workflow and rule documents; it should not be treated as a repository invariant merely because it governs edits.
-- The previous session's PR state and task records require reconciliation against the current branch; no claim of complete Markdown correctness has been made.
+- Moved the seven-step Change discipline procedure from `.ai/rules/REPOSITORY_INVARIANT.md` to `.ai/workflows/DOCUMENTATION_MAINTENANCE.md`. It is explicitly scoped as a documentation-maintenance procedure, not a repository invariant.
+- Updated the rules index to stop advertising Change discipline as an invariant.
+- The Markdown inventory contains 33 files. The detailed ownership and issue map is being built in `artefacts/content-audit.md`.
+- The latest PR #1 and PR #2 metadata still shows both open, non-draft and mergeable. PR #4 is open and draft; no merge or ready transition was performed.
+- A matching exact-head repository snapshot artifact was not present in the latest PR #2 run. Broad local execution of repository validators is therefore not yet evidenced; connector-based source review is in progress.
