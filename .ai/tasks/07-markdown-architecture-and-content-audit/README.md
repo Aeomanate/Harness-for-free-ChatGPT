@@ -62,6 +62,8 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Run exact-head full validation | Full standard adapter passed; detailed check counts and the hosted/local validation boundary are recorded in the audit artefact.
 - [x] Review repetition inventory | No identical file contents or repeated sentences; remaining phrase clusters are classified in the audit artefact.
 - [x] Align standards/workflow ownership and reading sets | Workflow-specific instructions stay with workflows; cross-workflow policy lives in `standards/`; both complete sets are mandatory reads.
+- [x] Consolidate shared policies under `.ai/standards/` | Rename owners with explicit `*-standards.md` names and update every navigation/reference owner.
+- [ ] Revalidate final standards layout | Run full link, repetition and standard-adapter checks against the final PR head.
 
 ## Current findings
 
