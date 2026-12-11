@@ -37,7 +37,7 @@ Create `.github/harness/ci.json` in the target repository using [the consumer ad
 
 A target config uses the same small command-array schema as the standard adapter:
 
-- `fast`: inexpensive project checks on branch pushes without an open PR and on draft-PR updates.
+- `fast`: inexpensive project checks; see [Reusable target CI](#reusable-target-ci) for event selection.
 - `full`: project-wide checks on every non-draft PR update, including the ready-for-review transition.
 - `pr`: supported by the adapter runner for explicit invocations; the current reusable workflow selects only `fast` or `full`.
 
