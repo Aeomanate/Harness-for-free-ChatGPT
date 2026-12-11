@@ -26,7 +26,7 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Scope
 
-- Audit every maintained `.md` file in the repository, including root documentation, AI guidance, workflows, rules, task records, templates and tool/component documentation.
+- Audit every maintained `.md` file in the repository, including root documentation, AI guidance, workflows, standards, task records, templates and tool/component documentation.
 - Identify each file's role, canonical content owner, intended audience and expected content boundaries.
 - Check whether each section belongs in its current file; move content only to a better canonical owner and update dependents only when meaning or navigation changes.
 - Remove true duplicated copies rather than replacing them with paraphrases.
