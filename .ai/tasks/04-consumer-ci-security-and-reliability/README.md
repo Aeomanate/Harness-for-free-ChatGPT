@@ -2,7 +2,7 @@
 
 ## Original request
 
-Harden the reusable consumer workflow against target-controlled execution and verify its revision-bound evidence in a real consuming repository.
+Reconstruction from the user's request: harden the reusable consumer workflow against target-controlled execution and verify its revision-bound evidence in a real consuming repository.
 
 ## Severity
 
