@@ -26,6 +26,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [x] Define staged PR review progression | Limit the first pass to architecture inventory and deepen all subsequent implementation reviews.
 - [x] Keep CI actions on supported Node runtime | Pin Node 24-compatible releases in the Harness workflow and standalone example.
 - [x] Anchor Harness-only syntax scans to the submodule | Resolve the Harness repository from the script path, not the consumer's GITHUB_WORKSPACE or target-root override.
+- [x] Document portable tool dependencies | Declare jq and realpath requirements in the core and integration guides.
 
 ## Pull-request allocation
 
@@ -41,4 +42,4 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - Adapter runner self-test passed locally, including symlink containment and a legal filename containing `v1..2`; commit checker self-test passed without an `.ai/tasks/archive/` directory.
 - Repetition-profiler self-test passed and confirmed that failed Git file enumeration emits a warning before filesystem fallback.
 - A temporary local adapter configuration with the session contract check added passed fast and full modes: 11 checks each, 0 skipped and 0 failed. The final placement is a Harness-only CI step, not part of the consumer adapter.
-- Hosted fast CI passed on current PR #1 head `e5425653b5996bffd7cc99b61e909eec857978a3` in run #48820781023: 9 adapter checks executed, 0 skipped; work-context integration (including the consumer-root syntax-scan regression), session patch-applier transaction, backslash/special-file rejection, workflow and PR-body checks passed. The Node 24 action updates produced no runtime deprecation warnings. Full-mode hosted validation remains pending while both PRs stay draft.
+- Hosted fast CI passed on current PR #1 head `bb456b410a19486c94aaca4b6447e8152be8544e` in run #48821238497: 9 adapter checks executed, 0 skipped; work-context integration (including the consumer-root syntax-scan regression), session patch-applier transaction, backslash/special-file rejection, workflow and PR-body checks passed. The Node 24 action updates produced no runtime deprecation warnings. Full-mode hosted validation remains pending while both PRs stay draft.

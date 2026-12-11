@@ -55,7 +55,7 @@ Run from the repository root:
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
 ~~~
 
-Requires Git, tar, zip, unzip, jq, sha256sum and sed. The script verifies the Harness path is a registered submodule and leaves the submodule checkout pinned and unchanged. By default it fetches `origin/main`; CI passes the exact refreshed/tested SHA with `--harness-commit`. Tracked symlinks are rejected rather than omitted from the file manifest. The output parent must already exist and the output must be outside the target working tree.
+Requires Git, tar, zip, unzip, jq, realpath, sha256sum and sed. The script verifies the Harness path is a registered submodule and leaves the submodule checkout pinned and unchanged. By default it fetches `origin/main`; CI passes the exact refreshed/tested SHA with `--harness-commit`. Tracked symlinks are rejected rather than omitted from the file manifest. The output parent must already exist and the output must be outside the target working tree.
 
 The ZIP contains four top-level entries:
 
