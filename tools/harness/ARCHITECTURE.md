@@ -25,7 +25,7 @@ The session tool remains outside portable core and consumer CI. Its purpose, bun
 
 ## Adapter contract
 
-A version-1 adapter config groups named command checks into `fast`, `full` and `pr` modes. The [core README](core/README.md) owns the command schema, path constraints and execution behavior.
+The [core README](core/README.md) owns the adapter schema, path constraints and execution behavior.
 
 The standard adapter at `tools/harness/adapters/standard/ci.json` is the Harness repository's baseline, not a consumer template. A target may add an overlay at `.github/harness/ci.json` in its own repository. The reusable consumer workflow runs the standard adapter and optional target overlay as separate sequential steps in one job. GitHub Actions continues after either step fails and a final step combines their outcomes into the job's required status.
 
