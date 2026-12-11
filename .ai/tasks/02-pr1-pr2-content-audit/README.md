@@ -49,7 +49,7 @@ A compact audit table with: document/instruction, current behavior, classificati
 - [x] Compare documented root/path options with their executable interfaces.
 - [x] Audit lifecycle and ownership claims in the session workflow, architecture, core README and integration guide.
 - [x] Apply the verified documentation and dead-configuration corrections.
-- [ ] Run the changed-file repetition report and relevant validators from an exact-head snapshot.
-- [ ] Review the resulting reports and close remaining audit gaps.
+- [x] Run and review the per-commit report and relevant validators from the exact-head package.
+- [x] Review the resulting reports and close the identified content-audit gaps.
 
-See [the evidence-backed audit](artefacts/content-audit.md). The session workflow owns draft/non-draft lifecycle behavior; this task records the supporting audit evidence.
+See [the evidence-backed audit](artefacts/content-audit.md). Draft and non-draft behavior is owned by the session workflow; this task records the audit evidence.

@@ -13,7 +13,7 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 | `tools/harness/integration/README.md`: `pr` overlay mode | Runner supports `pr`, but reusable consumer CI selects only `fast` or `full`. | Supported but not wired into CI | Clarified that `pr` requires an explicit runner invocation. |
 | Integration root options | English-only, Markdown-link and commit-message utilities expose the documented root selection; snapshot/context tools use the documented workspace-root environment. | Verified | Kept the examples. |
 | Startup snapshot guidance | The session workflow prefers an exact-head CI artifact and rebuilds only when it is missing or stale. | Stale startup instruction | Updated the root README to prefer the matching artifact. |
-| CI budget policy | Full validation runs on each non-draft PR update, including `synchronize`. | Incomplete lifecycle wording | Updated the policy to include subsequent non-draft updates. |
+| CI budget policy | The full-validation trigger includes `synchronize`, not just the ready transition. | Incomplete lifecycle wording | Updated the policy to include subsequent PR updates. |
 | Draft restoration wording | The consumer job restores draft after the aggregated required validation result fails, not only a narrowly defined full-check step. | Overly narrow task wording | Corrected the task record and canonical session workflow to match the aggregator. |
 | Consumer workflow path guard | ShellCheck reported SC1003 for the single-quoted backslash pattern in the Harness path guard. | Workflow validation failure | Replaced the ambiguous quoting with a direct escaped-backslash pattern; hosted validation passed. |
 | Draft PR snapshot behavior | The draft-safe path checks out the PR head in a detached worktree and packages its committed files. | Automated lightweight validation | Added a draft-only snapshot path without enabling full checks. |
@@ -27,4 +27,4 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 ## Validation state
 
-The latest draft run produced an exact-head snapshot; its per-commit report contained no repeated sentences or phrase clusters. Workflow definition validation passed after the path-guard correction. All 10 standard fast adapter checks passed; separate syntax, link and work-context tests passed. The full Markdown link scan found no missing targets or undefined references. Repository-wide inventory is deferred to non-draft PR validation.
+The draft run produced an exact-head package and passed workflow definition validation. The per-commit report contained no repeated sentences; remaining overlaps were short shared terms in status records. All 10 standard fast checks passed, along with shell, link and work-context tests. The full link scan found no unresolved local targets. Whole-repository inventory is deferred until the PR is non-draft.

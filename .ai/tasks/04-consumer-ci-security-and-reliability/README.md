@@ -18,7 +18,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [ ] Protect Harness evidence | Run Harness-owned checks and preserve their reports before executing target-controlled commands.
 - [ ] Validate configured paths | Reject unsafe Harness locations and symlink escapes; require the canonical Harness remote and initialize only that submodule.
 - [ ] Preserve pinned dependencies | Initialize nested submodules from recorded revisions rather than remote branch tips.
-- [ ] Correct validation triggers | Run full validation for every non-draft PR update and ready transition.
+- [ ] Correct validation triggers | Run full validation for every non-draft PR event, including `synchronize`.
 - [ ] Avoid duplicate consumer runs | Prevent branch pushes from duplicating pull-request validation.
 - [ ] Scope draft restoration | Restore draft state only after the final validation gate reports failure.
 - [ ] Bind reports to tested revisions | Capture and verify the target and Harness revisions used by all checks and artifacts.
@@ -36,4 +36,4 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 
 The PR #2 branch implements credential isolation, evidence preservation and cleanup, configured-path containment, canonical remote validation, selective submodule initialization, duplicate-push routing, same-job draft restoration, revision metadata, Harness-root syntax checks, provider-only workflow validation and pinned Actions releases. Record repair is complete; other implementation items await their applicable runtime checks.
 
-**Verification status:** The latest draft run passed its lightweight checks and generated an exact-head snapshot. The standard fast adapter suite passed all 10 checks; work-context integration and the full Markdown-link scan also passed locally. Consumer target runtime checks and full repository inventory remain pending because this PR is draft and no consuming target event is being exercised.
+**Verification status:** Local fast checks passed 10/10. Work-context integration and Markdown validation passed. Consumer target runtime checks and the whole-repository inventory remain pending because no consumer event was exercised and the PR is draft.
