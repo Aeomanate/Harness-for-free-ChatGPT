@@ -1,6 +1,6 @@
 # Documentation maintenance
 
-Use this workflow for repository-wide Markdown reviews and documentation changes. Load the complete shared standards and workflow sets before any response or repository action, as defined by the root INDEX.md.
+Use this workflow for repository-wide Markdown reviews and documentation changes. The root `INDEX.md` owns the mandatory reading order.
 
 ## Review workflow
 
