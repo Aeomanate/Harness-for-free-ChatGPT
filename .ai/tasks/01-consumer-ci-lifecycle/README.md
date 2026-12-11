@@ -12,7 +12,6 @@
 - Only the user may move a draft PR to ready. A failed required validation job may restore a non-draft PR to draft automatically.
 - Full validation aggregates independent failures and includes repetition inventory.
 - Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the reusable workflow runs both sequentially in one job.
-- Recursive domain-module packaging is a separate follow-up so this PR remains reviewable.
 
 ## Subtasks
 
