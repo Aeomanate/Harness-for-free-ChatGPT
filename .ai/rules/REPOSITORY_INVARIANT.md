@@ -29,6 +29,13 @@
 - Report only outcome, evidence, blockers and next action. Link to detailed logs or archives instead of reproducing them.
 - Do not repeat the same result in prose after showing it in a table.
 
+## Blocker handling
+
+- Before reporting a blocker, inspect the available repository state and tools and attempt straightforward, low-risk fixes within the user's authorization.
+- Resolve routine branch drift, stale references, missing generated files and validation setup issues when they can be corrected safely; do not transfer avoidable work to the user.
+- Do not call a task blocked merely because the first approach failed. Try the supported alternative and verify the result.
+- Report a blocker only when resolution requires an external decision, unavailable permission, inaccessible resource or a material risk beyond the authorized scope. State the exact dependency and the smallest action needed.
+
 ## Change discipline
 
 1. Find the canonical owner.
