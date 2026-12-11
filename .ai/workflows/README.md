@@ -1,6 +1,6 @@
 # Workflows
 
-Load every workflow in this index before responding or acting on repository work. The complete set provides the shared operating context.
+Load every workflow in this index before responding or acting on repository work. The complete set provides the shared operating context. Shared policy is owned by [standards/](../standards/README.md).
 
 - [WORKFLOW.md](WORKFLOW.md) — repository startup, exact-head snapshots, staged PR review progression, work blocks, session delivery and handoff.
 - [TASKS_AND_COMMITS.md](TASKS_AND_COMMITS.md) — task ownership and capture, severity, checklist organization, commit subjects and pull-request records.
