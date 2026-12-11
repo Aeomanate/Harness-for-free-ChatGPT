@@ -4,6 +4,18 @@ In a consuming repository, prefix shared tool paths with the configured Harness 
 
 Load the language and density rules from ../rules/REPOSITORY_INVARIANT.md and canonical ownership from ../rules/CONTENT_OWNERSHIP.md.
 
+## Change discipline
+
+1. Find the canonical owner.
+2. Update the owner first.
+3. Change dependents only when their meaning or navigation changes.
+4. Remove duplicated copies; do not replace them with paraphrases.
+5. Keep unrelated domains separate.
+6. Preserve uncertainty and conflicting evidence.
+7. Validate links, references, repeated facts and unexplained fields.
+
+Apply this sequence when changing repository documentation and its navigation. It is a maintenance procedure, not a repository invariant.
+
 ## Repetition review
 
 Run `python3 .harness/tools/harness/utilities/repeated_phrases.py` from a consuming repository root. The profiler scans tracked files when Git is available; if `git ls-files` fails, it logs a warning and falls back to a recursive filesystem scan. Both paths exclude the configured build, vendor, cache and VCS directories. Only Markdown files contribute prose segments; identical-content detection covers all discovered files.
