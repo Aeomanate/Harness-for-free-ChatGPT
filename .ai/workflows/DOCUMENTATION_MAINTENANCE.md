@@ -1,6 +1,6 @@
 # Documentation maintenance
 
-Use this workflow for repository-wide Markdown reviews and documentation changes. The root `INDEX.md` owns the mandatory reading order.
+Use this workflow for repository-wide Markdown reviews and documentation changes.
 
 ## Review workflow
 
