@@ -54,6 +54,9 @@ Apply the CI resource budget in [Execution policy](../rules/EXECUTION_POLICY.md#
 ## Git and handoff
 
 - Use the GitHub Connector for repository access and writes. Do not use shell network clients, git clone or curl.
+- Prefer direct GitHub Connector file/tree/commit writes for small changes. Use patch bundles only when the change spans many files and the bundle materially simplifies transport or review; do not create one-off patch scripts for small edits.
+- Before applying a patch bundle, verify its declared base commit and target branch. Stop on any mismatch; switch to the intended task branch and exact base rather than bypassing the guard or applying the series to `main`.
+- Reuse existing shared snapshot tooling: `fetch_repo_snapshot.sh` retrieves and validates Connector snapshot data, while `install_snapshot.sh` installs a verified snapshot archive. These are not Git patch-series appliers.
 - Work on a new task branch. Do not modify the default branch directly.
 - Commit coherent units to the active branch. Create blobs/tree/commit and advance the branch ref with an expected-head check; verify the resulting head.
 - Use only a base tree SHA returned by a successful create_tree call or verified by the exact-head snapshot/fallback manifest.
