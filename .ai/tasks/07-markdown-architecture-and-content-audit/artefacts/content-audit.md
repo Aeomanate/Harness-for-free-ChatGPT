@@ -73,3 +73,13 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 
 - PR #4 remains draft, so hosted full validation and PR-body enforcement are intentionally skipped. The exact-head local full adapter passed all 10 checks with 0 skipped and 0 failed.
 - The exact-head link checker and full repetition inventory were run from the installed CI snapshot; the report records their outputs and the profiler's manifest-based tracked-file enumeration.
+
+
+## Final standards reorganization validation
+
+- Validated exact PR head: `41efbe8a523eb5cc07ac1d33c2681ae2402b0b46`. The exact-head CI snapshot at `3afc470b8ed4f3760ac39b023dc341c84fd6baff` was overlaid with the 12 files changed since that snapshot; each overlaid file's Git blob hash matched the GitHub tree for the final head, and the manifest was updated to the final commit/tree.
+- Full standard adapter: 10 checks executed, 0 skipped, 0 failed. This includes shell syntax, work-context packaging, snapshot installation, adapter-runner contract, Markdown links, English-script policy, commit/PR checker self-tests and repetition inventory.
+- Markdown link checker: 34 Markdown files, 81 local targets, 0 missing targets, 0 undefined references. Seven external targets were skipped by the checker.
+- Repetition inventory: 56 filesystem files (55 source files plus the installed snapshot manifest), 34 Markdown files and 888 paragraphs/table cells. No identical file contents or repeated sentences were found. The profiler used its documented filesystem fallback because the installed source snapshot has no Git metadata.
+- Remaining phrase clusters are index-local navigation summaries and verbatim preservation of the user's original change-discipline request in Task 07 and its canonical documentation workflow. No active duplicate technical explanation was found.
+- External URL availability was not rechecked in this final pass; the earlier external-source check remains recorded above.
