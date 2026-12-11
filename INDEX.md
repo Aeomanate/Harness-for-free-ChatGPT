@@ -6,13 +6,13 @@ This is the static navigation map for the shared Harness repository. It describe
 
 | Order | File | Purpose |
 |---:|---|---|
-| 1 | `README.md` | Repository overview and entry point |
-| 2 | `AGENTS.md` | Root-level assistant instructions |
-| 3 | `.ai/README.md` | Operating-policy map |
-| 4 | `.ai/workflows/WORKFLOW.md` | Session startup, staged PR review, execution and handoff |
-| 5 | `tools/harness/ARCHITECTURE.md` | Component boundaries and adapter contract |
-| 6 | `tools/harness/integration/README.md` | Submodule consumption, target overlay and context packaging |
-| 7 | `.github/workflows/consumer-ci.yml` | Reusable target-repository CI lifecycle |
+| 1 | [`README.md`](README.md) | Repository overview and entry point |
+| 2 | [`AGENTS.md`](AGENTS.md) | Root-level assistant instructions |
+| 3 | [`.ai/README.md`](.ai/README.md) | Operating-policy map |
+| 4 | [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | Session startup, staged PR review, execution and handoff |
+| 5 | [`tools/harness/ARCHITECTURE.md`](tools/harness/ARCHITECTURE.md) | Component boundaries and adapter contract |
+| 6 | [`tools/harness/integration/README.md`](tools/harness/integration/README.md) | Submodule consumption, target overlay and context packaging |
+| 7 | [`.github/workflows/consumer-ci.yml`](.github/workflows/consumer-ci.yml) | Reusable target-repository CI lifecycle |
 
 ## Ownership map
 
