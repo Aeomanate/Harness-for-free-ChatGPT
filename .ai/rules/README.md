@@ -1,6 +1,6 @@
 # Rules
 
-Load only the policy owners relevant to the current task.
+Load every rule in this index before responding or acting on repository work. The set is intentionally small and shared across workflows.
 
 - [EXECUTION_POLICY.md](EXECUTION_POLICY.md) — shell-first operations, diagnostics, safe execution and CI resource budgeting.
 - [REPOSITORY_INVARIANT.md](REPOSITORY_INVARIANT.md) — language, product maturity, documentation quality, concise reports and blocker handling.
