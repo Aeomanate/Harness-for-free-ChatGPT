@@ -1,6 +1,6 @@
 # Tasks and commits
 
-This file owns task decomposition, task records, commit identity and cumulative pull-request descriptions. Load the complete shared rule and workflow sets before any response or repository action, as defined by the root INDEX.md.
+This file owns task decomposition, task records, commit identity and cumulative pull-request descriptions. Load the complete shared standards and workflow sets before any response or repository action, as defined by the root INDEX.md.
 
 ## Original tasks
 
