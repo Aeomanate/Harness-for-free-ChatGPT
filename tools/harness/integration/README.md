@@ -57,14 +57,7 @@ HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_conte
 
 Requires Git, tar, zip, unzip, jq, realpath, sha256sum and sed. The script verifies the Harness path is a registered submodule and leaves the submodule checkout pinned and unchanged. By default it fetches `origin/main`; CI passes the exact refreshed/tested SHA with `--harness-commit`. Tracked symlinks are rejected rather than omitted from the file manifest. The output parent must already exist and the output must be outside the target working tree.
 
-The ZIP contains four top-level entries:
-
-- `target/`: exact committed target HEAD, without Git internals.
-- `harness/`: exact Harness commit selected by `--harness-commit`; without that option, the latest fetched `origin/main`, not the gitlink checkout.
-- `manifest.json`: source commit IDs, submodule pin, generation time and per-file SHA-256/size.
-- `INDEX.md`: ownership map, reading order and complete file inventory.
-
-The target snapshot is commit-based. Uncommitted tracked changes are rejected; untracked files are not included. Commit anything that must be included. Git metadata and nested submodule contents are not packaged. The target's `.gitmodules` records the Harness submodule; its actual files appear only under `harness/`.
+The package's exact entries, revision fields, integrity records and inclusion/exclusion rules are defined in [the work-context package format](../core/WORK_CONTEXT.md).
 
 ## Reading order and authority
 
@@ -90,11 +83,11 @@ Grant `pull-requests: write` in the caller to enable automatic draft restoration
 
 ## Updating the shared Harness
 
-```sh
+~~~sh
 git -C .harness fetch origin main
 git -C .harness checkout FETCH_HEAD
 git add .harness
 git commit -m "Update shared work harness"
-```
+~~~
 
 The consumer workflow checks out the exact Harness commit resolved for the reusable workflow without changing the target's recorded gitlink. Manual work-context builds without `--harness-commit` still fetch `origin/main`. Update the gitlink separately when intentionally advancing the target's pinned Harness revision.
