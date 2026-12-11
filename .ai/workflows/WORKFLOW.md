@@ -1,6 +1,6 @@
 # Session workflow
 
-This file owns session lifecycle, repository synchronization, PR review progression and safe handoff. The root `INDEX.md` owns the mandatory reading order.
+This file owns session lifecycle, repository synchronization, PR review progression and safe handoff.
 
 ## Resolve repository state
 
