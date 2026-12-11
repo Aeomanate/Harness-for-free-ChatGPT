@@ -13,7 +13,7 @@ Use this workflow for repository-wide Markdown reviews and documentation changes
 2. **Map ownership**
    - For each file, record purpose, owner, audience and content boundaries.
    - Classify content: invariant, policy, workflow, domain guidance, template, task record, reference or audit evidence.
-   - Check whether rules and workflows are a natural reading pair; keep workflow-specific instructions together and reserve `rules/` for genuinely shared policy.
+   - Check whether rules and workflows are a natural reading pair; keep workflow-specific instructions together and reserve `standards/` for genuinely shared policy.
    - Identify the canonical owner for every shared fact or procedure.
 
 3. **Review content**
@@ -34,7 +34,7 @@ Use this workflow for repository-wide Markdown reviews and documentation changes
    - Run repetition review and inspect every meaningful cluster.
    - Run applicable repository checks.
    - Re-read changed files in context and verify navigation and task/status claims.
-   - Verify the reading set: each workflow owns its procedure; only cross-workflow or repository-wide rules remain in `rules/`; indexes point to the canonical owners.
+   - Verify the reading set: each workflow owns its procedure; only cross-workflow or repository-wide policies remain in `standards/`; indexes point to the canonical owners.
    - Repeat validation after the final edit.
 
 6. **Report and hand off**
