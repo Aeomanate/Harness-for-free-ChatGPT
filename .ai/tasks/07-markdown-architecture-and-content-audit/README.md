@@ -35,16 +35,20 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 ## Progress
 
 - [x] Create task record before beginning the audit, on the active working branch.
-- [x] Read repository instructions and inventory all 33 maintained Markdown files.
-- [ ] Build file ownership/content-boundary map.
-- [ ] Audit content placement, duplication, references and unexplained fields.
-- [ ] Apply owner-first corrections and dependent navigation updates.
+- [x] Read repository instructions and inventory all maintained Markdown files (34 files, including this task's audit artefact).
+- [x] Build the file ownership/content-boundary map.
+- [ ] Audit remaining content placement, duplication, references and unexplained fields.
+- [ ] Apply remaining owner-first corrections and dependent navigation updates.
 - [ ] Run validators and record evidence, exceptions and remaining work.
 
 ## Current findings
 
-- Moved the seven-step Change discipline procedure from `.ai/rules/REPOSITORY_INVARIANT.md` to `.ai/workflows/DOCUMENTATION_MAINTENANCE.md`. It is explicitly scoped as a documentation-maintenance procedure, not a repository invariant.
-- Updated the rules index to stop advertising Change discipline as an invariant.
-- The Markdown inventory contains 33 files. The detailed ownership and issue map is being built in `artefacts/content-audit.md`.
-- The latest PR #1 and PR #2 metadata still shows both open, non-draft and mergeable. PR #4 is open and draft; no merge or ready transition was performed.
-- A matching exact-head repository snapshot artifact was not present in the latest PR #2 run. Broad local execution of repository validators is therefore not yet evidenced; connector-based source review is in progress.
+- Moved Change discipline from `.ai/rules/REPOSITORY_INVARIANT.md` to `.ai/workflows/DOCUMENTATION_MAINTENANCE.md`; it is a documentation-maintenance procedure, not an invariant.
+- Moved out-of-scope task capture from `.ai/rules/EXECUTION_POLICY.md` to `.ai/workflows/TASKS_AND_COMMITS.md`; it is a task-management procedure.
+- Removed the duplicated step-by-step research procedure from `.ai/rules/EVIDENCE_AND_RESEARCH.md`; the research workflow owns the procedure, while the rule file owns evidence handling.
+- Reduced duplicated package-format and patch-bundle detail by linking to `WORK_CONTEXT.md` and the session tool README.
+- Made root, rule, workflow and tool navigation entries clickable. One utilities-to-workflow relative link was corrected after path review.
+- Removed an unsupported domain-module packaging follow-up from Task 01. Task 01 now points to Task 04 for the single real-consumer acceptance run.
+- Identified the ClaudeTooling reference as [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling) and restored its named source documents in Task 05.
+- PR #1 and PR #2 remain open, non-draft and mergeable. PR #4 remains open and draft; no merge or ready transition was performed.
+- The latest PR #2 run did not publish a matching source snapshot artifact. Full post-edit Markdown validation is still pending; current link destinations have been checked against the exact repository tree.
