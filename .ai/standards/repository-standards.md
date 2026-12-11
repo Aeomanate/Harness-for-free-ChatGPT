@@ -1,4 +1,4 @@
-# Repository invariants
+# Repository standards
 
 ## Language
 
