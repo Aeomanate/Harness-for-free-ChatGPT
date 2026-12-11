@@ -46,7 +46,7 @@ The first review is intentionally limited to file descriptions and architectural
 - Keep changes within the user's requested scope. Separate unrelated cleanup and proposals.
 - Prefer small, reviewable changes with one canonical owner per rule, procedure and executable entry point.
 - Run focused checks first, then the relevant repository-wide checks. Record skipped checks and their missing prerequisites explicitly.
-- A skipped check is not a pass. A static check does not prove runtime behavior, compatibility, persistence or deployment correctness.
+- A skipped check is not a pass. Classify each result using [the evidence policy](../rules/EVIDENCE_AND_RESEARCH.md).
 
 ## Git and handoff
 
