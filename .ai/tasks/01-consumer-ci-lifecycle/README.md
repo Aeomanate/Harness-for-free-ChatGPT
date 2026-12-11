@@ -12,10 +12,8 @@ Substantial
 
 - Hosted CI minutes are scarce: batch work, reuse exact-head session archives, and request CI only for a genuinely needed snapshot, CI debugging, or the user-requested ready transition.
 - This is a focused follow-up to the reusable Harness extraction; PR #1 remains the dependency and must not be merged by the assistant.
-- Consumer CI selects the exact reusable-workflow commit resolved by GitHub; a caller using @main receives the main commit resolved when the run starts. The target gitlink is never committed or pushed.
-- Only the user may move a draft PR to ready. A failed required validation job may restore a non-draft PR to draft automatically.
-- Full validation aggregates independent failures and includes repetition inventory.
-- Harness owns the standard adapter. Targets may add only a small project-owned CI overlay outside the submodule; the reusable workflow runs both sequentially in one job.
+- The reusable-workflow revision and target gitlink contract are defined in the [consumer integration guide](../../../tools/harness/integration/README.md).
+- Only the user may initiate the ready transition.
 
 ## Acceptance criteria
 
@@ -23,7 +21,7 @@ Substantial
 - Each run uses and records the exact Harness workflow revision resolved for that run.
 - Event selection, fast/full routing and repetition behavior follow the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
 - Fast/full validation reports and the exact-head work-context evidence are uploaded for the relevant lifecycle events.
-- Only the user initiates the ready transition; failed required validation restores the PR to draft.
+- Failed-validation draft restoration follows the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
 
 ## Subtasks
 
