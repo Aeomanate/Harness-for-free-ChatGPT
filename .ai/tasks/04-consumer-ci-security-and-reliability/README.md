@@ -4,6 +4,10 @@
 
 Harden the reusable consumer workflow against target-controlled execution and verify its revision-bound evidence in a real consuming repository.
 
+## Severity
+
+Substantial
+
 ## Context and constraints
 
 - Keep the reusable workflow usable by unrelated consuming repositories.
@@ -11,6 +15,13 @@ Harden the reusable consumer workflow against target-controlled execution and ve
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
 - Preserve the PR #1 dependency.
+
+## Acceptance criteria
+
+- Target-controlled overlay commands cannot access write-capable credentials, Actions runtime credentials or mutable Harness evidence.
+- Consumer artifacts identify the exact target commit, PR base/head, selected Harness workflow SHA and target's pinned Harness gitlink.
+- A real consuming repository successfully exercises the non-draft full-validation lifecycle and target-wide repetition inventory.
+- The same runtime run verifies the ready-transfer repetition handoff tracked by Task 01.
 
 ## Implementation
 
