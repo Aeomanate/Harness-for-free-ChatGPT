@@ -1,12 +1,16 @@
 # Task 07: Markdown architecture and content audit
 
-## Purpose
+## Original request
 
-Verify that every maintained Markdown file has a clear owner and contains only the information its role is expected to own. Correct misplaced procedures, duplicated facts, stale navigation, ambiguous references and unexplained fields without flattening distinct domains or inventing certainty.
+“Are you sure that all md files do what they should? Ensure that each file consists of what it is expected to consist of. Is Change discipline in the right place? It seems to be part of a workflow, not an invariant. Define the task and progress first, then execute.”
 
 ## Severity
 
 Substantial
+
+## Purpose
+
+Verify that every maintained Markdown file has a clear owner and contains only the information its role is expected to own. Correct misplaced procedures, duplicated facts, stale navigation, ambiguous references and unexplained fields without flattening distinct domains or inventing certainty.
 
 ## Scope
 
@@ -54,5 +58,10 @@ Substantial
 - Made repository, rule, workflow and tool entry-point navigation clickable; corrected relative link paths against the exact Git tree.
 - Removed an unsupported domain-module packaging constraint from Task 01. Task 01 now points to Task 04 for the single real-consumer acceptance run.
 - Clarified Task 05's dependency on Task 04 and linked the verified ClaudeTooling source documents.
-- PR #1 and PR #2 remain open, non-draft and mergeable. PR #4 is open and draft; its current mergeability is rechecked at handoff.
+- Added severity and acceptance criteria to active task records and aligned the task template/workflow contract.
+- PR #1 and PR #2 remain open, non-draft and mergeable. PR #4 is open and draft; its mergeability is rechecked at handoff.
 - The latest PR #2 run did not publish a matching source snapshot artifact. Full repository link scanning and repetition inventory have not run on this exact head; they remain the final validation gate.
+
+## Pull-request allocation
+
+- PR #4; the task record and audit changes are included on the active branch. Task 06 implementation remains a separate follow-up after PR #1 and PR #2 merge.
