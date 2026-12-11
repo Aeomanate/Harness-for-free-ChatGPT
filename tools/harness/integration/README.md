@@ -29,8 +29,6 @@ HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/build_snapshot.sh
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip
 ~~~
 
-The Markdown link checker and commit-message checker also accept `--root PATH` for explicit root selection.
-
 ## Add the target overlay
 
 The standard adapter is owned by Harness. Do not copy it, replace it or edit it from the target repository.
@@ -55,7 +53,7 @@ Run from the repository root:
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
 ~~~
 
-Requires Git, tar, zip, unzip, jq, realpath, sha256sum and sed. The script verifies the Harness path is a registered submodule and leaves the submodule checkout pinned and unchanged. By default it fetches `origin/main`; CI passes the exact refreshed/tested SHA with `--harness-commit`. Tracked symlinks are rejected rather than omitted from the file manifest. The output parent must already exist and the output must be outside the target working tree.
+Requires Git, tar, zip, unzip, jq, realpath, sha256sum and sed. The script verifies the Harness path is a registered submodule and leaves the submodule checkout pinned and unchanged. By default it fetches `origin/main`; CI passes the exact refreshed/tested SHA with `--harness-commit`.
 
 The package's exact entries, revision fields, integrity records and inclusion/exclusion rules are defined in [the work-context package format](../core/WORK_CONTEXT.md).
 
