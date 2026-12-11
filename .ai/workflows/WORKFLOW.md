@@ -1,6 +1,6 @@
 # Session workflow
 
-This file owns session lifecycle, repository synchronization, PR review progression and safe handoff. The complete shared rule and workflow sets are mandatory reads before any response or repository action, as defined by the root INDEX.md.
+This file owns session lifecycle, repository synchronization, PR review progression and safe handoff. The complete shared standards and workflow sets are mandatory reads before any response or repository action, as defined by the root INDEX.md.
 
 ## Resolve repository state
 
