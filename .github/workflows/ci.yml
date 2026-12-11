@@ -23,7 +23,6 @@ concurrency:
 jobs:
   ci:
     name: validate
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -130,15 +129,33 @@ jobs:
           bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE"
 
       - name: Build exact-head source snapshot
-        if: always() && steps.checkout.outcome == 'success' && inputs.mode == 'snapshot'
+        if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'snapshot' || (github.event_name == 'pull_request' && github.event.pull_request.draft == true))
         shell: bash
-        run: bash tools/harness/core/build_snapshot.sh
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p snapshot
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "${{ github.event.pull_request.draft }}" == true ]]; then
+            snapshot_worktree="$RUNNER_TEMP/pr-head-snapshot"
+            printf '[snapshot] archive draft PR head %s\n' "$PR_HEAD_SHA"
+            git worktree add --detach "$snapshot_worktree" "$PR_HEAD_SHA"
+            GITHUB_REF_NAME="$PR_HEAD_REF" HARNESS_WORKSPACE_ROOT="$snapshot_worktree" \
+              bash "$snapshot_worktree/tools/harness/core/build_snapshot.sh"
+            cp "$snapshot_worktree/snapshot/source.tar.gz" snapshot/source.tar.gz
+            cp "$snapshot_worktree/snapshot/snapshot.json" snapshot/snapshot.json
+            git worktree remove --force "$snapshot_worktree"
+          else
+            printf '[snapshot] archive selected workflow-dispatch commit %s\n' "$(git rev-parse HEAD)"
+            bash tools/harness/core/build_snapshot.sh
+          fi
 
       - name: Upload source snapshot
-        if: always() && inputs.mode == 'snapshot' && hashFiles('snapshot/source.tar.gz') != ''
+        if: always() && (inputs.mode == 'snapshot' || (github.event_name == 'pull_request' && github.event.pull_request.draft == true)) && hashFiles('snapshot/source.tar.gz') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: repo-snapshot-${{ github.sha }}
+          name: repo-snapshot-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             snapshot/source.tar.gz
             snapshot/snapshot.json
