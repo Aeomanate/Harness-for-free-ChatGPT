@@ -47,7 +47,7 @@ The overlay can call shared Harness utilities without copying them. For example,
 
 ## Build the work-context ZIP
 
-Run from the repository root:
+Run from the consuming repository root:
 
 ~~~sh
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /path/to/work-context.zip
