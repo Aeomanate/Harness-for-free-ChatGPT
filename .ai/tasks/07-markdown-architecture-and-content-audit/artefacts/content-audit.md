@@ -6,10 +6,10 @@ Scope: every maintained Markdown file in the PR #4 branch tree. The initial inve
 
 | Markdown file | Expected role and canonical ownership | Audit result / disposition |
 |---|---|---|
-| `.ai/AGENTS.md` | Folder-specific instructions for assistant operating rules, workflows, templates and task records. | Correct scope; retains folder boundaries and single-owner requirement. |
-| `.ai/README.md` | Entry point for assistant operating practices and navigation to rule/workflow/template owners. | Correct scope; clarified task records include active and archived records; links now target canonical owners. |
+| `.ai/AGENTS.md` | Folder-specific instructions for assistant operating standards, workflows, templates and task records. | Correct scope; retains folder boundaries and single-owner requirement. |
+| `.ai/README.md` | Entry point for assistant operating practices and navigation to standard/workflow/template owners. | Correct scope; clarified task records include active and archived records; links now target canonical owners. |
 | `.ai/standards/content-ownership-standards.md` | Policy assigning one canonical owner to facts, decisions, evidence, progress and reusable rules/procedures. | Correct policy owner; kept separate from the step-by-step change procedure. |
-| `.ai/standards/evidence-standards.md` | Evidence classes, confidence handling and research scope boundary. | Removed duplicated research steps; the file now owns evidence policy and links to the research workflow. |
+| `.ai/standards/evidence-standards.md` | Evidence classes, confidence handling and research scope boundary. | Removed duplicated research steps; the file now owns evidence standards and links to the research workflow. |
 | `.ai/standards/execution-standards.md` | Shell-first operations, CI resource budget and observable execution requirements. | Removed task-list capture procedure; it now lives in the task workflow. |
 | `.ai/standards/README.md` | Navigation index for standard owners. | Correct index; lists every shared standard and links to each owner. |
 | `.ai/standards/repository-standards.md` | Cross-task repository invariants: language, documentation quality, product maturity, reports and blocker handling. | Removed Change discipline; that seven-step sequence is procedural and now belongs to Documentation Maintenance. |
