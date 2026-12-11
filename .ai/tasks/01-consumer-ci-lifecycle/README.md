@@ -21,10 +21,9 @@ Substantial
 
 - A consuming repository can call the reusable workflow and run the Harness baseline plus its optional target-owned overlay.
 - Each run uses and records the exact Harness workflow revision resolved for that run.
-- Branch pushes without an open PR and draft PR updates use fast validation; non-draft PR updates use full validation and repetition inventory.
+- Event selection, fast/full routing and repetition behavior follow the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
 - Fast/full validation reports and the exact-head work-context evidence are uploaded for the relevant lifecycle events.
 - Only the user initiates the ready transition; failed required validation restores the PR to draft.
-- Real-consumer runtime acceptance, including the ready-transfer repetition handoff, is tracked by Task 04.
 
 ## Subtasks
 
