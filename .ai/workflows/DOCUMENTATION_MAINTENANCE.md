@@ -58,7 +58,7 @@ This is a maintenance procedure, not a repository invariant.
 
 ## Repetition review
 
-Run from the repository root:
+Invoke at the repository root:
 
 ```sh
 # Harness repository
