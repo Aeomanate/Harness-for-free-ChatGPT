@@ -25,6 +25,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - [x] Harden multi-branch patch transactions | Prepare every branch in detached worktrees and publish only after all series succeed.
 - [x] Define staged PR review progression | Limit the first pass to architecture inventory and deepen all subsequent implementation reviews.
 - [x] Keep CI actions on supported Node runtime | Pin Node 24-compatible releases in the Harness workflow and standalone example.
+- [x] Anchor Harness-only syntax scans to the submodule | Resolve the Harness repository from the script path, not the consumer's GITHUB_WORKSPACE or target-root override.
 
 ## Pull-request allocation
 

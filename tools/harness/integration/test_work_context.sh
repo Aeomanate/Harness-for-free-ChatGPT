@@ -16,6 +16,7 @@ git config --global user.email "harness-test@example.invalid"
 mkdir -p "$TMP/harness-seed/tools/harness/core" "$TMP/harness-seed/tools/harness/utilities"
 cp "$BUILDER" "$TMP/harness-seed/tools/harness/core/create_work_context.sh"
 cp "$REPO_ROOT/tools/harness/core/build_snapshot.sh" "$TMP/harness-seed/tools/harness/core/build_snapshot.sh"
+cp "$REPO_ROOT/tools/harness/core/check_syntax.sh" "$TMP/harness-seed/tools/harness/core/check_syntax.sh"
 cp "$REPO_ROOT/tools/harness/core/run-adapter-checks.sh" "$TMP/harness-seed/tools/harness/core/run-adapter-checks.sh"
 cp "$REPO_ROOT/tools/harness/core/check_markdown_links.sh" "$TMP/harness-seed/tools/harness/core/check_markdown_links.sh"
 cp "$REPO_ROOT/tools/harness/utilities/check_commit_message.sh" "$TMP/harness-seed/tools/harness/utilities/check_commit_message.sh"
@@ -68,6 +69,9 @@ git -C "$TMP/target" commit -qm "Create target fixture"
 git -c protocol.file.allow=always -C "$TMP/target" submodule add -q "$TMP/harness-origin.git" .harness
 git -C "$TMP/target" add .gitmodules .harness
 git -C "$TMP/target" commit -qm "Add Harness submodule"
+
+GITHUB_WORKSPACE="$TMP/target" HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/check_syntax.sh" >/dev/null
+printf 'PASS: Harness syntax scan stays anchored to its submodule when GITHUB_WORKSPACE is the target root\\n'
 
 output="$(HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/run-adapter-checks.sh" fast .github/harness/ci.json)"
 grep -Fq "$TMP/target" <<< "$output" || { echo 'adapter runner ignored target workspace root' >&2; exit 1; }
