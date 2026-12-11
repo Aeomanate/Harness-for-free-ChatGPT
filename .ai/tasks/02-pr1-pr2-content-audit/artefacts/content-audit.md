@@ -15,7 +15,8 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 | Startup snapshot guidance | The session workflow prefers an exact-head CI artifact and rebuilds only when it is missing or stale. | Stale startup instruction | Updated the root README to prefer the matching artifact. |
 | CI budget policy | Full validation runs on each non-draft PR update, including `synchronize`. | Incomplete lifecycle wording | Updated the policy to include subsequent non-draft updates. |
 | Draft restoration wording | The consumer job restores draft after the aggregated required validation result fails, not only a narrowly defined full-check step. | Overly narrow task wording | Corrected the task record and canonical session workflow to match the aggregator. |
-| Consumer workflow path guard | ShellCheck reported SC1003 for the single-quoted backslash pattern in the Harness path guard. | Workflow validation failure | Replaced the ambiguous quoting with a direct escaped-backslash pattern; hosted rerun pending. |
+| Consumer workflow path guard | ShellCheck reported SC1003 for the single-quoted backslash pattern in the Harness path guard. | Workflow validation failure | Replaced the ambiguous quoting with a direct escaped-backslash pattern; hosted validation passed. |
+| Draft PR snapshot behavior | Draft PR updates run workflow-definition validation, changed-file repetition review and exact-head source snapshot creation; full checks and repository-wide inventory remain gated. | Automated lightweight validation | Added a draft-safe job path and built the snapshot from the PR head worktree. |
 
 ## Repetition implementation facts
 
@@ -26,4 +27,4 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 ## Validation state
 
-A draft-PR run built an exact-head source snapshot and uploaded the changed-file repetition report. Workflow definition validation passed after the ShellCheck path-guard fix. All 10 standard fast adapter checks passed; additional shell syntax, syntax-checker, adapter-runner, Markdown-link and work-context integration checks passed. The full Markdown link scan found no missing targets or undefined references. The changed-file report exposed a repeated lifecycle phrase in this audit table; wording was tightened and awaits review on the next commit. Full repository inventory remains gated to non-draft PR validation.
+A draft-PR run built an exact-head source snapshot and uploaded the changed-file repetition report. Workflow definition validation passed after the ShellCheck path-guard fix. All 10 standard fast adapter checks passed; additional shell syntax, syntax-checker, adapter-runner, Markdown-link and work-context integration checks passed. The full Markdown link scan found no missing targets or undefined references. The changed-file report exposed a repeated lifecycle phrase in this audit table; wording was tightened and the subsequent report contained no repeated sentences or phrase clusters. Full repository inventory remains gated to non-draft PR validation.
