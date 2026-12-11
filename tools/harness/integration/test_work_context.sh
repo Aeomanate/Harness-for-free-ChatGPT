@@ -71,7 +71,7 @@ git -C "$TMP/target" add .gitmodules .harness
 git -C "$TMP/target" commit -qm "Add Harness submodule"
 
 GITHUB_WORKSPACE="$TMP/target" HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/check_syntax.sh" >/dev/null
-printf 'PASS: Harness syntax scan stays anchored to its submodule when GITHUB_WORKSPACE is the target root\\n'
+printf 'PASS: Harness syntax scan stays anchored to its submodule when GITHUB_WORKSPACE is the target root\n'
 
 output="$(HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/run-adapter-checks.sh" fast .github/harness/ci.json)"
 grep -Fq "$TMP/target" <<< "$output" || { echo 'adapter runner ignored target workspace root' >&2; exit 1; }

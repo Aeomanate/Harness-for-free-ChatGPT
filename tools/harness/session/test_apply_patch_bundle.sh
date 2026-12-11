@@ -104,7 +104,8 @@ git -C "$WORK" fetch -q origin pr2
 git -C "$WORK" merge-base --is-ancestor "$PR1" origin/pr2
 [[ "$ORIGINAL" == "$(git -C "$WORK" rev-parse HEAD)" ]]
 [[ "$LOCAL_REFS_BEFORE" == "$(git -C "$WORK" show-ref --heads)" ]]
-printf 'PASS: unsafe backslash paths and incomplete manifests rejected\n'\nprintf 'PASS: failed second branch left remote/local refs and checkout unchanged\n'
+printf 'PASS: incomplete manifests rejected\n'
+printf 'PASS: failed second branch left remote/local refs and checkout unchanged\n'
 printf 'PASS: ZIP directory entries accepted; retry published stacked branches atomically\n'
 printf 'PASS: PR2 contains prepared PR1 candidate and its own patch\n'
 printf 'PASS: original checkout preserved\n'
