@@ -9,12 +9,12 @@ Every durable fact, decision, requirement and work-state record has one canonica
 | External source findings and evidence | Relevant research artefact | Design prose and status summaries |
 | Implementation progress and next actions | Active task record | Design/specification documents |
 | Verification results | Check report; otherwise the task verification section | PR bodies and progress summaries (summarize status and link to the owner) |
-| Reusable operating policy | .ai/rules/ owner | Workflow files and task notes |
+| Reusable operating policy | .ai/standards/ owner | Workflow files and task notes |
 | Reusable procedure | .ai/workflows/ owner | Rules and unrelated task records |
 
 ## Rules
 
-- Keep workflow-specific instructions with their workflow. Place a rule in `rules/` only when it is genuinely shared across multiple workflows or applies repository-wide.
+- Keep workflow-specific instructions with their workflow. Place a rule in `standards/` only when it is genuinely shared across multiple workflows or applies repository-wide.
 - Treat the complete shared rule and workflow sets as one mandatory reading set; load all of them before any response or repository action, as defined by the root INDEX.md.
 - When a rule is used by only one workflow, move its procedural or task-specific content into that workflow instead of requiring a separate file.
 - A dependent document may link to a canonical owner but should not restate its facts in different words.
