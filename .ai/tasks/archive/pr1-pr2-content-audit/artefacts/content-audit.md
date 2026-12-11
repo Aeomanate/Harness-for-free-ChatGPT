@@ -28,11 +28,11 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 | Draft PR Harness checks | The draft PR event selected neither fast nor full adapter checks in the Harness CI workflow; only repetition and snapshot work ran. | Confirmed CI condition defect | Add an explicit draft-PR condition to the fast adapter step; retain full checks for non-draft PRs. |
 
-| Harness-root syntax scan | The syntax checker used the target's GITHUB_WORKSPACE/HARNESS_WORKSPACE_ROOT when invoked through a Harness submodule, so it could inspect the wrong tree. | Confirmed consumer-portability defect | Resolve the Harness repository from the script path, expose HARNESS_REPOSITORY_ROOT only as an explicit override, and test with both target-root variables set. |
+| Harness-root syntax scan | The syntax checker used the target's GITHUB_WORKSPACE/HARNESS_WORKSPACE_ROOT when invoked through a Harness submodule, so it could inspect the wrong tree. | Confirmed consumer-portability defect | The canonical root-resolution implementation and its regression coverage are recorded in the [portability task](../../portability-and-snapshot-integrity/README.md). |
 
 | GitHub Actions runtime | PR1's checkout, github-script and artifact actions still used Node 20 releases after GitHub's Node 20 runner removal. | Confirmed workflow runtime compatibility defect | Pin checkout v7.0.1, github-script v9.0.0 and upload-artifact v7.0.2; their action metadata declares Node 24. PR2 workflows already use Node 24 releases. |
 
-| Runtime dependency documentation | The adapter runner resolves canonical paths with realpath, but the integration guide did not list it. | Documentation gap | Declare realpath and jq requirements in the core and integration references. |
+| Runtime dependency documentation | The adapter runner resolves canonical paths with realpath, but the integration guide did not list it. | Documentation gap | Runtime dependency documentation is tracked in the [portability task](../../portability-and-snapshot-integrity/README.md). |
 
 | Draft fast report artifact | Draft PRs ran fast adapter checks but the fast-log upload was gated only on workflow_dispatch inputs. | Confirmed reporting defect | Include draft pull_request events in the fast report upload condition; keep fast repetition upload on all PR events. |
 
@@ -47,4 +47,4 @@ Scope: the combined PR #1 + PR #2 tree. This table records verified behavior and
 
 ## Validation state
 
-PR2 code head 5cbc3d5c7f62610e7d273d945fea17a01dbdeb69 passed draft CI run #48823274615: actionlint validated 3 workflow definitions, all 10 standard fast checks passed with 0 skipped, changed-file repetition passed, the session patch-applier fixture passed, the fast adapter log and repetition report were uploaded, and an exact-head source snapshot was uploaded. The work-context integration fixture verified the exact Harness SHA, target-root syntax behavior and output safety. Full hosted checks and whole-repository repetition inventory remain deferred while the PR is draft; the local full adapter suite passed 10 checks with 0 skipped.
+PR2 code head 5cbc3d5c7f62610e7d273d945fea17a01dbdeb69 passed draft CI run #48823274615: actionlint validated 3 workflow definitions, all 10 standard fast checks passed with 0 skipped, changed-file repetition passed, patch-applier fixture evidence is recorded in the [portability task](../../portability-and-snapshot-integrity/README.md), and the fast adapter log and repetition report were uploaded, and an exact-head source snapshot was uploaded. The work-context integration fixture verified the exact Harness SHA, target-root syntax behavior and output safety. Full hosted checks and whole-repository repetition inventory remain deferred while the PR is draft; the local full adapter suite passed 10 checks with 0 skipped.
