@@ -16,6 +16,15 @@
 - Request one snapshot/fast run only when a fresh exact-head snapshot is genuinely needed. Rerun CI only to diagnose a CI failure or verify a change to the CI pipeline.
 - Full validation on non-draft PR events, including the user-requested ready-for-review transition and subsequent non-draft updates, is the deliberate lifecycle exception.
 
+## Task-list discipline
+
+- When work on an active pull request reveals an actionable task outside that PR's scope, add a task record to the repository task list on the same working branch so it is included in that PR.
+- Do not defer the record to a separate PR, an untracked note or a later session.
+- Record the task's purpose, scope, dependencies/order and acceptance criteria; link related context instead of duplicating implementation details.
+- Check the task list first and update an existing matching task rather than creating duplicates.
+- Keep the task record separate from the current PR's implementation; do not expand the PR's code scope merely because the follow-up task was recorded.
+- If the repository has no canonical task list, establish or identify its canonical location before adding the record.
+
 ## Observable execution
 
 - Every executable script logs meaningful operations that can fail: discovery, path resolution, validation, patch selection, preflight, application, staging, checks, commit, push, cleanup and resume-state changes.
