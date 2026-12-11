@@ -61,12 +61,12 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Apply owner-first corrections and dependent navigation updates.
 - [x] Run exact-head full validation | Full standard adapter passed; detailed check counts and the hosted/local validation boundary are recorded in the audit artefact.
 - [x] Review repetition inventory | No identical file contents or repeated sentences; remaining phrase clusters are classified in the audit artefact.
-- [x] Align rule/workflow ownership and reading sets | Workflow-specific instructions stay with workflows; shared policy stays in `rules/` and is read alongside relevant workflows.
+- [x] Align rule/workflow ownership and reading sets | Workflow-specific instructions stay with workflows; cross-workflow policy lives in `standards/`; both complete sets are mandatory reads.
 
 ## Current findings
 
 - The [audit artefact](artefacts/content-audit.md) contains the file-by-file ownership map, corrections, validation evidence and repetition-cluster disposition.
-- [Content ownership standards](../../standards/content-ownership-standards.md) defines the rule/workflow boundary; [Documentation maintenance](../../workflows/DOCUMENTATION_MAINTENANCE.md) verifies it during future reviews.
+- [Content ownership standards](../../standards/content-ownership-standards.md) defines the standards/workflow boundary; [Documentation maintenance](../../workflows/DOCUMENTATION_MAINTENANCE.md) verifies it during future reviews.
 
 ## Pull-request allocation
 
