@@ -52,6 +52,32 @@ jobs:
           set -o pipefail
           bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/fast-checks.log
 
+      - name: Fast PR commit-message validation
+        id: commit_messages
+        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          mkdir -p snapshot
+          printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
+          bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
+
+      - name: Fast PR body format check
+        id: pr_body
+        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -o pipefail
+          mkdir -p snapshot
+          node -e 'require("node:fs").writeFileSync(process.env.PR_BODY_FILE, process.env.PR_BODY ?? "", "utf8")'
+          bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE" 2>&1 | tee snapshot/pr-body-check.log
+
       - name: Fast repetition review for the triggering commit
         id: fast_repetition
         if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
@@ -100,6 +126,17 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload PR format validation report
+        if: always() && github.event_name == 'pull_request' && hashFiles('snapshot/commit-message-check.log') != '' && hashFiles('snapshot/pr-body-check.log') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-format-report-${{ github.event.pull_request.head.sha }}
+          path: |
+            snapshot/commit-message-check.log
+            snapshot/pr-body-check.log
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload fast repetition review
         if: always() && (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-repetition-report.md') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -122,16 +159,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Pull request body check
-        id: pr_body
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false
-        shell: bash
-        env:
-          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          node -e 'require("node:fs").writeFileSync(process.env.PR_BODY_FILE, process.env.PR_BODY ?? "", "utf8")'
-          bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE"
 
       - name: Build exact-head source snapshot
         if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'snapshot' || (github.event_name == 'pull_request' && github.event.pull_request.draft == true))
@@ -176,11 +203,12 @@ jobs:
           WORKFLOW_OUTCOME: ${{ steps.workflow_validation.outcome }}
           REPETITION_OUTCOME: ${{ steps.fast_repetition.outcome }}
           FULL_CHECKS_OUTCOME: ${{ steps.full_checks.outcome }}
+          COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}
           PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}
         run: |
           set -Eeuo pipefail
           failed=0
-          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR body:$PR_BODY_OUTCOME"; do
+          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"
             if [[ "$outcome" == success ]]; then
