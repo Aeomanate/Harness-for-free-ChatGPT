@@ -42,8 +42,11 @@ HARNESS_ABS="$(cd "$HARNESS_INPUT" 2>/dev/null && pwd -P)" || fail "Harness subm
 TARGET_REMOTE="$(git -C "$TARGET_DIR" remote get-url origin 2>/dev/null)" || fail 'Target repository has no origin remote'
 HARNESS_REMOTE="$(git -C "$HARNESS_ABS" remote get-url origin 2>/dev/null)" || fail 'Harness submodule has no origin remote'
 [[ -n "$TARGET_REMOTE" && -n "$HARNESS_REMOTE" ]] || fail 'Target and Harness origin remotes must be non-empty'
-TARGET_REPOSITORY="$(printf '%s' "$TARGET_REMOTE" | sed -E 's#(https?://)[^/@]+@#\1#')"
-HARNESS_REPOSITORY="$(printf '%s' "$HARNESS_REMOTE" | sed -E 's#(https?://)[^/@]+@#\1#')"
+sanitize_remote() {
+  printf '%s' "$1" | sed -E 's#^([[:alpha:]][[:alnum:]+.-]*://)[^/@]+@#\1#'
+}
+TARGET_REPOSITORY="$(sanitize_remote "$TARGET_REMOTE")"
+HARNESS_REPOSITORY="$(sanitize_remote "$HARNESS_REMOTE")"
 case "$HARNESS_ABS/" in "$TARGET_DIR/"*) ;; *) fail 'Harness submodule must be inside the target repository' ;; esac
 HARNESS_REL="${HARNESS_ABS#"$TARGET_DIR"/}"
 [[ -f "$TARGET_DIR/.gitmodules" ]] || fail 'Target repository has no .gitmodules'
