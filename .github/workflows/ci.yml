@@ -39,13 +39,42 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Resolve associated PR context
+        id: pr_context
+        if: always() && steps.checkout.outcome == 'success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            let pr = context.payload.pull_request;
+            if (!pr) {
+              const branch = context.ref.replace(/^refs\\/heads\\//, '');
+              const matches = await github.rest.pulls.list({ owner, repo, state: 'open', head: owner + ':' + branch });
+              pr = matches.data[0];
+            }
+            if (!pr) {
+              core.info('[pr-context] no open PR is associated with this branch');
+              core.setOutput('number', '');
+              return;
+            }
+            const fs = require('node:fs');
+            const bodyFile = process.env.RUNNER_TEMP + '/pr-body.md';
+            fs.writeFileSync(bodyFile, pr.body || '', 'utf8');
+            core.setOutput('number', String(pr.number));
+            core.setOutput('base_sha', pr.base.sha);
+            core.setOutput('head_sha', pr.head.sha);
+            core.setOutput('head_ref', pr.head.ref);
+            core.setOutput('draft', String(pr.draft));
+            core.setOutput('body_file', bodyFile);
+
       - name: Fast gate 1: PR commit-message validation
         id: commit_messages
-        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''
         shell: bash
         env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ steps.pr_context.outputs.base_sha }}
+          PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}
         run: |
           set -o pipefail
           mkdir -p snapshot
@@ -57,12 +86,10 @@ jobs:
         if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
         shell: bash
         env:
-          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
-          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BODY_FILE: ${{ steps.pr_context.outputs.body_file }}
         run: |
           set -o pipefail
           mkdir -p snapshot
-          node -e 'require("node:fs").writeFileSync(process.env.PR_BODY_FILE, process.env.PR_BODY ?? "", "utf8")'
           bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE" 2>&1 | tee snapshot/pr-body-check.log
 
       - name: Validate GitHub workflow definitions
@@ -73,7 +100,7 @@ jobs:
 
       - name: Fast repository checks
         id: fast_checks
-        if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'pull_request' && github.event.pull_request.draft == true) || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: always() && steps.checkout.outcome == 'success' && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         run: |
           mkdir -p snapshot
@@ -85,7 +112,7 @@ jobs:
         if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         env:
-          CHANGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CHANGE_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
         run: |
           mkdir -p snapshot
           set -o pipefail
@@ -107,7 +134,7 @@ jobs:
 
       - name: Full repository checks
         id: full_checks
-        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.action != 'edited'
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && github.event.action != 'edited'
         shell: bash
         run: |
           mkdir -p snapshot
@@ -120,7 +147,7 @@ jobs:
         run: bash tools/harness/session/test_apply_patch_bundle.sh
 
       - name: Upload fast validation report
-        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.draft == true) || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
+        if: always() && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-ci-report-${{ github.sha }}
@@ -151,7 +178,7 @@ jobs:
           retention-days: 14
 
       - name: Upload full validation report
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.action != 'edited'
+        if: always() && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: full-ci-report-${{ github.sha }}
@@ -167,11 +194,12 @@ jobs:
         shell: bash
         env:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref || github.ref_name }}
+          PR_DRAFT: ${{ steps.pr_context.outputs.draft }}
         run: |
           set -Eeuo pipefail
           mkdir -p snapshot
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && "${{ github.event.pull_request.draft }}" == true ]]; then
+          if [[ "$PR_DRAFT" == true ]]; then
             snapshot_worktree="$RUNNER_TEMP/pr-head-snapshot"
             printf '[snapshot] archive draft PR head %s\n' "$PR_HEAD_SHA"
             git worktree add --detach "$snapshot_worktree" "$PR_HEAD_SHA"
@@ -228,7 +256,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
-            const number = context.payload.pull_request.number;
+            const number = Number('${{ steps.pr_context.outputs.number }}');
             const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
             if (current.data.draft) {
               core.info('[ci] PR #' + number + ' is already draft');
