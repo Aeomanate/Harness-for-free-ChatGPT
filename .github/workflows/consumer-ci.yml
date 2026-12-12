@@ -127,7 +127,7 @@ jobs:
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_pinned_sha "$pinned_sha" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_pinned_sha:$harness_pinned_sha}' \
+            '{schema_version:1,event:$event,tested_target_sha:$tested_sha,target_head_sha:$PR_HEAD_SHA,target_base_sha:$PR_BASE_SHA,harness_workflow_repository:$HARNESS_WORKFLOW_REPOSITORY,harness_workflow_ref:$HARNESS_WORKFLOW_REF,harness_workflow_sha:$harness_sha,harness_pinned_sha:$pinned_sha}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           echo "harness_sha=$harness_sha" >> "$GITHUB_OUTPUT"
           echo "tested_target_sha=$tested_sha" >> "$GITHUB_OUTPUT"
           echo "[harness-ci] tested target=$tested_sha Harness workflow=$harness_sha pinned=$pinned_sha"
@@ -253,7 +253,7 @@ jobs:
 
       - name: Run optional target checks
         id: overlay
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.work_context.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
         continue-on-error: true
         shell: bash
         env:

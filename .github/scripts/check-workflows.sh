@@ -11,6 +11,17 @@ TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root
 [[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
 [[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
+consumer_workflow="$HARNESS_ROOT/.github/workflows/consumer-ci.yml"
+[[ -f "$consumer_workflow" ]] || fail "Reusable consumer CI workflow missing: $consumer_workflow"
+if ! awk '
+  /jq -cn --arg event/ { in_manifest=1 }
+  in_manifest && /revisions\\.json/ && />/ && $0 !~ /\\\\[[:space:]]*$/ { manifest_written=1 }
+  in_manifest && /echo "harness_sha=/ { output_step=1; exit }
+  END { exit !(manifest_written && output_step) }
+' "$consumer_workflow"; then
+  fail 'Consumer refresh must write the revision manifest before setting step outputs'
+fi
+grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 'Target overlay must wait for successful work-context verification'
 format_check_condition="        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''"
 format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || true)"
 [[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on every PR event, including drafts'
