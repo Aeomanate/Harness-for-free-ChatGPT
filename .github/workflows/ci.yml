@@ -214,10 +214,10 @@ jobs:
           fi
 
       - name: Upload source snapshot
-        if: always() && (inputs.mode == 'snapshot' || (github.event_name == 'pull_request' && github.event.pull_request.draft == true)) && hashFiles('snapshot/source.tar.gz') != ''
+        if: always() && (inputs.mode == 'snapshot' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/source.tar.gz') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: repo-snapshot-${{ github.event.pull_request.head.sha || github.sha }}
+          name: repo-snapshot-${{ steps.pr_context.outputs.head_sha || github.sha }}
           path: |
             snapshot/source.tar.gz
             snapshot/snapshot.json
