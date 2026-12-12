@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: ['**']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -73,7 +71,7 @@ jobs:
 
       - name: Fast repository checks
         id: fast_checks
-        if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'pull_request' && github.event.pull_request.draft == true) || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'pull_request' && github.event.pull_request.draft == true) || inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         run: |
           mkdir -p snapshot
@@ -82,7 +80,7 @@ jobs:
 
       - name: Fast repetition review for the triggering commit
         id: fast_repetition
-        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
         shell: bash
         env:
           CHANGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -120,7 +118,7 @@ jobs:
         run: bash tools/harness/session/test_apply_patch_bundle.sh
 
       - name: Upload fast validation report
-        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.draft == true) || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
+        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.draft == true) || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-ci-report-${{ github.sha }}
