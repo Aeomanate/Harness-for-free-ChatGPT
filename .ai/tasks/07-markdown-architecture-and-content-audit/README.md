@@ -66,6 +66,7 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Revalidate final standards layout | Full standard adapter 10/10; link checker 34 Markdown/81 local targets/0 missing/0 undefined; repetition inventory found no identical files or repeated sentences.
 
 - [x] Normalize commit history | Replace incremental edits with task-linked reviewable commits.
+- [x] Remove duplicated index guidance | Keep mandatory reading ownership in root INDEX.md.
 
 ## Current findings
 
