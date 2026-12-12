@@ -67,8 +67,8 @@ TASK
   printf '[commit-check] self-test passed (5 range scenarios).\n'
   exit 0
 fi
-[[ -n "$RANGE" ]] || { usage >&2; exit 2; }
-ROOT="$(cd -- "$ROOT" && pwd -P)"
+[[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
+ROOT="$(cd -- "$ROOT" && pwd -P)" || fail "Repository root is unavailable: $ROOT"
 git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Not a Git worktree: $ROOT"
 [[ -d "$ROOT/.ai/tasks" ]] || fail "Missing task records: $ROOT/.ai/tasks"
 [[ -f "$COMMIT_CHECKER" ]] || fail "Commit subject checker missing: $COMMIT_CHECKER"
@@ -78,7 +78,7 @@ HEAD="$(sed 's/^[^.]*\.\.//' <<< "$RANGE")"
 [[ -n "$BASE" && -n "$HEAD" && "$HEAD" != *..* ]] || fail 'Range must contain exactly one BASE..HEAD separator'
 BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base is not a commit'
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
-COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")"
+COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
 [[ -n "$COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
