@@ -50,3 +50,14 @@ Pass 2's implementation fixes were applied, but hosted verification is not compl
 - No remaining confirmed implementation blocker was found in the reviewed diff.
 - Pass 2 is not fully closed until exact-head hosted fast CI succeeds.
 - Full non-draft validation and real-consumer runtime acceptance remain separate gates.
+
+
+## Post-review CI trigger adjustment
+
+The user clarified that PR checks are the agent's responsibility and must not require the user to edit the PR description. The Harness CI workflow now:
+
+- Runs fast adapter checks, changed-file repetition review and their reports on branch `push` events.
+- Keeps PR lifecycle checks for `opened`, `synchronize`, `reopened` and `ready_for_review`; removes the `edited` event dependency.
+- Leaves the reusable consumer CI contract unchanged; this adjustment is for the Harness repository's own CI only.
+
+Evidence: push run [#49026494001](https://github.com/Aeo-Technology-Wars/Harness-for-free-ChatGPT/actions/runs/49026494001) was created for head `3245d1ff` but completed with zero jobs. The default-branch workflow does not yet declare the new `push` trigger, so this run is not validation evidence for the PR-branch workflow. Once the trigger definition is present on the default branch, subsequent agent pushes can execute it. The exact PR head still has no successful hosted validation; do not mark pass 2 hosted verification complete.
