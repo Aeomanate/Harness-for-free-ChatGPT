@@ -17,7 +17,7 @@ format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || t
 grep -Fq 'check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA"' "$ci_workflow" || fail 'CI must validate the complete PR commit range'
 grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_workflow" || fail 'CI must aggregate commit-message validation outcome'
 grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
-printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\\n'
+printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
 grep -Fq "branches: ['**']" "$ci_workflow" || fail 'Harness push validation must cover all branches'
 grep -Fq 'github.event_name == \'push\'' "$ci_workflow" || fail 'Fast repository checks must run on push events'
