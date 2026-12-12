@@ -34,6 +34,7 @@ Substantial
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
 - [x] Define consumer setup and instruction composition | Keep consumer setup, AI-instruction ownership/authority and reorganization in the single canonical integration guide.
+- [x] Remove duplicate integration-guide references | Keep the canonical guide as the only owner of consumer setup and package procedure.
 
 ## Native CI simplification follow-up
 
