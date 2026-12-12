@@ -20,7 +20,7 @@ grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 
 printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
 grep -Fq "branches: ['**']" "$ci_workflow" || fail 'Harness push validation must cover all branches'
-grep -Fq 'github.event_name == \'push\'' "$ci_workflow" || fail 'Fast repository checks must run on push events'
+grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository checks must run on push events'
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push' || inputs.mode == 'fast'" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
 grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
