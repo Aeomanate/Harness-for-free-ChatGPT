@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "push": {
+    "mode": "fast",
+    "include_report": false
+  },
+  "request": null
+}

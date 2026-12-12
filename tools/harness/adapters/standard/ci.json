@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "adapter": "standard",
+  "fast": [
+    {
+      "name": "portable shell syntax",
+      "command": [
+        "bash",
+        "tools/harness/core/check_syntax.sh"
+      ],
+      "required_paths": [
+        "tools/harness/core"
+      ]
+    },
+    {
+      "name": "work-context submodule packaging contract",
+      "command": [
+        "bash",
+        "tools/harness/integration/test_work_context.sh"
+      ],
+      "required_paths": [
+        "tools/harness/integration",
+        "tools/harness/core/create_work_context.sh"
+      ]
+    },
+    {
+      "name": "snapshot installer contract",
+      "command": [
+        "bash",
+        "tools/harness/core/install_snapshot.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/core/install_snapshot.sh"
+      ]
+    },
+    {
+      "name": "adapter runner contract",
+      "command": [
+        "bash",
+        "tools/harness/core/run-adapter-checks.sh",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "Markdown link checker contract",
+      "command": [
+        "bash",
+        "tools/harness/core/check_markdown_links.sh",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "English-script policy",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_english_only.sh"
+      ]
+    },
+    {
+      "name": "commit message checker contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_commit_message.sh",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "pull request body checker contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_pr_body.sh",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "repetition profiler contract",
+      "command": [
+        "python3",
+        "tools/harness/utilities/repeated_phrases.py",
+        "--self-test"
+      ]
+    }
+  ],
+  "full": [
+    {
+      "name": "portable shell syntax",
+      "command": [
+        "bash",
+        "tools/harness/core/check_syntax.sh"
+      ]
+    },
+    {
+      "name": "work-context submodule packaging contract",
+      "command": [
+        "bash",
+        "tools/harness/integration/test_work_context.sh"
+      ]
+    },
+    {
+      "name": "snapshot installer contract",
+      "command": [
+        "bash",
+        "tools/harness/core/install_snapshot.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/core/install_snapshot.sh"
+      ]
+    },
+    {
+      "name": "adapter runner contract",
+      "command": [
+        "bash",
+        "tools/harness/core/run-adapter-checks.sh",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "Markdown link validation",
+      "command": [
+        "bash",
+        "tools/harness/core/check_markdown_links.sh"
+      ]
+    },
+    {
+      "name": "English-script policy",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_english_only.sh"
+      ]
+    },
+    {
+      "name": "commit message checker contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_commit_message.sh",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "pull request body checker contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_pr_body.sh",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "repetition inventory",
+      "command": [
+        "python3",
+        "tools/harness/utilities/repeated_phrases.py",
+        "--top",
+        "100",
+        "--output",
+        "snapshot/repetition-report.md"
+      ]
+    }
+  ],
+  "pr": [],
+  "snapshot_report": [
+    {
+      "name": "optional repetition report",
+      "command": [
+        "python3",
+        "tools/harness/utilities/repeated_phrases.py",
+        "--top",
+        "100",
+        "--output",
+        "snapshot/repetition-report.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+name: Work context snapshot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: work-context-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout target without initializing unrelated submodules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: false
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Initialize only the Harness submodule
+        shell: bash
+        run: git submodule update --init -- .harness
+
+      - name: Resolve exact Harness main revision
+        id: harness
+        shell: bash
+        run: |
+          git -C .harness fetch --quiet origin main
+          harness_sha="$(git -C .harness rev-parse FETCH_HEAD)"
+          git -C .harness checkout --detach "$harness_sha"
+          printf 'harness_sha=%s\n' "$harness_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Build target + exact Harness context
+        shell: bash
+        env:
+          HARNESS_SHA: ${{ steps.harness.outputs.harness_sha }}
+        run: |
+          HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh \
+            --harness-dir .harness \
+            --harness-commit "$HARNESS_SHA" \
+            --output "$RUNNER_TEMP/work-context.zip"
+
+      - name: Upload work context
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: work-context-${{ github.sha }}
+          path: ${{ runner.temp }}/work-context.zip
+          if-no-files-found: error
+          retention-days: 7

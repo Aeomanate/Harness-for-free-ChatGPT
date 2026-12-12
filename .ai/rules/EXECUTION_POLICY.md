@@ -1,0 +1,18 @@
+# Execution policy
+
+## Shell-first operations
+
+- Use shell utilities for repository inspection, text/file operations, Git orchestration and simple deterministic edits.
+- Use a language runtime when it materially improves structured parsing, non-trivial transformations, data analysis, algorithms or tests.
+- Check the interpreter and version before relying on a runtime. Follow repository dependency instructions; never install packages silently.
+- Prefer a maintained script over a large inline command when logic is reusable, complex or needs tests.
+- Use parallelism only for independent work with a clear benefit. Bound workers by available CPU and memory, preserve deterministic results and retain a serial path when appropriate.
+
+## Observable execution
+
+- Every executable script logs meaningful operations that can fail: discovery, path resolution, validation, patch selection, preflight, application, staging, checks, commit, push, cleanup and resume-state changes.
+- Before a fallback or recovery strategy, explain why the previous strategy failed and identify the next one.
+- Print useful diagnostics for failed probes. Do not silently discard errors or use opaque fallback behavior.
+- On unexpected failure, report the exit status, script line, operation and affected path or input.
+- Preserve recovery data until the operation that makes it safe to remove has succeeded.
+- Keep logs concise and actionable. Never report success before the command returns successfully.
