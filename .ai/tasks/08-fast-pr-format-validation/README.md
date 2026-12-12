@@ -11,29 +11,31 @@ Substantial
 ## Context and constraints
 
 - Invalid commit subjects and malformed PR descriptions must fail fast CI, including on draft PR updates.
-- Validate the complete PR base-to-head commit range, not only the triggering commit.
+- Validate authored commits in the complete PR base-to-head range, not only the triggering commit.
 - Validate subjects against the current task records and reject duplicates within the PR range or base history.
+- Exclude generated merge commits; their source commits remain subject to validation.
 - Keep the existing PR-body format contract as the single validator; run it on every PR update.
 - Do not expand this task into unrelated repository formatting or content checks.
 
 ## Acceptance criteria
 
-- Every commit in a PR's base-to-head range is checked against the exact task title and checklist item labels.
-- Duplicate commit subjects within the PR range or base history fail validation.
+- Every authored commit in a PR's base-to-head range is checked against the exact task title and checklist item labels.
+- Generated merge commits are excluded without excluding their non-merge source commits.
+- Duplicate authored commit subjects within the PR range or base history fail validation.
 - The range checker does not mistake each commit for a duplicate of itself.
 - PR-body format validation runs for draft and non-draft PR events.
 - Either format failure makes the CI job fail; non-draft aggregate enforcement includes both outcomes.
-- Regression tests cover valid ranges, invalid subjects, duplicate subjects and PR-body format failures.
+- Regression tests cover valid ranges, invalid subjects, duplicate subjects, merge commits and PR-body format failures.
 
 ## Subtasks
 
-- [x] Commit history validation | Check every PR commit subject against task records.
+- [x] Commit history validation | Check authored PR commit subjects against task records; skip generated merge commits.
 - [x] PR description validation | Run the existing format checker on every PR event.
-- [x] CI regression coverage | Test complete ranges, invalid subjects and duplicate subjects.
+- [x] CI regression coverage | Test valid ranges, invalid subjects, duplicates and generated merge commits.
 
 ## Verification
 
-- PR commit-range checker self-test: 4 scenarios passed (valid multi-commit range, duplicate in range, duplicate in base history, invalid subject).
+- PR commit-range checker self-test: 5 scenarios passed (valid multi-commit range, generated merge commit, duplicate in range, duplicate in base history, invalid subject).
 - Existing commit-message checker self-test: 10 cases passed.
 - PR-body checker self-test: section order, severity rows and HTML list nesting passed.
 - Workflow gate contract: both format steps run on every PR event; full-range invocation and aggregate outcomes are wired.
@@ -43,4 +45,4 @@ Substantial
 
 ## Pull-request allocation
 
-- PR #6; dedicated CI format-validation follow-up, separate from the documentation audit.
+- PR #6 implemented the format gates; PR #4 carries the generated-merge regression fix discovered while synchronizing the stacked branch.

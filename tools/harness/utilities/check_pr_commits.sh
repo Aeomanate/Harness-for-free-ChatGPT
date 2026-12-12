@@ -11,7 +11,7 @@ Usage:
   check_pr_commits.sh --self-test
 USAGE
 }
-fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; exit 1; }
+fail(){ printf '[commit-check] ERROR: %s\\n' "$*" >&2; exit 1; }
 while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
@@ -47,6 +47,14 @@ TASK
   git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate second commit: Second range fixture'
   valid_head="$(git -C "$tmp" rev-parse HEAD)"
   bash "$0" --root "$tmp" --range "$base..$valid_head" >/dev/null || fail 'Self-test rejected a valid multi-commit range'
+  primary_branch="$(git -C "$tmp" branch --show-current)"
+  git -C "$tmp" checkout -q -b merge-side "$base"
+  git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate second commit: Merge side fixture'
+  git -C "$tmp" checkout -q "$primary_branch"
+  git -C "$tmp" -c core.editor=true merge --no-ff -q --no-edit merge-side
+  merge_head="$(git -C "$tmp" rev-parse HEAD)"
+  bash "$0" --root "$tmp" --range "$base..$merge_head" >/dev/null || fail 'Self-test rejected a range containing a generated merge commit'
+  git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate second commit: Second range fixture'
   if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted a duplicate subject inside the PR range'; fi
   git -C "$tmp" reset --hard -q "$valid_head"
@@ -55,7 +63,7 @@ TASK
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
   if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit subject'; fi
-  printf '[commit-check] self-test passed (4 range scenarios).\n'
+  printf '[commit-check] self-test passed (5 range scenarios).\\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; exit 2; }
@@ -64,12 +72,12 @@ git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Not a Gi
 [[ -d "$ROOT/.ai/tasks" ]] || fail "Missing task records: $ROOT/.ai/tasks"
 [[ -f "$COMMIT_CHECKER" ]] || fail "Commit subject checker missing: $COMMIT_CHECKER"
 [[ "$RANGE" == *..* && "$RANGE" != *...* ]] || fail 'Range must use BASE..HEAD syntax'
-BASE="$(sed 's/\.\..*$//' <<< "$RANGE")"
-HEAD="$(sed 's/^[^.]*\.\.//' <<< "$RANGE")"
+BASE="$(sed 's/\\.\\..*$//' <<< "$RANGE")"
+HEAD="$(sed 's/^[^.]*\\.\\.//' <<< "$RANGE")"
 [[ -n "$BASE" && -n "$HEAD" && "$HEAD" != *..* ]] || fail 'Range must contain exactly one BASE..HEAD separator'
 BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base is not a commit'
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
-COMMITS="$(git -C "$ROOT" rev-list --reverse "$BASE..$HEAD")"
+COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")"
 [[ -n "$COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
@@ -77,7 +85,7 @@ SEEN_SUBJECTS="$(mktemp)"
 trap 'rm -rf -- "$TASK_ROOT"; rm -f -- "$SEEN_SUBJECTS"' EXIT
 mkdir -p "$TASK_ROOT/.ai"
 cp -R "$ROOT/.ai/tasks" "$TASK_ROOT/.ai/tasks"
-printf '[commit-check] validating %s commits in %s..%s\n' "$COUNT" "$(cut -c1-12 <<< "$BASE")" "$(cut -c1-12 <<< "$HEAD")"
+printf '[commit-check] validating %s authored commits in %s..%s (merge commits excluded)\\n' "$COUNT" "$(cut -c1-12 <<< "$BASE")" "$(cut -c1-12 <<< "$HEAD")"
 while IFS= read -r commit; do
   subject="$(git -C "$ROOT" show -s --format=%s "$commit")"
   [[ -n "$subject" ]] || fail "Commit $commit has an empty subject"
@@ -87,8 +95,8 @@ while IFS= read -r commit; do
   if git -C "$ROOT" log "$BASE" --format=%s | grep -Fqx -- "$subject"; then
     fail "Commit subject already exists in base history: $subject"
   fi
-  printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
-  printf '[commit-check] %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+  printf '%s\\n' "$subject" >> "$SEEN_SUBJECTS"
+  printf '[commit-check] %s %s\\n' "$(cut -c1-12 <<< "$commit")" "$subject"
   bash "$COMMIT_CHECKER" --root "$TASK_ROOT" --subject "$subject"
 done <<< "$COMMITS"
-printf '[commit-check] passed: %s commit subjects\n' "$COUNT"
+printf '[commit-check] passed: %s authored commit subjects\\n' "$COUNT"
