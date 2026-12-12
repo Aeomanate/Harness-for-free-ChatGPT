@@ -11,7 +11,7 @@ Substantial
 ## Context and constraints
 
 - Hosted CI minutes are scarce: batch work, reuse exact-head session archives, and request CI only for a genuinely needed snapshot, CI debugging, or the user-requested ready transition.
-- This is a focused follow-up to the reusable Harness extraction; PR #1 remains the dependency and must not be merged by the assistant.
+- This is a focused follow-up to the reusable Harness extraction; the PR #1 dependency is satisfied. Do not modify its merged state.
 - The reusable-workflow revision and target gitlink contract are defined in the [consumer integration guide](../../../tools/harness/integration/README.md).
 - Only the user may initiate the ready transition.
 

@@ -14,7 +14,7 @@ Substantial
 - Do not expose credentials or mutable validation evidence to target-controlled commands.
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
-- Preserve the PR #1 dependency.
+- PR #1 dependency is satisfied; the consumer runtime acceptance remains pending.
 
 ## Acceptance criteria
 
@@ -55,5 +55,5 @@ Substantial
 ## Verification status
 
 - Detailed evidence for early PR2 snapshots, draft CI and the local full-adapter rerun is preserved in the [archived PR1/PR2 content audit](../archive/pr1-pr2-content-audit/artefacts/content-audit.md). Keep that historical CI chronology in its audit artefact rather than duplicating it here.
-- PR1 head `b69a0f0cd2b154c6374b1ea6c9d8fd4500c9112e` passed CI run #48824121526. PR2 head `4a876e6a36281d6d36fe75e2508a87119242ef43` passed CI run #48832946350. Both PRs are open, non-draft and mergeable; PR2 is based on PR1 and is zero commits behind.
-- Real-consumer runtime acceptance remains post-merge. At the time of the last environment check, no accessible repository had this Harness installed as a submodule with a caller workflow; PR2 also depends on PR1's adapter runner being available on main.
+- PR #1 head `b69a0f0cd2b154c6374b1ea6c9d8fd4500c9112e` passed CI run #48824121526. PR #2 head `4a876e6a36281d6d36fe75e2508a87119242ef43` passed CI run #48832946350. Both PRs have since merged (PR #1 first, PR #2 second); these run IDs are historical validation evidence, not current status.
+- Real-consumer runtime acceptance remains outstanding after both merges. At the last environment check, no accessible repository had this Harness installed as a submodule with a caller workflow. Recheck available consumer repositories before scheduling the acceptance run.

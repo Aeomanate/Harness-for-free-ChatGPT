@@ -29,7 +29,7 @@ Additive
 
 ## Execution order
 
-1. Merge PR #1 and PR #2 through the user's review process.
+1. Confirm PR #1 and PR #2 are merged through the user's review process (satisfied).
 2. Complete Task 04's real-consumer runtime acceptance.
 3. Design and implement the reusable, optionally-loaded role and workflow structure in a separate pull request.
 4. Add and validate the `PR reviewer` role and its supporting review procedures.

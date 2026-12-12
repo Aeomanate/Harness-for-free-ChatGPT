@@ -68,6 +68,7 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Normalize commit history | Replace incremental edits with task-linked reviewable commits.
 - [x] Remove duplicated index guidance | Keep mandatory reading ownership in root INDEX.md.
 - [x] Normalize active task checklists | Match every active task record to the template.
+- [x] Reconcile active task status | Update Task 01, Task 04 and Task 05 after prerequisite merges.
 
 ## Current findings
 
