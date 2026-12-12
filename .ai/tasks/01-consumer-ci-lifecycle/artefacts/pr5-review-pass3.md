@@ -14,7 +14,7 @@ Pass 2's implementation fixes were applied, but hosted verification is not compl
 
 - Run [#49020597602](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49020597602) used an older PR head. Workflow validation, fast adapter (11/11), commit-range validation, repetition review, patch-applier contract and snapshot creation succeeded; PR-body validation failed because the body then had the superseded section structure.
 - Earlier run [#49019452613](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49019452613) failed both commit-message and PR-body gates. Those issues were subsequently corrected.
-- The current PR body uses the required three sections and the current commit subjects have been normalized. No hosted run or exact-head snapshot exists for the reviewed head; the older snapshot is stale and is not accepted as current evidence.
+- The current PR body uses the required three sections and the current commit subjects have been normalized. The exact-head workflow record is a failed `push` run with zero jobs and no artifacts/status checks; it provides no validation evidence. No usable exact-head CI result or snapshot exists. The older snapshot is stale and is not accepted as current evidence.
 - Full repository checks remain skipped while the PR is draft.
 
 ## File-by-file review
@@ -42,7 +42,7 @@ Pass 2's implementation fixes were applied, but hosted verification is not compl
 
 - Local Bash syntax check and `check_pr_body.sh --self-test`: passed on the reviewed implementation.
 - The PR body self-test now checks that missing headings, absent severity rows and malformed HTML all emit the mandatory-reading guidance.
-- Hosted CI has not run on the reviewed head. Do not mark hosted verification complete until the exact current head has a successful run.
+- No usable hosted validation has run on the reviewed head. Do not mark hosted verification complete until the exact current head has a successful PR-event run.
 
 ## Conclusion
 
