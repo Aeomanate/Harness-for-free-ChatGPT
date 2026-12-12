@@ -11,7 +11,7 @@ Usage:
   check_pr_commits.sh --self-test
 USAGE
 }
-fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; exit 1; }
+fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructions] STOP: Read INDEX.md, AGENTS.md, every standard and every workflow listed by their indexes before editing or retrying.' >&2; exit 1; }
 while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
@@ -62,7 +62,8 @@ TASK
   if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted a subject duplicated from base history'; fi
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
-  if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit subject'; fi
+  invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
+  grep -Fq '[instructions] STOP: Read INDEX.md, AGENTS.md, every standard and every workflow listed by their indexes before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
   printf '[commit-check] self-test passed (5 range scenarios).\n'
   exit 0
 fi
@@ -97,6 +98,10 @@ while IFS= read -r commit; do
   fi
   printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
   printf '[commit-check] %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-  bash "$COMMIT_CHECKER" --root "$TASK_ROOT" --subject "$subject"
+  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$TASK_ROOT" --subject "$subject" 2>&1)"; then
+    printf '%s\\n' "$checker_output" >&2
+    fail "Commit $commit rejected; correct its task mapping and subject format"
+  fi
+  printf '%s\\n' "$checker_output"
 done <<< "$COMMITS"
 printf '[commit-check] passed: %s authored commit subjects\n' "$COUNT"

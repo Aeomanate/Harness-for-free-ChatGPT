@@ -37,6 +37,32 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Fast gate 1: PR commit-message validation
+        id: commit_messages
+        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          mkdir -p snapshot
+          printf '[commit-check] validating PR range %s..%s\\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
+          bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
+
+      - name: Fast gate 2: PR body format validation
+        id: pr_body
+        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -o pipefail
+          mkdir -p snapshot
+          node -e 'require("node:fs").writeFileSync(process.env.PR_BODY_FILE, process.env.PR_BODY ?? "", "utf8")'
+          bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE" 2>&1 | tee snapshot/pr-body-check.log
+
       - name: Validate GitHub workflow definitions
         id: workflow_validation
         if: always() && steps.checkout.outcome == 'success'
@@ -51,32 +77,6 @@ jobs:
           mkdir -p snapshot
           set -o pipefail
           bash tools/harness/core/run-adapter-checks.sh fast tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/fast-checks.log
-
-      - name: Fast PR commit-message validation
-        id: commit_messages
-        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
-        shell: bash
-        env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -o pipefail
-          mkdir -p snapshot
-          printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
-          bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
-
-      - name: Fast PR body format check
-        id: pr_body
-        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'
-        shell: bash
-        env:
-          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          set -o pipefail
-          mkdir -p snapshot
-          node -e 'require("node:fs").writeFileSync(process.env.PR_BODY_FILE, process.env.PR_BODY ?? "", "utf8")'
-          bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE" 2>&1 | tee snapshot/pr-body-check.log
 
       - name: Fast repetition review for the triggering commit
         id: fast_repetition

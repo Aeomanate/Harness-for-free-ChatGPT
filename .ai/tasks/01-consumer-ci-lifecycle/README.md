@@ -35,6 +35,7 @@ Substantial
 - [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
 - [x] Define consumer setup and instruction composition | Keep consumer setup, AI-instruction ownership/authority and reorganization in the single canonical integration guide.
 - [x] Remove duplicate integration-guide references | Keep the canonical guide as the only owner of consumer setup and package procedure.
+- [x] Fast failure guidance | Run PR format gates first and point failures to mandatory repository reading.
 
 ## Native CI simplification follow-up
 
