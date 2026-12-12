@@ -99,9 +99,9 @@ while IFS= read -r commit; do
   printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
   printf '[commit-check] %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
   if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$TASK_ROOT" --subject "$subject" 2>&1)"; then
-    printf '%s\\n' "$checker_output" >&2
+    printf '%s\n' "$checker_output" >&2
     fail "Commit $commit rejected; correct its task mapping and subject format"
   fi
-  printf '%s\\n' "$checker_output"
+  printf '%s\n' "$checker_output"
 done <<< "$COMMITS"
 printf '[commit-check] passed: %s authored commit subjects\n' "$COUNT"
