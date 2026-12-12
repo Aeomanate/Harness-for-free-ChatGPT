@@ -11,13 +11,22 @@ TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root
 [[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
 [[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
-format_check_condition="        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'"
+format_check_condition="        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''"
 format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || true)"
 [[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on every PR event, including drafts'
+grep -Fq 'github.rest.pulls.list' "$ci_workflow" || fail 'Push validation must resolve its associated PR through the GitHub API'
+grep -Fq 'fs.writeFileSync(bodyFile' "$ci_workflow" || fail 'Push validation must retrieve the associated PR body'
 grep -Fq 'check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA"' "$ci_workflow" || fail 'CI must validate the complete PR commit range'
 grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_workflow" || fail 'CI must aggregate commit-message validation outcome'
 grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
 printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
+grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
+grep -Fq "branches: ['**']" "$ci_workflow" || fail 'Harness push validation must cover all branches'
+grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository checks must run on push events'
+grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push' || inputs.mode == 'fast'" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
+grep -Fq "github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
+grep -Fq "github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
+grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"

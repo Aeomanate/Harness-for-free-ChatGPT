@@ -8,10 +8,7 @@ For either a consuming repository or the Harness repository, use the GitHub Conn
 
 ## Start in a consuming repository
 
-1. Obtain the target's work-context ZIP. Prefer its CI artifact; otherwise initialize only the Harness submodule with `git submodule update --init -- .harness`, then run `HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip`. If CI has already resolved the exact tested Harness SHA, also pass `--harness-commit "$HARNESS_SHA"`.
-2. Read the generated package `INDEX.md` and `manifest.json` before opening any other files. Confirm the target commit matches the intended target head and note both the Harness main SHA and the target's pinned submodule SHA.
-3. Follow the generated index reading order: Harness overview/instructions/workflow, then target instructions/status, then all Harness standards and workflows, followed by target-specific documentation. Target-owned policy controls project scope and domain facts; Harness policy controls shared execution procedure.
-4. If the package is missing, stale, incomplete or has mismatched revisions, do not treat it as a complete context. Rebuild it or use exact-head focused Connector reads and state the limitation.
+Follow the [target repository integration guide](../../tools/harness/integration/README.md) for the single canonical procedure covering submodule setup, AI-instruction discovery and reorganization, instruction authority, CI wiring, work-context creation and reading order. Do not duplicate those consumer-specific steps or rules in this workflow.
 
 ## Start in the Harness repository itself
 

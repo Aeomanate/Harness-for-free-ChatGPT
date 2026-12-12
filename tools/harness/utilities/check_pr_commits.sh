@@ -11,7 +11,7 @@ Usage:
   check_pr_commits.sh --self-test
 USAGE
 }
-fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; exit 1; }
+fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' >&2; exit 1; }
 while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
@@ -62,12 +62,13 @@ TASK
   if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted a subject duplicated from base history'; fi
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
-  if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit subject'; fi
+  invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
+  grep -Fq '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
   printf '[commit-check] self-test passed (5 range scenarios).\n'
   exit 0
 fi
-[[ -n "$RANGE" ]] || { usage >&2; exit 2; }
-ROOT="$(cd -- "$ROOT" && pwd -P)"
+[[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
+ROOT="$(cd -- "$ROOT" && pwd -P)" || fail "Repository root is unavailable: $ROOT"
 git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Not a Git worktree: $ROOT"
 [[ -d "$ROOT/.ai/tasks" ]] || fail "Missing task records: $ROOT/.ai/tasks"
 [[ -f "$COMMIT_CHECKER" ]] || fail "Commit subject checker missing: $COMMIT_CHECKER"
@@ -77,7 +78,7 @@ HEAD="$(sed 's/^[^.]*\.\.//' <<< "$RANGE")"
 [[ -n "$BASE" && -n "$HEAD" && "$HEAD" != *..* ]] || fail 'Range must contain exactly one BASE..HEAD separator'
 BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base is not a commit'
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
-COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")"
+COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
 [[ -n "$COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
@@ -97,6 +98,10 @@ while IFS= read -r commit; do
   fi
   printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
   printf '[commit-check] %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-  bash "$COMMIT_CHECKER" --root "$TASK_ROOT" --subject "$subject"
+  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$TASK_ROOT" --subject "$subject" 2>&1)"; then
+    printf '%s\n' "$checker_output" >&2
+    fail "Commit $commit rejected; correct its task mapping and subject format"
+  fi
+  printf '%s\n' "$checker_output"
 done <<< "$COMMITS"
 printf '[commit-check] passed: %s authored commit subjects\n' "$COUNT"
