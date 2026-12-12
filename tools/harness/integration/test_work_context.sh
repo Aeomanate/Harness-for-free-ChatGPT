@@ -164,4 +164,13 @@ if bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --targe
 fi
 [[ -L "$TMP/symlink.zip" ]] || { echo 'builder replaced the output symlink' >&2; exit 1; }
 grep -qx 'protected output' "$TMP/protected.zip"
+git -C "$TMP/target" rm -q INDEX.md
+git -C "$TMP/target" commit -qm "Remove target index for fallback fixture"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-no-index.zip"
+unzip -tq "$TMP/work-context-no-index.zip"
+! unzip -Z1 "$TMP/work-context-no-index.zip" | grep -qx 'target/INDEX.md'
+unzip -p "$TMP/work-context-no-index.zip" INDEX.md | grep -Fq 'If target `INDEX.md` is absent, read every file under `.ai/standards/` and `.ai/workflows/`.'
+unzip -p "$TMP/work-context-no-index.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
+unzip -p "$TMP/work-context-no-index.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
+printf '[work-context-test] PASS target-without-index fallback=verified\n'
 printf '[work-context-test] PASS target=%s harness_main=%s harness_pin=%s output-safety=verified\n' "$TARGET_SHA" "$LATEST_SHA" "$PINNED_SHA"
