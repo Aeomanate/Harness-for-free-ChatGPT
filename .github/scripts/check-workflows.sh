@@ -17,7 +17,12 @@ format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || t
 grep -Fq 'check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA"' "$ci_workflow" || fail 'CI must validate the complete PR commit range'
 grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_workflow" || fail 'CI must aggregate commit-message validation outcome'
 grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
-printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
+printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\\n'
+grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
+grep -Fq "branches: ['**']" "$ci_workflow" || fail 'Harness push validation must cover all branches'
+grep -Fq 'github.event_name == \'push\'' "$ci_workflow" || fail 'Fast repository checks must run on push events'
+grep -Fq 'github.event_name == \'push\'' "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
+grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
