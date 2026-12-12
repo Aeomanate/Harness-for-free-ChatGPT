@@ -68,14 +68,14 @@ JSON
   grep -Fq 'after-failures-ok' <<< "$output" || fail 'Runner stopped before later checks'
   mkdir -p "$tmp/docs/v1..2"
   printf 'safe dotted path\n' > "$tmp/docs/v1..2/readme.md"
-  jq -cn --arg path "$rel/docs/v1..2/readme.md" '{schema_version:1,adapter:"dotted-path-fixture",fast:[{name:"legal double-dot filename",required_paths:[$path],command:["bash","-c","printf dotted-path-ok"]}],full:[],pr:[],snapshot_report:[]}' > "$tmp/dotted-path.json"
+  jq -cn --arg path "$rel/docs/v1..2/readme.md" '{schema_version:1,adapter:"dotted-path-fixture",fast:[{name:"legal double-dot filename",required_paths:[$path],command:["bash","-c","printf dotted-path-ok"]}],full:[],pr:[]}' > "$tmp/dotted-path.json"
   output="$(bash "$SCRIPT_PATH" fast "$rel/dotted-path.json")" || fail 'Runner rejected a legal path containing two dots in a filename'
   grep -Fq 'dotted-path-ok' <<< "$output" || fail 'Legal dotted path check did not execute'
   printf '[harness] adapter runner self-test passed (prerequisites, dispatch, path containment, legal dotted names and aggregate failures)\n'
   exit 0
 fi
 
-case "$MODE" in fast|full|pr|snapshot_report) ;; *) fail 'mode must be fast, full or pr';; esac
+case "$MODE" in fast|full|pr) ;; *) fail 'mode must be fast, full or pr';; esac
 [[ -n "$CONFIG" ]] || fail 'adapter config path is required'
 safe_relative_path "$CONFIG" || fail 'adapter config must be a safe repository-relative path'
 command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
@@ -87,7 +87,7 @@ resolved_config="$(realpath -e -- "$CONFIG_PATH" 2>/dev/null)" || fail "adapter 
 CONFIG_PATH="$resolved_config"
 [[ -f "$CONFIG_PATH" ]] || fail "adapter config is not a regular file: $CONFIG"
 jq -e '.schema_version == 1 and (.adapter | type == "string" and length > 0)' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter config header: $CONFIG"
-for mode in fast full pr snapshot_report; do jq -e --arg mode "$mode" '(.[$mode] // []) | type == "array"' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter mode array: $mode"; done
+for mode in fast full pr; do jq -e --arg mode "$mode" '(.[$mode] // []) | type == "array"' "$CONFIG_PATH" >/dev/null || fail "Invalid adapter mode array: $mode"; done
 count="$(jq -r --arg mode "$MODE" '(.[$mode] // []) | length' "$CONFIG_PATH")"
 printf '[ci] adapter=%s mode=%s checks=%s\n' "$(jq -r '.adapter' "$CONFIG_PATH")" "$MODE" "$count"
 ran=0; skipped=0; failed=0; failures=()

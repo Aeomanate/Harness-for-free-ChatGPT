@@ -2,6 +2,8 @@
 """Profile repeated prose and table-cell phrases in a Markdown repository."""
 from __future__ import annotations
 import argparse
+import contextlib
+import io
 from concurrent.futures import ProcessPoolExecutor
 import html
 import multiprocessing
@@ -320,14 +322,17 @@ def discover(root: Path, excludes: list[str], candidates=None) -> list[Path]:
             if path.suffix.casefold() == ".md"]
 
 
-def changed_paths(root: Path, base: str) -> list[Path]:
+def changed_paths(root: Path, base: str, head: str = "HEAD") -> list[Path]:
     if not re.fullmatch(r"[0-9a-fA-F]{40}", base):
         raise ValueError("--changed-from requires a full commit SHA")
-    subprocess.run(["git", "cat-file", "-e", f"{base}^{{commit}}"],
-                   cwd=root, check=True, stdout=subprocess.DEVNULL,
-                   stderr=subprocess.PIPE)
+    if head != "HEAD" and not re.fullmatch(r"[0-9a-fA-F]{40}", head):
+        raise ValueError("--head requires a full commit SHA")
+    for commit in (base, head):
+        subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"],
+                       cwd=root, check=True, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.PIPE)
     result = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=ACMR", "-z", f"{base}...HEAD"],
+        ["git", "diff", "--name-only", "--diff-filter=ACMR", "-z", f"{base}..{head}"],
         cwd=root, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     paths = []
     for raw_path in result.stdout.split(b"\0"):
@@ -543,7 +548,10 @@ def self_test():
             "| Name | Note |\n|---|---|\n"
             "| The same useful sentence appears across several documents. | Other |\n",
             encoding="utf-8")
-        report = analyze(root, 4, 12, 2, 5, 100)
+        fallback_log = io.StringIO()
+        with contextlib.redirect_stderr(fallback_log):
+            report = analyze(root, 4, 12, 2, 5, 100)
+        assert "git ls-files failed" in fallback_log.getvalue()
         parallel_report = analyze(root, 4, 12, 2, 5, 100, jobs=2)
         raw_report = analyze(root, 4, 12, 2, 5, 100, view="raw")
         assert "Repeated sentences" in report
@@ -594,6 +602,25 @@ def self_test():
         groups = identical_file_groups(root, [root / "placeholder-a", root / "placeholder-b"])
         assert len(groups) == 1 and len(groups[0][2]) == 2
         assert "Identical file contents" in "\\n".join(render_identical_files(groups, 10))
+
+        scope = root / "git-scope"
+        scope.mkdir()
+        subprocess.run(["git", "init", "-q", str(scope)], check=True)
+        subprocess.run(["git", "-C", str(scope), "config", "user.name", "Phrase Test"], check=True)
+        subprocess.run(["git", "-C", str(scope), "config", "user.email", "phrase-test@example.invalid"], check=True)
+        (scope / "baseline.md").write_text("Baseline content.\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(scope), "add", "baseline.md"], check=True)
+        subprocess.run(["git", "-C", str(scope), "commit", "-q", "-m", "baseline"], check=True)
+        base = subprocess.check_output(["git", "-C", str(scope), "rev-parse", "HEAD"], text=True).strip()
+        (scope / "changed.md").write_text("Changed commit content.\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(scope), "add", "changed.md"], check=True)
+        subprocess.run(["git", "-C", str(scope), "commit", "-q", "-m", "changed"], check=True)
+        head = subprocess.check_output(["git", "-C", str(scope), "rev-parse", "HEAD"], text=True).strip()
+        (scope / "later.md").write_text("Later commit content.\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(scope), "add", "later.md"], check=True)
+        subprocess.run(["git", "-C", str(scope), "commit", "-q", "-m", "later"], check=True)
+        selected = changed_paths(scope, base, head)
+        assert [path.relative_to(scope).as_posix() for path in selected] == ["changed.md"]
         print("[phrase-inventory] self-test passed")
 
 
@@ -609,7 +636,9 @@ def main():
     parser.add_argument("--cluster-overlap-words", type=int, help="minimum shared contiguous words; default max(6, --min-words), capped by --max-words")
     parser.add_argument("--exclude", action="append", default=[], help="directory or relative path")
     parser.add_argument("--changed-from", metavar="BASE_SHA",
-                        help="limit report to files changed in BASE_SHA...HEAD (PR scope); default scans the full repository")
+                        help="limit report to files changed between BASE_SHA and --head (commit scope)")
+    parser.add_argument("--head", metavar="COMMIT_SHA",
+                        help="commit to compare with --changed-from; default HEAD")
     parser.add_argument("--jobs", type=int, default=0,
                         help="worker processes (0 = auto from corpus size, CPU quota and memory limit)")
     parser.add_argument("--output", type=Path)
@@ -618,6 +647,8 @@ def main():
     if args.self_test:
         self_test()
         return 0
+    if args.head and not args.changed_from:
+        parser.error("--head requires --changed-from")
     if args.min_words < 1 or args.max_words < args.min_words or args.min_segments < 2 \
             or args.min_sentence_words < 1 or args.top < 0 or args.jobs < 0 \
             or (args.cluster_overlap_words is not None and not args.min_words <= args.cluster_overlap_words <= args.max_words):
@@ -632,14 +663,14 @@ def main():
         except ValueError:
             pass
     try:
-        scope_files = changed_paths(root, args.changed_from) if args.changed_from else None
+        scope_files = changed_paths(root, args.changed_from, args.head or "HEAD") if args.changed_from else None
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
         parser.error(f"cannot resolve changed-file scope: {error}")
     all_files = discover_paths(root, args.exclude, scope_files)
     markdown_files = [path for path in all_files if path.suffix.casefold() == ".md"]
     corpus_bytes = sum(path.stat().st_size for path in markdown_files)
     jobs = min(args.jobs, automatic_jobs(corpus_bytes)) if args.jobs else automatic_jobs(corpus_bytes)
-    scope = f"PR diff {args.changed_from}...HEAD" if args.changed_from else "full repository"
+    scope = f"commit diff {args.changed_from}..{args.head or 'HEAD'}" if args.changed_from else "full repository"
     print(f"[phrase-inventory] scope={scope}; files={len(all_files)}; Markdown={len(markdown_files)}; bytes={corpus_bytes}; workers={jobs}", file=sys.stderr)
     report = analyze(root, args.min_words, args.max_words, args.min_segments,
                      args.min_sentence_words, args.top, args.exclude,

@@ -11,7 +11,8 @@ This is the static navigation map for the shared Harness repository. It describe
 | 3 | `.ai/README.md` | Operating-policy map |
 | 4 | `.ai/workflows/WORKFLOW.md` | Session startup, staged PR review, execution and handoff |
 | 5 | `tools/harness/ARCHITECTURE.md` | Component boundaries and adapter contract |
-| 6 | `tools/harness/integration/README.md` | Submodule consumption and context packaging |
+| 6 | `tools/harness/integration/README.md` | Submodule consumption, target overlay and context packaging |
+| 7 | `.github/workflows/consumer-ci.yml` | Reusable target-repository CI lifecycle |
 
 ## Ownership map
 
@@ -20,12 +21,13 @@ This is the static navigation map for the shared Harness repository. It describe
 | `.ai/rules/` | Shared execution and evidence policy | Task touches scope, ownership, research or repository invariants |
 | `.ai/workflows/` | Shared work procedures | Starting work or performing the named workflow |
 | `.ai/templates/` | Reusable task/research templates | Creating those records |
+| `.ai/tasks/` | Active and archived work records | Selecting, continuing or closing a task |
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |
 | `tools/harness/utilities/` | Optional maintenance tools | Task requires the named validation |
-| `tools/harness/adapters/standard/` | Harness-owned baseline adapter configuration | Changing or validating Harness baseline checks |
-| `tools/harness/integration/` | Submodule contract, package builder and CI example | Adding/updating the Harness in a target repository |
+| `tools/harness/adapters/standard/` | Harness repository's own baseline checks | Changing or validating Harness CI |
+| `tools/harness/integration/` | Submodule contract, target overlay example, package builder and CI example | Adding/updating the Harness in a target repository |
 | `tools/harness/session/` | ChatGPT-session-only bulk patch delivery; not a consumer dependency | Delivering a large assistant-generated change set to a local checkout |
-| `.github/` | CI implementation for this Harness repository | Changing or debugging this repository's CI |
+| `.github/` | CI implementation for this Harness repository and reusable consumer CI | Changing or debugging CI |
 
 ## Consumer work-context package
 

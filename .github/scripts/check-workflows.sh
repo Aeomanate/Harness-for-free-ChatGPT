@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+HARNESS_ROOT="${HARNESS_DIR:-$(cd -- "$SCRIPT_DIR/../.." && pwd -P)}"
+TARGET_ROOT="${GITHUB_WORKSPACE:-$HARNESS_ROOT}"
+fail(){ printf '[workflow-check] ERROR: %s\n' "$*" >&2; exit 2; }
+[[ -d "$HARNESS_ROOT" ]] || fail "Harness root missing: $HARNESS_ROOT"
+[[ -d "$TARGET_ROOT" ]] || fail "Target root missing: $TARGET_ROOT"
+HARNESS_ROOT="$(cd "$HARNESS_ROOT" && pwd -P)" || fail "Cannot resolve Harness root"
+TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root"
+[[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
+command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
+command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
+TMP="$(mktemp -d)"
+trap 'rm -rf -- "$TMP"' EXIT
+mkdir -p "$TMP/bin"
+printf '[workflow-check] install actionlint fork v1.17.1 (GitHub context schema support)\n'
+GOBIN="$TMP/bin" go install actionlint.kjanat.dev/cmd/actionlint@v1.17.1
+# Prove the validator accepts all documented reusable-workflow identity fields
+# while still rejecting unknown job properties; no diagnostic suppression.
+cat > "$TMP/known-context.yml" <<'YAML'
+name: actionlint-known-job-context
+on:
+  workflow_call:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+YAML
+"$TMP/bin/actionlint" "$TMP/known-context.yml" || fail 'actionlint rejected documented job.workflow_* properties'
+cat > "$TMP/unknown-context.yml" <<'YAML'
+name: actionlint-unknown-job-context
+on:
+  workflow_call:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true
+        env:
+          TYPO: ${{ job.workflow_shaa }}
+YAML
+if "$TMP/bin/actionlint" "$TMP/unknown-context.yml" > "$TMP/unknown-context.log" 2>&1; then
+  fail 'actionlint accepted unknown job.workflow_shaa property'
+fi
+grep -F 'property "workflow_shaa" is not defined in object type' "$TMP/unknown-context.log" >/dev/null || {
+  cat "$TMP/unknown-context.log" >&2
+  fail 'actionlint rejected the negative fixture for an unexpected reason'
+}
+printf '[workflow-check] actionlint context compatibility passed (4 documented fields accepted; typo rejected)\n'
+files=()
+for root in "$HARNESS_ROOT" "$TARGET_ROOT"; do
+  workflow_dir="$root/.github/workflows"
+  [[ -d "$workflow_dir" ]] || continue
+  [[ ! -L "$root/.github" && ! -L "$workflow_dir" ]] || fail "Workflow directory contains a symlink: $workflow_dir"
+  resolved_dir="$(realpath -e -- "$workflow_dir")" || fail "Cannot resolve workflow directory: $workflow_dir"
+  [[ "$resolved_dir" == "$root/"* ]] || fail "Workflow directory escapes repository root: $workflow_dir"
+  find "$workflow_dir" -type f \( -name '*.yml' -o -name '*.yaml' \) -print0 | LC_ALL=C sort -z > "$TMP/workflows.list" || fail "Cannot enumerate workflows under $workflow_dir"
+  find "$workflow_dir" -type l -print -quit > "$TMP/workflow-symlink" || fail "Cannot inspect workflow symlinks under $workflow_dir"
+  [[ ! -s "$TMP/workflow-symlink" ]] || fail "Workflow files may not be symlinks: $(cat "$TMP/workflow-symlink")"
+  while IFS= read -r -d '' file; do
+    duplicate=0
+    for existing in "${files[@]}"; do [[ "$existing" == "$file" ]] && duplicate=1 && break; done
+    ((duplicate)) || files+=("$file")
+  done < "$TMP/workflows.list"
+done
+example="$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example"
+[[ ! -f "$example" ]] || files+=("$example")
+(( ${#files[@]} > 0 )) || fail 'No workflow definitions found'
+printf '[workflow-check] validate %s workflow definitions\n' "${#files[@]}"
+"$TMP/bin/actionlint" "${files[@]}"
+printf '[workflow-check] PASS\n'

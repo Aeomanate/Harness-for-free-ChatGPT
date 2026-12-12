@@ -3,9 +3,9 @@
 Repository-neutral shell tools consumed through the Harness submodule. Do not copy or fork this directory into a target repository; keep consumer-specific commands and policy in the target-owned CI overlay.
 
 - `fetch_repo_snapshot.sh` — validate and materialize a complete Git Data API snapshot from Connector responses.
-- `build_snapshot.sh` — package committed regular files and record direct submodule gitlink pins in the CI manifest.
+- `build_snapshot.sh` — package committed regular files and record direct submodule gitlink pins in the CI manifest; reject symlink output roots and output files.
 - `install_snapshot.sh` — safely install a snapshot archive after manifest, path, size and blob-hash verification.
-- `run-adapter-checks.sh` — execute adapter `fast`, `full`, `pr` and optional `snapshot_report` command groups; includes contract self-tests.
+- `run-adapter-checks.sh` — execute adapter `fast`, `full` and `pr` command groups; includes contract self-tests.
 - `check_syntax.sh` — validate shell syntax under `tools/harness/`.
 - `check_markdown_links.sh` — validate local Markdown links/images, reference labels, GitHub-style heading fragments and explicit HTML IDs/names.
 
@@ -13,7 +13,7 @@ The ChatGPT-session-only bulk patch applier is deliberately outside this portabl
 
 ## Adapter contract
 
-A version-1 adapter config contains a non-empty adapter identifier and optional `fast`, `full`, `pr` and `snapshot_report` arrays. Each check has a name, a non-empty command argument array, optional `required_paths` and optional `working_directory`.
+A version-1 adapter config contains a non-empty adapter identifier and optional `fast`, `full` and `pr` arrays. Each check has a name, a non-empty command argument array, optional `required_paths` and optional `working_directory`.
 
 Missing prerequisites skip only that check and are reported. A command failure fails the run. Working directories are isolated in subshells.
 
