@@ -33,9 +33,17 @@ BODY
   bash "$0" --file "$tmp/body.md" || fail 'Self-test rejected a valid PR body'
   sed '/| \*\*Additive\*\* |/d' "$tmp/body.md" > "$tmp/bad.md"
   invalid_output="$(bash "$0" --file "$tmp/bad.md" 2>&1)" && fail 'Self-test accepted a missing severity row'
-  grep -Fq '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
+  guidance='[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.'
+  grep -Fq "$guidance" <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
+  sed '/^| \\*\\*/d' "$tmp/body.md" > "$tmp/no-severity.md"
+  invalid_output="$(bash "$0" --file "$tmp/no-severity.md" 2>&1)" && fail 'Self-test accepted a body with no severity rows'
+  grep -Fq "$guidance" <<< "$invalid_output" || fail 'Empty severity scan omitted mandatory-reading guidance'
+  printf 'No section headings\\n' > "$tmp/no-headings.md"
+  invalid_output="$(bash "$0" --file "$tmp/no-headings.md" 2>&1)" && fail 'Self-test accepted a body with no section headings'
+  grep -Fq "$guidance" <<< "$invalid_output" || fail 'Empty heading scan omitted mandatory-reading guidance'
   sed 's#</ul> |# |#' "$tmp/body.md" > "$tmp/bad-list.md"
-  if bash "$0" --file "$tmp/bad-list.md" >/dev/null 2>&1; then fail 'Self-test accepted unbalanced HTML list markup'; fi
+  invalid_output="$(bash "$0" --file "$tmp/bad-list.md" 2>&1)" && fail 'Self-test accepted unbalanced HTML list markup'
+  grep -Fq "$guidance" <<< "$invalid_output" || fail 'Malformed HTML failure omitted mandatory-reading guidance'
   printf 'PR body checker self-test passed (section order, severity rows and HTML list nesting).\n'
   exit 0
 fi
