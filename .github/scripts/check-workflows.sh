@@ -9,6 +9,15 @@ fail(){ printf '[workflow-check] ERROR: %s\n' "$*" >&2; exit 2; }
 HARNESS_ROOT="$(cd "$HARNESS_ROOT" && pwd -P)" || fail "Cannot resolve Harness root"
 TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root"
 [[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
+ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
+[[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
+format_check_condition="        if: always() && steps.checkout.outcome == 'success' && github.event_name == 'pull_request'"
+format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || true)"
+[[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on every PR event, including drafts'
+grep -Fq 'check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA"' "$ci_workflow" || fail 'CI must validate the complete PR commit range'
+grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_workflow" || fail 'CI must aggregate commit-message validation outcome'
+grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
+printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
