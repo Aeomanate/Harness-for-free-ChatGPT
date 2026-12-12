@@ -62,3 +62,5 @@ The first real consumer run must also verify the ready-transfer repetition repor
 - PR #5: canonical consumer setup and AI-instruction composition; follow-up to merged PR #4.
 
 The [integration guide](../../../tools/harness/integration/README.md) owns the follow-on procedure. This task record tracks the subtask only; it does not duplicate setup or authority instructions.
+
+- PR #5 implementation review: [pass 3 findings and verification boundary](artefacts/pr5-review-pass3.md).
