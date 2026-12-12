@@ -47,7 +47,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p snapshot
-          printf '[commit-check] validating PR range %s..%s\\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
+          printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
           bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
 
       - name: Fast gate 2: PR body format validation
