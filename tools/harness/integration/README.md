@@ -1,6 +1,8 @@
 # Target repository integration
 
-The Harness is consumed as a Git submodule. The Harness repository supplies the reusable code and its own baseline checks; the target repository owns only its project-specific overlay, rules and documentation.
+This is the single canonical procedure for installing Harness in a target repository, organizing its AI instructions, defining instruction authority, wiring consumer CI and reading a generated work-context package. Other Harness documents link here; they must not repeat these steps or rules.
+
+Harness owns reusable tools, shared standards and workflows, the baseline adapter and reusable CI. The target owns project rules, project workflows, domain documentation, tests and its optional CI overlay.
 
 ## Add the submodule
 
@@ -16,6 +18,32 @@ git commit -m "Add shared work harness submodule"
 Commit the gitlink. The target records a pinned Harness commit. The context builder packages an explicitly selected Harness commit; CI passes the exact workflow SHA it selected and tested, while a manual invocation without `--harness-commit` fetches `origin/main`.
 
 Use the canonical URL `https://github.com/Aeomanate/Harness-for-free-ChatGPT.git`. Initialize only the Harness submodule after cloning with `git submodule update --init -- .harness`.
+
+## Organize consumer AI instructions
+
+Harness and target instructions have separate ownership roots in the work-context package: `harness/` and `target/`. Keep that boundary in the consumer repository.
+
+| Target location | Owns |
+|---|---|
+| `INDEX.md` | The target's canonical mandatory reading order and navigation |
+| `AGENTS.md` | A short target entry point; points to `INDEX.md` and local mandatory instructions |
+| `.ai/standards/` | Project-wide domain policy, architecture, coding conventions and product constraints |
+| `.ai/workflows/` | Project-specific build, test, release, debugging and other recurring procedures |
+| `.ai/tasks/` | Task scope, decisions, status and evidence links |
+| `.ai/templates/` | Reusable blank project templates |
+| `.github/harness/ci.json` | Optional target-specific CI checks, never the Harness baseline |
+
+When adopting Harness in a repository with existing AI instructions:
+
+1. **Inventory** root and nested `AGENTS.md`/`INDEX.md`, `.ai/`, `CLAUDE.md`, editor/agent instruction files, CI guidance and instruction-bearing project docs. Include hidden files; do not assume the root file is complete.
+2. **Classify ownership** as shared Harness policy/procedure, consumer domain policy, consumer workflow, project fact/design, task state, template or tool-specific adapter. Record conflicts before moving content.
+3. **Remove shared copies** only after confirming the canonical Harness owner covers them. Link to that owner from a local entry point when needed; do not copy or paraphrase the shared rule.
+4. **Move consumer-owned content** into `.ai/standards/`, `.ai/workflows/`, `.ai/tasks/` and `.ai/templates/` by responsibility. Do not keep a catch-all `.ai/rules/` directory; separate policy from procedure.
+5. **Keep entry points thin.** Target `INDEX.md` owns target reading order. Root `AGENTS.md` identifies the target root, requires its index/local instructions and points to this Harness contract. Do not duplicate Harness reading order, standards or workflows.
+6. **Preserve specialized instructions.** Keep tool-specific files only when required by that tool. They may link to canonical instructions but cannot redefine shared policy. Nested instructions apply only to their documented subtree.
+7. **Validate** the complete instruction set, links, indexes, duplicates and generated work-context package. Do not delete ambiguous material until its owner and meaning are clear.
+
+Preserve project-specific requirements, history and valid tool-specific configuration; do not blindly replace existing instruction files.
 
 ## Run shared tools from the target repository
 
@@ -57,19 +85,38 @@ Requires Git, tar, zip, unzip, jq, realpath, sha256sum and sed. The script verif
 
 The package's exact entries, revision fields, integrity records and inclusion/exclusion rules are defined in [the work-context package format](../core/WORK_CONTEXT.md).
 
-## Reading order and authority
+The generated package `INDEX.md` and `manifest.json` are the mandatory first reads. Verify the target, selected Harness and pinned gitlink revisions, then follow the generated index reading order. The builder emits that order; do not create a competing sequence in consumer instructions.
 
-1. Read package `INDEX.md` and `manifest.json` first.
-2. Read `harness/README.md`, `harness/INDEX.md`, `harness/AGENTS.md`, then `harness/.ai/workflows/WORKFLOW.md`.
-3. Read target-root `AGENTS.md`, project instructions and status documents.
-4. Load every Harness standard and workflow listed by the Harness indexes, then target-specific instructions and documentation.
-5. Target instructions govern project behavior; Harness instructions govern shared procedures. Report conflicts before proceeding.
+## Instruction authority and conflict resolution
 
-Use the generated index's prescribed reading order; the file list is only an inventory.
+Apply instructions by scope, not by which file was read last.
+
+| Layer | Authority | Boundary |
+|---|---|---|
+| Platform constraints | Define the outer safety boundary | No repository or user instruction overrides them |
+| Explicit user direction | Defines task scope and authorized actions within platform constraints | Repository files cannot grant authority the user did not grant |
+| Harness shared standards | Mandatory cross-repository policy for evidence, safe execution, integrity, security, documentation and every standard listed by the Harness index | Consumers may add stricter requirements, not weaken or silently replace them |
+| Harness shared workflows | Mandatory baseline procedures for session startup, repository state, validation, evidence and handoff | Consumer workflows may add steps or specialize inputs, not bypass mandatory gates |
+| Consumer standards and project specifications | Authoritative for target domain facts, architecture, product requirements and local engineering conventions | Govern areas where Harness is silent; may be stricter but cannot weaken shared Harness policy |
+| Consumer workflows | Own recurring project-specific procedures such as build, test, release and deployment | Extend Harness procedures; do not replace them |
+| Task records and status | Define current scope, dependencies, progress and evidence pointers | Do not create policy or authorize actions beyond the user request |
+
+Conflict rules:
+
+- Consumer domain rules override generic Harness examples/defaults only where Harness explicitly leaves that domain configurable.
+- Harness mandatory shared rules prevail over conflicting consumer rules within the shared rule's scope.
+- Consumer workflows add project steps and gates; they cannot omit Harness-required reading, safety, revision, evidence or validation gates.
+- Tool-specific instructions explain tool usage; they cannot create competing repository-wide authority or redefine shared procedures.
+- If requirements can both be satisfied, satisfy both. If applicable mandatory requirements conflict and cannot both be met, stop and report the exact conflict and owners; never choose silently.
+- Record any explicit user-authorized exception with its scope and duration. It cannot override platform constraints.
+
+Harness root `INDEX.md` owns the Harness mandatory reading order. Target root `INDEX.md` owns the target's mandatory reading order. Neither duplicates the other's rules.
 
 ## Reusable target CI
 
-Use the canonical caller example at [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example); keep the actual workflow YAML in that file rather than duplicating it here.
+Use the canonical caller example at [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example) as `.github/workflows/ci.yml` or merge it into the existing target caller. Do not copy `.github/workflows/consumer-ci.yml` from Harness; call it as a reusable workflow.
+
+The caller must reference `Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main`, include the `push` and `pull_request` events and the `opened`, `reopened`, `synchronize` and `ready_for_review` PR types shown in the example, and grant `contents: read` plus `pull-requests: write`. Pass `harness-dir` when the submodule path is not `.harness`.
 
 The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It selects the exact Harness reusable-workflow commit exposed by `job.workflow_repository`, `job.workflow_ref` and `job.workflow_sha`, then initializes nested modules at the gitlink revisions recorded by that commit (never remote branch tips). When the caller references `@main`, GitHub resolves main at run start; the job does not fetch a later main tip. Checkout credentials are not persisted.
 
@@ -88,4 +135,4 @@ git add .harness
 git commit -m "Update shared work harness"
 ~~~
 
-The consumer workflow checks out the exact Harness commit resolved for the reusable workflow without changing the target's recorded gitlink. Manual work-context builds without `--harness-commit` still fetch `origin/main`. Update the gitlink separately when intentionally advancing the target's pinned Harness revision.
+Consumer CI resolves the reusable workflow exact SHA once and uses that same SHA for the Harness submodule during the run. The target committed `.harness` gitlink remains pinned and unchanged. Update the gitlink separately when intentionally advancing the local consumer pin.

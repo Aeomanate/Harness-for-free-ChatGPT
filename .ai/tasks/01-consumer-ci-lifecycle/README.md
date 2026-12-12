@@ -33,6 +33,7 @@ Substantial
 - [x] Review discipline | Require focused PR scope and exact-head snapshot reuse.
 - [x] Commit repetition review | Generate and review changed-file repetition results on every commit.
 - [x] Harness + target composition | Always run Harness baseline, auto-detect target overlay, and document both roots.
+- [x] Consumer instruction composition | Keep consumer setup, AI-instruction ownership/authority and reorganization in the single canonical integration guide.
 
 ## Native CI simplification follow-up
 
@@ -52,3 +53,10 @@ The user requested replacing orchestration already provided by basic GitHub Acti
 ## Runtime acceptance ownership
 
 The first real consumer run must also verify the ready-transfer repetition report and review handoff. That runtime acceptance is tracked once in [Task 04](../04-consumer-ci-security-and-reliability/README.md), alongside credential isolation and revision integrity; do not create a second checklist for the same run.
+
+## Pull-request allocation
+
+- PR #2: reusable consumer CI implementation.
+- Follow-on PR #5: canonical consumer setup and AI-instruction composition; depends on PR #4, which depends on PR #2 and PR #1.
+
+The [integration guide](../../../tools/harness/integration/README.md) owns the follow-on procedure. This task record tracks the subtask only; it does not duplicate setup or authority instructions.

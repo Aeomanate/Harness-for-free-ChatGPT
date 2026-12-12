@@ -13,13 +13,18 @@ git config --global init.defaultBranch main
 git config --global user.name "Harness Test"
 git config --global user.email "harness-test@example.invalid"
 
-mkdir -p "$TMP/harness-seed/tools/harness/core" "$TMP/harness-seed/tools/harness/utilities"
+mkdir -p "$TMP/harness-seed/tools/harness/core" "$TMP/harness-seed/tools/harness/utilities" "$TMP/harness-seed/tools/harness/integration" "$TMP/harness-seed/.ai/standards" "$TMP/harness-seed/.ai/workflows"
 cp "$BUILDER" "$TMP/harness-seed/tools/harness/core/create_work_context.sh"
 cp "$REPO_ROOT/tools/harness/core/build_snapshot.sh" "$TMP/harness-seed/tools/harness/core/build_snapshot.sh"
 cp "$REPO_ROOT/tools/harness/core/check_syntax.sh" "$TMP/harness-seed/tools/harness/core/check_syntax.sh"
 cp "$REPO_ROOT/tools/harness/core/run-adapter-checks.sh" "$TMP/harness-seed/tools/harness/core/run-adapter-checks.sh"
 cp "$REPO_ROOT/tools/harness/core/check_markdown_links.sh" "$TMP/harness-seed/tools/harness/core/check_markdown_links.sh"
 cp "$REPO_ROOT/tools/harness/utilities/check_commit_message.sh" "$TMP/harness-seed/tools/harness/utilities/check_commit_message.sh"
+cp "$REPO_ROOT/tools/harness/integration/README.md" "$TMP/harness-seed/tools/harness/integration/README.md"
+printf '# Harness index\n' > "$TMP/harness-seed/INDEX.md"
+printf '# Harness instructions\n' > "$TMP/harness-seed/AGENTS.md"
+printf '# Harness standards index\n' > "$TMP/harness-seed/.ai/standards/README.md"
+printf '# Harness workflows index\n' > "$TMP/harness-seed/.ai/workflows/README.md"
 printf 'Harness main v1\n' > "$TMP/harness-seed/README.md"
 git -C "$TMP/harness-seed" init -q -b main
 mkdir -p "$TMP/nested-seed"
@@ -44,6 +49,11 @@ git -C "$TMP/target" init -q -b main
 git -C "$TMP/target" remote add origin "https://fixture:secret@example.invalid/acme/target.git"
 printf 'Target fixture\n' > "$TMP/target/README.md"
 printf 'Target-specific instructions\n' > "$TMP/target/AGENTS.md"
+printf '# Target repository index\n\nRead the target instructions.\n' > "$TMP/target/INDEX.md"
+mkdir -p "$TMP/target/.ai/standards" "$TMP/target/.ai/workflows" "$TMP/target/src"
+printf '# Target standards\n' > "$TMP/target/.ai/standards/README.md"
+printf '# Target workflows\n' > "$TMP/target/.ai/workflows/README.md"
+printf 'Nested source instructions\n' > "$TMP/target/src/AGENTS.md"
 mkdir -p "$TMP/target/.ai/tasks/01-target-consumer" "$TMP/target/docs/sub dir" "$TMP/target/.github/harness"
 cat > "$TMP/target/.ai/tasks/01-target-consumer/README.md" <<'TASK'
 # Target consumer task
@@ -64,7 +74,7 @@ cat > "$TMP/target/docs/other.md" <<'DOC'
 DOC
 printf 'A path containing spaces.\n' > "$TMP/target/docs/sub dir/guide note.md"
 jq -cn '{schema_version:1,adapter:"target-consumer",fast:[{name:"target workspace",required_paths:["README.md"],command:["pwd","-P"]}],full:[],pr:[],snapshot_report:[]}' > "$TMP/target/.github/harness/ci.json"
-git -C "$TMP/target" add README.md AGENTS.md .ai docs .github
+git -C "$TMP/target" add README.md INDEX.md AGENTS.md .ai src docs .github
 git -C "$TMP/target" commit -qm "Create target fixture"
 git -c protocol.file.allow=always -C "$TMP/target" submodule add -q "$TMP/harness-origin.git" .harness
 git -C "$TMP/target" add .gitmodules .harness
@@ -127,7 +137,16 @@ unzip -p "$TMP/work-context.zip" target/README.md | grep -qx 'Target fixture'
 unzip -p "$TMP/work-context.zip" target/AGENTS.md | grep -qx 'Target-specific instructions'
 unzip -p "$TMP/work-context.zip" 'target/docs/sub dir/guide note.md' | grep -qx 'A path containing spaces.'
 unzip -p "$TMP/work-context.zip" harness/README.md | grep -qx 'Harness main v2'
+unzip -p "$TMP/work-context.zip" harness/tools/harness/integration/README.md | grep -q 'Instruction authority and conflict resolution'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'Ownership'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'harness/tools/harness/integration/README.md'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'Instruction authority'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'does not restate or override those rules'
+unzip -p "$TMP/work-context.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
+unzip -p "$TMP/work-context.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'nested `AGENTS.md`'
+unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -qx '# Target repository index'
+unzip -p "$TMP/work-context.zip" target/src/AGENTS.md | grep -qx 'Nested source instructions'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^target/\.harness/'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^harness/vendor/nested/'
 [[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'builder changed submodule checkout' >&2; exit 1; }
