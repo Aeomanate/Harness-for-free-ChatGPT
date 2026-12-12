@@ -44,10 +44,10 @@ The user requested replacing orchestration already provided by basic GitHub Acti
 - Move failed-full draft restoration into the existing job instead of allocating a second runner.
 - Replace the one-shot CI config mutation/resolver with native `workflow_dispatch` inputs; run full validation on `ready_for_review` and every subsequent non-draft PR update.
 
-- [x] Native workflow sequencing and result aggregation.
-- [x] Single-runner draft restoration.
-- [x] Native manual fast/snapshot dispatch.
-- [x] Remove superseded orchestration script and request resolver.
+- [x] Native workflow sequencing | Use native sequential steps and aggregate outcomes.
+- [x] Single-runner draft restoration | Restore draft in the existing validation job.
+- [x] Native manual dispatch | Use workflow_dispatch inputs for fast and snapshot runs.
+- [x] Remove orchestration script | Delete the one-shot config mutation and request resolver.
 
 ## Runtime acceptance ownership
 

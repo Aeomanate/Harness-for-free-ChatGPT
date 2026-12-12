@@ -54,19 +54,20 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Progress
 
-- [x] Create task record before beginning the audit, on the active working branch.
-- [x] Read repository instructions and inventory all maintained Markdown files (34 files).
-- [x] Build the file ownership/content-boundary map for all 34 files.
-- [x] Audit content placement, duplication, references and unexplained fields.
-- [x] Apply owner-first corrections and dependent navigation updates.
-- [x] Run exact-head full validation | Full standard adapter passed; detailed check counts and the hosted/local validation boundary are recorded in the audit artefact.
-- [x] Review repetition inventory | No identical file contents or repeated sentences; remaining phrase clusters are classified in the audit artefact.
-- [x] Align standards/workflow ownership and reading sets | Workflow-specific instructions stay with workflows; cross-workflow policy lives in `standards/`; both complete sets are mandatory reads.
-- [x] Consolidate shared policies under `.ai/standards/` | Rename owners with explicit `*-standards.md` names and update every navigation/reference owner.
-- [x] Revalidate final standards layout | Full standard adapter 10/10; link checker 34 Markdown/81 local targets/0 missing/0 undefined; repetition inventory found no identical files or repeated sentences.
+- [x] Create audit task record | Define scope and acceptance before editing.
+- [x] Inventory maintained Markdown | Read instructions and list all 34 files.
+- [x] Build ownership map | Record owner, purpose and boundaries for all files.
+- [x] Audit content placement | Check placement, duplication, references and unexplained fields.
+- [x] Apply owner-first corrections | Update canonical owners and affected navigation.
+- [x] Run exact-head full validation | Full adapter passed; detailed results are in the audit artefact.
+- [x] Review repetition inventory | No identical files or repeated sentences; clusters classified in artefact.
+- [x] Align standards/workflow ownership | Keep procedures in workflows and shared policy in standards.
+- [x] Consolidate shared standards | Move shared policies and update all references.
+- [x] Revalidate standards layout | Adapter 10/10; 34 Markdown files, 81 targets, zero link errors.
 
 - [x] Normalize commit history | Replace incremental edits with task-linked reviewable commits.
 - [x] Remove duplicated index guidance | Keep mandatory reading ownership in root INDEX.md.
+- [x] Normalize active task checklists | Match every active task record to the template.
 
 ## Current findings
 
