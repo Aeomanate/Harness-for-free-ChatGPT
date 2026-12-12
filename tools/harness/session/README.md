@@ -6,7 +6,7 @@ It is **not** a consumer-repository feature. Do not install it as a consumer dep
 
 ## Bundle contract
 
-The runner is stored in this Harness repository at `tools/harness/session/apply_patch_bundle.sh`. The archive contains data only, never a copy of the runner or helper scripts. Invoke the runner with exactly one argument: a patch directory or ZIP archive.
+The runner is stored in this Harness repository at [`apply_patch_bundle.sh`](apply_patch_bundle.sh). The archive contains data only, never a copy of the runner or helper scripts. Invoke the runner with exactly one argument: a patch directory or ZIP archive.
 
 A bundle contains:
 
@@ -40,7 +40,7 @@ Bundles intentionally do not pin a base commit or tree SHA: patches are checked 
 
 ## Regression test
 
-Run the local bare-remote fixture:
+Run the [local bare-remote fixture](test_apply_patch_bundle.sh):
 
 ~~~bash
 bash tools/harness/session/test_apply_patch_bundle.sh

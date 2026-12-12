@@ -1,4 +1,4 @@
-# Content ownership
+# Content ownership standards
 
 Every durable fact, decision, requirement and work-state record has one canonical owner.
 
@@ -9,11 +9,14 @@ Every durable fact, decision, requirement and work-state record has one canonica
 | External source findings and evidence | Relevant research artefact | Design prose and status summaries |
 | Implementation progress and next actions | Active task record | Design/specification documents |
 | Verification results | Check report; otherwise the task verification section | PR bodies and progress summaries (summarize status and link to the owner) |
-| Reusable operating policy | .ai/rules/ owner | Workflow files and task notes |
-| Reusable procedure | .ai/workflows/ owner | Rules and unrelated task records |
+| Reusable operating policy | .ai/standards/ owner | Workflow files and task notes |
+| Reusable procedure | .ai/workflows/ owner | Standards and unrelated task records |
 
 ## Rules
 
+- Keep workflow-specific instructions with their workflow. Place a standard in `standards/` only when it is genuinely shared across multiple workflows or applies repository-wide.
+- Keep the root `INDEX.md` as the canonical owner of the mandatory reading order.
+- When a policy is used by only one workflow, move its procedural or task-specific content into that workflow instead of requiring a separate file.
 - A dependent document may link to a canonical owner but should not restate its facts in different words.
 - Separate design state from implementation state and test evidence.
 - Keep detailed verification results in one report or task section; PR bodies and progress summaries may summarize status but link to that owner.

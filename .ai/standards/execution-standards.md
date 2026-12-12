@@ -1,4 +1,4 @@
-# Execution policy
+# Execution standards
 
 ## Shell-first operations
 
