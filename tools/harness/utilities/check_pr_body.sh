@@ -35,7 +35,7 @@ BODY
   invalid_output="$(bash "$0" --file "$tmp/bad.md" 2>&1)" && fail 'Self-test accepted a missing severity row'
   guidance='[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.'
   grep -Fq "$guidance" <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
-  sed '/^| \\*\\*/d' "$tmp/body.md" > "$tmp/no-severity.md"
+  sed '/^| \*\*/d' "$tmp/body.md" > "$tmp/no-severity.md"
   invalid_output="$(bash "$0" --file "$tmp/no-severity.md" 2>&1)" && fail 'Self-test accepted a body with no severity rows'
   grep -Fq "$guidance" <<< "$invalid_output" || fail 'Empty severity scan omitted mandatory-reading guidance'
   printf 'No section headings\\n' > "$tmp/no-headings.md"
@@ -48,10 +48,10 @@ BODY
   exit 0
 fi
 [[ -s "$BODY_FILE" ]] || { usage >&2; fail 'PR body is missing or empty'; }
-top="$(grep '^## ' "$BODY_FILE" | tr -d '\r')"
+top="$(grep '^## ' "$BODY_FILE" | tr -d '\r' || true)"
 [[ "$top" == $'## Original task\n## Execution / implementation\n## Handoff' ]] || fail 'PR body must contain exactly Original task, Execution / implementation and Handoff in order'
 task_table="$(sed -n '/^## Original task$/,/^## Execution \/ implementation$/p' "$BODY_FILE")"
-severity_rows="$(grep -E '^\| \*\*(Substantial|Additive|Fixes)\*\* \|' <<< "$task_table" | sed -E 's/^\| \*\*([^*]+)\*\* \|.*/\1/')"
+severity_rows="$(grep -E '^\| \*\*(Substantial|Additive|Fixes)\*\* \|' <<< "$task_table" | sed -E 's/^\| \*\*([^*]+)\*\* \|.*/\1/' || true)"
 [[ "$severity_rows" == $'Substantial\nAdditive\nFixes' ]] || fail 'Original task table must contain exactly Substantial, Additive and Fixes in order'
 grep -Fqx '| Severity | Original tasks |' <<< "$task_table" || fail 'Original task table header missing'
 if ! awk '
