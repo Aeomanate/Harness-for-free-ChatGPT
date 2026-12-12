@@ -1,4 +1,4 @@
-# Repository invariants
+# Repository standards
 
 ## Language
 
@@ -35,13 +35,3 @@
 - Resolve routine branch drift, stale references, missing generated files and validation setup issues when they can be corrected safely; do not transfer avoidable work to the user.
 - Do not call a task blocked merely because the first approach failed. Try the supported alternative and verify the result.
 - Report a blocker only when resolution requires an external decision, unavailable permission, inaccessible resource or a material risk beyond the authorized scope. State the exact dependency and the smallest action needed.
-
-## Change discipline
-
-1. Find the canonical owner.
-2. Update the owner first.
-3. Change dependents only when their meaning or navigation changes.
-4. Remove duplicated copies; do not replace them with paraphrases.
-5. Keep unrelated domains separate.
-6. Preserve uncertainty and conflicting evidence.
-7. Validate links, references, repeated facts and unexplained fields.

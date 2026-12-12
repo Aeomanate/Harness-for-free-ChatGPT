@@ -2,13 +2,16 @@
 
 ## Original request
 
-Create a general pull-request review workflow that applies to the Harness repository and to repositories that consume the Harness.
+Reconstruction from the user's request: create a general pull-request review workflow that applies to the Harness repository and to repositories that consume the Harness.
+
+## Severity
+
+Additive
 
 ## Context and constraints
 
-- Complete the intended fixes in the existing Harness extraction and consumer CI pull requests before designing this workflow.
 - Keep the review procedure in a separate pull request from those fixes.
-- Use the reusable workflow and documentation principles identified in the ClaudeTooling reference repository.
+- Use reusable workflow and documentation principles from [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling), especially its [workflow](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/workflow.md), [agent](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/agents.md), [documentation](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/documentation.md) and [style](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/shared/rules/style.md) rules, [plan rules](https://github.com/Aeomanate/ClaudeTooling/blob/main/claude/skills/orchestrator/rules/plan.md), and independently loadable role workflows.
 - Store reusable roles and workflows as independently loadable components; load only the roles and procedures relevant to the current task.
 - Include a dedicated `PR reviewer` role with explicit review responsibilities, evidence standards and boundaries.
 - After the workflow is implemented, use it to review the corrected pull requests again and compare its findings with the earlier review.
@@ -16,12 +19,21 @@ Create a general pull-request review workflow that applies to the Harness reposi
 - Do not include commit identifiers, temporary paths, session artifacts or internal prompt text.
 - Separate review findings from implementation, approval and merge decisions.
 
+## Acceptance criteria
+
+- The roles and workflows are modular, independently loadable and portable across the Harness and consuming repositories.
+- The dedicated PR reviewer role defines scope, evidence classes, severity, actionable reporting and decision boundaries.
+- Reviews verify automated claims against their actual triggers, implementation and results.
+- Corrected PRs are reviewed again and findings are compared across passes.
+- The workflow is validated against the Harness and a consuming-repository example and does not assume authority to implement, approve or merge.
+
 ## Execution order
 
-1. Finish the intended corrections in the existing extraction and consumer CI pull requests.
-2. Design and implement the reusable, optionally-loaded role and workflow structure in a separate pull request.
-3. Add and validate the `PR reviewer` role and its supporting review procedures.
-4. Re-review the corrected pull requests with the new workflow; record coverage, findings and differences from the earlier review.
+1. Confirm PR #1 and PR #2 are merged through the user's review process (satisfied).
+2. Complete Task 04's real-consumer runtime acceptance.
+3. Design and implement the reusable, optionally-loaded role and workflow structure in a separate pull request.
+4. Add and validate the `PR reviewer` role and its supporting review procedures.
+5. Re-review the corrected pull requests with the new workflow; record coverage, findings and differences from the earlier review.
 
 ## Subtasks
 

@@ -1,8 +1,8 @@
 # Workflows
 
-Load the workflow that matches the current task.
+Task-specific and session procedures. Shared policy is owned by [standards](../standards/README.md).
 
-- WORKFLOW.md — repository startup, exact-head snapshots, staged PR review progression, work blocks, session patch delivery, validation and handoff.
-- TASKS_AND_COMMITS.md — task ownership, severity, checklist organization, commit subjects and pull-request records.
-- DOCUMENTATION_MAINTENANCE.md — link validation, repetition review and safe densification.
-- RESEARCH.md — source inspection, evidence capture and decision support.
+- [WORKFLOW.md](WORKFLOW.md) — repository startup, exact-head snapshots, staged PR review progression, work blocks, session delivery and handoff.
+- [TASKS_AND_COMMITS.md](TASKS_AND_COMMITS.md) — task ownership and capture, severity, checklist organization, commit subjects and pull-request records.
+- [DOCUMENTATION_MAINTENANCE.md](DOCUMENTATION_MAINTENANCE.md) — owner-first content changes, link validation, repetition review and safe densification.
+- [RESEARCH.md](RESEARCH.md) — source inspection, evidence capture and decision support.

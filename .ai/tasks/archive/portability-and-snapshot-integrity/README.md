@@ -39,7 +39,7 @@ Create tasks for the confirmed gaps found while reviewing the reusable Harness a
 - PR #2 full-mode CI run #91 passed on the combined tree at merge commit `762e75441989b1f0686817823059c9ab8c466a91`; full checks were not run on the standalone previous PR #1 head.
 - The work-context fixture passed locally with explicit tested Harness SHA selection, a remote-main advance after that SHA was fetched, tracked-symlink rejection, output-inside-target rejection, output symlink rejection, submodule pin preservation and manifest checks.
 - Snapshot-builder fixture passed locally for symlink output-root and output-file rejection without writing through the symlinks.
-- The session patch-applier fixture passed locally: complete manifest coverage, injected second-branch failure, unchanged local/remote refs, preserved checkout and `FETCH_HEAD`, ZIP directory entries, stacked-branch integration and successful atomic publication.
+- The session patch-applier fixture passed locally; its current coverage is defined in the [session tool regression-test contract](../../../../tools/harness/session/README.md#regression-test).
 - Adapter runner self-test passed locally, including symlink containment and a legal filename containing `v1..2`; commit checker self-test passed without an `.ai/tasks/archive/` directory.
 - Repetition-profiler self-test passed and confirmed that failed Git file enumeration emits a warning before filesystem fallback.
 - A temporary local adapter configuration with the session contract check added passed fast and full modes: 11 checks each, 0 skipped and 0 failed. The final placement is a Harness-only CI step, not part of the consumer adapter.

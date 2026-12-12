@@ -20,6 +20,16 @@ Before creating a task:
 4. Add implementation as a subtask under the best existing task whenever it fits. Split cross-cutting work among existing tasks rather than creating duplicate parents.
 5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
 
+## Out-of-scope task capture
+
+When work on an active pull request reveals an actionable task outside that PR's scope:
+
+- Check the canonical task list and update an existing matching task rather than creating a duplicate.
+- Add or update the task record on the same working branch so it is included in the active PR; do not defer the record to a separate PR, an untracked note or a later session.
+- Record the purpose, scope, dependencies/order and acceptance criteria.
+- Keep the task record separate from the current PR's implementation; recording the follow-up does not expand the PR's code scope.
+- If the repository has no canonical task list, identify or establish its canonical location before adding the record.
+
 ## Severity
 
 Assign exactly one severity to each general original task. Severity describes the kind of change, not urgency, effort, risk or line count.
@@ -33,10 +43,16 @@ Assign exactly one severity to each general original task. Severity describes th
 ## Task records
 
 - Active tasks live under .ai/tasks/NN-<task-name>/. Two-digit prefixes define priority and must be unique.
-- Each task folder contains README.md (request, context, constraints, PR allocation and subtask checklist) and artefacts/ (supporting research, evidence, drafts and handoff material).
+- Each active task folder contains README.md with the original request, exactly one severity, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; artefacts/ holds supporting research, evidence, drafts and handoff material.
+- Keep acceptance criteria focused on the completed outcome; subtasks track implementation progress and next actions.
 - Keep subtasks short and actionable. Check an item only when its stated result is complete.
 - When every subtask is complete, move the folder to .ai/tasks/archive/<task-name>/ and remove the numeric prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
+
+## Validation command roots
+
+- In a consuming repository, invoke shared utilities through `.harness/tools/harness/utilities/` with `HARNESS_WORKSPACE_ROOT="$PWD"`.
+- When working inside the Harness repository, invoke them through `tools/harness/utilities/`.
 
 ## Commits
 
@@ -47,7 +63,7 @@ Use this subject format:
 - Copy the exact task title and checklist label. Never use a placeholder.
 - Task-item labels are at most eight words; detail after the colon is at most fifteen words.
 - Reject unresolved placeholders such as TODO, TBD, angle-bracket templates and generic commit subjects.
-- In a consuming repository, run `HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/utilities/check_commit_message.sh --message-file <message-file>`; when working inside the Harness repository, use `tools/harness/utilities/check_commit_message.sh` directly.
+- Run `check_commit_message.sh --message-file <message-file>`.
 - Group one coherent implementation unit into one or more commits. Keep subjects distinct; add a body when it provides useful implementation or verification context.
 - Do not squash, force-push or rewrite history without explicit user authorization.
 
@@ -66,5 +82,5 @@ The PR body is the concise review surface; the task artefact preserves detailed 
 - Preserve every general original task in the three-row severity table.
 - Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.
-- In a consuming repository, run `.harness/tools/harness/utilities/check_pr_body.sh --file <body>`; when working inside the Harness repository, use `tools/harness/utilities/check_pr_body.sh` directly.
+- Run `check_pr_body.sh --file <body>`.
 - Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair, and the body preserves earlier scope and outcomes.
