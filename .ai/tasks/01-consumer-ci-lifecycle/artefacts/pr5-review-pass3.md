@@ -42,7 +42,7 @@ Pass 2's implementation fixes were applied, but hosted verification is not compl
 
 - Local Bash syntax check and `check_pr_body.sh --self-test`: passed on the reviewed implementation.
 - The PR body self-test now checks that missing headings, absent severity rows and malformed HTML all emit the mandatory-reading guidance.
-- No usable hosted validation has run on the reviewed head. Do not mark hosted verification complete until the exact current head has a successful PR-event run.
+- No usable hosted validation has run on the reviewed head. Do not mark hosted verification complete until the exact current head has a successful push-event run.
 
 ## Conclusion
 
@@ -62,4 +62,4 @@ The user clarified that PR checks are the agent's responsibility and must not re
 - Extends `.github/scripts/check-workflows.sh` to guard push routing, report uploads, associated-PR lookup and the absence of an `edited` dependency.
 - Leaves the reusable consumer CI contract unchanged; this adjustment is for the Harness repository's own CI only.
 
-Evidence: push run [#49026494001](https://github.com/Aeo-Technology-Wars/Harness-for-free-ChatGPT/actions/runs/49026494001) was created for head `3245d1ff` but completed with zero jobs. The default-branch workflow does not yet declare the new `push` trigger, so this run is not validation evidence for the PR-branch workflow. Once the trigger definition is present on the default branch, subsequent agent pushes can execute it. The exact PR head still has no successful hosted validation; do not mark pass 2 hosted verification complete.
+Evidence: push run [#49027108844](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49027108844) was created for head `1c96a245` but completed with zero jobs. The default-branch workflow does not yet declare the new `push` trigger, so this run is not validation evidence for the PR-branch workflow. Once the trigger definition is present on the default branch, subsequent agent pushes can execute it. The exact PR head still has no successful hosted validation; do not mark pass 2 hosted verification complete.
