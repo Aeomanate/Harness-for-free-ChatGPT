@@ -38,7 +38,8 @@ Substantial
 - PR-body checker self-test: section order, severity rows and HTML list nesting passed.
 - Workflow gate contract: both format steps run on every PR event; full-range invocation and aggregate outcomes are wired.
 - Bash syntax checks passed for the modified shell scripts.
-- Adapter JSON and workflow YAML syntax parsed locally; hosted actionlint remains the authoritative workflow-definition check.
+- Adapter JSON and workflow YAML syntax parsed locally.
+- Hosted draft CI run #49013986553 passed workflow-definition validation, fast adapter checks, PR commit-range validation, PR-body validation, repetition review, patch-applier contract and exact-head snapshot upload; full validation was skipped by draft policy.
 
 ## Pull-request allocation
 
