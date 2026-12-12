@@ -1,6 +1,6 @@
 # Shared standards
 
-Cross-workflow policy only; task-specific procedures remain in [workflows](../workflows/README.md).
+Load every standard in this index before responding or acting on repository work. These are cross-workflow policies; task-specific procedures remain in `workflows/`.
 
 - [repository-standards.md](repository-standards.md) — language, documentation quality, product maturity, reporting and blocker handling.
 - [execution-standards.md](execution-standards.md) — shell-first operations, diagnostics, safe execution and CI resource budgeting.

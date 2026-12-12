@@ -6,7 +6,7 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 1. Follow the [repository index](INDEX.md) for the Harness map and mandatory reading order.
 2. Read the [session workflow](.ai/workflows/WORKFLOW.md) for the operating procedure.
-3. In a consuming repository, read the generated work-context package `INDEX.md` and `manifest.json` before any project files.
+3. For consumer setup and work-context handling, follow the canonical [integration guide](tools/harness/integration/README.md).
 
 ## Contents
 
@@ -14,14 +14,12 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 - [`tools/harness/core/`](tools/harness/core/README.md) — repository-neutral snapshots, adapter execution, validation and work-context packaging.
 - [`tools/harness/utilities/`](tools/harness/utilities/README.md) — optional reusable maintenance tools.
 - [`tools/harness/adapters/standard/`](tools/harness/adapters/standard/README.md) — shared baseline validation used by Harness CI.
-- [`tools/harness/integration/`](tools/harness/integration/README.md) — consumer setup guide and examples.
+- [`tools/harness/integration/`](tools/harness/integration/README.md) — canonical consumer setup, AI-instruction composition, CI and work-context guide.
 - [`tools/harness/session/`](tools/harness/session/README.md) — session patch-tool contract and invocation.
 - `.github/` — CI wiring for validating this Harness repository and the reusable consumer workflow.
 
 ## Consuming repositories
 
-Add this repository as a submodule, conventionally at `.harness/`. Target repositories keep project-specific checks in an optional overlay outside the submodule; the reusable workflow detects and composes it with the Harness baseline. Targets do not replace or copy Harness checks.
-
-At session start, obtain the work-context ZIP for the exact target head, preferring the matching CI artifact. If it is unavailable or stale, build one containing the target's exact committed snapshot and the exact Harness workflow SHA resolved by GitHub for that CI run. A caller using `@main` resolves the main commit at run start. The package includes a revision manifest and an explicit ownership/file index; see the [integration guide](tools/harness/integration/README.md).
+Consumer setup, AI-instruction ownership and authority, CI wiring, and work-context creation and reading are defined in the single canonical [integration guide](tools/harness/integration/README.md).
 
 The Harness contains no application implementation or target-specific requirements. Target repositories own their project rules, optional CI overlay and domain checks.
