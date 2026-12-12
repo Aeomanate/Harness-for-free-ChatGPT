@@ -20,6 +20,4 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 ## Consuming repositories
 
-Consumer setup, AI-instruction ownership and authority, CI wiring, and work-context creation and reading are defined in the single canonical [integration guide](tools/harness/integration/README.md).
-
 The Harness contains no application implementation or target-specific requirements. Target repositories own their project rules, optional CI overlay and domain checks.
