@@ -11,7 +11,7 @@ Usage:
   check_pr_commits.sh --self-test
 USAGE
 }
-fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructions] STOP: Read INDEX.md, AGENTS.md, every standard and every workflow listed by their indexes before editing or retrying.' >&2; exit 1; }
+fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' >&2; exit 1; }
 while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
@@ -63,7 +63,7 @@ TASK
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
   invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
-  grep -Fq '[instructions] STOP: Read INDEX.md, AGENTS.md, every standard and every workflow listed by their indexes before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
+  grep -Fq '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
   printf '[commit-check] self-test passed (5 range scenarios).\n'
   exit 0
 fi

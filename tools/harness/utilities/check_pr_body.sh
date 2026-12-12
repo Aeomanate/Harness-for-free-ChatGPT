@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 SELF_TEST=0; BODY_FILE=""
 usage(){ printf 'Usage: check_pr_body.sh --file BODY | --self-test\n'; }
-fail(){ printf 'ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructions] STOP: Read INDEX.md, AGENTS.md, every standard and every workflow listed by their indexes before editing or retrying.' >&2; exit 1; }
+fail(){ printf 'ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' >&2; exit 1; }
 while (($#)); do
   case "$1" in
     --file) (($#>=2)) || fail '--file requires a path'; BODY_FILE=$2; shift 2;;
@@ -33,7 +33,7 @@ BODY
   bash "$0" --file "$tmp/body.md" || fail 'Self-test rejected a valid PR body'
   sed '/| \*\*Additive\*\* |/d' "$tmp/body.md" > "$tmp/bad.md"
   invalid_output="$(bash "$0" --file "$tmp/bad.md" 2>&1)" && fail 'Self-test accepted a missing severity row'
-  grep -Fq '[instructions] STOP: Read INDEX.md, AGENTS.md, every standard and every workflow listed by their indexes before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
+  grep -Fq '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
   sed 's#</ul> |# |#' "$tmp/body.md" > "$tmp/bad-list.md"
   if bash "$0" --file "$tmp/bad-list.md" >/dev/null 2>&1; then fail 'Self-test accepted unbalanced HTML list markup'; fi
   printf 'PR body checker self-test passed (section order, severity rows and HTML list nesting).\n'
