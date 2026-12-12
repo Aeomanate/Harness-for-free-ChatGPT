@@ -145,6 +145,7 @@ unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'does not restate or overrid
 unzip -p "$TMP/work-context.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
 unzip -p "$TMP/work-context.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'nested `AGENTS.md`'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'always inspect target root/nested `AGENTS.md` and tool-specific instruction files'
 unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -qx '# Target repository index'
 unzip -p "$TMP/work-context.zip" target/src/AGENTS.md | grep -qx 'Nested source instructions'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^target/\.harness/'
