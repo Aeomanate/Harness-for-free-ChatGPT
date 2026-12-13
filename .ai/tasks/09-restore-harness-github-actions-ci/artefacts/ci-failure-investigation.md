@@ -22,12 +22,14 @@
 |---|---|---|---|
 | [#49044990373](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49044990373) | `26d792b40d020c4b151bdc05b006513f748a12b3` | Success | One `validate` job; format gates, workflow validation, fast adapter, repetition review and exact-head snapshot passed. Full checks skipped because PR #9 was draft. |
 | [#49045687699](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49045687699) | `acd444c1d751cdc4389def66d5e6f5a89cc468e3` | Success | One `validate` job; 11 fast checks executed, 0 skipped, 0 failed; workflow validation, format gates, repetition review and exact-head snapshot passed. Full checks skipped because PR #9 was draft. |
+| [#49095679382](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49095679382) | `42b58b9385243706ee5043c6920503097759ebaf` | Success | Non-draft PR event; full adapter 11 executed, 0 skipped, 0 failed; workflow validation, PR format gates, repetition review, enforcement and full report upload passed. |
 
 Artifacts for run #49045687699:
 - `fast-ci-report-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
 - `pr-format-report-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
 - `fast-repetition-report-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
 - `repo-snapshot-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
+- `full-ci-report-8aace7dfe3f0bee31ea71a7f7df7cdecefa8aeec` (run #49095679382)
 
 ## Local pre-push verification
 
@@ -36,13 +38,12 @@ Artifacts for run #49045687699:
 - `check_pr_commits.sh --self-test`: passed all five range scenarios.
 - `check_pr_body.sh --self-test`: passed.
 - `pre-push-check.sh`: passed in a synthetic Git worktree with one outgoing task-linked commit, using the exact command intended for normal pushes.
-- Local actionlint installation was attempted by `check-workflows.sh` but could not reach `proxy.golang.org` due DNS/network timeout. This is not reported as a local pass; hosted workflow validation passed on both listed runs.
+- Local actionlint installation was attempted by `check-workflows.sh` but could not reach `proxy.golang.org` due DNS/network timeout. This is not reported as a local pass; hosted workflow validation passed on the listed runs.
 
 ## Remaining unknowns and required evidence
 
 - Manual `workflow_dispatch` fast and snapshot modes have not been triggered; the available GitHub Connector exposes workflow-run reads but no dispatch action.
-- A non-draft PR full-validation run has not yet been executed. Marking PR #9 ready for review will trigger it; the workflow restores draft automatically if its final validation gate fails.
-- PR #7 and PR #8 still require hosted exact-head revalidation on a base that contains the repaired workflow. PR #8 currently targets the wrong branch; use its existing `-v2` branch for the corrected PR.
+- PR #7 and PR #8 still require hosted exact-head revalidation on a base that contains the repaired workflow. PR #8 currently targets the wrong branch; its existing `-v2` branch has the same tree and is the intended head.
 - Main remains unprotected. Required-check configuration needs repository administration permission and must follow stable hosted validation.
 
 A zero-job workflow run is never accepted as validation. Static YAML validation is not a substitute for hosted event/job execution.
