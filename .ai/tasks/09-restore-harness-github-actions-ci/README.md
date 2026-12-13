@@ -46,7 +46,7 @@ Substantial
 
 ## Subtasks
 
-- [ ] Capture failure evidence | Record representative run metadata, job/check-run results, diagnostics and workflow revisions.
+- [x] Capture failure evidence | Record representative run metadata, job/check-run results, diagnostics and workflow revisions.
 - [ ] Isolate scheduling failure | Distinguish workflow parsing, event routing, job scheduling, runner allocation and provider failure.
 - [ ] Verify Actions configuration | Inspect workflow state, repository availability, permissions and required event capabilities.
 - [ ] Identify reproducible root cause | Document the smallest supported explanation and evidence that rules out alternatives.
