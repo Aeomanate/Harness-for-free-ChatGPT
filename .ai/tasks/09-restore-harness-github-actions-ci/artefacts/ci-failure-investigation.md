@@ -23,6 +23,7 @@
 | [#49044990373](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49044990373) | `26d792b40d020c4b151bdc05b006513f748a12b3` | Success | One `validate` job; format gates, workflow validation, fast adapter, repetition review and exact-head snapshot passed. Full checks skipped because PR #9 was draft. |
 | [#49045687699](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49045687699) | `acd444c1d751cdc4389def66d5e6f5a89cc468e3` | Success | One `validate` job; 11 fast checks executed, 0 skipped, 0 failed; workflow validation, format gates, repetition review and exact-head snapshot passed. Full checks skipped because PR #9 was draft. |
 | [#49095679382](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49095679382) | `42b58b9385243706ee5043c6920503097759ebaf` | Success | Non-draft PR event; full adapter 11 executed, 0 skipped, 0 failed; workflow validation, PR format gates, repetition review, enforcement and full report upload passed. |
+| [#49096589811](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49096589811) | `f4ecd4d66e94b211cefa971a7b660dc176ea23ee` | Success | Non-draft PR run; full adapter 11 executed, 0 skipped, 0 failed; six commit-range scenarios including task-label history passed; workflow validation, PR gates, repetition review, patch-applier contract and full report upload passed. |
 
 Artifacts for run #49045687699:
 - `fast-ci-report-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
@@ -30,6 +31,9 @@ Artifacts for run #49045687699:
 - `fast-repetition-report-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
 - `repo-snapshot-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
 - `full-ci-report-8aace7dfe3f0bee31ea71a7f7df7cdecefa8aeec` (run #49095679382)
+- `pr-format-report-f4ecd4d66e94b211cefa971a7b660dc176ea23ee` (run #49096589811)
+- `fast-repetition-report-f4ecd4d66e94b211cefa971a7b660dc176ea23ee` (run #49096589811)
+- `full-ci-report-17d1df59904dbaf083d297c682a2dfe977ff1d25` (run #49096589811)
 
 ## Local pre-push verification
 
