@@ -56,3 +56,13 @@ For each representative trigger, retain:
 - Artifact names and embedded snapshot manifest commit.
 
 A successful workflow run with no expected job or missing required artifact is not acceptance.
+
+
+## Confirmed YAML parse failure
+
+- User-provided GitHub Actions UI diagnostic: **Invalid workflow file**; YAML syntax error on line 71 of `.github/workflows/ci.yml`.
+- Line 71 is `- name: Fast gate 1: PR commit-message validation`. The unquoted colon followed by a space is invalid in this YAML plain scalar.
+- The next step name, `Fast gate 2: PR body format validation`, has the same defect and must also be quoted.
+- This explains why GitHub rejects the workflow before creating the `validate` job. The failure occurs while parsing workflow YAML, before either commit-message validation or PR-body validation can execute.
+- Corrective change: quote both complete step-name values. No CI gate, condition, command or permission is changed.
+- Remaining verification: GitHub must accept the corrected workflow, schedule the expected job and execute the workflow-definition validation step. A syntax correction alone is not hosted CI acceptance.

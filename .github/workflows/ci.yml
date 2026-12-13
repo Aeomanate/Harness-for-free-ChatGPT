@@ -68,7 +68,7 @@ jobs:
             core.setOutput('draft', String(pr.draft));
             core.setOutput('body_file', bodyFile);
 
-      - name: Fast gate 1: PR commit-message validation
+      - name: "Fast gate 1: PR commit-message validation"
         id: commit_messages
         if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''
         shell: bash
@@ -81,7 +81,7 @@ jobs:
           printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
           bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
 
-      - name: Fast gate 2: PR body format validation
+      - name: "Fast gate 2: PR body format validation"
         id: pr_body
         if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''
         shell: bash

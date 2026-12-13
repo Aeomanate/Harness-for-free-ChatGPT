@@ -14,7 +14,7 @@ Substantial
 - Workflow: `.github/workflows/ci.yml`; GitHub reports it as active.
 - Multiple push-triggered workflow runs on main and task branches completed as failures with zero jobs and zero artifacts. The latest inspected main run is [#49039238396](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49039238396).
 - The run record shows a created and started workflow run, but the jobs endpoint returns zero jobs and the commit check-runs endpoint returns zero check runs. No job logs or uploaded artifacts exist for the inspected runs.
-- The available evidence does not establish the root cause. Do not label this a YAML, permission, runner, provider or repository-settings defect until evidence isolates it.
+- Root cause confirmed from the user's GitHub Actions UI diagnostic: `.github/workflows/ci.yml` is rejected as an invalid workflow because line 71 contains an unquoted step name with a colon followed by a space. The same YAML scalar defect appears in the Fast gate 2 step name. GitHub reports a YAML syntax error before job creation, explaining the zero-job runs; this is not a commit-message checker failure.
 - The workflow itself is active. Main is currently unprotected and has no required status checks.
 - PR #7 and PR #8 address separate Task 04 consumer-CI defects. Keep their implementation scope separate from Harness CI restoration.
 - Do not weaken checks, skip required gates, or treat a workflow run with zero jobs as a successful validation.
@@ -47,10 +47,10 @@ Substantial
 ## Subtasks
 
 - [x] Capture failure evidence | Record representative run metadata, job/check-run results, diagnostics and workflow revisions.
-- [ ] Isolate scheduling failure | Distinguish workflow parsing, event routing, job scheduling, runner allocation and provider failure.
+- [x] Isolate scheduling failure | GitHub's invalid-workflow diagnostic confirms parsing fails before job scheduling.
 - [ ] Verify Actions configuration | Inspect workflow state, repository availability, permissions and required event capabilities.
-- [ ] Identify reproducible root cause | Document the smallest supported explanation and evidence that rules out alternatives.
-- [ ] Repair the responsible layer | Make the minimal correction without weakening validation or changing unrelated consumer-CI behavior.
+- [x] Identify reproducible root cause | Record the unquoted-colon YAML scalar error at line 71 and the matching second step-name defect.
+- [x] Repair the responsible layer | Quote both Fast gate step names without changing validation behavior.
 - [ ] Add regression coverage | Check the discovered cause and expected event-to-job routing.
 - [ ] Validate all CI modes | Run exact-head push, draft, non-draft and manual fast/snapshot scenarios.
 - [ ] Verify artifacts and reports | Confirm exact-head snapshot and expected fast/full evidence uploads.
