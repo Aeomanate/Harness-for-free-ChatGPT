@@ -26,3 +26,13 @@ bash tools/harness/core/run-adapter-checks.sh --self-test
 ## Consumer integration
 
 Consume the Harness as a Git submodule. Snapshot archives exclude submodule contents; direct gitlink paths and pinned commits remain in the manifest. The installer preflights member types and file/directory collisions before extraction, then verifies archive members and file contents against the manifest. Root-sensitive tools honor `HARNESS_WORKSPACE_ROOT` so commands invoked through a target repository submodule operate on the target tree. The Markdown link checker and commit-message checker also accept explicit `--root` overrides. The portable core does not require Node or Python. The adapter runner requires Bash, Git, jq and realpath; snapshot/context operations additionally use tar, zip/unzip, base64, sha256sum and standard text utilities.
+
+## Local push validation
+
+Run once before pushing:
+
+~~~bash
+bash .github/scripts/pre-push-check.sh
+~~~
+
+The command checks the outgoing commit range against task records, validates workflow definitions when workflow files changed, then runs the complete fast adapter group and changed-file repetition review. It requires a clean Git worktree and an available upstream ref (or `origin/HEAD` for a new branch). A failed or unavailable required check blocks the push.

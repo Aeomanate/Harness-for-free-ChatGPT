@@ -1,11 +1,9 @@
 # Restore Harness GitHub Actions CI
 
 ## Original request
-
 Reconstruction from the user's request: provide a recovery plan for the repository's failing GitHub Actions workflow and record the work in the appropriate pull request.
 
 ## Severity
-
 Substantial
 
 ## Context and constraints
@@ -52,6 +50,7 @@ Substantial
 - [x] Identify reproducible root cause | Record the unquoted-colon YAML scalar error at line 71 and the matching second step-name defect.
 - [x] Repair the responsible layer | Quote both Fast gate step names without changing validation behavior.
 - [ ] Add regression coverage | Check the discovered cause and expected event-to-job routing.
+- [x] Pre-push validation command | Run one local gate for outgoing commit messages, workflow definitions and fast checks.
 - [ ] Validate all CI modes | Run exact-head push, draft, non-draft and manual fast/snapshot scenarios.
 - [ ] Verify artifacts and reports | Confirm exact-head snapshot and expected fast/full evidence uploads.
 - [ ] Revalidate consumer-CI fixes | Run PR #7 and PR #8 through restored hosted CI and resolve surfaced failures.
@@ -59,6 +58,6 @@ Substantial
 
 ## Pull-request allocation
 
-- PR #9: Task 09 recovery plan, diagnosis, implementation and validation. The current PR revision records the plan; implementation and validation subtasks remain open.
+- PR #9: Task 09 recovery plan, diagnosis, workflow repair and local pre-push validation. Hosted verification remains in progress.
 - PR #7 and PR #8 remain separate Task 04 implementation PRs; validate them after PR #9 restores hosted CI.
 - Task 04 owns real-consumer runtime acceptance after the CI and consumer-CI fixes are integrated.
