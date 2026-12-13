@@ -5,14 +5,6 @@ on:
     branches: ['**']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: Run fast checks or build an exact-head snapshot
-        required: true
-        type: choice
-        options: [fast, snapshot]
-        default: fast
 
 permissions:
   contents: read
@@ -25,6 +17,7 @@ concurrency:
 jobs:
   ci:
     name: validate
+    if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -68,7 +61,7 @@ jobs:
             core.setOutput('draft', String(pr.draft));
             core.setOutput('body_file', bodyFile);
 
-      - name: Fast gate 1: PR commit-message validation
+      - name: "Fast gate 1: PR commit-message validation"
         id: commit_messages
         if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''
         shell: bash
@@ -81,7 +74,7 @@ jobs:
           printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
           bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
 
-      - name: Fast gate 2: PR body format validation
+      - name: "Fast gate 2: PR body format validation"
         id: pr_body
         if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''
         shell: bash
@@ -100,7 +93,7 @@ jobs:
 
       - name: Fast repository checks
         id: fast_checks
-        if: always() && steps.checkout.outcome == 'success' && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: always() && steps.checkout.outcome == 'success' && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push')
         shell: bash
         run: |
           mkdir -p snapshot
@@ -109,7 +102,7 @@ jobs:
 
       - name: Fast repetition review for the triggering commit
         id: fast_repetition
-        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot')
+        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'push')
         shell: bash
         env:
           CHANGE_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
@@ -147,7 +140,7 @@ jobs:
         run: bash tools/harness/session/test_apply_patch_bundle.sh
 
       - name: Upload fast validation report
-        if: always() && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log') != ''
+        if: always() && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push') && hashFiles('snapshot/fast-checks.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-ci-report-${{ github.sha }}
@@ -167,7 +160,7 @@ jobs:
           retention-days: 14
 
       - name: Upload fast repetition review
-        if: always() && (github.event_name == 'pull_request' || github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-repetition-report.md') != ''
+        if: always() && (github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-repetition-report-${{ github.event.pull_request.head.sha || github.sha }}
@@ -190,7 +183,7 @@ jobs:
 
 
       - name: Build exact-head source snapshot
-        if: always() && steps.checkout.outcome == 'success' && (inputs.mode == 'snapshot' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true'))
+        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true'))
         shell: bash
         env:
           PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
@@ -209,12 +202,12 @@ jobs:
             cp "$snapshot_worktree/snapshot/snapshot.json" snapshot/snapshot.json
             git worktree remove --force "$snapshot_worktree"
           else
-            printf '[snapshot] archive selected workflow-dispatch commit %s\n' "$(git rev-parse HEAD)"
+            printf '[snapshot] archive selected push commit %s\n' "$(git rev-parse HEAD)"
             bash tools/harness/core/build_snapshot.sh
           fi
 
       - name: Upload source snapshot
-        if: always() && (inputs.mode == 'snapshot' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/source.tar.gz') != ''
+        if: always() && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/source.tar.gz') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repo-snapshot-${{ steps.pr_context.outputs.head_sha || github.sha }}

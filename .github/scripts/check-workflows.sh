@@ -22,11 +22,14 @@ grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 
 printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
 grep -Fq "branches: ['**']" "$ci_workflow" || fail 'Harness push validation must cover all branches'
+if grep -Fq 'workflow_dispatch:' "$ci_workflow"; then fail 'CI acceptance must be exercised by repository events, not manual workflow dispatch'; fi
+grep -Fq "github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')" "$ci_workflow" || fail 'Push events must build and upload an exact-head source snapshot'
 grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository checks must run on push events'
-grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push' || inputs.mode == 'fast'" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
-grep -Fq "github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
-grep -Fq "github.event_name == 'push' || inputs.mode == 'fast' || inputs.mode == 'snapshot') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
+grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push')" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
+grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
+grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
 grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
+grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository" "$ci_workflow" || fail 'Same-repository PR synchronize events must not allocate duplicate runners; fork PR synchronization must remain enabled'
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"

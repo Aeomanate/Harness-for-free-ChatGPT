@@ -64,7 +64,28 @@ TASK
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
   invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
   grep -Fq '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
-  printf '[commit-check] self-test passed (5 range scenarios).\n'
+
+  history="$tmp/task-history"
+  mkdir -p "$history/.ai/tasks/01-pr-commit-range-validation"
+  cat > "$history/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
+# PR commit range validation
+
+## Subtasks
+
+- [ ] Validate first commit | Initial label before rename.
+TASK
+  git -C "$history" init -q
+  git -C "$history" config user.name 'Harness Test'
+  git -C "$history" config user.email 'harness-test@example.invalid'
+  git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$history" commit -q -m 'Historical task baseline'
+  history_base="$(git -C "$history" rev-parse HEAD)"
+  git -C "$history" commit --allow-empty -q -m '[PR commit range validation] Validate first commit: Keep initial backlog label'
+  sed -i 's/Validate first commit/Renamed first commit/' "$history/.ai/tasks/01-pr-commit-range-validation/README.md"
+  git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$history" commit -q -m '[PR commit range validation] Renamed first commit: Use updated task label'
+  bash "$0" --root "$history" --range "$history_base..HEAD" >/dev/null || fail 'Self-test rejected commits whose task labels were valid in their own revisions'
+  printf '[commit-check] self-test passed (6 range scenarios, including task-label history).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
@@ -84,8 +105,6 @@ COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
 SEEN_SUBJECTS="$(mktemp)"
 trap 'rm -rf -- "$TASK_ROOT"; rm -f -- "$SEEN_SUBJECTS"' EXIT
-mkdir -p "$TASK_ROOT/.ai"
-cp -R "$ROOT/.ai/tasks" "$TASK_ROOT/.ai/tasks"
 printf '[commit-check] validating %s authored commits in %s..%s (merge commits excluded)\n' "$COUNT" "$(cut -c1-12 <<< "$BASE")" "$(cut -c1-12 <<< "$HEAD")"
 while IFS= read -r commit; do
   subject="$(git -C "$ROOT" show -s --format=%s "$commit")"
@@ -98,7 +117,13 @@ while IFS= read -r commit; do
   fi
   printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
   printf '[commit-check] %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$TASK_ROOT" --subject "$subject" 2>&1)"; then
+  commit_task_root="$TASK_ROOT/$(cut -c1-12 <<< "$commit")"
+  mkdir -p "$commit_task_root"
+  if ! git -C "$ROOT" archive "$commit" .ai/tasks | tar -x -C "$commit_task_root"; then
+    fail "Unable to extract task records from commit $commit"
+  fi
+  [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
+  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" 2>&1)"; then
     printf '%s\n' "$checker_output" >&2
     fail "Commit $commit rejected; correct its task mapping and subject format"
   fi
