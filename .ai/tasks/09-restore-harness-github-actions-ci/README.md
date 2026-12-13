@@ -50,7 +50,7 @@ Substantial
 - [x] Repair the responsible layer | Quote both step names without changing gate behavior.
 - [x] Add regression coverage | Hosted actionlint validation parses every workflow; workflow-contract assertions check push/PR routing; commit-range regression covers task-label changes across history.
 - [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed, including a two-commit task-label rename.
-- [ ] Validate event-driven CI modes | Push fast checks and exact-head snapshot, draft-PR fast checks and snapshot, and non-draft full validation pass on hosted runners.
+- [x] Validate event-driven CI modes | Hosted push run #49097865121 executed fast and full adapters (11/11 each) and built/uploaded an exact-head snapshot; draft-PR fast/snapshot and non-draft PR full modes were already verified.
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
 - [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
