@@ -15,6 +15,7 @@ Substantial
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
 - PR #1 dependency is satisfied; the consumer runtime acceptance remains pending.
+- Hosted verification of PR #7 and PR #8 depends on Task 09 restoring Harness GitHub Actions job scheduling; do not treat zero-job workflow runs as validation.
 
 ## Acceptance criteria
 
@@ -41,6 +42,10 @@ Substantial
 - [x] Align dependent documentation | Apply the current two-user maturity invariant and content-based patch-runner contract to PR2; fix broken lifecycle links.
 - [x] Run full Harness inventory | Full adapter passed locally after the link corrections: 10 executed, 0 skipped, 0 failed; 52 files and 31 Markdown files inventoried.
 
+## Hosted revalidation
+
+- [ ] Revalidate PR7 and PR8 | After Task 09 restores CI, run exact-head hosted checks and resolve surfaced failures.
+
 ## Runtime acceptance
 
 - [ ] Exercise an actual consumer | Run the reusable workflow from a real consuming repository, not a Harness self-test.
@@ -50,7 +55,10 @@ Substantial
 
 ## Pull-request allocation
 
-- PR #2; depends on PR #1.
+- PR #2: original reusable consumer-CI implementation; depends on PR #1.
+- PR #7: revision-manifest persistence and overlay evidence gate; hosted revalidation depends on Task 09.
+- PR #8: remote credential redaction; hosted revalidation depends on Task 09.
+- PR #9: restores Harness CI job scheduling; required before hosted revalidation and the real-consumer acceptance run.
 
 ## Verification status
 
