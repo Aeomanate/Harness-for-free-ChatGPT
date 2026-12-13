@@ -15,7 +15,7 @@ Substantial
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
 - PR #1 dependency is satisfied; the consumer runtime acceptance remains pending.
-- Hosted verification of PR #7 and PR #10 is pending exact-head revalidation on the restored event-driven Harness CI.
+- Exact-head hosted validation of PR #7 and PR #10 passed on the restored event-driven Harness CI; real-consumer runtime acceptance remains separate.
 
 ## Acceptance criteria
 
@@ -45,7 +45,7 @@ Substantial
 
 ## Hosted revalidation
 
-- [ ] Revalidate PR7 and PR10 | After Task 09 restores CI, run exact-head hosted checks and resolve surfaced failures.
+- [x] Revalidate PR7 and PR10 | PR #7 ready-event run #49118988289 and PR #10 ready-event run #49119033412 passed exact-head hosted checks; both full adapters executed 11/11 with no skips or failures.
 
 ## Runtime acceptance
 
