@@ -77,3 +77,15 @@ A zero-job workflow run is never accepted as validation. Static YAML validation 
 - Fast adapter: 11 executed, 0 skipped, 0 failed. Full adapter: 11 executed, 0 skipped, 0 failed. Patch-applier contract, repetition review and all report uploads passed.
 - Exact-head snapshot artifact `repo-snapshot-fd6016fc4f4a32e0f364e6e3f8ec08d187479a0a` uploaded; its manifest commit matches the triggering head.
 - The run remains failed overall because the PR commit-history gate rejects two task-documentation commits whose subjects do not map to checklist labels in their own commit trees. Draft restoration also failed with the previously recorded GitHub token permission limitation. Neither failure invalidates the successful fast/full adapters or snapshot build, but both prevent PR acceptance.
+
+
+## Final hosted verification after history normalization
+
+- Exact PR head: `fc582e6ed993b8df281c7578d497fe792834dd43`; the 19-commit PR history was retained. The two invalid subjects were corrected to exact task checklist labels, and their descendants were replayed without changing any commit tree.
+- Push workflow run [#49114037848](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114037848) resolved PR #9 context and completed one GitHub-hosted `validate` job successfully.
+- PR commit-message gate passed all 19 authored commits; PR body format gate passed.
+- Hosted workflow-definition validation passed. Fast adapter: 11 executed, 0 skipped, 0 failed. Full adapter: 11 executed, 0 skipped, 0 failed.
+- Changed-file repetition review, patch-applier contract, fast/full/PR-format report uploads, exact-head snapshot build and snapshot upload all passed.
+- Snapshot artifact `repo-snapshot-fc582e6ed993b8df281c7578d497fe792834dd43` contains manifest commit `fc582e6ed993b8df281c7578d497fe792834dd43` and tree `0f050b1dcaf1809bf6a44302cb90c51086ac2b7f`.
+- Local `bash .github/scripts/pre-push-check.sh` passed commit-message validation for the five rewritten outgoing commits, then stopped because the local environment could not resolve `proxy.golang.org` while installing actionlint. This is not reported as a local workflow-validation pass; the hosted validator passed. The local fast adapter independently passed 11/11.
+- Draft restoration was skipped on this successful run. Its earlier GitHub token permission failure remains unresolved and is not represented as verified.
