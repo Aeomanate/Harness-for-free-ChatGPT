@@ -59,6 +59,6 @@ Substantial
 
 ## Pull-request allocation
 
-- PR #9: diagnosis, recovery plan, implementation and validation of Harness GitHub Actions CI.
+- PR #9: Task 09 recovery plan, diagnosis, implementation and validation. The current PR revision records the plan; implementation and validation subtasks remain open.
 - PR #7 and PR #8 remain separate Task 04 implementation PRs; validate them after PR #9 restores hosted CI.
 - Task 04 owns real-consumer runtime acceptance after the CI and consumer-CI fixes are integrated.

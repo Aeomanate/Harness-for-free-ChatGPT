@@ -58,7 +58,7 @@ Substantial
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
 - PR #7: revision-manifest persistence and overlay evidence gate; hosted revalidation depends on Task 09.
 - PR #8: remote credential redaction; hosted revalidation depends on Task 09.
-- PR #9: restores Harness CI job scheduling; required before hosted revalidation and the real-consumer acceptance run.
+- PR #9: owns the Task 09 recovery plan and implementation; complete CI restoration before hosted revalidation and real-consumer acceptance.
 
 ## Verification status
 
