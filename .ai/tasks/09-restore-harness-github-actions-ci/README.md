@@ -49,12 +49,12 @@ Substantial
 - [ ] Restore draft after failed validation | Run #49096225145 showed GitHub denied the GITHUB_TOKEN GraphQL mutation despite pull-requests:write; requires an owner-approved credential or manual fallback.
 - [x] Identify reproducible root cause | Record both invalid unquoted-colon step names.
 - [x] Repair the responsible layer | Quote both step names without changing gate behavior.
-- [ ] Prevent duplicate same-repository runner jobs | Skip redundant PR synchronize jobs for same-repository heads while retaining fork PR synchronization.
+- [x] Prevent duplicate same-repository runner jobs | The push event runs full validation for same-repository PR branches; the matching synchronize job is skipped before runner allocation. Fork PR synchronize events remain enabled.
 - [x] Add regression coverage | Hosted actionlint validation parses every workflow; workflow-contract assertions check push/PR routing; commit-range regression covers task-label changes across history.
 - [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed, including a two-commit task-label rename.
-- [x] Validate event-driven CI modes | Final push run #49114037848 on head `fc582e6ed993b8df281c7578d497fe792834dd43` passed both PR gates, hosted workflow validation, fast/full adapters (11/11 each), repetition review, patch-applier contract and exact-head snapshot upload; draft-PR fast/snapshot and non-draft PR full modes were separately verified in earlier runs.
+- [x] Validate event-driven CI modes | Final push run #49114583562 on head `6a77eeee4f5147c9d2aeed8c33483884853041cc` passed both PR gates, hosted workflow validation, fast/full adapters (11/11 each), repetition review, patch-applier contract and exact-head snapshot upload; the matching same-repository PR synchronize event was skipped before runner allocation. Draft-PR fast/snapshot and non-draft PR full modes were separately verified in earlier runs.
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
-- [x] Complete review pass 4 | Review all eight changed files and 19 authored commits; record remaining non-blocking permission and follow-up boundaries.
+- [x] Complete review pass 4 | Review all eight implementation files and 22 authored commits; record remaining non-blocking permission and follow-up boundaries.
 - [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
 

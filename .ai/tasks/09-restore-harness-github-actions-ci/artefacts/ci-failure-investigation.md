@@ -97,3 +97,14 @@ A zero-job workflow run is never accepted as validation. Static YAML validation 
 - Both runs allocated a GitHub-hosted `validate` job and completed the full adapter successfully. The push run also built/uploaded the exact-head snapshot. This duplicated validation for one same-repository branch update.
 - The workflow now skips the `pull_request/synchronize` job only when the PR head repository equals the base repository. The push event resolves the associated PR and runs the commit/body gates and full validation. Fork PR synchronize events remain enabled because their source pushes do not trigger this repository's push workflow.
 - `.github/scripts/check-workflows.sh` now asserts this routing guard. The updated hosted run must show one executing push job and a skipped same-repository synchronize job, with fork synchronization still accepted by the condition.
+
+
+## Final hosted verification after duplicate-run suppression
+
+- Exact PR head: `6a77eeee4f5147c9d2aeed8c33483884853041cc`.
+- Push run [#49114583562](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114583562) completed one GitHub-hosted `validate` job successfully. It resolved PR #9 context and passed the PR commit-message gate for all 22 authored commits and the PR body format gate.
+- Hosted workflow-definition validation passed, including the new assertion for same-repository PR synchronize suppression. Fast adapter: 11 executed, 0 skipped, 0 failed. Full adapter: 11 executed, 0 skipped, 0 failed. Repetition review and patch-applier contract passed.
+- Fast, PR-format, repetition and full reports uploaded. Exact-head snapshot artifact `repo-snapshot-6a77eeee4f5147c9d2aeed8c33483884853041cc` uploaded; its manifest commit is `6a77eeee4f5147c9d2aeed8c33483884853041cc` and tree is `1de0f4bf7ab8fc1abedda984c3684fe655b563fa`.
+- Matching pull-request synchronize run [#49114588336](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114588336) contained a skipped `validate` job and allocated no runner. The push run was the only executing runner for this same-repository update.
+- Fork PR synchronize events remain enabled by the job condition when `head.repo.full_name != github.repository`; this path is preserved by static workflow validation but was not runtime-tested against a fork PR in this pass.
+- The automatic draft-restoration mutation remains unverified because of the previously recorded GitHub token permission limitation. It was skipped on this successful run.
