@@ -89,3 +89,11 @@ A zero-job workflow run is never accepted as validation. Static YAML validation 
 - Snapshot artifact `repo-snapshot-fc582e6ed993b8df281c7578d497fe792834dd43` contains manifest commit `fc582e6ed993b8df281c7578d497fe792834dd43` and tree `0f050b1dcaf1809bf6a44302cb90c51086ac2b7f`.
 - Local `bash .github/scripts/pre-push-check.sh` passed commit-message validation for the five rewritten outgoing commits, then stopped because the local environment could not resolve `proxy.golang.org` while installing actionlint. This is not reported as a local workflow-validation pass; the hosted validator passed. The local fast adapter independently passed 11/11.
 - Draft restoration was skipped on this successful run. Its earlier GitHub token permission failure remains unresolved and is not represented as verified.
+
+
+## Duplicate same-repository event execution found in review pass 4
+
+- The final-history head `fc582e6ed993b8df281c7578d497fe792834dd43` triggered both push run [#49114037848](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114037848) and pull-request synchronize run [#49114042651](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114042651).
+- Both runs allocated a GitHub-hosted `validate` job and completed the full adapter successfully. The push run also built/uploaded the exact-head snapshot. This duplicated validation for one same-repository branch update.
+- The workflow now skips the `pull_request/synchronize` job only when the PR head repository equals the base repository. The push event resolves the associated PR and runs the commit/body gates and full validation. Fork PR synchronize events remain enabled because their source pushes do not trigger this repository's push workflow.
+- `.github/scripts/check-workflows.sh` now asserts this routing guard. The updated hosted run must show one executing push job and a skipped same-repository synchronize job, with fork synchronization still accepted by the condition.

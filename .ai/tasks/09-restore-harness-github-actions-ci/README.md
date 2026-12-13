@@ -20,7 +20,7 @@ Substantial
 
 1. Capture workflow run, check-run, workflow-definition and repository event evidence.
 2. Distinguish workflow parsing from job scheduling and runner allocation.
-3. Compare push, pull-request and workflow-dispatch routing.
+3. Compare push, draft-PR and non-draft-PR event routing.
 4. Identify and document the root cause with reproducible evidence.
 5. Apply the smallest workflow correction while preserving existing gates and artifact behavior.
 6. Keep static workflow validation separate from hosted event/job validation.
@@ -34,6 +34,7 @@ Substantial
 - GitHub schedules the expected job for supported CI events.
 - Push events run fast checks and build/upload an exact-head snapshot; draft PR events run fast checks and snapshots; non-draft PR events run full validation.
 - Required validation steps cannot be silently skipped or converted into a pass.
+- Same-repository PR synchronize events do not allocate a second runner when the push event validates that branch; fork PR synchronize events remain validated.
 - Fast/full reports and exact-head snapshot artifacts are uploaded for their corresponding modes.
 - Hosted exact-head runs demonstrate fast and full adapter outcomes.
 - PR #7 and PR #10 receive hosted validation after CI restoration.
@@ -48,6 +49,7 @@ Substantial
 - [ ] Restore draft after failed validation | Run #49096225145 showed GitHub denied the GITHUB_TOKEN GraphQL mutation despite pull-requests:write; requires an owner-approved credential or manual fallback.
 - [x] Identify reproducible root cause | Record both invalid unquoted-colon step names.
 - [x] Repair the responsible layer | Quote both step names without changing gate behavior.
+- [ ] Prevent duplicate same-repository runner jobs | Skip redundant PR synchronize jobs for same-repository heads while retaining fork PR synchronization.
 - [x] Add regression coverage | Hosted actionlint validation parses every workflow; workflow-contract assertions check push/PR routing; commit-range regression covers task-label changes across history.
 - [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed, including a two-commit task-label rename.
 - [x] Validate event-driven CI modes | Final push run #49114037848 on head `fc582e6ed993b8df281c7578d497fe792834dd43` passed both PR gates, hosted workflow validation, fast/full adapters (11/11 each), repetition review, patch-applier contract and exact-head snapshot upload; draft-PR fast/snapshot and non-draft PR full modes were separately verified in earlier runs.
