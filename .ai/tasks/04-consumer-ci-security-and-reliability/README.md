@@ -15,7 +15,7 @@ Substantial
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
 - PR #1 dependency is satisfied; the consumer runtime acceptance remains pending.
-- Hosted verification of PR #7 and PR #10 depends on Task 09 restoring Harness GitHub Actions job scheduling; do not treat zero-job workflow runs as validation.
+- Hosted verification of PR #7 and PR #10 is pending exact-head revalidation on the restored event-driven Harness CI.
 
 ## Acceptance criteria
 
@@ -34,6 +34,7 @@ Substantial
 - [x] Avoid duplicate consumer runs | Route branch pushes away when an open PR owns validation.
 - [x] Scope draft restoration | Restore draft only after the final validation gate fails on a non-draft PR.
 - [x] Bind reports to tested revisions | Pass the refresh step's exact Harness SHA to the work-context builder; verify target commit, Harness main commit and pinned gitlink against the revision manifest.
+- [x] Persist revision evidence before target execution | Write `revisions.json` before step outputs and require successful work-context packaging and verification before running the target overlay.
 - [x] Preserve draft fast checks | Run the fast Harness adapter suite on every draft PR update; reserve full validation for non-draft PRs.
 - [x] Fix syntax-check roots | Run Harness checks from the Harness root and reject missing root inputs.
 - [x] Separate provider checks | Keep workflow/API validation in provider-specific workflow tooling, outside portable core.
@@ -56,7 +57,7 @@ Substantial
 ## Pull-request allocation
 
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
-- PR #7: revision-manifest persistence and overlay evidence gate; hosted revalidation depends on Task 09.
+- PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Task 09.
 - PR #10: remote credential redaction on the intended -v2 branch; supersedes PR #8.
 - PR #9: owns the Task 09 recovery plan and implementation; complete CI restoration before hosted revalidation and real-consumer acceptance.
 
