@@ -24,6 +24,7 @@
 | [#49045687699](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49045687699) | `acd444c1d751cdc4389def66d5e6f5a89cc468e3` | Success | One `validate` job; 11 fast checks executed, 0 skipped, 0 failed; workflow validation, format gates, repetition review and exact-head snapshot passed. Full checks skipped because PR #9 was draft. |
 | [#49095679382](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49095679382) | `42b58b9385243706ee5043c6920503097759ebaf` | Success | Non-draft PR event; full adapter 11 executed, 0 skipped, 0 failed; workflow validation, PR format gates, repetition review, enforcement and full report upload passed. |
 | [#49096589811](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49096589811) | `f4ecd4d66e94b211cefa971a7b660dc176ea23ee` | Success | Non-draft PR run; full adapter 11 executed, 0 skipped, 0 failed; six commit-range scenarios including task-label history passed; workflow validation, PR gates, repetition review, patch-applier contract and full report upload passed. |
+| [#49096717369](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49096717369) | `47be4b6aa3c21994ec53f3261bc0054b40381ff7` | Success | Final non-draft PR run; full adapter 11 executed, 0 skipped, 0 failed; commit-history gate, workflow validation, PR format, repetition, patch-applier contract and report upload passed. |
 
 Artifacts for run #49045687699:
 - `fast-ci-report-acd444c1d751cdc4389def66d5e6f5a89cc468e3`
@@ -34,6 +35,7 @@ Artifacts for run #49045687699:
 - `pr-format-report-f4ecd4d66e94b211cefa971a7b660dc176ea23ee` (run #49096589811)
 - `fast-repetition-report-f4ecd4d66e94b211cefa971a7b660dc176ea23ee` (run #49096589811)
 - `full-ci-report-17d1df59904dbaf083d297c682a2dfe977ff1d25` (run #49096589811)
+- `full-ci-report-cd65d79290517d4951d1d8caf8f7127b54fe4a69` (run #49096717369)
 
 ## Local pre-push verification
 
@@ -51,3 +53,10 @@ Artifacts for run #49045687699:
 - Main remains unprotected. Required-check configuration needs repository administration permission and must follow stable hosted validation.
 
 A zero-job workflow run is never accepted as validation. Static YAML validation is not a substitute for hosted event/job execution.
+
+
+## Failed validation-path observation
+
+- Run #49096225145 exposed a commit-history validation defect: an earlier valid commit was checked against a later task-label rename. The checker now extracts `.ai/tasks` from each commit's own tree; the six-scenario self-test and final hosted run pass.
+- The same failed run reached `Restore draft after failed validation`, but GitHub rejected the `convertPullRequestToDraft` GraphQL mutation with `Resource not accessible by integration`, despite the workflow token having `pull-requests:write`.
+- PR #9 was manually converted to draft through the GitHub Connector while the commit gate was repaired. Automatic draft restoration is not verified and remains pending an owner-approved credential or manual fallback.

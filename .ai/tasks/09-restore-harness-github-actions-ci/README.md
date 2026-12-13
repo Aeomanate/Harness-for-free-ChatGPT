@@ -45,6 +45,7 @@ Substantial
 - [x] Capture failure evidence | Record zero-job runs, workflow revision and the user-provided GitHub YAML diagnostic.
 - [x] Isolate scheduling failure | Confirm YAML parsing failed before job scheduling.
 - [x] Verify Actions configuration | Confirm workflow is active; record unprotected main and absence of required checks. Manual-dispatch capability remains separately unverified.
+- [ ] Restore draft after failed validation | Run #49096225145 showed GitHub denied the GITHUB_TOKEN GraphQL mutation despite pull-requests:write; requires an owner-approved credential or manual fallback.
 - [x] Identify reproducible root cause | Record both invalid unquoted-colon step names.
 - [x] Repair the responsible layer | Quote both step names without changing gate behavior.
 - [x] Add regression coverage | Hosted actionlint validation parses every workflow; workflow-contract assertions check push/PR routing; commit-range regression covers task-label changes across history.
