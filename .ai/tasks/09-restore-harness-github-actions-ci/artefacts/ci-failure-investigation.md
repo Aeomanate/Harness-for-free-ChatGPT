@@ -101,10 +101,10 @@ A zero-job workflow run is never accepted as validation. Static YAML validation 
 
 ## Final hosted verification after duplicate-run suppression
 
-- Exact PR head: `6a77eeee4f5147c9d2aeed8c33483884853041cc`.
-- Push run [#49114583562](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114583562) completed one GitHub-hosted `validate` job successfully. It resolved PR #9 context and passed the PR commit-message gate for all 22 authored commits and the PR body format gate.
+- Exact PR head: `64c8e2fd888924df4a9618fada195c087e178dc6`.
+- Push run [#49114804413](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114804413) completed one GitHub-hosted `validate` job successfully. It resolved PR #9 context and passed the PR commit-message gate for all 23 authored commits and the PR body format gate.
 - Hosted workflow-definition validation passed, including the new assertion for same-repository PR synchronize suppression. Fast adapter: 11 executed, 0 skipped, 0 failed. Full adapter: 11 executed, 0 skipped, 0 failed. Repetition review and patch-applier contract passed.
-- Fast, PR-format, repetition and full reports uploaded. Exact-head snapshot artifact `repo-snapshot-6a77eeee4f5147c9d2aeed8c33483884853041cc` uploaded; its manifest commit is `6a77eeee4f5147c9d2aeed8c33483884853041cc` and tree is `1de0f4bf7ab8fc1abedda984c3684fe655b563fa`.
-- Matching pull-request synchronize run [#49114588336](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114588336) contained a skipped `validate` job and allocated no runner. The push run was the only executing runner for this same-repository update.
+- Fast, PR-format, repetition and full reports uploaded. Exact-head snapshot artifact `repo-snapshot-64c8e2fd888924df4a9618fada195c087e178dc6` uploaded; its manifest commit is `64c8e2fd888924df4a9618fada195c087e178dc6` and tree is `9c211a0b81cd47f3637e33a781e6d26077f9d275`.
+- Matching pull-request synchronize run [#49114810438](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49114810438) contained a skipped `validate` job and allocated no runner. The push run was the only executing runner for this same-repository update.
 - Fork PR synchronize events remain enabled by the job condition when `head.repo.full_name != github.repository`; this path is preserved by static workflow validation but was not runtime-tested against a fork PR in this pass.
 - The automatic draft-restoration mutation remains unverified because of the previously recorded GitHub token permission limitation. It was skipped on this successful run.
