@@ -43,7 +43,7 @@ Artifacts for run #49045687699:
 ## Remaining unknowns and required evidence
 
 - Manual `workflow_dispatch` fast and snapshot modes have not been triggered; the available GitHub Connector exposes workflow-run reads but no dispatch action.
-- PR #7 and PR #8 still require hosted exact-head revalidation on a base that contains the repaired workflow. PR #8 currently targets the wrong branch; its existing `-v2` branch has the same tree and is the intended head.
+- PR #7 and PR #10 still require hosted exact-head revalidation on a base that contains the repaired workflow. PR #8 was closed as superseded; PR #10 uses the intended `-v2` branch with the same tree.
 - Main remains unprotected. Required-check configuration needs repository administration permission and must follow stable hosted validation.
 
 A zero-job workflow run is never accepted as validation. Static YAML validation is not a substitute for hosted event/job execution.

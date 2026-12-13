@@ -12,7 +12,7 @@ Substantial
 - The initial push runs on main and task branches failed with zero jobs and zero artifacts.
 - Root cause confirmed by the user's GitHub Actions UI diagnostic: `.github/workflows/ci.yml` was rejected as an invalid workflow because both Fast gate step names contained unquoted colons followed by spaces. GitHub rejected YAML parsing before job creation; this was not a commit-message checker failure.
 - Main was unprotected and had no required status checks when inspected.
-- PR #7 and PR #8 address separate Task 04 consumer-CI defects. Keep their implementation scope separate from Harness CI restoration.
+- PR #7 and PR #10 address separate Task 04 consumer-CI defects. Keep their implementation scope separate from Harness CI restoration.
 - Do not weaken checks, skip required gates, or treat workflow runs with zero jobs as successful validation.
 - Do not modify main directly, merge PRs, rewrite history or change repository administration settings without authorization.
 
@@ -25,7 +25,7 @@ Substantial
 5. Apply the smallest workflow correction while preserving existing gates and artifact behavior.
 6. Keep static workflow validation separate from hosted event/job validation.
 7. Verify push, draft PR, non-draft PR and workflow-dispatch fast/snapshot modes.
-8. Revalidate PR #7 and PR #8 after CI restoration.
+8. Revalidate PR #7 and PR #10 after CI restoration.
 9. Configure required checks only after status names and behavior are stable; record permission limitations.
 
 ## Acceptance criteria
@@ -36,7 +36,7 @@ Substantial
 - Required validation steps cannot be silently skipped or converted into a pass.
 - Fast/full reports and exact-head snapshot artifacts are uploaded for their corresponding modes.
 - Hosted exact-head runs demonstrate fast and full adapter outcomes.
-- PR #7 and PR #8 receive hosted validation after CI restoration.
+- PR #7 and PR #10 receive hosted validation after CI restoration.
 - Required status checks are configured only after their names and behavior are stable.
 - Task 04 real-consumer acceptance can proceed without relying on broken Harness CI.
 
@@ -51,11 +51,12 @@ Substantial
 - [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed.
 - [ ] Validate all CI modes | Push and draft-PR fast modes plus non-draft full mode pass; manual fast/snapshot dispatch remains to be exercised.
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
-- [ ] Revalidate consumer-CI fixes | Run PR #7 and PR #8 through hosted CI after the Harness workflow is available on their base.
+- [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
 
 ## Pull-request allocation
 
 - PR #9: Task 09 diagnosis, workflow repair and local pre-push validation.
-- PR #7 and PR #8 remain separate Task 04 implementation PRs; hosted revalidation follows CI restoration.
+- PR #7 and PR #10 remain separate Task 04 implementation PRs; hosted revalidation follows CI restoration.
+- PR #8 was closed as superseded by PR #10; the corrected PR uses the same tree on the intended branch.
 - Task 04 owns real-consumer runtime acceptance after the CI and consumer-CI fixes are integrated.

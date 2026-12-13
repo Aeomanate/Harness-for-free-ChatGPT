@@ -15,7 +15,7 @@ Substantial
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
 - PR #1 dependency is satisfied; the consumer runtime acceptance remains pending.
-- Hosted verification of PR #7 and PR #8 depends on Task 09 restoring Harness GitHub Actions job scheduling; do not treat zero-job workflow runs as validation.
+- Hosted verification of PR #7 and PR #10 depends on Task 09 restoring Harness GitHub Actions job scheduling; do not treat zero-job workflow runs as validation.
 
 ## Acceptance criteria
 
@@ -44,7 +44,7 @@ Substantial
 
 ## Hosted revalidation
 
-- [ ] Revalidate PR7 and PR8 | After Task 09 restores CI, run exact-head hosted checks and resolve surfaced failures.
+- [ ] Revalidate PR7 and PR10 | After Task 09 restores CI, run exact-head hosted checks and resolve surfaced failures.
 
 ## Runtime acceptance
 
@@ -57,7 +57,7 @@ Substantial
 
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
 - PR #7: revision-manifest persistence and overlay evidence gate; hosted revalidation depends on Task 09.
-- PR #8: remote credential redaction; hosted revalidation depends on Task 09.
+- PR #10: remote credential redaction on the intended -v2 branch; supersedes PR #8.
 - PR #9: owns the Task 09 recovery plan and implementation; complete CI restoration before hosted revalidation and real-consumer acceptance.
 
 ## Verification status
