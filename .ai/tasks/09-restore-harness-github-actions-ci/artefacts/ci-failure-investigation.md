@@ -35,9 +35,9 @@ Artifacts for run #49045687699:
 
 - Exact-head source snapshot manifest matched `acd444c1d751cdc4389def66d5e6f5a89cc468e3`.
 - Fast adapter: 11 executed, 0 skipped, 0 failed.
-- `check_pr_commits.sh --self-test`: passed all five range scenarios.
+- `check_pr_commits.sh --self-test`: passed six range scenarios, including task-label history.
 - `check_pr_body.sh --self-test`: passed.
-- `pre-push-check.sh`: passed in a synthetic Git worktree with one outgoing task-linked commit, using the exact command intended for normal pushes.
+- `pre-push-check.sh`: passed in a synthetic Git worktree with two outgoing task-linked commits across a task-label rename, using the exact command intended for normal pushes.
 - Local actionlint installation was attempted by `check-workflows.sh` but could not reach `proxy.golang.org` due DNS/network timeout. This is not reported as a local pass; hosted workflow validation passed on the listed runs.
 
 ## Remaining unknowns and required evidence

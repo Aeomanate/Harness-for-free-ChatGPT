@@ -47,8 +47,8 @@ Substantial
 - [x] Verify Actions configuration | Confirm workflow is active; record unprotected main and absence of required checks. Manual-dispatch capability remains separately unverified.
 - [x] Identify reproducible root cause | Record both invalid unquoted-colon step names.
 - [x] Repair the responsible layer | Quote both step names without changing gate behavior.
-- [x] Add regression coverage | Hosted actionlint validation parses every workflow; existing workflow-contract assertions check required push/PR triggers and fast-gate routing.
-- [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed.
+- [x] Add regression coverage | Hosted actionlint validation parses every workflow; workflow-contract assertions check push/PR routing; commit-range regression covers task-label changes across history.
+- [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed, including a two-commit task-label rename.
 - [ ] Validate all CI modes | Push and draft-PR fast modes plus non-draft full mode pass; manual fast/snapshot dispatch remains to be exercised.
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
 - [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
