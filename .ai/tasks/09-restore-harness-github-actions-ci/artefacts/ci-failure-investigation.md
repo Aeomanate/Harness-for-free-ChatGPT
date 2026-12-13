@@ -67,3 +67,13 @@ A zero-job workflow run is never accepted as validation. Static YAML validation 
 - Removed `workflow_dispatch` and its mode input. Push events now run the fast adapter and build/upload an exact-head source snapshot on the same hosted runner; draft PR events retain fast checks and snapshot generation; non-draft PR events retain full validation.
 - Extended `.github/scripts/check-workflows.sh` to reject reintroduction of manual dispatch and require push-triggered exact-head snapshot creation.
 - Hosted push-run evidence for the resulting head is required before this task item can be marked complete. The associated push event on PR #9 should exercise fast, full and snapshot paths in one real runner.
+
+
+## Hosted push-run verification of event-driven routing
+
+- Exact head: `fd6016fc4f4a32e0f364e6e3f8ec08d187479a0a`.
+- Push run: [#49097865121](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49097865121), one GitHub-hosted `validate` job.
+- Workflow-definition validation passed after updating the contract assertions to require push-triggered snapshot generation and reject `workflow_dispatch`.
+- Fast adapter: 11 executed, 0 skipped, 0 failed. Full adapter: 11 executed, 0 skipped, 0 failed. Patch-applier contract, repetition review and all report uploads passed.
+- Exact-head snapshot artifact `repo-snapshot-fd6016fc4f4a32e0f364e6e3f8ec08d187479a0a` uploaded; its manifest commit matches the triggering head.
+- The run remains failed overall because the PR commit-history gate rejects two task-documentation commits whose subjects do not map to checklist labels in their own commit trees. Draft restoration also failed with the previously recorded GitHub token permission limitation. Neither failure invalidates the successful fast/full adapters or snapshot build, but both prevent PR acceptance.
