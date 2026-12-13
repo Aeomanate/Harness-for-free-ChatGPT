@@ -48,7 +48,6 @@ Artifacts for run #49045687699:
 
 ## Remaining unknowns and required evidence
 
-- Manual `workflow_dispatch` fast and snapshot modes have not been triggered; the available GitHub Connector exposes workflow-run reads but no dispatch action.
 - PR #7 and PR #10 still require hosted exact-head revalidation on a base that contains the repaired workflow. PR #8 was closed as superseded; PR #10 uses the intended `-v2` branch with the same tree.
 - Main remains unprotected. Required-check configuration needs repository administration permission and must follow stable hosted validation.
 
@@ -60,3 +59,11 @@ A zero-job workflow run is never accepted as validation. Static YAML validation 
 - Run #49096225145 exposed a commit-history validation defect: an earlier valid commit was checked against a later task-label rename. The checker now extracts `.ai/tasks` from each commit's own tree; the six-scenario self-test and final hosted run pass.
 - The same failed run reached `Restore draft after failed validation`, but GitHub rejected the `convertPullRequestToDraft` GraphQL mutation with `Resource not accessible by integration`, despite the workflow token having `pull-requests:write`.
 - PR #9 was manually converted to draft through the GitHub Connector while the commit gate was repaired. Automatic draft restoration is not verified and remains pending an owner-approved credential or manual fallback.
+
+
+## Event-driven CI routing correction
+
+- User clarified that CI acceptance must be initiated by workflow configuration and ordinary repository events, not manual workflow dispatch.
+- Removed `workflow_dispatch` and its mode input. Push events now run the fast adapter and build/upload an exact-head source snapshot on the same hosted runner; draft PR events retain fast checks and snapshot generation; non-draft PR events retain full validation.
+- Extended `.github/scripts/check-workflows.sh` to reject reintroduction of manual dispatch and require push-triggered exact-head snapshot creation.
+- Hosted push-run evidence for the resulting head is required before this task item can be marked complete. The associated push event on PR #9 should exercise fast, full and snapshot paths in one real runner.
