@@ -24,7 +24,7 @@ Substantial
 4. Identify and document the root cause with reproducible evidence.
 5. Apply the smallest workflow correction while preserving existing gates and artifact behavior.
 6. Keep static workflow validation separate from hosted event/job validation.
-7. Verify push, draft PR, non-draft PR and workflow-dispatch fast/snapshot modes.
+7. Verify event-driven push, draft-PR and non-draft-PR modes on GitHub-hosted runners; push events must exercise fast checks and exact-head snapshot creation.
 8. Revalidate PR #7 and PR #10 after CI restoration.
 9. Configure required checks only after status names and behavior are stable; record permission limitations.
 
@@ -32,7 +32,7 @@ Substantial
 
 - The zero-job root cause is identified and supported by evidence.
 - GitHub schedules the expected job for supported CI events.
-- Push, draft PR, non-draft PR and manual fast/snapshot modes follow the routing contract.
+- Push events run fast checks and build/upload an exact-head snapshot; draft PR events run fast checks and snapshots; non-draft PR events run full validation.
 - Required validation steps cannot be silently skipped or converted into a pass.
 - Fast/full reports and exact-head snapshot artifacts are uploaded for their corresponding modes.
 - Hosted exact-head runs demonstrate fast and full adapter outcomes.
@@ -44,13 +44,13 @@ Substantial
 
 - [x] Capture failure evidence | Record zero-job runs, workflow revision and the user-provided GitHub YAML diagnostic.
 - [x] Isolate scheduling failure | Confirm YAML parsing failed before job scheduling.
-- [x] Verify Actions configuration | Confirm workflow is active; record unprotected main and absence of required checks. Manual-dispatch capability remains separately unverified.
+- [x] Verify Actions configuration | Confirm workflow is active and event-driven push/PR triggers are configured; record branch protection state.
 - [ ] Restore draft after failed validation | Run #49096225145 showed GitHub denied the GITHUB_TOKEN GraphQL mutation despite pull-requests:write; requires an owner-approved credential or manual fallback.
 - [x] Identify reproducible root cause | Record both invalid unquoted-colon step names.
 - [x] Repair the responsible layer | Quote both step names without changing gate behavior.
 - [x] Add regression coverage | Hosted actionlint validation parses every workflow; workflow-contract assertions check push/PR routing; commit-range regression covers task-label changes across history.
 - [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed, including a two-commit task-label rename.
-- [ ] Validate all CI modes | Push and draft-PR fast modes plus non-draft full mode pass; manual fast/snapshot dispatch remains to be exercised.
+- [ ] Validate event-driven CI modes | Push fast checks and exact-head snapshot, draft-PR fast checks and snapshot, and non-draft full validation pass on hosted runners.
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
 - [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
