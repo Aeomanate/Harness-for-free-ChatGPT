@@ -2,6 +2,17 @@
 
 This file owns session lifecycle, repository synchronization, PR review progression and safe handoff.
 
+## Session start and continuation gate
+
+Run the complete mandatory reading sequence from the root `INDEX.md` at the beginning of every new session **and every continuation** after interruption, context compaction, a generated summary or a handoff from another assistant/model. This is a hard gate before any user-facing answer or repository action, not merely before editing.
+
+- Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
+- In a consuming repository, also reread its root `INDEX.md`, integration guide, target entry point, every target standard and every target workflow in the exact target-defined order.
+- Then reread the active task record and only the artefacts needed to establish its current state.
+- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
+- Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
+- If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
+
 ## Resolve repository state
 
 For either a consuming repository or the Harness repository, use the GitHub Connector to resolve the default branch, active branch/head and active pull request. Record the exact head SHA before inspecting or changing files.
