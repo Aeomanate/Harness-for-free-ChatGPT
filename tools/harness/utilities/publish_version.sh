@@ -26,9 +26,9 @@ git -C "$ROOT" cat-file -e "$INITIAL_RELEASE_SHA^{commit}" 2>/dev/null || fail "
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ]] || fail 'working tree must be clean before publishing tags'
 git -C "$ROOT" remote get-url origin >/dev/null 2>&1 || fail 'origin remote is required'
 log "repository=$ROOT ref=${GITHUB_REF:-$(git -C "$ROOT" symbolic-ref --short HEAD 2>/dev/null || printf detached)}"
-git -C "$ROOT" fetch -quiet --tags origin || fail 'cannot fetch existing release tags'
+git -C "$ROOT" fetch --quiet --tags origin || fail 'cannot fetch existing release tags'
 head_sha="$(git -C "$ROOT" rev-parse HEAD)"
-git -C "$ROOT" merge-base --is-ancestor "$INITIAL_RELEASE_SHA" "$head_sha" || fail 'nitial release commit is not an ancestor of the current revision'
+git -C "$ROOT" merge-base --is-ancestor "$INITIAL_RELEASE_SHA" "$head_sha" || fail 'initial release commit is not an ancestor of the current revision'
 
 remote_tag_target() {
   local version="$1" target
@@ -42,10 +42,10 @@ remote_tag_target() {
 ensure_tag() {
   local version="$1" target_sha="$2" existing_sha
   if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$version"; then
-    existing_sha="$(git -C "$ROOT" rev-parse --verify "refs/tags/$version{commit}")"
+    existing_sha="$(git -C "$ROOT" rev-parse --verify "refs/tags/$version^{commit}")"
     [[ "$existing_sha" == "$target_sha" ]] || fail "immutable tag $version points to $existing_sha, expected $target_sha"
     remote_sha="$(remote_tag_target "$version")"
-    [[ "$remote_sha" == "$target_sha" ]] || fail "remote immutable tag $version resolves to missing, expected $target_sha"
+    [[ "$remote_sha" == "$target_sha" ]] || fail "remote immutable tag $version resolves to '${remote_sha:-missing}', expected $target_sha"
     log "tag $version already points to $target_sha"
     return
   fi
