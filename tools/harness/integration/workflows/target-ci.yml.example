@@ -19,3 +19,4 @@ jobs:
     uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main
     with:
       harness-dir: .harness
+      commit-check-mode: enforce

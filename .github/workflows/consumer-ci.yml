@@ -8,6 +8,11 @@ on:
         required: false
         type: string
         default: .harness
+      commit-check-mode:
+        description: PR commit subject policy (enforce, warn or ignore)
+        required: false
+        type: string
+        default: enforce
 
 permissions:
   contents: read
@@ -60,6 +65,7 @@ jobs:
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
+          COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           HARNESS_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
@@ -68,6 +74,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
+          case "$COMMIT_CHECK_MODE" in enforce|warn|ignore) ;; *) fail "invalid commit-check-mode: $COMMIT_CHECK_MODE (expected enforce, warn or ignore)" ;; esac
           root="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
           [[ -n "$HARNESS_DIR" && "$HARNESS_DIR" != /* && "$HARNESS_DIR" != *\\* && "$HARNESS_DIR" != *$'\t'* && "$HARNESS_DIR" != *$'\n'* && "$HARNESS_DIR" != *$'\r'* ]] || fail "unsafe Harness path: $HARNESS_DIR"
           IFS='/' read -r -a parts <<< "$HARNESS_DIR"
@@ -134,13 +141,55 @@ jobs:
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_version "$harness_version" --arg harness_pinned_sha "$pinned_sha" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            --arg commit_check_mode "$COMMIT_CHECK_MODE" \
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
             echo "harness_version=$harness_version"
             echo "tested_target_sha=$tested_sha"
           } >> "$GITHUB_OUTPUT"
           echo "[harness-ci] tested target=$tested_sha Harness version=$harness_version workflow=$harness_sha pinned=$pinned_sha"
+
+
+      - name: Validate PR commit subjects
+        id: commit_messages
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && inputs.commit-check-mode != 'ignore'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          log="$RUNNER_TEMP/harness-ci/commit-check.log"
+          printf '[harness-ci] commit check mode=%s range=%s..%s\n' "$COMMIT_CHECK_MODE" "$PR_BASE_SHA" "$PR_HEAD_SHA"
+          set +e
+          HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
+            bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
+              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee "$log"
+          pipeline_status=( "${PIPESTATUS[@]}" )
+          set -e
+          status="${pipeline_status[0]}"
+          tee_status="${pipeline_status[1]}"
+          if (( tee_status != 0 )); then
+            echo "result=error" >> "$GITHUB_OUTPUT"
+            echo "[harness-ci] ERROR: unable to preserve commit-check output" >&2
+            exit "$tee_status"
+          fi
+          if (( status == 0 )); then
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+            echo "[harness-ci] commit subject policy passed"
+          elif [[ "$COMMIT_CHECK_MODE" == warn ]]; then
+            echo "result=warning" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Legacy Harness commit validation::Commit subject checks reported violations; warning mode does not block this PR."
+            echo "[harness-ci] WARNING: commit subject violations recorded; other Harness and target checks remain enforced"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+            echo "[harness-ci] ERROR: commit subject policy failed in enforce mode" >&2
+            exit "$status"
+          fi
 
       - name: Validate Harness and target workflow definitions
         id: workflow_definitions
@@ -245,6 +294,7 @@ jobs:
           path: |
             ${{ runner.temp }}/harness-ci/revisions.json
             ${{ runner.temp }}/harness-ci/workflow-definitions.log
+            ${{ runner.temp }}/harness-ci/commit-check.log
             ${{ runner.temp }}/harness-ci/harness-checks.log
             ${{ runner.temp }}/harness-ci/fast-repetition-report.md
             ${{ runner.temp }}/harness-ci/target-repetition-report.md
@@ -315,6 +365,9 @@ jobs:
           EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
           EVIDENCE_CLEANUP_OUTCOME: ${{ steps.evidence_cleanup.outcome }}
           OVERLAY_OUTCOME: ${{ steps.overlay.outcome }}
+          COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
+          COMMIT_CHECK_OUTCOME: ${{ steps.commit_messages.outcome }}
+          COMMIT_CHECK_RESULT: ${{ steps.commit_messages.outputs.result }}
         run: |
           set -Eeuo pipefail
           if [[ "$ROUTE_OUTCOME" != success ]]; then
@@ -330,6 +383,29 @@ jobs:
             exit 1
           fi
           failed=0
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            case "$COMMIT_CHECK_MODE" in
+              ignore) echo "[harness-ci] commit subject policy explicitly ignored" ;;
+              warn)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
+                  echo "[harness-ci] WARNING: legacy commit subject policy violations; all other checks remain enforced"
+                elif [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == passed ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: commit-check execution/evidence ($COMMIT_CHECK_OUTCOME, $COMMIT_CHECK_RESULT)" >&2
+                  failed=1
+                fi
+                ;;
+              enforce)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: PR commit subjects ($COMMIT_CHECK_OUTCOME)" >&2
+                  failed=1
+                fi
+                ;;
+            esac
+          fi
           for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Evidence cleanup:$EVIDENCE_CLEANUP_OUTCOME" "Target overlay:$OVERLAY_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"

@@ -19,7 +19,8 @@ Substantial
 
 ## Acceptance criteria
 
-- Every authored commit in a PR's base-to-head range is checked against the exact task title and checklist item labels.
+- Every authored commit in a PR's base-to-head range is checked against the exact task title and checklist item labels by default.
+- Consumers can select enforce, warning-only or ignore mode for commit-subject validation without weakening any other Harness or target CI check.
 - Generated merge commits are excluded without excluding their non-merge source commits.
 - Duplicate authored commit subjects within the PR range or base history fail validation.
 - The range checker does not mistake each commit for a duplicate of itself.
@@ -32,6 +33,7 @@ Substantial
 - [x] Commit history validation | Check authored PR commit subjects against task records; skip generated merge commits.
 - [x] PR description validation | Run the existing format checker on every PR event.
 - [x] CI regression coverage | Test valid ranges, invalid subjects, duplicates and generated merge commits.
+- [x] Legacy commit policy modes | Add enforce, warning-only and ignore options to reusable consumer CI.
 
 ## Verification
 
@@ -42,6 +44,12 @@ Substantial
 - Bash syntax checks passed for the modified shell scripts.
 - Adapter JSON and workflow YAML syntax parsed locally.
 - Hosted draft CI run #49013986553 passed workflow-definition validation, fast adapter checks, PR commit-range validation, PR-body validation, repetition review, patch-applier contract and exact-head snapshot upload; full validation was skipped by draft policy.
+
+## Verification
+
+- Harness PR #12 head `af51a0485aebdaa353690599d667bafbf2656eea`: CI run `49836705175` passed workflow validation, actionlint, fast adapter checks, repetition review, patch-applier contract and exact-head snapshot upload.
+- Version validation run `49836705274` passed the exact `1.1` to `1.2` increment and release lifecycle tests.
+- Full consumer runtime validation of warning/ignore modes is tracked in the consuming repository; the reusable workflow defaults to enforce.
 
 ## Pull-request allocation
 
