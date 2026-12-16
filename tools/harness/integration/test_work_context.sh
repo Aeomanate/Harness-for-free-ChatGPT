@@ -166,11 +166,36 @@ fi
 grep -qx 'protected output' "$TMP/protected.zip"
 git -C "$TMP/target" rm -q INDEX.md
 git -C "$TMP/target" commit -qm "Remove target index for fallback fixture"
+git -C "$TMP/target" remote set-url origin "ssh://target-user:target-secret@example.invalid/acme/target.git"
+git -C "$TMP/target/.harness" remote set-url origin "ssh://harness-user:harness-secret@example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"
 HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-no-index.zip"
+unzip -p "$TMP/work-context-no-index.zip" manifest.json > "$TMP/ssh-manifest.json"
+jq -e '.target.repository=="ssh://example.invalid/acme/target.git" and .harness.repository=="ssh://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/ssh-manifest.json" >/dev/null
+! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/ssh-manifest.json"
 unzip -tq "$TMP/work-context-no-index.zip"
 ! unzip -Z1 "$TMP/work-context-no-index.zip" | grep -qx 'target/INDEX.md'
 unzip -p "$TMP/work-context-no-index.zip" INDEX.md | grep -Fq 'If target `INDEX.md` is absent, read every file under `.ai/standards/` and `.ai/workflows/`.'
 unzip -p "$TMP/work-context-no-index.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
 unzip -p "$TMP/work-context-no-index.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
-printf '[work-context-test] PASS target-without-index fallback=verified\n'
+git -C "$TMP/target" remote set-url origin "git+ssh://target-user:target-secret@example.invalid/acme/target.git"
+git -C "$TMP/target/.harness" remote set-url origin "git+ssh://harness-user:harness-secret@example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-git-ssh.zip"
+unzip -p "$TMP/work-context-git-ssh.zip" manifest.json > "$TMP/git-ssh-manifest.json"
+jq -e '.target.repository=="git+ssh://example.invalid/acme/target.git" and .harness.repository=="git+ssh://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/git-ssh-manifest.json" >/dev/null
+! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/git-ssh-manifest.json"
+unzip -tq "$TMP/work-context-git-ssh.zip"
+git -C "$TMP/target" remote set-url origin "target-user@example.invalid:acme/target.git"
+git -C "$TMP/target/.harness" remote set-url origin "harness-user@example.invalid:Aeomanate/Harness-for-free-ChatGPT.git"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-scp.zip"
+unzip -p "$TMP/work-context-scp.zip" manifest.json > "$TMP/scp-manifest.json"
+jq -e '.target.repository=="example.invalid:acme/target.git" and .harness.repository=="example.invalid:Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/scp-manifest.json" >/dev/null
+! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/scp-manifest.json"
+unzip -tq "$TMP/work-context-scp.zip"
+git -C "$TMP/target" remote set-url origin "https://example.invalid/acme/target.git"
+git -C "$TMP/target/.harness" remote set-url origin "https://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-clean.zip"
+unzip -p "$TMP/work-context-clean.zip" manifest.json > "$TMP/clean-manifest.json"
+jq -e '.target.repository=="https://example.invalid/acme/target.git" and .harness.repository=="https://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/clean-manifest.json" >/dev/null
+unzip -tq "$TMP/work-context-clean.zip"
+printf '[work-context-test] PASS target-without-index fallback=verified; URI and SCP credential redaction=verified\n'
 printf '[work-context-test] PASS target=%s harness_main=%s harness_pin=%s output-safety=verified\n' "$TARGET_SHA" "$LATEST_SHA" "$PINNED_SHA"
