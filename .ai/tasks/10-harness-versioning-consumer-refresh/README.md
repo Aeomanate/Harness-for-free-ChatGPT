@@ -29,12 +29,13 @@ Substantial
 
 ## Subtasks
 
-- [x] Define release version contract | Add the initial baseline, `VERSION` and exact one-step PR bump validation.
-- [ ] Correct release version lifecycle | Publish the next immutable tag automatically after a Harness change reaches `main`; keep consumer pin updates in consumer CI.
-- [x] Publish immutable version tags | Add event-driven tag creation with fixed 1.0 target and main-only later releases.
+- [x] Define release version contract | Establish the initial 1.0 baseline and immutable tag scheme.
+- [ ] Correct release version lifecycle | Publish the next immutable numeric tag automatically after a Harness change reaches `main`; remove per-PR VERSION bump enforcement.
+- [x] Publish immutable version tags | Add event-driven tag creation with fixed 1.0 target and main-only later releases (currently still depends on VERSION).
 - [x] Refresh consumer PR execution | Confirm `@main` resolution and exact-SHA checkout without rewriting target gitlinks.
 - [x] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
-- [x] Test release lifecycle | Cover initial tag, PR bump, main publication and feature-branch gating.
+- [x] Test existing release lifecycle | Cover initial tag, PR bump, main publication and feature-branch gating.
+- [ ] Test automatic release lifecycle | Cover automatic next-tag calculation on main, immutable tags and consumer detection.
 - [x] Validate hosted CI | Verify push and PR checks on the exact branch head.
 
 ## Pull-request allocation
