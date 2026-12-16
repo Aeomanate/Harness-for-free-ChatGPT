@@ -35,6 +35,7 @@ Substantial
 - [ ] Clarify backlog capture | Prohibit standalone PRs for task-record-only changes.
 - [ ] Validate target composition | Ensure consumer and Harness reading sets are both reloaded.
 - [ ] Check session handoff | Verify summaries cannot replace repository rules or state.
+- [ ] Bump Harness version | Advance the required minor version for this PR.
 
 ## Pull-request allocation
 
