@@ -104,11 +104,18 @@ jobs:
           [[ "$HARNESS_WORKFLOW_REPOSITORY" == "Aeomanate/Harness-for-free-ChatGPT" ]] || fail "Reusable workflow repository mismatch: $HARNESS_WORKFLOW_REPOSITORY"
           [[ "$HARNESS_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "Reusable workflow SHA is invalid: $HARNESS_WORKFLOW_SHA"
           [[ -n "$HARNESS_WORKFLOW_REF" ]] || fail 'Reusable workflow ref is missing'
+          case "$HARNESS_WORKFLOW_REF" in
+            *@refs/heads/main|*@main) ;;
+            *) fail "Consumer must call the reusable workflow from @main for automatic Harness version updates: $HARNESS_WORKFLOW_REF" ;;
+          esac
           printf '[harness-ci] select reusable workflow repo=%s ref=%s sha=%s; target pin=%s\n' "$HARNESS_WORKFLOW_REPOSITORY" "$HARNESS_WORKFLOW_REF" "$HARNESS_WORKFLOW_SHA" "$pinned_sha"
           git -C "$HARNESS_ABS" fetch --no-tags origin "$HARNESS_WORKFLOW_SHA"
           git -C "$HARNESS_ABS" checkout --detach "$HARNESS_WORKFLOW_SHA"
           selected_workflow_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
           [[ "$selected_workflow_sha" == "$HARNESS_WORKFLOW_SHA" ]] || fail "Harness checkout does not match reusable workflow SHA: $selected_workflow_sha != $HARNESS_WORKFLOW_SHA"
+          harness_version="$(git -C "$HARNESS_ABS" show "$HARNESS_WORKFLOW_SHA:VERSION" 2>/dev/null | tr -d '\r\n')" || fail "Harness VERSION is missing at $HARNESS_WORKFLOW_SHA"
+          [[ "$harness_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "Invalid Harness VERSION at $HARNESS_WORKFLOW_SHA: $harness_version"
+          printf '[harness-ci] consumer PR adopts Harness %s at %s; committed gitlink remains %s\n' "$harness_version" "$HARNESS_WORKFLOW_SHA" "$pinned_sha"
           git -C "$HARNESS_ABS" submodule sync --recursive
           git -C "$HARNESS_ABS" submodule update --init --recursive
           nested_status="$(git -C "$HARNESS_ABS" submodule status --recursive)" || fail 'Cannot inspect nested submodule pins'
@@ -126,11 +133,14 @@ jobs:
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
-            --arg harness_workflow_sha "$harness_sha" --arg harness_pinned_sha "$pinned_sha" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_pinned_sha:$harness_pinned_sha}' > "$RUNNER_TEMP/harness-ci/revisions.json"
-          echo "harness_sha=$harness_sha" >> "$GITHUB_OUTPUT"
-          echo "tested_target_sha=$tested_sha" >> "$GITHUB_OUTPUT"
-          echo "[harness-ci] tested target=$tested_sha Harness workflow=$harness_sha pinned=$pinned_sha"
+            --arg harness_workflow_sha "$harness_sha" --arg harness_version "$harness_version" --arg harness_pinned_sha "$pinned_sha" \
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+          {
+            echo "harness_sha=$harness_sha"
+            echo "harness_version=$harness_version"
+            echo "tested_target_sha=$tested_sha"
+          } >> "$GITHUB_OUTPUT"
+          echo "[harness-ci] tested target=$tested_sha Harness version=$harness_version workflow=$harness_sha pinned=$pinned_sha"
 
       - name: Validate Harness and target workflow definitions
         id: workflow_definitions
@@ -213,10 +223,13 @@ jobs:
           context_target_sha="$(jq -er '.target.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
           context_harness_sha="$(jq -er '.harness.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
           tested_harness_sha="$(jq -er '.harness_workflow_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          context_harness_version="$(unzip -p "$RUNNER_TEMP/harness-ci/work-context.zip" harness/VERSION | tr -d '\r\n')"
+          tested_harness_version="$(jq -er '.harness_version' "$RUNNER_TEMP/harness-ci/revisions.json")"
           context_pinned_sha="$(jq -er '.harness.pinned_commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
           tested_pinned_sha="$(jq -er '.harness_pinned_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
           [[ "$context_target_sha" == "$tested_target_sha" ]] || { echo "[harness-ci] work-context target revision mismatch" >&2; exit 2; }
           [[ "$context_harness_sha" == "$tested_harness_sha" ]] || { echo "[harness-ci] work-context Harness main revision mismatch: $context_harness_sha != $tested_harness_sha" >&2; exit 2; }
+          [[ "$context_harness_version" == "$tested_harness_version" ]] || { echo "[harness-ci] work-context Harness version mismatch: $context_harness_version != $tested_harness_version" >&2; exit 2; }
           [[ "$context_pinned_sha" == "$tested_pinned_sha" ]] || { echo "[harness-ci] work-context submodule pin mismatch" >&2; exit 2; }
           jq --arg target "$context_target_sha" --arg harness "$context_harness_sha" --arg pin "$context_pinned_sha" \
             '. + {work_context:{target_commit:$target,harness_workflow_commit:$harness,harness_pinned_commit:$pin}}' \
