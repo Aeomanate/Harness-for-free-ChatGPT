@@ -22,6 +22,12 @@ if ! awk '
   fail 'Consumer refresh must write the revision manifest before setting step outputs'
 fi
 grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 'Target overlay must wait for successful work-context verification'
+grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
+grep -Fq '        default: enforce' "$consumer_workflow" || fail 'Commit-subject enforcement must be the reusable-workflow default'
+grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
+grep -Fq '::warning title=Legacy Harness commit validation::' "$consumer_workflow" || fail 'Warning mode must emit an explicit GitHub warning'
+grep -Fq 'commit_check_mode:$commit_check_mode' "$consumer_workflow" || fail 'Revision evidence must record the selected commit-check mode'
+grep -Fq 'commit-check-mode: enforce' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must explicitly select strict commit validation'
 format_check_condition="        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''"
 format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || true)"
 [[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on every PR event, including drafts'
