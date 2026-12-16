@@ -38,4 +38,4 @@ Substantial
 
 ## Pull-request allocation
 
-- Unassigned
+- PR #13: continuation gate and backlog capture policy.
