@@ -28,6 +28,8 @@ When work on an active pull request reveals an actionable task outside that PR's
 - Add or update the task record on the same working branch so it is included in the active PR; do not defer the record to a separate PR, an untracked note or a later session.
 - Record the purpose, scope, dependencies/order and acceptance criteria.
 - Keep the task record separate from the current PR's implementation; recording the follow-up does not expand the PR's code scope.
+- Never create a standalone PR whose only purpose is adding or updating a backlog task record. If an active PR owns the discovery, include the task record in that same PR; otherwise keep the record on the current task/work branch without opening a PR solely for backlog capture. The implementation receives its own focused PR when the task is actually taken up.
+- Keep the record in the owning repository's canonical `.ai/tasks/` tree, using its normal task numbering/template. Do not move consumer backlog into the Harness repository or create a separate backlog repository.
 - If the repository has no canonical task list, identify or establish its canonical location before adding the record.
 
 ## Severity
