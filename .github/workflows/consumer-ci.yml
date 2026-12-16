@@ -166,8 +166,8 @@ jobs:
           log="$RUNNER_TEMP/harness-ci/commit-check.log"
           printf '[harness-ci] commit check mode=%s range=%s..%s\n' "$COMMIT_CHECK_MODE" "$PR_BASE_SHA" "$PR_HEAD_SHA"
           set +e
-          HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \\
-            bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \\
+          HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
+            bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
               --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee "$log"
           status=${PIPESTATUS[0]}
           set -e
