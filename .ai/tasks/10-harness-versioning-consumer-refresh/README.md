@@ -34,7 +34,7 @@ Substantial
 - [x] Refresh consumer PR execution | Confirm `@main` resolution and exact-SHA checkout without rewriting target gitlinks.
 - [x] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
 - [x] Test release lifecycle | Cover initial tag, PR bump, main publication and feature-branch gating.
-- [ ] Validate hosted CI | Verify push and PR checks on the exact branch head.
+- [x] Validate hosted CI | Verify push and PR checks on the exact branch head.
 
 ## Pull-request allocation
 
@@ -46,3 +46,10 @@ Substantial
 - The PR version-check workflow passed the isolated release lifecycle tests and the exact `1.0` -> `1.1` bump check.
 - Local fast/full Harness adapter checks and work-context tests passed before the branch was published.
 - Existing consumer CI was verified to resolve the reusable workflow from `@refs/heads/main` and refresh its execution checkout to `job.workflow_sha`.
+
+
+Hosted checks:
+
+- [Harness push CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825040170): passed workflow validation, fast checks, repetition review, PR body/commit gates and exact-head snapshot upload.
+- [Version PR CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825055670): passed lifecycle tests and the exact `1.0` -> `1.1` bump.
+- [Release CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825040198): passed; verified immutable tag `1.0` remains on the baseline commit.
