@@ -29,13 +29,20 @@ Substantial
 
 ## Subtasks
 
-- [ ] Define release version contract | Add the initial baseline, `VERSION` and exact one-step PR bump validation.
-- [ ] Publish immutable version tags | Add event-driven tag creation with fixed 1.0 target and main-only later releases.
-- [ ] Refresh consumer PR execution | Confirm `@main` resolution and exact-SHA checkout without rewriting target gitlinks.
-- [ ] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
-- [ ] Test release lifecycle | Cover initial tag, PR bump, main publication and feature-branch gating.
+- [x] Define release version contract | Add the initial baseline, `VERSION` and exact one-step PR bump validation.
+- [x] Publish immutable version tags | Add event-driven tag creation with fixed 1.0 target and main-only later releases.
+- [x] Refresh consumer PR execution | Confirm `@main` resolution and exact-SHA checkout without rewriting target gitlinks.
+- [x] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
+- [x] Test release lifecycle | Cover initial tag, PR bump, main publication and feature-branch gating.
 - [ ] Validate hosted CI | Verify push and PR checks on the exact branch head.
 
 ## Pull-request allocation
 
-- PR: Harness versioning and consumer refresh (targets `main`).
+- PR: #11 Harness versioning and consumer refresh (targets `main`).
+
+## Validation evidence
+
+- Immutable tag `1.0` was published by the branch-push workflow and dereferences to `ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222`.
+- The PR version-check workflow passed the isolated release lifecycle tests and the exact `1.0` -> `1.1` bump check.
+- Local fast/full Harness adapter checks and work-context tests passed before the branch was published.
+- Existing consumer CI was verified to resolve the reusable workflow from `@refs/heads/main` and refresh its execution checkout to `job.workflow_sha`.
