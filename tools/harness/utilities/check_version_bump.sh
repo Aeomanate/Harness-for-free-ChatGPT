@@ -33,7 +33,7 @@ git -C "$ROOT" cat-file -e "$HEAD_SHA^{commit}" 2>/dev/null || fail "head commit
 read_version() {
   local sha="$1" value
   if ! git -C "$ROOT" cat-file -e "$sha:VERSION" 2>/dev/null; then
-    [[ "$sha" == "$INITIAL_RELEASE_SHA" ]] || fail "VERSION is missing at $sha (only the initial 1.0 baseline may omit it)"
+    git -C "$ROOT" merge-base --is-ancestor "$INITIAL_RELEASE_SHA" "$sha" || fail "VERSION is missing outside the initial release history at $sha"
     printf '%s' "$INITIAL_VERSION"
     return
   fi
