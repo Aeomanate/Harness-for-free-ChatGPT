@@ -42,15 +42,8 @@ read_version() {
   printf '%s' "$value"
 }
 
-next_version() {
-  local major minor
-  IFS='.' read -r major minor <<< "$1"
-  printf '%s.%s' "$major" "$((minor + 1))"
-}
-
 base_version="$(read_version "$BASE_SHA")"
 head_version="$(read_version "$HEAD_SHA")"
-expected_version="$(next_version "$base_version")"
-log "base=$BASE_SHA version=$base_version head=$HEAD_SHA version=$head_version expected=$expected_version"
-[[ "$head_version" == "$expected_version" ]] || fail "every Harness PR must bump VERSION exactly once: expected $expected_version after $base_version, got $head_version"
-log "PASS: PR advances Harness version $base_version -> $head_version"
+log "base=$BASE_SHA version=$base_version head=$HEAD_SHA version=$head_version"
+[[ "$head_version" == "$base_version" ]] || fail "Harness PRs must leave VERSION unchanged; main CI advances it after merge"
+log "PASS: PR preserves VERSION; main CI owns release advancement"
