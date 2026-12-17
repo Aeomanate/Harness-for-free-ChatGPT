@@ -169,31 +169,33 @@ while IFS= read -r commit; do
   author_date="$(git -C "$ROOT" show -s --format=%aI "$commit")"
   [[ -n "$subject" && -n "$author_date" ]] || fail "Commit $commit has an empty subject or author date"
   is_legacy=0
+  warning_only=0
+  if [[ "$MODE" == warn ]]; then warning_only=1; fi
   if [[ "$MODE" == auto && -n "$INTEGRATION_DATE" ]]; then
     author_epoch="$(date -u -d "$author_date" +%s 2>/dev/null)" || fail "Cannot parse author date for $commit: $author_date"
-    if (( author_epoch < INTEGRATION_EPOCH )); then is_legacy=1; fi
-  fi
-  if (( is_legacy )) && [[ "$PRE_INTEGRATION_MODE" == warn ]]; then
-    WARNED=$((WARNED+1))
-    if grep -Fqx -- "$subject" "$SEEN_SUBJECTS"; then
-      printf '[commit-check] WARNING: legacy duplicate subject %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-    elif grep -Fqx -- "$subject" "$BASE_SUBJECTS"; then
-      printf '[commit-check] WARNING: legacy subject already exists in base history %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-      printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
-    else
-      printf '[commit-check] WARNING: pre-integration commit is warning-only %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-      printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
+    if (( author_epoch < INTEGRATION_EPOCH )); then
+      is_legacy=1
+      [[ "$PRE_INTEGRATION_MODE" == warn ]] && warning_only=1
     fi
-    continue
   fi
   if grep -Fqx -- "$subject" "$SEEN_SUBJECTS"; then
+    if (( warning_only )); then
+      WARNED=$((WARNED+1))
+      printf '[commit-check] WARNING: duplicate commit subject %s %s\\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+      continue
+    fi
     fail "Duplicate commit subject in PR range: $subject"
   fi
   if grep -Fqx -- "$subject" "$BASE_SUBJECTS"; then
+    if (( warning_only )); then
+      WARNED=$((WARNED+1))
+      printf '[commit-check] WARNING: commit subject already exists in base history %s %s\\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+      continue
+    fi
     fail "Commit subject already exists in base history: $subject"
   fi
-  printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
-  printf '[commit-check] %s %s %s\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
+  printf '%s\\n' "$subject" >> "$SEEN_SUBJECTS"
+  printf '[commit-check] %s %s %s\\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
   commit_task_root="$TASK_ROOT/$(cut -c1-12 <<< "$commit")"
   mkdir -p "$commit_task_root"
   if ! git -C "$ROOT" archive "$commit" .ai/tasks | tar -x -C "$commit_task_root"; then
@@ -201,15 +203,15 @@ while IFS= read -r commit; do
   fi
   [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
   if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" 2>&1)"; then
-    printf '%s\n' "$checker_output" >&2
-    if [[ "$MODE" == warn ]]; then
+    printf '%s\\n' "$checker_output" >&2
+    if (( warning_only )); then
       WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: explicit warning mode accepted invalid subject for %s\n' "$(cut -c1-12 <<< "$commit")"
+      printf '[commit-check] WARNING: invalid commit subject accepted as warning-only %s\\n' "$(cut -c1-12 <<< "$commit")"
       continue
     fi
     fail "Commit $commit rejected; correct its task mapping and subject format"
   fi
-  printf '%s\n' "$checker_output"
+  printf '%s\\n' "$checker_output"
   ENFORCED=$((ENFORCED+1))
 done <<< "$COMMITS"
 rm -f "$BASE_SUBJECTS"
