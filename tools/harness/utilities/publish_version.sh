@@ -76,10 +76,47 @@ if [[ "$head_sha" != "$remote_main_sha" ]] && git -C "$ROOT" merge-base --is-anc
   exit 0
 fi
 
-current_version="$(git -C "$ROOT" show "$head_sha:VERSION" 2>/dev/null | tr -d '\r\n')" || fail 'VERSION is missing from main'
-[[ "$current_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "invalid VERSION '$current_version'; expected MAJOR.MINOR"
-latest_version="$(git -C "$ROOT" tag --list --sort=-version:refname | grep -E '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' | head -n 1 || true)"
+latest_version="$(git -C "$ROOT" tag --list --sort=-version:refname | grep -E '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)
+IFS='.' read -r latest_major latest_minor <<< "$latest_version"
+expected_version="$latest_major.$((latest_minor + 1))"
+parent_version=""
+changed_paths=""
+if git -C "$ROOT" rev-parse --verify "$head_sha^1" >/dev/null 2>&1; then
+  parent_version="$(git -C "$ROOT" show "$head_sha^1:VERSION" 2>/dev/null | tr -d '\r\n' || true)"
+  changed_paths="$(git -C "$ROOT" diff-tree --no-commit-id --name-only -r "$head_sha^1" "$head_sha")"
+fi
+
+if [[ "$current_version" == "$latest_version" ]]; then
+  if [[ "$parent_version" != "$current_version" && "$changed_paths" == "VERSION" ]]; then
+    log "version publication commit detected: $latest_version -> $current_version"
+  else
+    next_version="$expected_version"
+    log "advance VERSION after main merge: $current_version -> $next_version"
+    printf '%s\n' "$next_version" > "$ROOT/VERSION"
+    git -C "$ROOT" add VERSION
+    git -C "$ROOT" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+      commit -m "[Harness versioning and consumer refresh] Automate main release version: Publish Harness $next_version"
+    head_sha="$(git -C "$ROOT" rev-parse HEAD)"
+    git -C "$ROOT" push origin HEAD:refs/heads/main || fail 'cannot publish the automatic VERSION commit to main'
+    current_version="$next_version"
+  fi
+elif [[ "$current_version" == "$expected_version" && "$parent_version" == "$latest_version" && "$changed_paths" == "VERSION" ]]; then
+  log "unpublished automatic version commit detected: $latest_version -> $current_version"
+else
+  fail "main VERSION does not match the published tag or one-step automatic release: latest=$latest_version expected=$expected_version current=$current_version"
+fi
+
+ensure_tag "$current_version" "$head_sha"
+log "PASS: published Harness $current_version at $head_sha"
+ | head -n 1 || true)"
 [[ -n "$latest_version" ]] || fail 'no prior release tag exists after baseline bootstrap'
+if git -C "$ROOT" cat-file -e "$head_sha:VERSION" 2>/dev/null; then
+  current_version="$(git -C "$ROOT" show "$head_sha:VERSION" | tr -d '\r\n')"
+else
+  current_version="$latest_version"
+  log "VERSION is absent on this baseline descendant; using published version $current_version"
+fi
+[[ "$current_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "invalid VERSION '$current_version'; expected MAJOR.MINOR"
 IFS='.' read -r latest_major latest_minor <<< "$latest_version"
 expected_version="$latest_major.$((latest_minor + 1))"
 parent_version=""
