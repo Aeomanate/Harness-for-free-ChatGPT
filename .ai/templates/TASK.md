@@ -24,4 +24,4 @@
 
 - <PR number or Unassigned>
 
-For task-folder and artefact ownership rules, see [TASKS_AND_COMMITS.md](../workflows/TASKS_AND_COMMITS.md).
+For task-folder and artefact ownership rules, see [task-management section of WORKFLOW.md](../workflows/WORKFLOW.md#task-and-pr-management).

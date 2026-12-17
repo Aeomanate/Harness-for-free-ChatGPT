@@ -116,14 +116,26 @@ Harness root `INDEX.md` owns the Harness mandatory reading order. Target root `I
 
 Use the canonical caller example at [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example) as `.github/workflows/ci.yml` or merge it into the existing target caller. Do not copy `.github/workflows/consumer-ci.yml` from Harness; call it as a reusable workflow.
 
-The caller must reference `Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main`, include the `push` and `pull_request` events and the `opened`, `reopened`, `synchronize` and `ready_for_review` PR types shown in the example, and grant `contents: read` plus `pull-requests: write`. Pass `harness-dir` when the submodule path is not `.harness`.
+The caller must reference `Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main`, include the `push` and `pull_request` events and the `opened`, `reopened`, `synchronize` and `ready_for_review` PR types shown in the example, and grant `contents: read` plus `pull-requests: write`. Pass `harness-dir` when the submodule path is not `.harness`. Pass the optional `target-artifact-paths` input as newline-separated, workspace-relative paths when full target checks generate deliverable artifacts; Harness uploads them after the target overlay runs.
 
-The optional `commit-check-mode` input controls only Harness PR commit-subject validation; all other Harness baseline checks, repetition checks, work-context evidence and target overlay checks remain unchanged:
-- `enforce` (default): invalid commit subjects fail CI.
-- `warn`: run the same complete PR-range check, preserve its log and emit a GitHub warning without blocking the PR.
+The optional `target-artifact-paths` input preserves consumer build outputs from full non-draft PR runs without requiring a second build workflow. The `commit-check-mode` input controls only Harness PR commit-subject validation; all other Harness baseline checks, repetition checks, work-context evidence and target overlay checks remain unchanged:
+- `auto` (default): read `commit_validation` from the target-owned `.github/harness/ci.json`. Enforce commits authored at or after the configured integration timestamp; pre-integration commits use the configured legacy mode.
+- `enforce`: enforce every authored commit, including pre-integration history.
+- `warn`: run the complete PR-range check and emit warnings without blocking for any commit.
 - `ignore`: skip only the commit-subject check and record that choice in the revision manifest.
 
-Use `warn` temporarily for PRs created before Harness adoption, then return new PRs to the default `enforce` mode. A consumer can select the mode from PR metadata, for example by using a PR-number cutoff in the caller; remove the cutoff after legacy PRs are merged. Do not weaken the other CI gates.
+Example consumer configuration:
+
+~~~json
+{
+  "commit_validation": {
+    "integration_date": "2026-12-16T13:50:53Z",
+    "pre_integration_mode": "warn"
+  }
+}
+~~~
+
+The timestamp is the exact UTC time when the Harness submodule was first integrated. The checker uses each commit's author timestamp; a commit strictly before the configured timestamp is legacy, while a commit at or after it is enforced. Set `pre_integration_mode` to `enforce` when the consumer wants old commits to become blocking. If no integration timestamp is configured, automatic mode enforces every commit. Do not use PR-number cutoffs or weaken other CI gates.
 
 The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It selects the exact Harness reusable-workflow commit exposed by `job.workflow_repository`, `job.workflow_ref` and `job.workflow_sha`, then initializes nested modules at the gitlink revisions recorded by that commit (never remote branch tips). When the caller references `@main`, GitHub resolves main at run start; the job does not fetch a later main tip. Checkout credentials are not persisted.
 

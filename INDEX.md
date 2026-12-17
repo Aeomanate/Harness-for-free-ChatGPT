@@ -30,10 +30,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 
 | File | Owns |
 |---|---|
-| [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | Session lifecycle, repository synchronization, staged PR review, execution and handoff |
-| [`.ai/workflows/TASKS_AND_COMMITS.md`](.ai/workflows/TASKS_AND_COMMITS.md) | Task ownership/capture, severity, task records, commits and PR descriptions |
-| [`.ai/workflows/DOCUMENTATION_MAINTENANCE.md`](.ai/workflows/DOCUMENTATION_MAINTENANCE.md) | Markdown ownership review, content maintenance, repetition and link validation |
-| [`.ai/workflows/RESEARCH.md`](.ai/workflows/RESEARCH.md) | Source inspection, evidence capture and decision support |
+| [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | All Harness agent procedures: session lifecycle, task/PR management, documentation maintenance, research, review, validation and handoff |
 
 ## Component ownership
 

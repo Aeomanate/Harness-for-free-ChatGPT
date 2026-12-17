@@ -14,7 +14,7 @@ Substantial
 - Every file listed by the Harness standards and workflow indexes is mandatory before responding or taking repository action.
 - Consumer repositories add their own mandatory reading set; the Harness integration guide defines how the two sets compose.
 - Session summaries are navigation aids only. They may omit constraints and never establish current repository state or waive mandatory reads.
-- Task capture follows TASKS_AND_COMMITS.md and the consumer repository's task template and numbering.
+- Task capture follows [WORKFLOW.md task-management section](../../workflows/WORKFLOW.md#task-and-pr-management) and the consumer repository's task template and numbering.
 - A backlog record is not implementation. Do not create a standalone PR solely to add or update a task record.
 - Keep task records in the owning repository. Do not copy consumer task records into the Harness repository or vice versa.
 

@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   validate:
-    name: Test release lifecycle and require a version bump
+    name: Test release lifecycle and preserve PR version
     if: github.repository == 'Aeomanate/Harness-for-free-ChatGPT'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -21,7 +21,7 @@ jobs:
       - name: Test version and tag lifecycle
         shell: bash
         run: bash tools/harness/utilities/test_versioning.sh
-      - name: Require exactly one minor version increment
+      - name: Reject PR-owned VERSION changes
         shell: bash
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
