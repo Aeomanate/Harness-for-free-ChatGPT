@@ -87,7 +87,28 @@ TASK
   git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
   git -C "$history" commit -q -m '[PR commit range validation] Renamed first commit: Use updated task label'
   bash "$0" --root "$history" --range "$history_base..HEAD" >/dev/null || fail 'Self-test rejected commits whose task labels were valid in their own revisions'
-  printf '[commit-check] self-test passed (6 range scenarios, including task-label history).\n'
+  legacy="$tmp/legacy-policy"
+  mkdir -p "$legacy/.ai/tasks/01-pr-commit-range-validation" "$legacy/.github/harness"
+  cp "$tmp/.ai/tasks/01-pr-commit-range-validation/README.md" "$legacy/.ai/tasks/01-pr-commit-range-validation/README.md"
+  cat > "$legacy/.github/harness/ci.json" <<'JSON'
+{"schema_version":1,"adapter":"legacy-policy-fixture","commit_validation":{"integration_date":"2026-12-16T13:50:53Z","pre_integration_mode":"warn"},"fast":[],"full":[],"pr":[]}
+JSON
+  git -C "$legacy" init -q
+  git -C "$legacy" config user.name 'Harness Test'
+  git -C "$legacy" config user.email 'harness-test@example.invalid'
+  git -C "$legacy" add .
+  GIT_AUTHOR_DATE='2026-12-15T12:00:00Z' GIT_COMMITTER_DATE='2026-12-15T12:00:00Z' git -C "$legacy" commit -q -m 'Legacy unformatted subject'
+  legacy_base="$(git -C "$legacy" rev-parse HEAD)"
+  legacy_output="$(bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto 2>&1)" || fail 'Self-test rejected a pre-integration commit in warning mode'
+  grep -Fq 'WARNING: pre-integration commit is warning-only' <<< "$legacy_output" || fail 'Self-test did not report the pre-integration warning'
+  jq '.commit_validation.pre_integration_mode = "enforce"' "$legacy/.github/harness/ci.json" > "$legacy/config.tmp"
+  mv "$legacy/config.tmp" "$legacy/.github/harness/ci.json"
+  if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid pre-integration commit when enforcement was requested'; fi
+  jq '.commit_validation.pre_integration_mode = "warn"' "$legacy/.github/harness/ci.json" > "$legacy/config.tmp"
+  mv "$legacy/config.tmp" "$legacy/.github/harness/ci.json"
+  GIT_AUTHOR_DATE='2026-12-16T13:50:53Z' GIT_COMMITTER_DATE='2026-12-16T13:50:53Z' git -C "$legacy" commit --allow-empty -q -m 'Unformatted commit on integration boundary'
+  if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit at the integration timestamp'; fi
+  printf '[commit-check] self-test passed (9 range and integration-date scenarios).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
