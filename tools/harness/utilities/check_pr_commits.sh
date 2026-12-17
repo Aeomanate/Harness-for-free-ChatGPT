@@ -97,8 +97,9 @@ JSON
   git -C "$legacy" config user.name 'Harness Test'
   git -C "$legacy" config user.email 'harness-test@example.invalid'
   git -C "$legacy" add .
-  GIT_AUTHOR_DATE='2026-12-15T12:00:00Z' GIT_COMMITTER_DATE='2026-12-15T12:00:00Z' git -C "$legacy" commit -q -m 'Legacy unformatted subject'
+  GIT_AUTHOR_DATE='2026-12-15T11:00:00Z' GIT_COMMITTER_DATE='2026-12-15T11:00:00Z' git -C "$legacy" commit -q -m '[PR commit range validation] Validate first commit: Legacy base'
   legacy_base="$(git -C "$legacy" rev-parse HEAD)"
+  GIT_AUTHOR_DATE='2026-12-15T12:00:00Z' GIT_COMMITTER_DATE='2026-12-15T12:00:00Z' git -C "$legacy" commit --allow-empty -q -m 'Legacy unformatted subject'
   legacy_output="$(bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto 2>&1)" || fail 'Self-test rejected a pre-integration commit in warning mode'
   grep -Fq 'WARNING: pre-integration commit is warning-only' <<< "$legacy_output" || fail 'Self-test did not report the pre-integration warning'
   jq '.commit_validation.pre_integration_mode = "enforce"' "$legacy/.github/harness/ci.json" > "$legacy/config.tmp"
