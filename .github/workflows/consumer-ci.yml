@@ -76,6 +76,16 @@ jobs:
           fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
           case "$COMMIT_CHECK_MODE" in auto|enforce|warn|ignore) ;; *) fail "invalid commit-check-mode: $COMMIT_CHECK_MODE (expected auto, enforce, warn or ignore)" ;; esac
           root="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
+          commit_integration_date=""
+          pre_integration_mode="warn"
+          commit_config="$root/.github/harness/ci.json"
+          if [[ -e "$commit_config" || -L "$commit_config" ]]; then
+            [[ -f "$commit_config" && ! -L "$commit_config" ]] || fail 'Consumer CI config must be a regular non-symlink file'
+            command -v jq >/dev/null 2>&1 || fail 'jq is required to inspect consumer commit-validation settings'
+            jq -e 'type == "object"' "$commit_config" >/dev/null || fail 'Consumer CI config must be a JSON object'
+            commit_integration_date="$(jq -r '.commit_validation.integration_date // empty' "$commit_config")"
+            pre_integration_mode="$(jq -r '.commit_validation.pre_integration_mode // "warn"' "$commit_config")"
+          fi
           [[ -n "$HARNESS_DIR" && "$HARNESS_DIR" != /* && "$HARNESS_DIR" != *\\* && "$HARNESS_DIR" != *$'\t'* && "$HARNESS_DIR" != *$'\n'* && "$HARNESS_DIR" != *$'\r'* ]] || fail "unsafe Harness path: $HARNESS_DIR"
           IFS='/' read -r -a parts <<< "$HARNESS_DIR"
           current="$root"
@@ -142,7 +152,8 @@ jobs:
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_version "$harness_version" --arg harness_pinned_sha "$pinned_sha" \
             --arg commit_check_mode "$COMMIT_CHECK_MODE" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            --arg commit_integration_date "$commit_integration_date" --arg pre_integration_mode "$pre_integration_mode" \
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
             echo "harness_version=$harness_version"
