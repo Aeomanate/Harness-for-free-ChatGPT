@@ -36,7 +36,7 @@ Substantial
 - [x] PR description validation | Run the existing format checker on every PR event.
 - [x] CI regression coverage | Test valid ranges, invalid subjects, duplicates and generated merge commits.
 - [x] Legacy commit policy modes | Add enforce, warning-only and ignore options to reusable consumer CI.
-- [ ] Apply integration-date policy | Classify pre-integration commits as warnings by default.
+- [x] Apply integration-date policy | Classify pre-integration commits as warnings by default.
 
 ## Verification
 
@@ -57,3 +57,10 @@ Substantial
 ## Pull-request allocation
 
 - PR #6 implemented the format gates; PR #4 carries the generated-merge regression fix discovered while synchronizing the stacked branch.
+
+
+## Integration-date validation
+
+- [x] Pre-integration violations warn by default; changing `pre_integration_mode` to `enforce` makes them blocking.
+- [x] Commits exactly at the integration timestamp remain blocking; commits without a configured timestamp remain fully enforced.
+- [x] Hosted Harness PR #15 CI run [50050865077](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50050865077) passed the full Harness checks; commit-range self-tests and workflow-definition validation passed.
