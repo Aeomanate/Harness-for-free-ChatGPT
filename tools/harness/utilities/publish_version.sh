@@ -6,8 +6,8 @@ ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
 INITIAL_VERSION="1.0"
 INITIAL_RELEASE_SHA="ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222"
 
-fail() { printf '[version-publish] ERROR: %s\\n' "$*" >&2; exit 2; }
-log() { printf '[version-publish] %s\\n' "$*"; }
+fail() { printf '[version-publish] ERROR: %s\n' "$*" >&2; exit 2; }
+log() { printf '[version-publish] %s\n' "$*"; }
 usage() { printf 'Usage: %s [--root DIR] [--initial-commit SHA]\\n' "${0##*/}"; }
 
 while (($#)); do
@@ -76,22 +76,22 @@ if [[ "$head_sha" != "$remote_main_sha" ]] && git -C "$ROOT" merge-base --is-anc
   exit 0
 fi
 
-latest_version="$(git -C "$ROOT" tag --list --sort=-version:refname | grep -E '^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$' | head -n 1 || true)"
+latest_version="$(git -C "$ROOT" tag --list --sort=-version:refname | grep -E '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' | head -n 1 || true)"
 [[ -n "$latest_version" ]] || fail 'no prior release tag exists after baseline bootstrap'
 if git -C "$ROOT" cat-file -e "$head_sha:VERSION" 2>/dev/null; then
-  current_version="$(git -C "$ROOT" show "$head_sha:VERSION" | tr -d '\\r\\n')"
+  current_version="$(git -C "$ROOT" show "$head_sha:VERSION" | tr -d '\r\n')"
 else
   current_version="$latest_version"
   log "VERSION is absent on this baseline descendant; using published version $current_version"
 fi
-[[ "$current_version" =~ ^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$ ]] || fail "invalid VERSION '$current_version'; expected MAJOR.MINOR"
+[[ "$current_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "invalid VERSION '$current_version'; expected MAJOR.MINOR"
 
 IFS='.' read -r latest_major latest_minor <<< "$latest_version"
 expected_version="$latest_major.$((latest_minor + 1))"
 parent_version=""
 changed_paths=""
 if git -C "$ROOT" rev-parse --verify "$head_sha^1" >/dev/null 2>&1; then
-  parent_version="$(git -C "$ROOT" show "$head_sha^1:VERSION" 2>/dev/null | tr -d '\\r\\n' || true)"
+  parent_version="$(git -C "$ROOT" show "$head_sha^1:VERSION" 2>/dev/null | tr -d '\r\n' || true)"
   changed_paths="$(git -C "$ROOT" diff-tree --no-commit-id --name-only -r "$head_sha^1" "$head_sha")"
 fi
 
@@ -101,7 +101,7 @@ if [[ "$current_version" == "$latest_version" ]]; then
   else
     next_version="$expected_version"
     log "advance VERSION after main merge: $current_version -> $next_version"
-    printf '%s\\n' "$next_version" > "$ROOT/VERSION"
+    printf '%s\n' "$next_version" > "$ROOT/VERSION"
     git -C "$ROOT" add VERSION
     git -C "$ROOT" -c user.name='github-actions[bot]' -c user.email='41898282+Aeomanate@users.noreply.github.com' \
       commit -m "[Harness versioning and consumer refresh] Automate main release version: Publish Harness $next_version"
