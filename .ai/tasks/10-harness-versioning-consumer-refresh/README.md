@@ -38,7 +38,7 @@ Substantial
 - [x] Refresh consumer PR execution | Confirm `@main` resolution and exact-SHA checkout without rewriting target gitlinks.
 - [x] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
 - [x] Test release lifecycle | Cover initial tag, automatic main publication, idempotence and feature-branch gating.
-- [ ] Automate main release version | Advance `VERSION` and publish the next tag after merge.
+- [x] Automate main release version | Advance `VERSION` and publish the next tag after merge.
 - [x] Validate hosted CI | Verify push and PR checks on the exact branch head.
 
 ## Pull-request allocation
@@ -58,3 +58,9 @@ Hosted checks:
 - [Harness push CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825040170): passed workflow validation, fast checks, repetition review, PR body/commit gates and exact-head snapshot upload.
 - [Version PR CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825055670): passed lifecycle tests and the exact `1.0` -> `1.1` bump.
 - [Release CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825040198): passed; verified immutable tag `1.0` remains on the baseline commit.
+
+
+## Automatic release validation
+
+- [x] Hosted Harness PR #15 version workflow run [50050865055](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50050865055) passed the release-lifecycle simulation and verified that PRs leave `VERSION` unchanged.
+- [x] The lifecycle test covers baseline tag creation, automatic main-only increments, immutable tags, idempotent reruns and rejection of manual PR version changes.
