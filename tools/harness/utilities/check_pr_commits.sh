@@ -134,6 +134,7 @@ PRE_INTEGRATION_MODE="warn"
 if [[ "$MODE" == auto && -f "$ROOT/.github/harness/ci.json" ]]; then
   command -v jq >/dev/null 2>&1 || fail 'jq is required to read .github/harness/ci.json'
   CONFIG="$ROOT/.github/harness/ci.json"
+  [[ -f "$CONFIG" && ! -L "$CONFIG" ]] || fail 'consumer CI config must be a regular non-symlink file'
   jq -e 'type == "object"' "$CONFIG" >/dev/null || fail 'consumer CI config must be a JSON object'
   INTEGRATION_DATE="$(jq -r '.commit_validation.integration_date // empty' "$CONFIG")"
   PRE_INTEGRATION_MODE="$(jq -r '.commit_validation.pre_integration_mode // "warn"' "$CONFIG")"
