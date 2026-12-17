@@ -181,7 +181,7 @@ while IFS= read -r commit; do
   if grep -Fqx -- "$subject" "$SEEN_SUBJECTS"; then
     if (( warning_only )); then
       WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: duplicate commit subject %s %s\\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+      printf '[commit-check] WARNING: duplicate commit subject %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
       continue
     fi
     fail "Duplicate commit subject in PR range: $subject"
@@ -189,13 +189,13 @@ while IFS= read -r commit; do
   if grep -Fqx -- "$subject" "$BASE_SUBJECTS"; then
     if (( warning_only )); then
       WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: commit subject already exists in base history %s %s\\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+      printf '[commit-check] WARNING: commit subject already exists in base history %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
       continue
     fi
     fail "Commit subject already exists in base history: $subject"
   fi
-  printf '%s\\n' "$subject" >> "$SEEN_SUBJECTS"
-  printf '[commit-check] %s %s %s\\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
+  printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
+  printf '[commit-check] %s %s %s\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
   commit_task_root="$TASK_ROOT/$(cut -c1-12 <<< "$commit")"
   mkdir -p "$commit_task_root"
   if ! git -C "$ROOT" archive "$commit" .ai/tasks | tar -x -C "$commit_task_root"; then
@@ -203,15 +203,15 @@ while IFS= read -r commit; do
   fi
   [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
   if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" 2>&1)"; then
-    printf '%s\\n' "$checker_output" >&2
+    printf '%s\n' "$checker_output" >&2
     if (( warning_only )); then
       WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: invalid commit subject accepted as warning-only %s\\n' "$(cut -c1-12 <<< "$commit")"
+      printf '[commit-check] WARNING: invalid commit subject accepted as warning-only %s\n' "$(cut -c1-12 <<< "$commit")"
       continue
     fi
     fail "Commit $commit rejected; correct its task mapping and subject format"
   fi
-  printf '%s\\n' "$checker_output"
+  printf '%s\n' "$checker_output"
   ENFORCED=$((ENFORCED+1))
 done <<< "$COMMITS"
 rm -f "$BASE_SUBJECTS"
