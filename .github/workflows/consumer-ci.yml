@@ -9,10 +9,10 @@ on:
         type: string
         default: .harness
       commit-check-mode:
-        description: PR commit subject policy (enforce, warn or ignore)
+        description: PR commit subject policy (auto, enforce, warn or ignore)
         required: false
         type: string
-        default: enforce
+        default: auto
 
 permissions:
   contents: read
@@ -74,8 +74,18 @@ jobs:
         run: |
           set -Eeuo pipefail
           fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
-          case "$COMMIT_CHECK_MODE" in enforce|warn|ignore) ;; *) fail "invalid commit-check-mode: $COMMIT_CHECK_MODE (expected enforce, warn or ignore)" ;; esac
+          case "$COMMIT_CHECK_MODE" in auto|enforce|warn|ignore) ;; *) fail "invalid commit-check-mode: $COMMIT_CHECK_MODE (expected auto, enforce, warn or ignore)" ;; esac
           root="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
+          commit_integration_date=""
+          pre_integration_mode="warn"
+          commit_config="$root/.github/harness/ci.json"
+          if [[ -e "$commit_config" || -L "$commit_config" ]]; then
+            [[ -f "$commit_config" && ! -L "$commit_config" ]] || fail 'Consumer CI config must be a regular non-symlink file'
+            command -v jq >/dev/null 2>&1 || fail 'jq is required to inspect consumer commit-validation settings'
+            jq -e 'type == "object"' "$commit_config" >/dev/null || fail 'Consumer CI config must be a JSON object'
+            commit_integration_date="$(jq -r '.commit_validation.integration_date // empty' "$commit_config")"
+            pre_integration_mode="$(jq -r '.commit_validation.pre_integration_mode // "warn"' "$commit_config")"
+          fi
           [[ -n "$HARNESS_DIR" && "$HARNESS_DIR" != /* && "$HARNESS_DIR" != *\\* && "$HARNESS_DIR" != *$'\t'* && "$HARNESS_DIR" != *$'\n'* && "$HARNESS_DIR" != *$'\r'* ]] || fail "unsafe Harness path: $HARNESS_DIR"
           IFS='/' read -r -a parts <<< "$HARNESS_DIR"
           current="$root"
@@ -142,7 +152,8 @@ jobs:
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_version "$harness_version" --arg harness_pinned_sha "$pinned_sha" \
             --arg commit_check_mode "$COMMIT_CHECK_MODE" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            --arg commit_integration_date "$commit_integration_date" --arg pre_integration_mode "$pre_integration_mode" \
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
             echo "harness_version=$harness_version"
@@ -168,7 +179,7 @@ jobs:
           set +e
           HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
             bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
-              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee "$log"
+              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" --mode "$COMMIT_CHECK_MODE" 2>&1 | tee "$log"
           pipeline_status=( "${PIPESTATUS[@]}" )
           set -e
           status="${pipeline_status[0]}"
@@ -179,8 +190,14 @@ jobs:
             exit "$tee_status"
           fi
           if (( status == 0 )); then
-            echo "result=passed" >> "$GITHUB_OUTPUT"
-            echo "[harness-ci] commit subject policy passed"
+            if grep -Fq 'WARNING:' "$log"; then
+              echo "result=warning" >> "$GITHUB_OUTPUT"
+              echo "::warning title=Pre-integration Harness commit validation::Legacy commit subjects are warning-only; post-integration commits remain enforced."
+              echo "[harness-ci] WARNING: pre-integration violations recorded; newer commits remain enforced"
+            else
+              echo "result=passed" >> "$GITHUB_OUTPUT"
+              echo "[harness-ci] commit subject policy passed"
+            fi
           elif [[ "$COMMIT_CHECK_MODE" == warn ]]; then
             echo "result=warning" >> "$GITHUB_OUTPUT"
             echo "::warning title=Legacy Harness commit validation::Commit subject checks reported violations; warning mode does not block this PR."
@@ -386,6 +403,16 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             case "$COMMIT_CHECK_MODE" in
               ignore) echo "[harness-ci] commit subject policy explicitly ignored" ;;
+              auto)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
+                  echo "[harness-ci] WARNING: pre-integration commit subject violations; post-integration commits remain enforced"
+                elif [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == passed ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: commit-check execution/evidence ($COMMIT_CHECK_OUTCOME, $COMMIT_CHECK_RESULT)" >&2
+                  failed=1
+                fi
+                ;;
               warn)
                 if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
                   echo "[harness-ci] WARNING: legacy commit subject policy violations; all other checks remain enforced"

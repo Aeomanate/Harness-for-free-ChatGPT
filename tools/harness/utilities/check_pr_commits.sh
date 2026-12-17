@@ -4,10 +4,11 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)}"
 COMMIT_CHECKER="$SCRIPT_DIR/check_commit_message.sh"
 RANGE=""
+MODE="auto"
 SELF_TEST=0
 usage(){ cat <<'USAGE'
 Usage:
-  check_pr_commits.sh --range BASE..HEAD [--root REPO]
+  check_pr_commits.sh --range BASE..HEAD [--root REPO] [--mode auto|enforce|warn|ignore]
   check_pr_commits.sh --self-test
 USAGE
 }
@@ -16,6 +17,7 @@ while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
     --range) (($# >= 2)) || fail '--range requires BASE..HEAD'; RANGE="$2"; shift 2 ;;
+    --mode) (($# >= 2)) || fail '--mode requires auto, enforce, warn or ignore'; MODE="$2"; shift 2 ;;
     --self-test) SELF_TEST=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) fail "Unknown option: $1" ;;
@@ -85,10 +87,37 @@ TASK
   git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
   git -C "$history" commit -q -m '[PR commit range validation] Renamed first commit: Use updated task label'
   bash "$0" --root "$history" --range "$history_base..HEAD" >/dev/null || fail 'Self-test rejected commits whose task labels were valid in their own revisions'
-  printf '[commit-check] self-test passed (6 range scenarios, including task-label history).\n'
+  legacy="$tmp/legacy-policy"
+  mkdir -p "$legacy/.ai/tasks/01-pr-commit-range-validation" "$legacy/.github/harness"
+  cp "$tmp/.ai/tasks/01-pr-commit-range-validation/README.md" "$legacy/.ai/tasks/01-pr-commit-range-validation/README.md"
+  cat > "$legacy/.github/harness/ci.json" <<'JSON'
+{"schema_version":1,"adapter":"legacy-policy-fixture","commit_validation":{"integration_date":"2026-12-16T13:50:53Z","pre_integration_mode":"warn"},"fast":[],"full":[],"pr":[]}
+JSON
+  git -C "$legacy" init -q
+  git -C "$legacy" config user.name 'Harness Test'
+  git -C "$legacy" config user.email 'harness-test@example.invalid'
+  git -C "$legacy" add .
+  GIT_AUTHOR_DATE='2026-12-15T11:00:00Z' GIT_COMMITTER_DATE='2026-12-15T11:00:00Z' git -C "$legacy" commit -q -m '[PR commit range validation] Validate first commit: Legacy base'
+  legacy_base="$(git -C "$legacy" rev-parse HEAD)"
+  GIT_AUTHOR_DATE='2026-12-15T12:00:00Z' GIT_COMMITTER_DATE='2026-12-15T12:00:00Z' git -C "$legacy" commit --allow-empty -q -m 'Legacy unformatted subject'
+  legacy_output="$(bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto 2>&1)" || fail 'Self-test rejected a pre-integration commit in warning mode'
+  grep -Fq 'WARNING: invalid commit subject accepted as warning-only' <<< "$legacy_output" || fail 'Self-test did not report the pre-integration warning'
+  jq '.commit_validation.pre_integration_mode = "enforce"' "$legacy/.github/harness/ci.json" > "$legacy/config.tmp"
+  mv "$legacy/config.tmp" "$legacy/.github/harness/ci.json"
+  if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid pre-integration commit when enforcement was requested'; fi
+  jq '.commit_validation.pre_integration_mode = "warn"' "$legacy/.github/harness/ci.json" > "$legacy/config.tmp"
+  mv "$legacy/config.tmp" "$legacy/.github/harness/ci.json"
+  GIT_AUTHOR_DATE='2026-12-16T13:50:53Z' GIT_COMMITTER_DATE='2026-12-16T13:50:53Z' git -C "$legacy" commit --allow-empty -q -m 'Unformatted commit on integration boundary'
+  if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit at the integration timestamp'; fi
+  printf '[commit-check] self-test passed (9 range and integration-date scenarios).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
+case "$MODE" in auto|enforce|warn|ignore) ;; *) fail "invalid mode: $MODE (expected auto, enforce, warn or ignore)" ;; esac
+if [[ "$MODE" == ignore ]]; then
+  printf '[commit-check] commit-subject validation explicitly ignored by caller\n'
+  exit 0
+fi
 ROOT="$(cd -- "$ROOT" && pwd -P)" || fail "Repository root is unavailable: $ROOT"
 git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Not a Git worktree: $ROOT"
 [[ -d "$ROOT/.ai/tasks" ]] || fail "Missing task records: $ROOT/.ai/tasks"
@@ -100,23 +129,73 @@ HEAD="$(sed 's/^[^.]*\.\.//' <<< "$RANGE")"
 BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base is not a commit'
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
 COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
+INTEGRATION_DATE=""
+PRE_INTEGRATION_MODE="warn"
+if [[ "$MODE" == auto && -f "$ROOT/.github/harness/ci.json" ]]; then
+  command -v jq >/dev/null 2>&1 || fail 'jq is required to read .github/harness/ci.json'
+  CONFIG="$ROOT/.github/harness/ci.json"
+  [[ -f "$CONFIG" && ! -L "$CONFIG" ]] || fail 'consumer CI config must be a regular non-symlink file'
+  jq -e 'type == "object"' "$CONFIG" >/dev/null || fail 'consumer CI config must be a JSON object'
+  INTEGRATION_DATE="$(jq -r '.commit_validation.integration_date // empty' "$CONFIG")"
+  PRE_INTEGRATION_MODE="$(jq -r '.commit_validation.pre_integration_mode // "warn"' "$CONFIG")"
+  [[ "$PRE_INTEGRATION_MODE" == warn || "$PRE_INTEGRATION_MODE" == enforce ]] || fail "invalid commit_validation.pre_integration_mode: $PRE_INTEGRATION_MODE (expected warn or enforce)"
+  if [[ -n "$INTEGRATION_DATE" ]]; then
+    [[ "$INTEGRATION_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || fail 'commit_validation.integration_date must be UTC RFC3339 (YYYY-MM-DDTHH:MM:SSZ)'
+    INTEGRATION_EPOCH="$(date -u -d "$INTEGRATION_DATE" +%s 2>/dev/null)" || fail "invalid commit_validation.integration_date: $INTEGRATION_DATE"
+    [[ "$(date -u -d "@$INTEGRATION_EPOCH" +%Y-%m-%dT%H:%M:%SZ)" == "$INTEGRATION_DATE" ]] || fail "invalid commit_validation.integration_date: $INTEGRATION_DATE"
+  fi
+fi
+if [[ "$MODE" == auto ]]; then
+  if [[ -n "$INTEGRATION_DATE" ]]; then
+    printf '[commit-check] automatic policy: integration=%s pre-integration=%s\n' "$INTEGRATION_DATE" "$PRE_INTEGRATION_MODE"
+  else
+    printf '[commit-check] automatic policy: no integration timestamp; enforce all commits\n'
+  fi
+else
+  printf '[commit-check] explicit policy override: %s\n' "$MODE"
+fi
 [[ -n "$COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
 SEEN_SUBJECTS="$(mktemp)"
 trap 'rm -rf -- "$TASK_ROOT"; rm -f -- "$SEEN_SUBJECTS"' EXIT
 printf '[commit-check] validating %s authored commits in %s..%s (merge commits excluded)\n' "$COUNT" "$(cut -c1-12 <<< "$BASE")" "$(cut -c1-12 <<< "$HEAD")"
+ENFORCED=0
+WARNED=0
+BASE_SUBJECTS="$(mktemp)"
+git -C "$ROOT" log "$BASE" --format=%s > "$BASE_SUBJECTS" || fail 'Unable to inspect base commit subjects'
 while IFS= read -r commit; do
   subject="$(git -C "$ROOT" show -s --format=%s "$commit")"
-  [[ -n "$subject" ]] || fail "Commit $commit has an empty subject"
+  author_date="$(git -C "$ROOT" show -s --format=%aI "$commit")"
+  [[ -n "$subject" && -n "$author_date" ]] || fail "Commit $commit has an empty subject or author date"
+  is_legacy=0
+  warning_only=0
+  if [[ "$MODE" == warn ]]; then warning_only=1; fi
+  if [[ "$MODE" == auto && -n "$INTEGRATION_DATE" ]]; then
+    author_epoch="$(date -u -d "$author_date" +%s 2>/dev/null)" || fail "Cannot parse author date for $commit: $author_date"
+    if (( author_epoch < INTEGRATION_EPOCH )); then
+      is_legacy=1
+      [[ "$PRE_INTEGRATION_MODE" == warn ]] && warning_only=1
+    fi
+  fi
   if grep -Fqx -- "$subject" "$SEEN_SUBJECTS"; then
+    if (( warning_only )); then
+      WARNED=$((WARNED+1))
+      printf '[commit-check] WARNING: duplicate commit subject %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+      continue
+    fi
     fail "Duplicate commit subject in PR range: $subject"
   fi
-  if git -C "$ROOT" log "$BASE" --format=%s | grep -Fqx -- "$subject"; then
+  if grep -Fqx -- "$subject" "$BASE_SUBJECTS"; then
+    if (( warning_only )); then
+      WARNED=$((WARNED+1))
+      printf '[commit-check] WARNING: commit subject already exists in base history %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+      continue
+    fi
     fail "Commit subject already exists in base history: $subject"
   fi
   printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
-  printf '[commit-check] %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
+  printf '[commit-check] %s %s %s\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
   commit_task_root="$TASK_ROOT/$(cut -c1-12 <<< "$commit")"
   mkdir -p "$commit_task_root"
   if ! git -C "$ROOT" archive "$commit" .ai/tasks | tar -x -C "$commit_task_root"; then
@@ -125,8 +204,19 @@ while IFS= read -r commit; do
   [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
   if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" 2>&1)"; then
     printf '%s\n' "$checker_output" >&2
+    if (( warning_only )); then
+      WARNED=$((WARNED+1))
+      printf '[commit-check] WARNING: invalid commit subject accepted as warning-only %s\n' "$(cut -c1-12 <<< "$commit")"
+      continue
+    fi
     fail "Commit $commit rejected; correct its task mapping and subject format"
   fi
   printf '%s\n' "$checker_output"
+  ENFORCED=$((ENFORCED+1))
 done <<< "$COMMITS"
-printf '[commit-check] passed: %s authored commit subjects\n' "$COUNT"
+rm -f "$BASE_SUBJECTS"
+if ((WARNED)); then
+  printf '[commit-check] WARNING: %s commit(s) are warning-only; enforced=%s\n' "$WARNED" "$ENFORCED"
+else
+  printf '[commit-check] passed: %s authored commit subjects\n' "$ENFORCED"
+fi
