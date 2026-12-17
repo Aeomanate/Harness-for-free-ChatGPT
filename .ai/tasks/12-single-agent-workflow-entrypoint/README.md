@@ -48,4 +48,4 @@ Substantial
 
 ## Pull-request allocation
 
-- PR: stacked on the session-continuation reading PR; retarget to `main` after that prerequisite merges.
+- PR #15: targets `main`; carries the continuation gate and backlog-capture policy from PR #14 alongside the consolidated workflow.

@@ -38,4 +38,4 @@ Substantial
 
 ## Pull-request allocation
 
-- PR #14: continuation gate and backlog capture policy.
+- PR #14 introduced the continuation gate and backlog-capture policy; PR #15 carries those changes into the consolidated workflow PR.
