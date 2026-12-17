@@ -9,10 +9,10 @@ on:
         type: string
         default: .harness
       commit-check-mode:
-        description: PR commit subject policy (enforce, warn or ignore)
+        description: PR commit subject policy (auto, enforce, warn or ignore)
         required: false
         type: string
-        default: enforce
+        default: auto
 
 permissions:
   contents: read
@@ -74,7 +74,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
-          case "$COMMIT_CHECK_MODE" in enforce|warn|ignore) ;; *) fail "invalid commit-check-mode: $COMMIT_CHECK_MODE (expected enforce, warn or ignore)" ;; esac
+          case "$COMMIT_CHECK_MODE" in auto|enforce|warn|ignore) ;; *) fail "invalid commit-check-mode: $COMMIT_CHECK_MODE (expected auto, enforce, warn or ignore)" ;; esac
           root="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
           [[ -n "$HARNESS_DIR" && "$HARNESS_DIR" != /* && "$HARNESS_DIR" != *\\* && "$HARNESS_DIR" != *$'\t'* && "$HARNESS_DIR" != *$'\n'* && "$HARNESS_DIR" != *$'\r'* ]] || fail "unsafe Harness path: $HARNESS_DIR"
           IFS='/' read -r -a parts <<< "$HARNESS_DIR"
@@ -168,7 +168,7 @@ jobs:
           set +e
           HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
             bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
-              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee "$log"
+              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" --mode "$COMMIT_CHECK_MODE" 2>&1 | tee "$log"
           pipeline_status=( "${PIPESTATUS[@]}" )
           set -e
           status="${pipeline_status[0]}"
@@ -179,8 +179,14 @@ jobs:
             exit "$tee_status"
           fi
           if (( status == 0 )); then
-            echo "result=passed" >> "$GITHUB_OUTPUT"
-            echo "[harness-ci] commit subject policy passed"
+            if grep -Fq 'WARNING:' "$log"; then
+              echo "result=warning" >> "$GITHUB_OUTPUT"
+              echo "::warning title=Pre-integration Harness commit validation::Legacy commit subjects are warning-only; post-integration commits remain enforced."
+              echo "[harness-ci] WARNING: pre-integration violations recorded; newer commits remain enforced"
+            else
+              echo "result=passed" >> "$GITHUB_OUTPUT"
+              echo "[harness-ci] commit subject policy passed"
+            fi
           elif [[ "$COMMIT_CHECK_MODE" == warn ]]; then
             echo "result=warning" >> "$GITHUB_OUTPUT"
             echo "::warning title=Legacy Harness commit validation::Commit subject checks reported violations; warning mode does not block this PR."
@@ -386,6 +392,16 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             case "$COMMIT_CHECK_MODE" in
               ignore) echo "[harness-ci] commit subject policy explicitly ignored" ;;
+              auto)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
+                  echo "[harness-ci] WARNING: pre-integration commit subject violations; post-integration commits remain enforced"
+                elif [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == passed ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: commit-check execution/evidence ($COMMIT_CHECK_OUTCOME, $COMMIT_CHECK_RESULT)" >&2
+                  failed=1
+                fi
+                ;;
               warn)
                 if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
                   echo "[harness-ci] WARNING: legacy commit subject policy violations; all other checks remain enforced"
