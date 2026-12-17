@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: harness-version-publish-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     name: Verify and publish immutable version tags
