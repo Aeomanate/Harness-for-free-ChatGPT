@@ -69,18 +69,49 @@ if [[ "$ref" != 'refs/heads/main' && "$ref" != 'main' ]]; then
   exit 0
 fi
 
-current_version="$(git -C "$ROOT" show "$head_sha:VERSION" 2>/dev/null | tr -d '\r\n')" || fail 'VERSION is missing from main'
-[[ "$current_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "invalid VERSION '$current_version'; expected MAJOR.MINOR"
-if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$current_version"; then
-  ensure_tag "$current_version" "$head_sha"
-  log "PASS: release $current_version already published for main head"
+git -C "$ROOT" fetch --quiet origin main || fail 'cannot refresh main before publishing'
+remote_main_sha="$(git -C "$ROOT" rev-parse origin/main)"
+if [[ "$head_sha" != "$remote_main_sha" ]] && git -C "$ROOT" merge-base --is-ancestor "$head_sha" "$remote_main_sha"; then
+  log "stale main event $head_sha; current main is $remote_main_sha; no release action"
   exit 0
 fi
 
+current_version="$(git -C "$ROOT" show "$head_sha:VERSION" 2>/dev/null | tr -d '\r\n')" || fail 'VERSION is missing from main'
+[[ "$current_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "invalid VERSION '$current_version'; expected MAJOR.MINOR"
 latest_version="$(git -C "$ROOT" tag --list --sort=-version:refname | grep -E '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' | head -n 1 || true)"
 [[ -n "$latest_version" ]] || fail 'no prior release tag exists after baseline bootstrap'
-IFS='.' read -r major minor <<< "$latest_version"
-expected_version="$major.$((minor + 1))"
-[[ "$current_version" == "$expected_version" ]] || fail "main must advance exactly one release: latest=$latest_version expected=$expected_version current=$current_version"
-ensure_tag "$current_version" "$head_sha"
+IFS='.' read -r latest_major latest_minor <<< "$latest_version"
+expected_version="$latest_major.$((latest_minor + 1))"
+parent_version=""
+changed_paths=""
+if git -C "$ROOT" rev-parse --verify "$head_sha^1" >/dev/null 2>&1; then
+  parent_version="$(git -C "$ROOT" show "$head_sha^1:VERSION" 2>/dev/null | tr -d '\r\n' || true)"
+  changed_paths="$(git -C "$ROOT" diff-tree --no-commit-id --name-only -r "$head_sha^1" "$head_sha")"
+fi
+
+if [[ "$current_version" == "$latest_version" ]]; then
+  if [[ "$parent_version" != "$current_version" && "$changed_paths" == "VERSION" ]]; then
+    log "version publication commit detected: $latest_version -> $current_version"
+  else
+    next_version="$expected_version"
+    log "advance VERSION after main merge: $current_version -> $next_version"
+    printf '%s\n' "$next_version" > "$ROOT/VERSION"
+    git -C "$ROOT" add VERSION
+    git -C "$ROOT" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+      commit -m "[Harness versioning and consumer refresh] Automate main release version: Publish Harness $next_version"
+    head_sha="$(git -C "$ROOT" rev-parse HEAD)"
+    git -C "$ROOT" push origin HEAD:refs/heads/main || fail 'cannot publish the automatic VERSION commit to main'
+    current_version="$next_version"
+  fi
+elif [[ "$current_version" == "$expected_version" && "$parent_version" == "$latest_version" && "$changed_paths" == "VERSION" ]]; then
+  log "unpublished automatic version commit detected: $latest_version -> $current_version"
+else
+  fail "main VERSION does not match the published tag or one-step automatic release: latest=$latest_version expected=$expected_version current=$current_version"
+fi
+
+if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$current_version"; then
+  ensure_tag "$current_version" "$head_sha"
+else
+  ensure_tag "$current_version" "$head_sha"
+fi
 log "PASS: published Harness $current_version at $head_sha"
