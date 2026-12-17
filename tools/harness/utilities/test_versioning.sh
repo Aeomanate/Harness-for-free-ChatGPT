@@ -4,8 +4,8 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/harness-versioning.XXXXXX")"
 trap 'rm -rf -- "$TMP"' EXIT
-fail() { printf '[version-test] ERROR: %s\\n' "$*" >&2; exit 1; }
-log() { printf '[version-test] %s\\n' "$*"; }
+fail() { printf '[version-test] ERROR: %s\n' "$*" >&2; exit 1; }
+log() { printf '[version-test] %s\n' "$*"; }
 
 remote="$TMP/remote.git"
 repo="$TMP/repo"
@@ -13,7 +13,7 @@ git init --bare --quiet "$remote"
 git init --quiet --initial-branch=main "$repo"
 git -C "$repo" config user.name 'Harness Version Test'
 git -C "$repo" config user.email 'harness-version-test@example.invalid'
-printf 'baseline\\n' > "$repo/README.md"
+printf 'baseline\n' > "$repo/README.md"
 git -C "$repo" add README.md
 git -C "$repo" commit -qm 'Initial release baseline'
 initial_sha="$(git -C "$repo" rev-parse HEAD)"
@@ -22,7 +22,7 @@ git -C "$repo" push -q -u origin main
 
 log 'publish immutable 1.0 baseline from a feature branch'
 git -C "$repo" checkout -qb feature/version-1.1
-printf 'first feature\\n' > "$repo/feature.txt"
+printf 'first feature\n' > "$repo/feature.txt"
 git -C "$repo" add feature.txt
 git -C "$repo" commit -qm 'First feature without version bump'
 feature_sha="$(git -C "$repo" rev-parse HEAD)"
@@ -32,7 +32,7 @@ remote_initial="$(git --git-dir="$remote" rev-parse --verify 'refs/tags/1.0^{com
 [[ "$remote_initial" == "$initial_sha" ]] || fail "remote 1.0 tag mismatch: $remote_initial"
 
 log 'reject a PR that manually changes VERSION'
-printf '1.1\\n' > "$repo/VERSION"
+printf '1.1\n' > "$repo/VERSION"
 git -C "$repo" add VERSION
 git -C "$repo" commit -qm 'Manual PR version bump'
 manual_sha="$(git -C "$repo" rev-parse HEAD)"
@@ -47,7 +47,7 @@ git -C "$repo" merge --no-ff -qm 'Merge first feature' feature/version-1.1
 git -C "$repo" push -q origin main
 GITHUB_REF=refs/heads/main bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha"
 main_1_1="$(git -C "$repo" rev-parse HEAD)"
-[[ "$(git -C "$repo" show "$main_1_1:VERSION" | tr -d '\\r\\n')" == '1.1' ]] || fail 'main VERSION was not advanced to 1.1'
+[[ "$(git -C "$repo" show "$main_1_1:VERSION" | tr -d '\r\n')" == '1.1' ]] || fail 'main VERSION was not advanced to 1.1'
 remote_1_1="$(git --git-dir="$remote" rev-parse --verify 'refs/tags/1.1^{commit}')"
 [[ "$remote_1_1" == "$main_1_1" ]] || fail "remote 1.1 tag mismatch: $remote_1_1"
 
@@ -57,7 +57,7 @@ GITHUB_REF=refs/heads/main bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" 
 
 log 'keep VERSION unchanged in the next PR and publish 1.2 after merge'
 git -C "$repo" checkout -qb feature/version-1.2 main
-printf 'second feature\\n' > "$repo/feature-2.txt"
+printf 'second feature\n' > "$repo/feature-2.txt"
 git -C "$repo" add feature-2.txt
 git -C "$repo" commit -qm 'Second feature without version bump'
 next_feature_sha="$(git -C "$repo" rev-parse HEAD)"
@@ -71,7 +71,7 @@ git -C "$repo" merge --no-ff -qm 'Merge second feature' feature/version-1.2
 git -C "$repo" push -q origin main
 GITHUB_REF=refs/heads/main bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha"
 main_1_2="$(git -C "$repo" rev-parse HEAD)"
-[[ "$(git -C "$repo" show "$main_1_2:VERSION" | tr -d '\\r\\n')" == '1.2' ]] || fail 'main VERSION was not advanced to 1.2'
+[[ "$(git -C "$repo" show "$main_1_2:VERSION" | tr -d '\r\n')" == '1.2' ]] || fail 'main VERSION was not advanced to 1.2'
 remote_1_2="$(git --git-dir="$remote" rev-parse --verify 'refs/tags/1.2^{commit}')"
 [[ "$remote_1_2" == "$main_1_2" ]] || fail "remote 1.2 tag mismatch: $remote_1_2"
 
