@@ -20,6 +20,8 @@ Substantial
 ## Acceptance criteria
 
 - Every authored commit in a PR's base-to-head range is checked against the exact task title and checklist item labels by default.
+- Consumers can record the exact Harness integration timestamp in `.github/harness/ci.json`; commits authored before it warn by default, while commits at or after it remain blocking.
+- Consumers can switch pre-integration commits from warning-only to blocking without weakening checks for post-integration commits.
 - Consumers can select enforce, warning-only or ignore mode for commit-subject validation without weakening any other Harness or target CI check.
 - Generated merge commits are excluded without excluding their non-merge source commits.
 - Duplicate authored commit subjects within the PR range or base history fail validation.
@@ -34,6 +36,7 @@ Substantial
 - [x] PR description validation | Run the existing format checker on every PR event.
 - [x] CI regression coverage | Test valid ranges, invalid subjects, duplicates and generated merge commits.
 - [x] Legacy commit policy modes | Add enforce, warning-only and ignore options to reusable consumer CI.
+- [ ] Apply integration-date policy | Classify pre-integration commits as warnings by default.
 
 ## Verification
 
