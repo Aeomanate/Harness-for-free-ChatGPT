@@ -19,7 +19,7 @@ Substantial
 - Consumer repositories choose their own branching, release and CI workflow structure. The Harness branch policy is not inherited by consumers.
 - Consumer CI uses the exact reusable-workflow revision resolved at run start and refreshes the execution copy of the Harness submodule to that SHA; the selected snapshot contains `VERSION`, while the manifest records the selected SHA separately from the pinned gitlink.
 - Consumer committed gitlinks remain pinned and are not rewritten by CI. Consumers may follow `@main`, a release tag, another branch or an exact commit; Harness does not require a particular ref.
-- Do not modify `main`, merge PRs, or rewrite history.
+- Do not modify `main` or merge PRs. History may be rewritten only after explicit user approval, and only to correct metadata on assistant-authored commits from this task when required by repository validation; preserve commit content, order and all other commits.
 
 ## Updated user decisions
 
@@ -27,6 +27,7 @@ Substantial
 - Consumers keep their existing branch strategy; if none exists, suggest `main <- dev <- feature/*`. Consumer repositories may use any number of caller workflows.
 - The default consumer setup is one caller workflow with optional inputs; multiple caller workflows are supported.
 - The consumer caller may select `@main`, a release tag, another branch or an exact commit. Harness CI must not require `@main`.
+- History rewriting is permitted after explicit user approval only to correct assistant-authored commit metadata required by repository validation; preserve commit content, order and all other commits.
 
 ## Acceptance criteria
 
