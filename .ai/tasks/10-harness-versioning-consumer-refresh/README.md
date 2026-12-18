@@ -53,6 +53,7 @@ Substantial
 - [x] Test release lifecycle | Cover both release channels, reset, synchronization, idempotence, tag integrity and protected-branch immutability.
 - [x] Automate three-part merge version | Advance dev/main counters and reset `D` after main merges.
 - [x] Document release and consumer flexibility | Clarify Harness-only release flow and caller-owned consumer CI.
+- [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
 - [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
 
 ## Pull-request allocation
