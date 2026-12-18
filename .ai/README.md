@@ -6,7 +6,7 @@ The root [INDEX.md](../INDEX.md) defines the mandatory reading order. This page 
 
 - Standards: [standards/README.md](standards/README.md) — index of the complete shared policy set; read every listed file.
 - Workflows: [workflows/README.md](workflows/README.md) — index of the complete procedure set; read every listed file.
-- Task records: `tasks/` — active and archived work records; their structure is defined by the task-management section in [WORKFLOW.md](workflows/WORKFLOW.md#task-and-pr-management).
+- Task records: `tasks/` — active and archived work records; their structure is defined by [TASKS_AND_COMMITS.md](workflows/TASKS_AND_COMMITS.md).
 - Templates: [TASK.md](templates/TASK.md) and [RESEARCH.md](templates/RESEARCH.md).
 
 
