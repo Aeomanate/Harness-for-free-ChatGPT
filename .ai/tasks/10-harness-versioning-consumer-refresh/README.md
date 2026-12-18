@@ -49,6 +49,7 @@ Substantial
 - [x] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
 - [x] Test release lifecycle | Cover dev/main counters, reset, synchronization, idempotence and immutable tags.
 - [x] Automate three-part merge version | Advance dev/main counters and reset `D` after main merges.
+- [x] Document release and consumer flexibility | Clarify Harness-only release flow and caller-owned consumer CI.
 - [ ] Validate hosted release CI | Verify main/dev merge publication on real hosted runners.
 
 ## Pull-request allocation
@@ -74,4 +75,4 @@ Hosted checks:
 ## Automatic release validation
 
 - [x] Hosted Harness PR #15 version workflow run [50050865055](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50050865055) passed the release-lifecycle simulation and verified that PRs leave `VERSION` unchanged.
-- [x] The lifecycle test covers baseline tag creation, automatic main-only increments, immutable tags, idempotent reruns and rejection of manual PR version changes.
+- [x] The lifecycle test covers baseline migration, dev/main counters, reset, main-to-dev synchronization, immutable tags, idempotent reruns and rejection of manual PR version changes.
