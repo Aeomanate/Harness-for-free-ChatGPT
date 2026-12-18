@@ -127,17 +127,17 @@ jobs:
           [[ "$HARNESS_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "Reusable workflow SHA is invalid: $HARNESS_WORKFLOW_SHA"
           [[ -n "$HARNESS_WORKFLOW_REF" ]] || fail 'Reusable workflow ref is missing'
           case "$HARNESS_WORKFLOW_REF" in
-            *@refs/heads/main|*@main) ;;
-            *) fail "Consumer must call the reusable workflow from @main for automatic Harness version updates: $HARNESS_WORKFLOW_REF" ;;
+            *@refs/heads/main|*@main) workflow_update_mode='tracking-main' ;;
+            *) workflow_update_mode='pinned-ref' ;;
           esac
-          printf '[harness-ci] select reusable workflow repo=%s ref=%s sha=%s; target pin=%s\n' "$HARNESS_WORKFLOW_REPOSITORY" "$HARNESS_WORKFLOW_REF" "$HARNESS_WORKFLOW_SHA" "$pinned_sha"
+          printf '[harness-ci] select reusable workflow repo=%s ref=%s mode=%s sha=%s; target pin=%s\n' "$HARNESS_WORKFLOW_REPOSITORY" "$HARNESS_WORKFLOW_REF" "$workflow_update_mode" "$HARNESS_WORKFLOW_SHA" "$pinned_sha"
           git -C "$HARNESS_ABS" fetch --no-tags origin "$HARNESS_WORKFLOW_SHA"
           git -C "$HARNESS_ABS" checkout --detach "$HARNESS_WORKFLOW_SHA"
           selected_workflow_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
           [[ "$selected_workflow_sha" == "$HARNESS_WORKFLOW_SHA" ]] || fail "Harness checkout does not match reusable workflow SHA: $selected_workflow_sha != $HARNESS_WORKFLOW_SHA"
           harness_version="$(git -C "$HARNESS_ABS" show "$HARNESS_WORKFLOW_SHA:VERSION" 2>/dev/null | tr -d '\r\n')" || fail "Harness VERSION is missing at $HARNESS_WORKFLOW_SHA"
-          [[ "$harness_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "Invalid Harness VERSION at $HARNESS_WORKFLOW_SHA: $harness_version"
-          printf '[harness-ci] consumer PR adopts Harness %s at %s; committed gitlink remains %s\n' "$harness_version" "$HARNESS_WORKFLOW_SHA" "$pinned_sha"
+          [[ "$harness_version" =~ ^1\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?$ ]] || fail "Invalid Harness VERSION at $HARNESS_WORKFLOW_SHA: $harness_version"
+          printf '[harness-ci] consumer run uses Harness %s at %s; committed gitlink remains %s\n' "$harness_version" "$HARNESS_WORKFLOW_SHA" "$pinned_sha"
           git -C "$HARNESS_ABS" submodule sync --recursive
           git -C "$HARNESS_ABS" submodule update --init --recursive
           nested_status="$(git -C "$HARNESS_ABS" submodule status --recursive)" || fail 'Cannot inspect nested submodule pins'

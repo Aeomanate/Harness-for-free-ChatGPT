@@ -8,36 +8,41 @@
 
 Substantial
 
+## Clarification — 2026-12-18
+
+The single-workflow setup is the default recommendation, not a consumer restriction. Consumers may keep several independent CI workflows. Harness integration must preserve them and must not require consolidation. Task 14 owns this clarification and the integration contract.
+
 ## Context and constraints
 
-- The single-entrypoint requirement applies to GitHub Actions CI, not agent workflow documents.
+- The one-caller setup is the default recommendation for GitHub Actions CI, not a consumer restriction.
 - Harness and consumer repositories may have multiple agent workflows. Each workflow owns its own rules and procedure; do not merge unrelated procedures.
-- The consumer has one CI entrypoint: `.github/workflows/ci.yml`.
-- That caller invokes the Harness reusable `.github/workflows/consumer-ci.yml@main` for fast and full validation.
-- Consumer-specific checks belong in `.github/harness/ci.json` or jobs in the same consumer `ci.yml`; do not create a second consumer CI workflow.
+- Default consumer setup: one `ci.yml` caller invokes Harness reusable CI for fast and full validation, with optional target-specific requests in `.github/harness/ci.json`.
+- Consumers may retain multiple CI workflows. Preserve existing workflows; do not delete or consolidate them for Harness integration.
+- By default, call Harness reusable CI once to avoid duplicate baseline runs. Additional callers are valid when their event scopes or responsibilities are intentionally distinct.
+- Consumer-specific checks may use the optional Harness adapter overlay or remain in the consumer's existing workflows.
 - Preserve target build artifacts through the Harness reusable workflow's optional artifact handoff.
-- Agent instructions must name only the canonical consumer CI entrypoint and must not manually dispatch Actions.
+- Agent instructions name the default consumer CI entrypoint when one exists; they must not assume it is the consumer's only workflow or manually dispatch Actions.
 
 ## Acceptance criteria
 
 - Harness agent workflows are separate: session/PR review, task/commit management, documentation maintenance and research.
 - Each Harness workflow contains its own workflow-specific rules and procedure.
 - Consumer agent workflows remain separate for resume generation and PR/release review.
-- Consumer `ci.yml` is the sole consumer CI entrypoint and calls Harness reusable CI exactly once.
+- The default consumer CI setup uses one caller and calls Harness reusable CI exactly once; multiple consumer workflows remain supported.
 - Fast checks run through Harness on pushes and draft PRs; full target checks run through Harness on non-draft PRs.
-- Windows-specific validation remains a job in the same consumer `ci.yml`, not a separate workflow file.
+- Consumer-specific platform jobs may remain in any consumer-owned workflow; Harness imposes no universal one-file layout.
 - Generated DOCX/PDF artifacts are uploaded by Harness after full target checks.
-- Main-only resume publishing remains a separate release workflow, not a CI entrypoint.
-- Agent instructions refer to `.github/workflows/ci.yml` only; no manual workflow dispatch.
+- Consumer release and publishing workflows remain separate from Harness reusable CI and stay consumer-owned.
+- Agent instructions refer to the default consumer CI entrypoint when one exists; no manual workflow dispatch is required by Harness.
 
 ## Subtasks
 
 - [x] Restore separate Harness agent workflows | Restore canonical workflow files and navigation.
 - [x] Restore separate consumer agent workflows | Separate resume generation from PR/release review.
-- [x] Consolidate consumer CI entrypoint | Move remaining build checks into `ci.yml`.
+- [x] Provide the default one-caller setup | Keep optional target checks in the adapter and preserve other consumer workflows.
 - [x] Route long target checks through Harness | Populate full adapter and artifact handoff.
-- [x] Keep Windows validation in consumer CI | Add the Windows job to the single caller.
-- [x] Update agent CI instructions | Reference only the canonical CI entrypoint.
+- [x] Keep Windows validation consumer-owned | Its placement is a consumer choice, not a Harness one-file rule.
+- [x] Update agent CI instructions | Reference the default entrypoint without assuming it is the only workflow.
 - [ ] Validate workflow ownership and CI routing | Run fast checks and verify hosted PR CI.
 
 ## Validation evidence

@@ -64,3 +64,7 @@ Hosted checks:
 
 - [x] Hosted Harness PR #15 version workflow run [50050865055](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50050865055) passed the release-lifecycle simulation and verified that PRs leave `VERSION` unchanged.
 - [x] The lifecycle test covers baseline tag creation, automatic main-only increments, immutable tags, idempotent reruns and rejection of manual PR version changes.
+
+## Supersession
+
+The original two-part `MAJOR.MINOR` scheme is historical. Task 14 owns the current `1.M.D` merged-PR counters and consumer workflow boundaries; do not restore per-PR version bumps or require consumer repositories to adopt Harness release automation.

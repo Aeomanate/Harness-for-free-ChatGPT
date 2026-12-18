@@ -38,12 +38,12 @@ read_version() {
     return
   fi
   value="$(git -C "$ROOT" show "$sha:VERSION" | tr -d '\r\n')"
-  [[ "$value" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "invalid VERSION '$value' at $sha; expected MAJOR.MINOR"
+  [[ "$value" =~ ^1\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?$ ]] || fail "invalid VERSION '$value' at $sha; expected 1.MINOR or 1.MAIN.DEV"
   printf '%s' "$value"
 }
 
 base_version="$(read_version "$BASE_SHA")"
 head_version="$(read_version "$HEAD_SHA")"
 log "base=$BASE_SHA version=$base_version head=$HEAD_SHA version=$head_version"
-[[ "$head_version" == "$base_version" ]] || fail "Harness PRs must leave VERSION unchanged; main CI advances it after merge"
-log "PASS: PR preserves VERSION; main CI owns release advancement"
+[[ "$head_version" == "$base_version" ]] || fail "Harness PRs must leave VERSION unchanged; merged-PR automation owns all version counters"
+log "PASS: PR preserves VERSION; merged-PR automation owns version advancement"

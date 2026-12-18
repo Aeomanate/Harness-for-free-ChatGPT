@@ -1,6 +1,6 @@
 # Target repository integration
 
-This is the single canonical procedure for installing Harness in a target repository, organizing its AI instructions, defining instruction authority, wiring consumer CI and reading a generated work-context package. Other Harness documents link here; they must not repeat these steps or rules.
+This is the single canonical procedure for installing Harness in a target repository, organizing its AI instructions, defining instruction authority, optionally wiring consumer CI and reading a generated work-context package. Other Harness documents link here; they must not repeat these steps or rules.
 
 Harness owns reusable tools, shared standards and workflows, the baseline adapter and reusable CI. The target owns project rules, project workflows, domain documentation, tests and its optional CI overlay.
 
@@ -57,11 +57,21 @@ HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/build_snapshot.sh
 HARNESS_WORKSPACE_ROOT="$PWD" bash .harness/tools/harness/core/create_work_context.sh --harness-dir .harness --output /tmp/work-context.zip
 ~~~
 
-## Add the target overlay
+## Consumer CI and release ownership
+
+Harness installation does not require a consumer GitHub Actions workflow. CI, branching, versioning, release tags, GitHub Releases and deployment remain owned entirely by the consumer repository; Harness does not create, replace, consolidate or prescribe those workflows.
+
+Preserve every existing consumer workflow. A consumer may have one CI workflow or several independent workflows. Do not delete or merge them as part of Harness integration. If the consumer wants Harness baseline CI, call the reusable workflow from one existing CI workflow or add a dedicated caller. The default recommendation is one CI entry point that runs Harness baseline checks and reads optional target-specific check requests from `.github/harness/ci.json`; keep unrelated project workflows separate. Add more Harness callers only when separate event scopes or validation responsibilities justify the duplicate runs.
+
+If the consumer has no established branching model, suggest—but do not enforce—the Harness-recommended pattern: permanent `dev`; feature branches merge into `dev`; a separately reviewed and approved `dev` → `main` PR is the release boundary; delete merged feature branches, never delete `dev`. Consumers with an existing branch model keep it. Harness reusable CI must not assume branch names or merge targets.
+
+The Harness repository's own version automation is not a consumer release workflow. It tracks Harness merges as `1.M.D`: each merged PR into Harness `dev` advances `D`; each merged PR into Harness `main` advances `M` and publishes an immutable `1.M.D` tag. The legacy `1.4` file is the `1.4.0` baseline; subsequent merge events write three-part versions. This behavior applies only inside `Aeomanate/Harness-for-free-ChatGPT`.
+
+## Optional target CI requests
 
 The standard adapter is owned by Harness. Do not copy it, replace it or edit it from the target repository.
 
-Create `.github/harness/ci.json` in the target repository using [the consumer adapter example](examples/consumer-ci.json). This file is outside the `.harness` submodule and contains only target-specific checks. The reusable workflow checks for it automatically. If it is absent, Harness baseline checks still run; if it exists but is malformed or a symlink, the workflow fails instead of silently ignoring it.
+If the consumer chooses to call Harness reusable CI and wants target-specific checks, add `.github/harness/ci.json` using [the consumer adapter example](examples/consumer-ci.json). This file is outside the `.harness` submodule and contains only target-specific check requests. It is optional: without it, Harness baseline checks still run; if it exists but is malformed or a symlink, the workflow fails instead of silently ignoring it.
 
 A target config uses the same small command-array schema as the standard adapter:
 
@@ -98,14 +108,15 @@ Apply instructions by scope, not by which file was read last.
 | Harness shared standards | Mandatory cross-repository policy for evidence, safe execution, integrity, security, documentation and every standard listed by the Harness index | Consumers may add stricter requirements, not weaken or silently replace them |
 | Harness shared workflows | Mandatory baseline procedures for session startup, repository state, validation, evidence and handoff | Consumer workflows may add steps or specialize inputs, not bypass mandatory gates |
 | Consumer standards and project specifications | Authoritative for target domain facts, architecture, product requirements and local engineering conventions | Govern areas where Harness is silent; may be stricter but cannot weaken shared Harness policy |
-| Consumer workflows | Own recurring project-specific procedures such as build, test, release and deployment | Extend Harness procedures; do not replace them |
+| Consumer CI, release and deployment workflows | Entirely consumer-owned; may use any workflow count, branch model, version scheme and release process | Harness integration does not create or require these workflows |
+| Consumer agent workflows | Own project-specific build, test, release, debugging and other recurring AI procedures | Extend shared agent procedures where applicable; they do not inherit Harness's own repository release automation |
 | Task records and status | Define current scope, dependencies, progress and evidence pointers | Do not create policy or authorize actions beyond the user request |
 
 Conflict rules:
 
 - Consumer domain rules override generic Harness examples/defaults only where Harness explicitly leaves that domain configurable.
 - Harness mandatory shared rules prevail over conflicting consumer rules within the shared rule's scope.
-- Consumer workflows add project steps and gates; they cannot omit Harness-required reading, safety, revision, evidence or validation gates.
+- Consumer agent workflows add project steps and gates; they cannot omit Harness-required reading, safety, revision, evidence or validation gates.
 - Tool-specific instructions explain tool usage; they cannot create competing repository-wide authority or redefine shared procedures.
 - If requirements can both be satisfied, satisfy both. If applicable mandatory requirements conflict and cannot both be met, stop and report the exact conflict and owners; never choose silently.
 - Record any explicit user-authorized exception with its scope and duration. It cannot override platform constraints.
@@ -114,9 +125,11 @@ Harness root `INDEX.md` owns the Harness mandatory reading order. Target root `I
 
 ## Reusable target CI
 
-Use the canonical caller example at [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example) as `.github/workflows/ci.yml` or merge it into the existing target caller. Do not copy `.github/workflows/consumer-ci.yml` from Harness; call it as a reusable workflow.
+Harness reusable CI is optional. If selected, use the caller example at [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example) as a new `.github/workflows/ci.yml` only when the consumer has no suitable CI workflow, or add its reusable job to an existing workflow. Do not copy `.github/workflows/consumer-ci.yml` from Harness; call it as a reusable workflow.
 
-The caller must reference `Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main`, include the `push` and `pull_request` events and the `opened`, `reopened`, `synchronize` and `ready_for_review` PR types shown in the example, and grant `contents: read` plus `pull-requests: write`. Pass `harness-dir` when the submodule path is not `.harness`.
+The example uses `@main` so it follows the latest Harness reusable workflow automatically. This is a recommendation, not a requirement: consumers may use any valid branch, tag or commit-SHA ref to control upgrades. The reusable workflow records `job.workflow_ref` and `job.workflow_sha`, then checks out and tests that exact resolved SHA. Preserve existing consumer workflows; multiple CI workflows are valid, while one Harness caller is the default to avoid duplicate baseline runs.
+
+Adapt caller events and permissions to the consumer's existing CI needs. The example includes `push`, `pull_request` and the `opened`, `reopened`, `synchronize` and `ready_for_review` PR types, plus `contents: read` and `pull-requests: write`. Pass `harness-dir` when the submodule path is not `.harness`.
 
 The optional `commit-check-mode` input controls only Harness PR commit-subject validation; all other Harness baseline checks, repetition checks, work-context evidence and target overlay checks remain unchanged:
 - `auto` (default): read `commit_validation` from the target-owned `.github/harness/ci.json`. Enforce commits authored at or after the configured integration timestamp; pre-integration commits use the configured legacy mode.

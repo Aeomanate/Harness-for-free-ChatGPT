@@ -1,31 +1,40 @@
-name: Publish Harness version
+name: Track Harness merge version
 
 on:
+  pull_request:
+    types: [closed]
   push:
-    branches: ['**']
+    branches: [main, dev]
+    paths:
+      - .github/workflows/publish-version.yml
+      - tools/harness/utilities/publish_version.sh
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
-  group: harness-version-publish-${{ github.ref }}
+  group: harness-version-counters-${{ github.event.pull_request.base.ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Verify and publish immutable version tags
-    if: github.repository == 'Aeomanate/Harness-for-free-ChatGPT'
+    name: Track merged PR counters and publish main tags
+    if: github.repository == 'Aeomanate/Harness-for-free-ChatGPT' && ((github.event_name == 'pull_request' && github.event.pull_request.merged == true && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'dev')) || (github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'dev')))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
     steps:
-      - name: Checkout pushed revision
+      - name: Checkout merged target branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/${{ github.event.pull_request.base.ref || github.ref_name }}
           fetch-depth: 0
           persist-credentials: true
-      - name: Publish immutable Harness version
+      - name: Track merge counters and publish main release tag
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash tools/harness/utilities/publish_version.sh
