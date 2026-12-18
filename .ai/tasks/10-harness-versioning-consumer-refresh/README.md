@@ -23,7 +23,7 @@ Substantial
 ## Updated user decisions
 
 - Version format is `1.M.D`: `M` counts merges into `main`; `D` counts merges into `dev` since the preceding merge into `main`, starting at zero.
-- The Harness repository recommends `main <- dev <- feature/*`. This is not a consumer requirement; consumer repositories may use any branch model and any number of caller workflows.
+- Consumers keep their existing branch strategy; if none exists, suggest `main <- dev <- feature/*`. Consumer repositories may use any number of caller workflows.
 - The default consumer setup is one caller workflow with optional inputs; multiple caller workflows are supported.
 - The consumer caller may select `@main`, a release tag, another branch or an exact commit. Harness CI must not require `@main`.
 
