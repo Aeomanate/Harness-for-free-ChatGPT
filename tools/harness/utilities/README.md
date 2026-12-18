@@ -8,5 +8,5 @@ These tools are optional; use them when their output is relevant to the task.
 - [`check_pr_body.sh`](check_pr_body.sh) — validate the standard Original task / Execution / Handoff section order and severity rows.
 - [`repeated_phrases.py`](repeated_phrases.py) — profile repeated prose and table-cell phrases in Markdown; defaults, scope and worker behavior are documented in [DOCUMENTATION_MAINTENANCE.md](../../../.ai/workflows/DOCUMENTATION_MAINTENANCE.md).
 - [`check_version_bump.sh`](check_version_bump.sh) — reject Harness PRs that change `VERSION`; release advancement belongs to main CI.
-- [`publish_version.sh`](publish_version.sh) — bootstrap the immutable `1.0` tag, automatically advance `VERSION` after a main merge, and publish the matching immutable tag.
-- [`test_versioning.sh`](test_versioning.sh) — exercise PR version immutability, main-only automatic increments, tag publication, idempotence and immutable-tag enforcement.
+- [`publish_version.sh`](publish_version.sh) — process merge commits on Harness `dev` and `main`, advance `VERSION` as `1.M.D`, synchronize `main` back into `dev`, and publish immutable tags. Direct pushes and non-merge commits do not increment versions.
+- [`test_versioning.sh`](test_versioning.sh) — exercise dev increments, main increments/reset, main-to-dev synchronization, PR version immutability, tag publication, idempotence and immutable-tag enforcement.
