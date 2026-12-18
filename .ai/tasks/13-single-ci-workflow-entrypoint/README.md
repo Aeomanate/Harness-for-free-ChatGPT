@@ -32,13 +32,19 @@ Substantial
 
 ## Subtasks
 
-- [ ] Restore separate Harness agent workflows | Restore canonical workflow files and navigation.
-- [ ] Restore separate consumer agent workflows | Separate resume generation from PR/release review.
-- [ ] Consolidate consumer CI entrypoint | Move remaining build checks into `ci.yml`.
-- [ ] Route long target checks through Harness | Populate full adapter and artifact handoff.
-- [ ] Keep Windows validation in consumer CI | Add the Windows job to the single caller.
-- [ ] Update agent CI instructions | Reference only the canonical CI entrypoint.
+- [x] Restore separate Harness agent workflows | Restore canonical workflow files and navigation.
+- [x] Restore separate consumer agent workflows | Separate resume generation from PR/release review.
+- [x] Consolidate consumer CI entrypoint | Move remaining build checks into `ci.yml`.
+- [x] Route long target checks through Harness | Populate full adapter and artifact handoff.
+- [x] Keep Windows validation in consumer CI | Add the Windows job to the single caller.
+- [x] Update agent CI instructions | Reference only the canonical CI entrypoint.
 - [ ] Validate workflow ownership and CI routing | Run fast checks and verify hosted PR CI.
+
+## Validation evidence
+
+- [x] Harness fast CI | [Run 50329799124](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50329799124) passed commit subjects, PR-body format, workflow definitions, fast checks, repetition review and patch-applier contract.
+- [x] Consumer fast CI | [Run 50329818063](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50329818063) passed commit subjects, workflow definitions, Harness baseline, repetition review, work-context packaging and target fast checks. The Windows job was skipped because the PR remains draft.
+- [ ] Full non-draft validation | Deferred until the user explicitly marks the PR ready; artifact handoff remains dependent on this Harness PR reaching main.
 
 ## Pull-request allocation
 
