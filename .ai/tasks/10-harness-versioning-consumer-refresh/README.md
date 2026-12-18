@@ -55,7 +55,7 @@ Substantial
 ## Pull-request allocation
 
 - PR: #11 Harness versioning and consumer refresh (historical; targets `main`).
-- Current implementation PR: pending creation against `dev`.
+- Current implementation PR: [#19](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/19), targeting `dev`.
 
 ## Validation evidence
 
