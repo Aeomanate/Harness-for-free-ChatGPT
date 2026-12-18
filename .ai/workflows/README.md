@@ -1,5 +1,8 @@
 # Workflows
 
-Load the single canonical workflow before responding or acting on repository work. It contains session startup and continuation, repository synchronization, task and PR management, documentation maintenance, research, validation, review and handoff procedures. Shared policy remains in [standards/](../standards/README.md).
+Load every workflow in this index before responding or acting on repository work. The complete set provides the shared operating context. Shared policy is owned by [standards/](../standards/README.md).
 
-- [WORKFLOW.md](WORKFLOW.md) — the complete Harness operating procedure.
+- [WORKFLOW.md](WORKFLOW.md) — repository startup, exact-head snapshots, staged PR review progression, work blocks, session delivery and handoff.
+- [TASKS_AND_COMMITS.md](TASKS_AND_COMMITS.md) — task ownership and capture, severity, checklist organization, commit subjects and pull-request records.
+- [DOCUMENTATION_MAINTENANCE.md](DOCUMENTATION_MAINTENANCE.md) — owner-first content changes, link validation, repetition review and safe densification.
+- [RESEARCH.md](RESEARCH.md) — source inspection, evidence capture and decision support.
