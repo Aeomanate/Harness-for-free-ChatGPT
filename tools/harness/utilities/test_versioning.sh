@@ -53,11 +53,12 @@ git -C "$repo" branch dev
 git -C "$repo" push -q origin dev
 branch_state() { git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/heads | LC_ALL=C sort; }
 publish() {
-  local branch="$1" merge_sha="$2" before after
+  local branch="$1" merge_sha="$2" before after status=0
   before="$(branch_state)"
-  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha"
+  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" || status=$?
   after="$(branch_state)"
   [[ "$before" == "$after" ]] || fail "publisher modified protected branch refs during $branch publication"
+  return "$status"
 }
 merge_feature() {
   local branch="$1" file="$2" content="$3" target="$4"
@@ -152,7 +153,9 @@ head_sha="$(git -C "$repo" rev-parse HEAD)"
 if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$base_sha" --head-sha "$head_sha" >/dev/null 2>&1; then fail 'manual VERSION change unexpectedly passed'; fi
 log 'immutable tag movement is rejected'
 wrong_target="$main_merge"
-git --git-dir="$remote" update-ref refs/tags/1.5.1-dev "$wrong_target"
-git -C "$repo" tag -d 1.5.1-dev >/dev/null
+git -C "$repo" tag -f 1.5.1-dev "$wrong_target" >/dev/null
+git -C "$repo" push -q --force origin refs/tags/1.5.1-dev
+remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.5.1-dev^{commit}')"
+[[ "$remote_moved" == "$wrong_target" ]] || fail "test setup failed to move remote tag: $remote_moved"
 if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.5.1-dev unexpectedly passed'; fi
 log 'PASS: merge-derived counters, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability'
