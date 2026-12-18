@@ -146,16 +146,16 @@ jobs:
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
-            --arg harness_workflow_sha "$harness_sha" --arg harness_version "$harness_version" --arg harness_pinned_sha "$pinned_sha" \
+            --arg harness_workflow_sha "$harness_sha" --arg harness_baseline "$harness_baseline" --arg harness_pinned_sha "$pinned_sha" \
             --arg commit_check_mode "$COMMIT_CHECK_MODE" \
             --arg commit_integration_date "$commit_integration_date" --arg pre_integration_mode "$pre_integration_mode" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_version:$harness_version,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
-            echo "harness_version=$harness_version"
+            echo "harness_baseline=$harness_baseline"
             echo "tested_target_sha=$tested_sha"
           } >> "$GITHUB_OUTPUT"
-          echo "[harness-ci] tested target=$tested_sha Harness version=$harness_version workflow=$harness_sha pinned=$pinned_sha"
+          echo "[harness-ci] tested target=$tested_sha Harness baseline=$harness_baseline workflow=$harness_sha pinned=$pinned_sha"
 
 
       - name: Validate PR commit subjects
@@ -286,12 +286,12 @@ jobs:
           context_harness_sha="$(jq -er '.harness.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
           tested_harness_sha="$(jq -er '.harness_workflow_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
           context_harness_version="$(unzip -p "$RUNNER_TEMP/harness-ci/work-context.zip" harness/VERSION | tr -d '\r\n')"
-          tested_harness_version="$(jq -er '.harness_version' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          tested_harness_baseline="$(jq -er '.harness_baseline' "$RUNNER_TEMP/harness-ci/revisions.json")"
           context_pinned_sha="$(jq -er '.harness.pinned_commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
           tested_pinned_sha="$(jq -er '.harness_pinned_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
           [[ "$context_target_sha" == "$tested_target_sha" ]] || { echo "[harness-ci] work-context target revision mismatch" >&2; exit 2; }
           [[ "$context_harness_sha" == "$tested_harness_sha" ]] || { echo "[harness-ci] work-context Harness main revision mismatch: $context_harness_sha != $tested_harness_sha" >&2; exit 2; }
-          [[ "$context_harness_version" == "$tested_harness_version" ]] || { echo "[harness-ci] work-context Harness version mismatch: $context_harness_version != $tested_harness_version" >&2; exit 2; }
+          [[ "$context_harness_version" == "$tested_harness_baseline" ]] || { echo "[harness-ci] work-context Harness baseline mismatch: $context_harness_version != $tested_harness_baseline" >&2; exit 2; }
           [[ "$context_pinned_sha" == "$tested_pinned_sha" ]] || { echo "[harness-ci] work-context submodule pin mismatch" >&2; exit 2; }
           jq --arg target "$context_target_sha" --arg harness "$context_harness_sha" --arg pin "$context_pinned_sha" \
             '. + {work_context:{target_commit:$target,harness_workflow_commit:$harness,harness_pinned_commit:$pin}}' \
