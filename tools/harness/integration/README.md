@@ -116,9 +116,9 @@ Harness root `INDEX.md` owns the Harness mandatory reading order. Target root `I
 
 Use the canonical caller example at [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example) as `.github/workflows/ci.yml` or merge it into the existing target caller. Do not copy `.github/workflows/consumer-ci.yml` from Harness; call it as a reusable workflow.
 
-The caller must reference `Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main`, include the `push` and `pull_request` events and the `opened`, `reopened`, `synchronize` and `ready_for_review` PR types shown in the example, and grant `contents: read` plus `pull-requests: write`. Pass `harness-dir` when the submodule path is not `.harness`. Pass the optional `target-artifact-paths` input as newline-separated, workspace-relative paths when full target checks generate deliverable artifacts; Harness uploads them after the target overlay runs.
+The caller must reference `Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main`, include the `push` and `pull_request` events and the `opened`, `reopened`, `synchronize` and `ready_for_review` PR types shown in the example, and grant `contents: read` plus `pull-requests: write`. Pass `harness-dir` when the submodule path is not `.harness`.
 
-The optional `target-artifact-paths` input preserves consumer build outputs from full non-draft PR runs without requiring a second build workflow. The `commit-check-mode` input controls only Harness PR commit-subject validation; all other Harness baseline checks, repetition checks, work-context evidence and target overlay checks remain unchanged:
+The optional `commit-check-mode` input controls only Harness PR commit-subject validation; all other Harness baseline checks, repetition checks, work-context evidence and target overlay checks remain unchanged:
 - `auto` (default): read `commit_validation` from the target-owned `.github/harness/ci.json`. Enforce commits authored at or after the configured integration timestamp; pre-integration commits use the configured legacy mode.
 - `enforce`: enforce every authored commit, including pre-integration history.
 - `warn`: run the complete PR-range check and emit warnings without blocking for any commit.
