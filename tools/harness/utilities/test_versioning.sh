@@ -80,6 +80,12 @@ git -C "$repo" push -q origin main
 main_merge="$(git -C "$repo" rev-parse HEAD)"
 publish main "$main_merge"
 assert_version main 1.5.0
+dev_before_sync="$(git -C "$repo" rev-parse origin/dev)"
+main_release_head="$(git -C "$repo" rev-parse origin/main)"
+bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$dev_before_sync" --head-sha "$main_release_head" --allow-main-sync
+if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$dev_before_sync" --head-sha "$main_release_head" >/dev/null 2>&1; then
+  fail 'main-to-dev VERSION change unexpectedly passed without the sync exception'
+fi
 main_tag="$(git --git-dir="$remote" rev-parse 'refs/tags/1.5.0^{commit}')"
 [[ "$main_tag" == "$(git --git-dir="$remote" rev-parse refs/heads/main)" ]] || fail 'main tag does not point to the release version commit'
 log 'merge main back into dev; synchronize VERSION without incrementing D'

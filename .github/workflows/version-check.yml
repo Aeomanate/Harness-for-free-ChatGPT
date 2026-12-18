@@ -26,6 +26,11 @@ jobs:
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
-          bash tools/harness/utilities/check_version_bump.sh \
-            --base-sha "$PR_BASE_SHA" --head-sha "$PR_HEAD_SHA"
+          args=(--base-sha "$PR_BASE_SHA" --head-sha "$PR_HEAD_SHA")
+          if [[ "$PR_BASE_BRANCH" == dev && "$PR_HEAD_BRANCH" == main ]]; then
+            args+=(--allow-main-sync)
+          fi
+          bash tools/harness/utilities/check_version_bump.sh "${args[@]}"

@@ -30,10 +30,10 @@ Substantial
 ## Acceptance criteria
 
 - Tag `1.0` is created once and permanently points to the initial integration commit.
-- Harness PRs must leave `VERSION` unchanged.
+- Harness PRs must leave `VERSION` unchanged except a `main` → `dev` synchronization PR, which carries the generated main version.
 - A merge commit into `dev` advances `D` once and publishes an immutable matching tag.
 - A merge commit into `main` advances `M`, resets `D` to zero and publishes an immutable matching tag.
-- A merge of `main` back into `dev` synchronizes `VERSION` without incrementing `D` or publishing a duplicate tag.
+- A merge of `main` back into `dev` synchronizes `VERSION` without incrementing `D` or publishing a duplicate tag; this is the only PR allowed to carry a generated `VERSION` change.
 - Direct pushes and non-merge commits do not advance versions; release branches use merge-commit strategy.
 - Consumers select their own reusable-workflow ref and CI topology; Harness does not rewrite consumer gitlinks or require automatic pin-update PRs.
 - When a consumer calls the reusable workflow, that run refreshes its Harness execution checkout to the exact reusable-workflow SHA; the immutable source snapshot contains `VERSION`, and the revision manifest keeps the selected SHA and pinned gitlink separate.

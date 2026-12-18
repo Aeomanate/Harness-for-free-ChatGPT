@@ -149,7 +149,7 @@ Grant `pull-requests: write` in the caller to enable automatic draft restoration
 
 This policy applies only to the Harness repository; it does not establish a branch or release policy for consumers. Harness uses `main <- dev <- feature/*`: feature PRs merge into `dev`, and periodic release PRs merge `dev` into `main`. Use merge-commit merges on `main` and `dev`; squash/rebase merges and direct commits are not counted by the version publisher.
 
-Harness versions use `1.M.D`: `M` counts merges into `main`; `D` counts feature/integration merges into `dev` since the preceding main merge. A dev merge increments `D`; a main merge increments `M` and resets `D` to zero. Merging `main` back into `dev` synchronizes `VERSION` and does not increment `D`. After each main release, merge `main` into `dev` before accepting the next feature PR.
+Harness versions use `1.M.D`: `M` counts merges into `main`; `D` counts feature/integration merges into `dev` since the preceding main merge. A dev merge increments `D`; a main merge increments `M` and resets `D` to zero. Merging `main` back into `dev` synchronizes `VERSION` and does not increment `D`; this is the only PR allowed to carry a generated `VERSION` change. After each main release, merge `main` into `dev` before accepting the next feature PR.
 
 The Harness publisher creates immutable tags for development versions and main releases. It never edits a consumer gitlink or selects a consumer's workflow ref. Consumers independently choose whether to follow `@main`, pin a release tag or pin a commit.
 
