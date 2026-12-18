@@ -3,20 +3,20 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
 BASELINE_SHA="14637c9871b1c8b66a225bf6ea73c335c7ad9b32"
-BASELINE_VERSION="1.4.0"
 TARGET_BRANCH="${GITHUB_REF:-}"
 TARGET_BRANCH="${TARGET_BRANCH#refs/heads/}"
 EVENT_SHA="${GITHUB_SHA:-}"
+GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-}"
+GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 fail() { printf '[version-publish] ERROR: %s\n' "$*" >&2; exit 2; }
 log() { printf '[version-publish] %s\n' "$*"; }
-usage() { printf 'Usage: %s [--root DIR] [--branch main|dev] [--event-sha SHA] [--baseline-sha SHA] [--baseline-version X.Y.Z]\n' "${0##*/}"; }
+usage() { printf 'Usage: %s [--root DIR] [--branch main|dev] [--event-sha SHA] [--baseline-sha SHA]\n' "${0##*/}"; }
 while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a value'; ROOT="$2"; shift 2 ;;
     --branch) (($# >= 2)) || fail '--branch requires a value'; TARGET_BRANCH="$2"; shift 2 ;;
     --event-sha) (($# >= 2)) || fail '--event-sha requires a value'; EVENT_SHA="$2"; shift 2 ;;
     --baseline-sha) (($# >= 2)) || fail '--baseline-sha requires a value'; BASELINE_SHA="$2"; shift 2 ;;
-    --baseline-version) (($# >= 2)) || fail '--baseline-version requires a value'; BASELINE_VERSION="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown argument: $1" ;;
   esac
@@ -25,20 +25,10 @@ ROOT="$(cd -- "$ROOT" && pwd -P)" || fail "repository root is unavailable: $ROOT
 git -C "$ROOT" rev-parse --show-toplevel >/dev/null 2>&1 || fail "not a Git repository: $ROOT"
 [[ "$TARGET_BRANCH" == main || "$TARGET_BRANCH" == dev ]] || fail "unsupported release branch: $TARGET_BRANCH"
 [[ "$BASELINE_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'baseline SHA must be a full commit SHA'
-[[ "$BASELINE_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "invalid baseline version: $BASELINE_VERSION"
+[[ -n "$GITHUB_REPOSITORY" ]] || fail 'GITHUB_REPOSITORY is required for GitHub Releases'
+[[ -n "$GH_TOKEN" ]] || fail 'GH_TOKEN or GITHUB_TOKEN is required for GitHub Releases'
 git -C "$ROOT" remote get-url origin >/dev/null 2>&1 || fail 'origin remote is required'
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ]] || fail 'working tree must be clean before publishing'
-log "fetch release branch=$TARGET_BRANCH and immutable tags"
-git -C "$ROOT" fetch --quiet --tags origin "+refs/heads/$TARGET_BRANCH:refs/remotes/origin/$TARGET_BRANCH" || fail "cannot fetch origin/$TARGET_BRANCH"
-if [[ "$TARGET_BRANCH" == dev ]]; then
-  git -C "$ROOT" fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main' || fail 'cannot fetch origin/main for release synchronization'
-fi
-REMOTE_HEAD="$(git -C "$ROOT" rev-parse "refs/remotes/origin/$TARGET_BRANCH")"
-[[ -n "$EVENT_SHA" ]] || EVENT_SHA="$REMOTE_HEAD"
-git -C "$ROOT" cat-file -e "$EVENT_SHA^{commit}" 2>/dev/null || fail "event commit is unavailable: $EVENT_SHA"
-git -C "$ROOT" merge-base --is-ancestor "$BASELINE_SHA" "$REMOTE_HEAD" || fail "versioning baseline $BASELINE_SHA is not an ancestor of origin/$TARGET_BRANCH"
-git -C "$ROOT" merge-base --is-ancestor "$EVENT_SHA" "$REMOTE_HEAD" || fail "event commit $EVENT_SHA is not contained in current origin/$TARGET_BRANCH"
-git -C "$ROOT" checkout --quiet --detach "$REMOTE_HEAD" || fail "cannot check out origin/$TARGET_BRANCH at $REMOTE_HEAD"
 parse_version() {
   local value="$1"
   if [[ "$value" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
@@ -46,20 +36,32 @@ parse_version() {
   elif [[ "$value" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
     printf '%s %s %s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"
   else
-    fail "invalid VERSION '$value'; expected MAJOR.MINOR.PATCH"
+    fail "invalid baseline VERSION '$value'; expected MAJOR.MINOR or MAJOR.MINOR.PATCH"
   fi
 }
-read_version() {
-  local revision="$1" value
-  value="$(git -C "$ROOT" show "$revision:VERSION" 2>/dev/null | tr -d '\r\n')" || fail "VERSION is missing at $revision"
-  parse_version "$value"
-}
+baseline_raw="$(git -C "$ROOT" show "$BASELINE_SHA:VERSION" 2>/dev/null | tr -d '\r\n')" || fail "VERSION is missing at baseline $BASELINE_SHA"
+read -r BASELINE_MAJOR BASELINE_MINOR BASELINE_PATCH <<< "$(parse_version "$baseline_raw")"
+[[ "$BASELINE_MAJOR" == 1 ]] || fail "baseline major version must remain 1 until major version 2 is explicitly adopted"
+BASELINE_VERSION="$BASELINE_MAJOR.$BASELINE_MINOR.$BASELINE_PATCH"
+log "fetch main/dev histories and immutable tags; baseline=$BASELINE_VERSION"
+git -C "$ROOT" fetch --quiet --tags origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/dev:refs/remotes/origin/dev" || fail 'cannot fetch origin/main, origin/dev and tags'
+REMOTE_MAIN="$(git -C "$ROOT" rev-parse refs/remotes/origin/main)"
+REMOTE_DEV="$(git -C "$ROOT" rev-parse refs/remotes/origin/dev)"
+git -C "$ROOT" cat-file -e "$BASELINE_SHA^{commit}" 2>/dev/null || fail "baseline commit is unavailable: $BASELINE_SHA"
+git -C "$ROOT" merge-base --is-ancestor "$BASELINE_SHA" "$REMOTE_MAIN" || fail 'version baseline is not an ancestor of origin/main'
+git -C "$ROOT" merge-base --is-ancestor "$BASELINE_SHA" "$REMOTE_DEV" || fail 'version baseline is not an ancestor of origin/dev'
+TARGET_HEAD="$REMOTE_MAIN"
+[[ "$TARGET_BRANCH" != dev ]] || TARGET_HEAD="$REMOTE_DEV"
+[[ -n "$EVENT_SHA" ]] || EVENT_SHA="$TARGET_HEAD"
+git -C "$ROOT" cat-file -e "$EVENT_SHA^{commit}" 2>/dev/null || fail "event commit is unavailable: $EVENT_SHA"
+git -C "$ROOT" merge-base --is-ancestor "$EVENT_SHA" "$TARGET_HEAD" || fail "event commit $EVENT_SHA is not contained in origin/$TARGET_BRANCH"
+if [[ "$TARGET_BRANCH" == dev ]]; then
+  git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV" || fail 'merge the current main branch back into dev before accepting another development merge'
+fi
 remote_tag_target() {
   local version="$1" target
   target="$(git -C "$ROOT" ls-remote origin "refs/tags/$version^{}" | awk 'NR == 1 { print $1 }')"
-  if [[ -z "$target" ]]; then
-    target="$(git -C "$ROOT" ls-remote origin "refs/tags/$version" | awk 'NR == 1 { print $1 }')"
-  fi
+  if [[ -z "$target" ]]; then target="$(git -C "$ROOT" ls-remote origin "refs/tags/$version" | awk 'NR == 1 { print $1 }')"; fi
   printf '%s' "$target"
 }
 ensure_tag() {
@@ -72,69 +74,97 @@ ensure_tag() {
     git -C "$ROOT" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$version" "$target_sha" -m "Harness $version" || fail "cannot create local tag $version"
   fi
   remote_sha="$(remote_tag_target "$version")"
-  if [[ "$remote_sha" != "$target_sha" ]]; then
-    if [[ -n "$remote_sha" ]]; then fail "remote immutable tag $version points to $remote_sha, expected $target_sha"; fi
-    if ! git -C "$ROOT" push origin "refs/tags/$version"; then
+  if [[ -z "$remote_sha" ]]; then
+    if ! git -C "$ROOT" push --quiet origin "refs/tags/$version"; then
       git -C "$ROOT" fetch --quiet --tags origin || fail "tag push failed and remote tags cannot be refreshed: $version"
       remote_sha="$(remote_tag_target "$version")"
       [[ "$remote_sha" == "$target_sha" ]] || fail "tag push failed; remote $version resolves to '${remote_sha:-missing}'"
-    fi
+    else remote_sha="$target_sha"; fi
   fi
+  [[ "$remote_sha" == "$target_sha" ]] || fail "remote immutable tag $version points to $remote_sha, expected $target_sha"
   log "verified immutable tag $version -> $target_sha"
 }
-commit_version() {
-  local version="$1" merge_sha="$2" tag_required="$3" message="$4" commit_sha
-  printf '%s\n' "$version" > "$ROOT/VERSION"
-  git -C "$ROOT" add VERSION
-  git -C "$ROOT" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty \
-    -m "[Harness release] $message: $version" -m "Harness-Release-Merge: $merge_sha" -m "Harness-Release-Tag: $tag_required" || fail "cannot record release state for merge $merge_sha"
-  commit_sha="$(git -C "$ROOT" rev-parse HEAD)"
-  log "push release state $version to origin/$TARGET_BRANCH ($commit_sha)"
-  git -C "$ROOT" push origin "HEAD:refs/heads/$TARGET_BRANCH" || fail "cannot push release state to origin/$TARGET_BRANCH"
-  if [[ "$tag_required" == true ]]; then ensure_tag "$version" "$commit_sha"; fi
-}
-log "verify immutable baseline $BASELINE_VERSION"
-ensure_tag "$BASELINE_VERSION" "$BASELINE_SHA"
-mapfile -t MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_HEAD")
-if (("${#MERGES[@]}" == 0)); then
-  log "no merge commits after the versioning baseline; no version change"
-  exit 0
-fi
-current_version="$(read_version "$BASELINE_SHA")"
-read -r major minor patch <<< "$current_version"
-current_version="$major.$minor.$patch"
-for merge_sha in "${MERGES[@]}"; do
-  marker="Harness-Release-Merge: $merge_sha"
-  recorded="$(git -C "$ROOT" log -1 --format=%H --fixed-strings --grep="$marker" HEAD || true)"
-  if [[ -n "$recorded" ]]; then
-    current_version="$(git -C "$ROOT" show "$recorded:VERSION" | tr -d '\r\n')"
-    read -r major minor patch <<< "$(parse_version "$current_version")"
-    current_version="$major.$minor.$patch"
-    tag_required="$(git -C "$ROOT" log -1 --format=%B --fixed-strings --grep="$marker" HEAD | sed -n 's/^Harness-Release-Tag: //p' | tail -n 1)"
-    if [[ "$tag_required" == true ]]; then ensure_tag "$current_version" "$recorded"; fi
-    log "already processed merge $merge_sha as $current_version"
-    continue
+ensure_release() {
+  local version="$1" prerelease="$2" release_data
+  if release_data="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease --template '{{.tagName}} {{.isPrerelease}}' 2>/dev/null)"; then
+    [[ "$release_data" == "$version $prerelease" ]] || fail "GitHub Release $version has unexpected metadata: $release_data"
+    log "verified GitHub Release $version (prerelease=$prerelease)"
+    return
   fi
-  if [[ "$TARGET_BRANCH" == dev ]]; then
+  local args=(release create "$version" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$version" --notes "Harness $version")
+  [[ "$prerelease" != true ]] || args+=(--prerelease)
+  gh "${args[@]}" >/dev/null || fail "cannot create GitHub Release $version (prerelease=$prerelease)"
+  log "created GitHub Release $version (prerelease=$prerelease)"
+}
+release_workflows_match_main() {
+  local target_sha="$1"
+  git -C "$ROOT" cat-file -e "refs/remotes/origin/main:.github/workflows/publish-version.yml" 2>/dev/null || return 1
+  git -C "$ROOT" diff --quiet refs/remotes/origin/main "$target_sha" -- .github/workflows
+}
+mapfile -t MAIN_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_MAIN")
+mapfile -t DEV_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_DEV")
+declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=() DEV_FIRST_PARENT=()
+for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
+main_merge_count=0
+MAIN_FIRST_PARENT["$BASELINE_SHA"]=1
+MAIN_COUNT_AT["$BASELINE_SHA"]=0
+while IFS= read -r sha; do
+  [[ -n "$sha" ]] || continue
+  if [[ "${MAIN_MERGE_SET[$sha]:-}" == 1 ]]; then ((main_merge_count += 1)); fi
+  MAIN_FIRST_PARENT["$sha"]=1
+  MAIN_COUNT_AT["$sha"]="$main_merge_count"
+done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
+DEV_FIRST_PARENT["$BASELINE_SHA"]=1
+while IFS= read -r sha; do
+  [[ -n "$sha" ]] || continue
+  DEV_FIRST_PARENT["$sha"]=1
+done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_DEV")
+publish_main_releases() {
+  local merge_sha second_parent count version
+  (("${#MAIN_MERGES[@]}" > 0)) || { log 'main has no release merge after baseline'; return; }
+  ensure_tag "$BASELINE_VERSION" "$BASELINE_SHA"
+  for merge_sha in "${MAIN_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
-    if git -C "$ROOT" merge-base --is-ancestor "$second_parent" refs/remotes/origin/main; then
-      sync_version="$(git -C "$ROOT" show "$second_parent:VERSION" | tr -d '\r\n')" || fail "main VERSION is missing at sync parent $second_parent"
-      read -r major minor patch <<< "$(parse_version "$sync_version")"
-      sync_version="$major.$minor.$patch"
-      log "main-to-dev synchronization merge $merge_sha adopts main version $sync_version"
-      commit_version "$sync_version" "$merge_sha" false 'Synchronize development version'
-      current_version="$sync_version"
+    [[ "${DEV_FIRST_PARENT[$second_parent]:-}" == 1 ]] || fail "main merge $merge_sha is not a promotion from dev (second parent $second_parent is not on dev first-parent history)"
+    count="${MAIN_COUNT_AT[$merge_sha]}"
+    version="$BASELINE_MAJOR.$((BASELINE_MINOR + count)).0"
+    ensure_tag "$version" "$merge_sha"
+    ensure_release "$version" false
+  done
+}
+publish_development_prereleases() {
+  local merge_sha second_parent current_main_merges=0 development_count=0 version
+  for merge_sha in "${DEV_MERGES[@]}"; do
+    second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
+    if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
+      current_main_merges="${MAIN_COUNT_AT[$second_parent]}"
+      development_count=0
+      log "main-to-dev synchronization merge $merge_sha resets D at M=$((BASELINE_MINOR + current_main_merges))"
       continue
     fi
-    next_version="$major.$minor.$((patch + 1))"
-    log "development merge $merge_sha advances $current_version -> $next_version"
-    commit_version "$next_version" "$merge_sha" true 'Publish development version'
-  else
-    next_version="$major.$((minor + 1)).0"
-    log "main merge $merge_sha advances $current_version -> $next_version"
-    commit_version "$next_version" "$merge_sha" true 'Publish main release'
+    ((development_count += 1))
+    version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+    ensure_tag "$version" "$merge_sha"
+    if release_workflows_match_main "$merge_sha"; then
+      ensure_release "$version" true
+    else
+      log "defer GitHub pre-release $version until its workflow files are present on main; immutable tag is published"
+    fi
+  done
+}
+if [[ "$TARGET_BRANCH" == main ]]; then
+  if (("${#MAIN_MERGES[@]}" > 0)); then
+    latest_main_merge="${MAIN_MERGES[${#MAIN_MERGES[@]}-1]}"
+    latest_release_source="$(git -C "$ROOT" rev-parse "$latest_main_merge^2")"
+    if ! git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV" && [[ "$REMOTE_DEV" != "$latest_release_source" ]]; then
+      fail 'dev advanced after the latest main promotion without first synchronizing main; repair the branch sequence before publishing'
+    fi
   fi
-  current_version="$next_version"
-  read -r major minor patch <<< "$(parse_version "$current_version")"
-done
-log "PASS: $TARGET_BRANCH version state is $current_version"
+  publish_main_releases
+  publish_development_prereleases
+else
+  log "publish development channel from origin/dev at $REMOTE_DEV"
+  publish_development_prereleases
+fi
+[[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ]] || fail 'publisher unexpectedly modified the working tree'
+log "PASS: $TARGET_BRANCH release metadata published; protected branch refs were not modified"
