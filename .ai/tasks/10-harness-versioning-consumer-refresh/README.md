@@ -33,8 +33,8 @@ Substantial
 - Tag `1.0` is created once and permanently points to the initial integration commit.
 - Every PR, including `main` → `dev` synchronization, leaves the baseline `VERSION` file unchanged.
 - A counted merge commit into `dev` advances `D` and publishes immutable `1.M.D-dev` plus a GitHub pre-release.
-- A merge commit into `main` advances `M`, resets `D` to zero and publishes stable `1.M.0` plus a GitHub Release.
-- A merge of `main` back into `dev` resets `D` without publishing a duplicate tag or changing `VERSION.
+- A merge commit into `main` advances `M` and publishes stable `1.M.0` plus a GitHub Release.
+- The subsequent merge of `main` back into `dev` resets `D` without publishing a duplicate tag or changing `VERSION`.
 - Direct pushes and non-merge commits do not advance versions; release branches use merge-commit strategy.
 - Consumers select their own reusable-workflow ref and CI topology; Harness does not rewrite consumer gitlinks or require automatic pin-update PRs.
 - When a consumer calls the reusable workflow, that run refreshes its Harness execution checkout to the exact reusable-workflow SHA; the immutable source snapshot contains `VERSION`, and the revision manifest keeps the selected SHA and pinned gitlink separate.
