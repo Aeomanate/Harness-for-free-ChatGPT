@@ -3,6 +3,7 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
 BASELINE_SHA="14637c9871b1c8b66a225bf6ea73c335c7ad9b32"
+INITIAL_RELEASE_SHA="ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222"
 TARGET_BRANCH="${GITHUB_REF:-}"
 TARGET_BRANCH="${TARGET_BRANCH#refs/heads/}"
 EVENT_SHA="${GITHUB_SHA:-}"
@@ -10,13 +11,14 @@ GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-}"
 GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 fail() { printf '[version-publish] ERROR: %s\n' "$*" >&2; exit 2; }
 log() { printf '[version-publish] %s\n' "$*"; }
-usage() { printf 'Usage: %s [--root DIR] [--branch main|dev] [--event-sha SHA] [--baseline-sha SHA]\n' "${0##*/}"; }
+usage() { printf 'Usage: %s [--root DIR] [--branch main|dev] [--event-sha SHA] [--baseline-sha SHA] [--initial-release-sha SHA]\n' "${0##*/}"; }
 while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a value'; ROOT="$2"; shift 2 ;;
     --branch) (($# >= 2)) || fail '--branch requires a value'; TARGET_BRANCH="$2"; shift 2 ;;
     --event-sha) (($# >= 2)) || fail '--event-sha requires a value'; EVENT_SHA="$2"; shift 2 ;;
     --baseline-sha) (($# >= 2)) || fail '--baseline-sha requires a value'; BASELINE_SHA="$2"; shift 2 ;;
+    --initial-release-sha) (($# >= 2)) || fail '--initial-release-sha requires a value'; INITIAL_RELEASE_SHA="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown argument: $1" ;;
   esac
@@ -25,6 +27,7 @@ ROOT="$(cd -- "$ROOT" && pwd -P)" || fail "repository root is unavailable: $ROOT
 git -C "$ROOT" rev-parse --show-toplevel >/dev/null 2>&1 || fail "not a Git repository: $ROOT"
 [[ "$TARGET_BRANCH" == main || "$TARGET_BRANCH" == dev ]] || fail "unsupported release branch: $TARGET_BRANCH"
 [[ "$BASELINE_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'baseline SHA must be a full commit SHA'
+[[ "$INITIAL_RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'initial release SHA must be a full commit SHA'
 [[ -n "$GITHUB_REPOSITORY" ]] || fail 'GITHUB_REPOSITORY is required for GitHub Releases'
 [[ -n "$GH_TOKEN" ]] || fail 'GH_TOKEN or GITHUB_TOKEN is required for GitHub Releases'
 git -C "$ROOT" remote get-url origin >/dev/null 2>&1 || fail 'origin remote is required'
@@ -64,6 +67,13 @@ remote_tag_target() {
   if [[ -z "$target" ]]; then target="$(git -C "$ROOT" ls-remote origin "refs/tags/$version" | awk 'NR == 1 { print $1 }')"; fi
   printf '%s' "$target"
 }
+verify_initial_tag() {
+  local target
+  target="$(remote_tag_target 1.0)"
+  [[ "$target" == "$INITIAL_RELEASE_SHA" ]] || fail "historical tag 1.0 resolves to '${target:-missing}', expected $INITIAL_RELEASE_SHA"
+  log "verified historical tag 1.0 -> $target"
+}
+verify_initial_tag
 ensure_tag() {
   local version="$1" target_sha="$2" existing_sha remote_sha
   if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$version"; then

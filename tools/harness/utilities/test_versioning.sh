@@ -42,20 +42,26 @@ git init --bare --quiet "$remote"
 git init --quiet --initial-branch=main "$repo"
 git -C "$repo" config user.name 'Harness Version Test'
 git -C "$repo" config user.email 'harness-version-test@example.invalid'
+printf 'initial integration\n' > "$repo/README.md"
+git -C "$repo" add README.md
+git -C "$repo" commit -qm 'Initial integration baseline'
+initial_sha="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" tag -a 1.0 "$initial_sha" -m 'Initial integration release'
+git -C "$repo" remote add origin "$remote"
+git -C "$repo" push -q -u origin main --tags
 printf '1.4\n' > "$repo/VERSION"
 printf 'baseline\n' > "$repo/README.md"
 git -C "$repo" add VERSION README.md
-git -C "$repo" commit -qm 'Initial release baseline'
+git -C "$repo" commit -qm 'Versioned baseline metadata'
 baseline_sha="$(git -C "$repo" rev-parse HEAD)"
-git -C "$repo" remote add origin "$remote"
-git -C "$repo" push -q -u origin main
+git -C "$repo" push -q origin main
 git -C "$repo" branch dev
 git -C "$repo" push -q origin dev
 branch_state() { git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/heads | LC_ALL=C sort; }
 publish() {
   local branch="$1" merge_sha="$2" before after status=0
   before="$(branch_state)"
-  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" || status=$?
+  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" --initial-release-sha "$initial_sha" || status=$?
   after="$(branch_state)"
   [[ "$before" == "$after" ]] || fail "publisher modified protected branch refs during $branch publication"
   return "$status"
@@ -90,6 +96,7 @@ assert_release() {
 log 'dev merge publishes a pre-release tag but cannot publish the baseline stable tag'
 merge_one="$(merge_feature feature/one .github/workflows/publish-version.yml 'name: test publisher' dev)"
 publish dev "$merge_one"
+assert_tag 1.0 "$initial_sha"
 assert_tag 1.4.1-dev "$merge_one"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
 if [[ -e "$mock_releases/1.4.1-dev" ]]; then fail 'dev release was not deferred while publisher workflow is absent from main'; fi
@@ -151,11 +158,17 @@ git -C "$repo" add VERSION
 git -C "$repo" commit -qm 'Manual baseline change'
 head_sha="$(git -C "$repo" rev-parse HEAD)"
 if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$base_sha" --head-sha "$head_sha" >/dev/null 2>&1; then fail 'manual VERSION change unexpectedly passed'; fi
-log 'immutable tag movement is rejected'
+log 'immutable release tag movement is rejected'
 wrong_target="$main_merge"
 git -C "$repo" tag -f 1.5.1-dev "$wrong_target" >/dev/null
 git -C "$repo" push -q --force origin refs/tags/1.5.1-dev
 remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.5.1-dev^{commit}')"
 [[ "$remote_moved" == "$wrong_target" ]] || fail "test setup failed to move remote tag: $remote_moved"
 if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.5.1-dev unexpectedly passed'; fi
+log 'historical integration tag movement is rejected'
+git -C "$repo" tag -f 1.0 "$main_merge" >/dev/null
+git -C "$repo" push -q --force origin refs/tags/1.0
+if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved historical tag 1.0 unexpectedly passed'; fi
+git -C "$repo" push -q origin :refs/tags/1.0
+if publish dev "$merge_three" >/dev/null 2>&1; then fail 'missing historical tag 1.0 unexpectedly passed'; fi
 log 'PASS: merge-derived counters, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability'
