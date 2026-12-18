@@ -54,6 +54,7 @@ Substantial
 - [x] Automate three-part merge version | Advance dev/main counters and reset `D` after main-to-dev synchronization.
 - [x] Document release and consumer flexibility | Clarify Harness-only release flow and caller-owned consumer CI.
 - [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
+- [x] Clarify approved history rewrite exception | Restrict metadata corrections to explicitly approved assistant-authored commits.
 - [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
 
 ## Pull-request allocation

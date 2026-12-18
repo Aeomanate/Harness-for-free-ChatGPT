@@ -65,7 +65,7 @@ Use this subject format:
 - Reject unresolved placeholders such as TODO, TBD, angle-bracket templates and generic commit subjects.
 - Run `check_commit_message.sh --message-file <message-file>`.
 - Group one coherent implementation unit into one or more commits. Keep subjects distinct; add a body when it provides useful implementation or verification context.
-- Do not squash, force-push or rewrite history without explicit user authorization.
+- Do not squash, force-push or rewrite history without explicit user authorization. After approval, the exception is limited to correcting metadata on assistant-authored commits from the current task when required by a repository validation gate: preserve each commit's tree/content, order and all other commits; never rewrite user-authored commits or use this exception for implementation changes.
 
 ## Pull-request scope and reviewability
 
