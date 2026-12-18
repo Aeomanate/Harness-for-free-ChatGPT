@@ -126,9 +126,9 @@ jobs:
           git -C "$HARNESS_ABS" checkout --detach "$HARNESS_WORKFLOW_SHA"
           selected_workflow_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
           [[ "$selected_workflow_sha" == "$HARNESS_WORKFLOW_SHA" ]] || fail "Harness checkout does not match reusable workflow SHA: $selected_workflow_sha != $HARNESS_WORKFLOW_SHA"
-          harness_version="$(git -C "$HARNESS_ABS" show "$HARNESS_WORKFLOW_SHA:VERSION" 2>/dev/null | tr -d '\r\n')" || fail "Harness VERSION is missing at $HARNESS_WORKFLOW_SHA"
-          [[ "$harness_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?$ ]] || fail "Invalid Harness VERSION at $HARNESS_WORKFLOW_SHA: $harness_version"
-          printf '[harness-ci] selected Harness %s at %s; committed gitlink remains %s\n' "$harness_version" "$HARNESS_WORKFLOW_SHA" "$pinned_sha"
+          harness_baseline="$(git -C "$HARNESS_ABS" show "$HARNESS_WORKFLOW_SHA:VERSION" 2>/dev/null | tr -d '\r\n')" || fail "Harness baseline VERSION is missing at $HARNESS_WORKFLOW_SHA"
+          [[ "$harness_baseline" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?$ ]] || fail "Invalid Harness baseline VERSION at $HARNESS_WORKFLOW_SHA: $harness_baseline"
+          printf '[harness-ci] selected Harness revision %s (baseline marker %s); committed gitlink remains %s\n' "$HARNESS_WORKFLOW_SHA" "$harness_baseline" "$pinned_sha"
           git -C "$HARNESS_ABS" submodule sync --recursive
           git -C "$HARNESS_ABS" submodule update --init --recursive
           nested_status="$(git -C "$HARNESS_ABS" submodule status --recursive)" || fail 'Cannot inspect nested submodule pins'

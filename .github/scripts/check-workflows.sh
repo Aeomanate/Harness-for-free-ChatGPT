@@ -33,6 +33,11 @@ if grep -Fq 'Consumer must call the reusable workflow from @main' "$consumer_wor
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
 grep -Fq 'branches: [main, dev]' "$release_workflow" || fail 'Harness release publisher must run only on main and dev'
 grep -Fq 'publish_version.sh' "$release_workflow" || fail 'Harness release publisher must invoke the canonical version tool'
+grep -Fq 'GH_TOKEN: ${{ github.token }}' "$release_workflow" || fail 'Harness release publisher must authenticate GitHub Release creation'
+publisher_script="$HARNESS_ROOT/tools/harness/utilities/publish_version.sh"
+grep -Fq 'refs/tags/' "$publisher_script" || fail 'Release publisher must publish immutable tag refs'
+if grep -Eq 'push .*refs/heads|git add VERSION|commit_version' "$publisher_script"; then fail 'Release publisher must never write protected branch refs or VERSION commits'; fi
+grep -Fq 'test_versioning.sh' "$HARNESS_ROOT/.github/workflows/version-check.yml" || fail 'Hosted version workflow must execute release lifecycle tests'
 format_check_condition="        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''"
 format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || true)"
 [[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on every PR event, including drafts'

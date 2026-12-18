@@ -149,9 +149,13 @@ Grant `pull-requests: write` in the caller to enable automatic draft restoration
 
 This policy applies only to the Harness repository; it does not establish a branch or release policy for consumers. Harness uses `main <- dev <- feature/*`: feature PRs merge into `dev`, and periodic release PRs merge `dev` into `main`. Use merge-commit merges on `main` and `dev`; squash/rebase merges and direct commits are not counted by the version publisher.
 
-Harness versions use `1.M.D`: `M` counts merges into `main`; `D` counts feature/integration merges into `dev` since the preceding main merge. A dev merge increments `D`; a main merge increments `M` and resets `D` to zero. Merging `main` back into `dev` synchronizes `VERSION` and does not increment `D`; this is the only PR allowed to carry a generated `VERSION` change. After each main release, merge `main` into `dev` before accepting the next feature PR.
+Harness release versions are derived from merge history and immutable tags; the committed `VERSION` file is only the historical baseline marker (`1.4`), not the current release version, and is never updated by automation. `M` counts merges into `main` after the baseline; `D` counts feature/integration merges into `dev` since the latest `main` → `dev` synchronization.
 
-The Harness publisher creates immutable tags for development versions and main releases. It never edits a consumer gitlink or selects a consumer's workflow ref. Consumers independently choose whether to follow `@main`, pin a release tag or pin a commit.
+Each counted dev merge creates an immutable `1.M.D-dev` tag and a GitHub pre-release. A main promotion merge increments `M`, resets `D` to zero and creates the stable `1.M.0` tag and GitHub Release. The baseline `1.4.0` tag is created with the first main release, never by a dev run. A `main` → `dev` synchronization merge resets the dev counter without creating another tag. The publisher pushes tag refs and creates releases only; it never writes commits or `VERSION` changes to protected branches. The active branch ruleset requires PR merges, allows merge-commit strategy only and has no bypass actors.
+
+After each main release, merge `main` back into `dev` before accepting another feature PR. The repository automatically deletes merged feature branches; release tags are independent Git refs and remain intact.
+
+This release policy applies only to Harness. Consumers independently choose their own branches, CI workflow count, release model, tag policy and reusable-workflow ref.
 
 ## Updating the shared Harness
 
