@@ -50,6 +50,7 @@ Substantial
 - [x] Test release lifecycle | Cover dev/main counters, reset, synchronization, idempotence and immutable tags.
 - [x] Automate three-part merge version | Advance dev/main counters and reset `D` after main merges.
 - [x] Document release and consumer flexibility | Clarify Harness-only release flow and caller-owned consumer CI.
+- [x] Document Harness release and consumer flexibility | Record release lifecycle and caller-selected consumer CI.
 - [ ] Validate hosted release CI | Verify main/dev merge publication on real hosted runners.
 
 ## Pull-request allocation
