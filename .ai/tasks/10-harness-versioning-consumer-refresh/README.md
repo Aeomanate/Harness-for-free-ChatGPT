@@ -40,7 +40,7 @@ Substantial
 - When a consumer calls the reusable workflow, that run refreshes its Harness execution checkout to the exact reusable-workflow SHA; the immutable source snapshot contains `VERSION`, and the revision manifest keeps the selected SHA and pinned gitlink separate.
 - Work-context ZIPs include `VERSION` from the selected Harness commit; their manifest records the exact commit and pinned gitlink.
 - Consumer gitlinks and PR histories remain unchanged by CI.
-- The publisher creates tag refs and GitHub Releases only; it never pushes generated commits to protected branches. The active ruleset requires PR merges and has no bypass actors.
+- The publisher creates tag refs and GitHub Releases only; it never pushes generated commits to protected branches. If dev changes workflow files not yet present on default `main`, it defers GitHub pre-release creation while retaining the immutable `-dev` tag, then backfills the release from a later main-side run. The active ruleset requires PR merges and has no bypass actors.
 - Merged feature branches are automatically deleted by the repository setting; version tags remain independent refs.
 - Local tests cover dev pre-releases, stable main releases, baseline-tag timing, sync reset, direct-push exclusion, branch-ref immutability, idempotence and immutable-tag conflicts.
 
