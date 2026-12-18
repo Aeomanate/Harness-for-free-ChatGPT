@@ -15,7 +15,7 @@
 - Do not present a static check as proof of runtime behavior, compatibility, persistence or deployment correctness.
 - Never invent identifiers, APIs, versions, capabilities, compatibility claims or test results.
 - Preserve source links and enough context for another reviewer to reproduce important findings.
-- Follow the step-by-step process in [the research section of WORKFLOW.md](../workflows/WORKFLOW.md#research).
+- Follow the step-by-step process in [the research workflow](../workflows/RESEARCH.md).
 
 ## Scope boundary
 
