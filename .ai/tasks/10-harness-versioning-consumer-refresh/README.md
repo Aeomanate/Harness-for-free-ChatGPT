@@ -13,7 +13,7 @@ Substantial
 - The initial Harness integration revision is `ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222`; immutable tag `1.0` must resolve to this exact commit.
 - Historical implementation: the first versioned Harness change advanced `VERSION` from the implicit `1.0` baseline to `1.1`.
 - Harness PRs do not edit `VERSION` or publish tags.
-- The Harness repository uses `main <- dev <- feature/*`; merge commits into `dev` advance `D`, merges into `main` advance `M` and reset `D` to zero, and main-to-dev synchronization does not increment `D`.
+- The Harness repository uses `main <- dev <- feature/*`; merges into `main` advance `M`, while the subsequent main-to-dev synchronization resets `D` to zero without incrementing it.
 - The existing `VERSION=1.4` file is immutable baseline metadata at commit `14637c9871b1c8b66a225bf6ea73c335c7ad9b32`; it is not the current release version and is never rewritten.
 - Each counted dev merge publishes immutable `1.M.D-dev` and a GitHub pre-release; a main promotion publishes stable `1.M.0` and a GitHub Release. The baseline tag `1.4.0` is created only with the first main release.
 - Consumer repositories choose their own branching, release and CI workflow structure. The Harness branch policy is not inherited by consumers.
@@ -23,7 +23,7 @@ Substantial
 
 ## Updated user decisions
 
-- Version format is `1.M.D`: `M` counts merges into `main`; `D` counts merges into `dev` since the preceding merge into `main`, starting at zero.
+- Version format is `1.M.D`: `M` counts merges into `main`; `D` counts merges into `dev` since the latest main-to-dev synchronization, starting at zero.
 - Consumers keep their existing branch strategy; if none exists, suggest `main <- dev <- feature/*`. Consumer repositories may use any number of caller workflows.
 - The default consumer setup is one caller workflow with optional inputs; multiple caller workflows are supported.
 - The consumer caller may select `@main`, a release tag, another branch or an exact commit. Harness CI must not require `@main`.
@@ -51,7 +51,7 @@ Substantial
 - [x] Refresh consumer PR execution | Preserve exact-SHA checkout while allowing consumer-selected refs and pinned gitlinks.
 - [x] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
 - [x] Test release lifecycle | Cover both release channels, reset, synchronization, idempotence, tag integrity and protected-branch immutability.
-- [x] Automate three-part merge version | Advance dev/main counters and reset `D` after main merges.
+- [x] Automate three-part merge version | Advance dev/main counters and reset `D` after main-to-dev synchronization.
 - [x] Document release and consumer flexibility | Clarify Harness-only release flow and caller-owned consumer CI.
 - [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
 - [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
