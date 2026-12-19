@@ -85,3 +85,10 @@ Hosted checks:
 
 - [x] Hosted Harness PR #15 version workflow run [50050865055](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50050865055) passed the release-lifecycle simulation and verified that PRs leave `VERSION` unchanged.
 - [x] The lifecycle test covers dev pre-releases, stable main releases, baseline-tag timing, sync reset, immutable tags, idempotent reruns, no branch writes and rejection of manual `VERSION` changes.
+- [x] Hosted release validation | Verify the publisher on real main/dev merge events, including delayed stable-release backfill.
+- [PR #27 full CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50504726367) and [release lifecycle test](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50504726455) passed.
+- [PR #29 full CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50504893399) and [release lifecycle test](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50504893462) passed.
+- [PR #30 full CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50505129847) and [release lifecycle test](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50505129934) passed.
+- [PR #31 full CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50505306785) and [release lifecycle test](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50505306799) passed.
+- [Development publisher](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50504964849) passed after synchronization and reset D at M=8.
+- [Stable publisher](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50505215681) passed after promotion, verified immutable tags, and published stable releases 1.6.0, 1.7.0, 1.8.0 and 1.9.0 without modifying protected branch refs.
