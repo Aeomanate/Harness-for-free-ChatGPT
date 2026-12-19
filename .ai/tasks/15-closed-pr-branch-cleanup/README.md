@@ -29,12 +29,12 @@ Additive
 
 ## Pull request
 
-- [PR #38](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/38) — draft, targeting `dev`.
+- [PR #38](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/38) — ready, targeting `dev`.
 
 ## Verification
 
-- [Final CI run](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50512243825) — commit/body gates, workflow contract/actionlint (including the consumer caller example), fast checks, repetition review, patch-applier contract and exact-head snapshot passed.
-- [Release lifecycle check](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50512247496) — passed.
-- Final exact-head snapshot installed and verified; merge-deleter unit suite: 9/9 passed.
+- [Final CI run](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50516689546) — commit/body gates, workflow contract/actionlint (including the consumer caller example), fast checks, full repository checks, patch-applier contract and exact-head snapshot passed.
+- [Release lifecycle check](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50516695123) — passed.
+- Final exact-head snapshot installed and verified; merge-deleter unit suite: 10/10 passed.
 - Reusable cleanup code checkout is pinned to `job.workflow_repository` and `job.workflow_sha`, not the consumer PR head.
-- Full repository checks were skipped because the PR remains draft.
+- Branch-head comparison is best-effort because GitHub does not offer atomic compare-and-delete for refs; the consumer guide documents the race boundary.
