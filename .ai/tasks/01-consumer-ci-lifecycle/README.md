@@ -22,6 +22,7 @@ Substantial
 - Event selection, fast/full routing and repetition behavior follow the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
 - Fast/full validation reports and the exact-head work-context evidence are uploaded for the relevant lifecycle events.
 - Failed-validation draft restoration follows the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
+- Integration inspects and preserves an established target Git and agentic workflow; when either is absent, the agent explains the proposed choice and obtains approval before changing it.
 
 ## Subtasks
 
@@ -37,6 +38,7 @@ Substantial
 - [x] Remove duplicate integration-guide references | Keep the canonical guide as the only owner of consumer setup and package procedure.
 - [x] Fast failure guidance | Run PR format gates first and point failures to mandatory repository reading.
 - [x] Push-triggered fast validation | Run fast checks on agent branch pushes without relying on PR-description edits.
+- [x] Add Git workflow decision gate | Inspect existing Git and agentic flows; ask before selecting missing policies.
 
 ## Native CI simplification follow-up
 
