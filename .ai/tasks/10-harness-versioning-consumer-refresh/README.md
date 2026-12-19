@@ -35,7 +35,7 @@ Substantial
 - Tag `1.0` is created once and permanently points to the initial integration commit.
 - Every PR, including `main` → `dev` synchronization, leaves the baseline `VERSION` file unchanged.
 - A counted merge commit into `dev` advances `D` and publishes immutable `1.M.D-dev` plus a GitHub pre-release.
-- A merge commit into `main` advances `M` and publishes stable `1.M.0` plus a GitHub Release.
+- A merge commit into `main` advances `M` and publishes stable `1.M.0` plus a GitHub Release only when its source commit is already reachable from `dev`; first-parent history determines counters, not source eligibility.
 - The subsequent merge of `main` back into `dev` resets `D` without publishing a duplicate tag or changing `VERSION`.
 - Direct pushes and non-merge commits do not advance versions; release branches use merge-commit strategy.
 - Consumers select their own reusable-workflow ref and CI topology; Harness does not rewrite consumer gitlinks or require automatic pin-update PRs.
@@ -44,7 +44,7 @@ Substantial
 - Consumer gitlinks and PR histories remain unchanged by CI.
 - The publisher creates tag refs and GitHub Releases only; it never pushes generated commits to protected branches. If dev changes workflow files not yet present on default `main`, it defers GitHub pre-release creation while retaining the immutable `-dev` tag, then backfills the release from a later main-side run. The active ruleset requires PR merges and has no bypass actors.
 - Merged feature branches are automatically deleted by the repository setting; version tags remain independent refs.
-- Local tests cover dev pre-releases, stable main releases, baseline-tag timing, sync reset, direct-push exclusion, branch-ref immutability, idempotence and immutable-tag conflicts.
+- Local tests cover dev pre-releases, stable main releases, baseline-tag timing, sync reset, integrated feature sources outside first-parent history, rejection of unintegrated main sources, direct-push exclusion, branch-ref immutability, idempotence and immutable-tag conflicts.
 - Consumer refresh guidance creates a dedicated feature PR into the consumer's selected integration branch and includes a concise, sourced summary of every intervening release's abilities, scripts and restrictions.
 
 ## Subtasks
@@ -59,12 +59,14 @@ Substantial
 - [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
 - [x] Clarify approved history rewrite exception | Restrict metadata corrections to explicitly approved assistant-authored commits.
 - [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
+- [x] Accept integrated merge sources | Validate full dev ancestry and reject unintegrated main-only sources.
 - [x] Document consumer refresh PR notes | Require release-by-release abilities, scripts, restrictions and source links in a feature PR.
 
 ## Pull-request allocation
 
 - PR: #11 Harness versioning and consumer refresh (historical; targets `main`).
 - Current implementation PR: [#19](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/19), targeting `dev`.
+- Release-publisher ancestry correction: [PR #27](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/27), targeting `main`.
 
 ## Validation evidence
 
