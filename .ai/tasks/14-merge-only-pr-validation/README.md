@@ -19,8 +19,9 @@ Fixes
 ## Pull requests
 
 - Dedicated fix PR targeting `main`; no merge without owner approval.
+- Full CI passed, including the PR-range checker self-test and full repository checks: [run 549](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50495466711).
 
 ## Subtasks
 
-- [ ] Distinguish empty and merge-only ranges | Preserve authored-commit validation.
-- [ ] Document merge-only range behavior | Explain the accepted synchronization shape.
+- [x] Distinguish empty and merge-only ranges | Preserve authored-commit validation.
+- [x] Document merge-only range behavior | Explain the accepted synchronization shape.
