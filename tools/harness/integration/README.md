@@ -4,6 +4,43 @@ This is the single canonical procedure for installing Harness in a target reposi
 
 Harness owns reusable tools, shared standards and workflows, the baseline adapter and reusable CI. The target owns project rules, project workflows, domain documentation, tests and its optional CI overlay.
 
+## Inspect the target Git and agentic workflow
+
+Do this preflight before creating branches, changing CI triggers, retargeting PRs, or adding consumer workflow files. The goal is to integrate Harness into the repository's actual operating model, not to impose the Harness repository's own model.
+
+Inspect both the Git process and the agentic process.
+
+**Git evidence to inspect:**
+
+- Default branch and all current branches, including recent activity and their merge bases.
+- Recent pull requests: head/base branch pairs, merge methods, draft/ready transitions, review requirements and who performs merges.
+- Recent merge history, release tags, GitHub Releases and any documented release cadence.
+- Branch protection/rulesets, required checks, allowed merge methods and automatic branch deletion.
+- CI workflow triggers and branch filters, including how push and pull-request runs avoid duplicate work.
+- Repository task/backlog conventions and any documented branching or release policy.
+
+Branch names alone do not establish a workflow. Treat a branch as active only when recent PR/commit history or current policy supports that conclusion. Distinguish observed configuration from inferred practice; record missing or conflicting evidence.
+
+**Agentic workflow evidence to inspect:**
+
+- Root and nested `AGENTS.md`, `INDEX.md`, `CLAUDE.md`, editor/agent instruction files and hidden instruction directories.
+- Task/backlog ownership, mandatory reading order, standards/workflows, commit format and PR description conventions.
+- Review stages, test/CI gates, draft-to-ready authority, merge authority and handoff/report requirements.
+- Existing automation or agent-specific entry points that might conflict with the Harness caller or duplicate its checks.
+
+**Decision gate:**
+
+1. Summarize the observed Git and agentic workflows with links to their canonical owners and concrete repository evidence.
+2. If a coherent workflow exists, propose an integration plan that fits it: preserve its branch names, PR bases, release flow, merge authority, task conventions, agent instructions and CI lifecycle. Do not introduce `dev` merely because Harness uses one.
+3. If the workflow is absent or materially ambiguous, say so explicitly. Explain the practical options and recommend one based on the repository's release cadence and collaboration model:
+   - **Trunk-based:** `main` plus short-lived feature branches and PRs; simplest for a small repository with frequent integration and no separate release-candidate stage.
+   - **Staged integration:** `main <- dev <- feature/*`; feature PRs target `dev`, and a separate promotion PR moves reviewed `dev` to `main`; useful when work needs an integration period before becoming the stable baseline.
+   - **Existing release branches:** retain the project's documented release/hotfix model when it already exists; adapt Harness to it rather than replacing it.
+4. Explain the proposed branch responsibilities, PR directions, merge-method implications, CI push filters, release/promotion process, synchronization step and agent review/merge responsibilities.
+5. Ask the user to select or approve the proposal before creating branches, retargeting PRs, changing merge settings/protection, or changing CI branch filters. Do not silently choose a branch base, merge method, release process or agentic authority.
+
+If no agentic instructions exist, propose a minimal root `AGENTS.md` and `INDEX.md` that link to Harness and preserve the target's canonical documentation. Do not invent project standards or workflows. If instructions conflict, identify the owners and ask for resolution rather than overwriting either side.
+
 ## Add the submodule
 
 Choose one stable path; examples use `.harness/`.
@@ -116,7 +153,7 @@ Harness root `INDEX.md` owns the Harness mandatory reading order. Target root `I
 
 The recommended default is one small caller at `.github/workflows/ci.yml`, based on [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example). It calls the reusable workflow; do not copy `.github/workflows/consumer-ci.yml` into the target repository.
 
-The example uses `@main` to follow the latest Harness implementation. A consumer may instead pin a release tag, another branch or an exact commit. Choose events, PR activity types, permissions and caller count to fit the target repository. One caller covering `push` and `pull_request` is the simplest setup; multiple independent caller workflows are equally supported. Each caller may pass only the optional requests it needs, such as `harness-dir` or `commit-check-mode`. Harness does not prescribe the consumer's branch names, branching model, release flow or number of workflow files. If a consumer has no established branch strategy, suggest `main <- dev <- feature/*`; otherwise keep its existing model.
+The example uses `@main` to follow the latest Harness implementation. A consumer may instead pin a release tag, another branch or an exact commit. Choose events, PR activity types, permissions and caller count to fit the target repository. One caller covering `push` and `pull_request` is the simplest setup; multiple independent caller workflows are equally supported. Each caller may pass only the optional requests it needs, such as `harness-dir` or `commit-check-mode`. Harness does not prescribe consumer branch names, branching models, release flows or caller counts. Complete the [Git and agentic workflow decision gate](#inspect-the-target-git-and-agentic-workflow) before selecting branch filters or PR bases.
 
 The optional `commit-check-mode` input controls only Harness PR commit-subject validation; all other Harness baseline checks, repetition checks, work-context evidence and target overlay checks remain unchanged:
 - `auto` (default): read `commit_validation` from the target-owned `.github/harness/ci.json`. Enforce commits authored at or after the configured integration timestamp; pre-integration commits use the configured legacy mode.
@@ -156,6 +193,21 @@ Each counted dev merge creates an immutable `1.M.D-dev` tag and a GitHub pre-rel
 After each main release, merge `main` back into `dev` before accepting another feature PR. The repository automatically deletes merged feature branches; release tags are independent Git refs and remain intact.
 
 This release policy applies only to Harness. Consumers independently choose their own branches, CI workflow count, release model, tag policy and reusable-workflow ref.
+
+## Post-integration Harness refresh
+
+A consumer update is a deliberate, reviewable change; CI must not rewrite the committed gitlink or create an automatic pin-update commit.
+
+1. Resolve the consumer's last applied Harness revision from its `.harness/` gitlink and reusable-workflow reference. Check that both select the intended compatible revision; report any existing mismatch.
+2. Inspect every Harness release published after that consumer revision in the consumer's selected release channel. Stable releases are the default; include prereleases only when the consumer has explicitly selected that channel. Do not skip an intervening release.
+3. Read every intervening release note. When notes are sparse, compare the release commits and inspect changed source, documentation and scripts. Do not infer capabilities from a tag name or PR title alone.
+4. Prepare concise user-facing update notes for the consumer PR. Enumerate new or changed abilities, scripts and invocation requirements, restrictions/safety rules, compatibility or migration changes, and any removed or unsupported behavior. Link the release notes and relevant implementation/docs; distinguish confirmed changes from assumptions.
+5. Create a focused feature branch from the target repository's selected integration branch. Do not assume that branch is named `dev`; use the workflow established during the preflight decision gate.
+6. Update the `.harness/` gitlink and the reusable workflow reference to the same exact Harness release commit. Preserve the consumer's chosen caller topology and CI event policy.
+7. Include the update summary and source links in the PR description, target the consumer's integration branch, and run the consumer's normal CI/review flow. The user retains merge and release-promotion authority.
+8. After the update PR is merged, update the consumer's recorded last-applied Harness version/revision in its canonical task or workflow status owner.
+
+Do not create a no-op bump PR when the consumer already pins the newest release in its selected channel. Report that no update is available. Never silently move a stable consumer to a prerelease or change its branch model to make a refresh fit.
 
 ## Updating the shared Harness
 
