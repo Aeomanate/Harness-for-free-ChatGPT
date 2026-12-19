@@ -38,13 +38,13 @@ Substantial
 - [x] Route long target checks through Harness | Populate full adapter and artifact handoff.
 - [x] Keep Windows validation in consumer CI | Add the Windows job to the single caller.
 - [x] Update agent CI instructions | Reference only the canonical CI entrypoint.
-- [ ] Validate workflow ownership and CI routing | Run fast checks and verify hosted PR CI.
+- [x] Validate workflow ownership and CI routing | Run fast checks and verify hosted PR CI.
 
 ## Validation evidence
 
 - [x] Harness fast CI | [Run 50329799124](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50329799124) passed commit subjects, PR-body format, workflow definitions, fast checks, repetition review and patch-applier contract.
 - [x] Consumer fast CI | [Run 50329818063](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50329818063) passed commit subjects, workflow definitions, Harness baseline, repetition review, work-context packaging and target fast checks. The Windows job was skipped because the PR remains draft.
-- [ ] Full non-draft validation | Deferred until the user explicitly marks the PR ready; artifact handoff remains dependent on this Harness PR reaching main.
+- [x] Full non-draft validation | [PR #17 full CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50509654187) passed on the retargeted dev PR; [version lifecycle](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50509654156) passed. The reusable artifact handoff is available from this merged dev version.
 
 ## Pull-request allocation
 
