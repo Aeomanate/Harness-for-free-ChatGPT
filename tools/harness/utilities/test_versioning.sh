@@ -1,85 +1,174 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/harness-versioning.XXXXXX")"
 trap 'rm -rf -- "$TMP"' EXIT
 fail() { printf '[version-test] ERROR: %s\n' "$*" >&2; exit 1; }
 log() { printf '[version-test] %s\n' "$*"; }
-
 remote="$TMP/remote.git"
 repo="$TMP/repo"
+mock_bin="$TMP/bin"
+mock_releases="$TMP/releases"
+mkdir -p "$mock_bin" "$mock_releases"
+cat > "$mock_bin/gh" <<'MOCK'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+[[ "$1" == release ]] || exit 2
+case "$2" in
+  view)
+    tag="$3"
+    file="$MOCK_GH_DIR/$tag"
+    [[ -f "$file" ]] || exit 1
+    printf '%s %s' "$tag" "$(cat "$file")"
+    ;;
+  create)
+    tag="$3"
+    file="$MOCK_GH_DIR/$tag"
+    [[ ! -f "$file" ]] || exit 2
+    prerelease=false
+    for arg in "$@"; do [[ "$arg" != --prerelease ]] || prerelease=true; done
+    printf '%s\n' "$prerelease" > "$file"
+    printf '[mock-gh] create %s prerelease=%s\n' "$tag" "$prerelease"
+    ;;
+  *) exit 2 ;;
+esac
+MOCK
+chmod +x "$mock_bin/gh"
+export PATH="$mock_bin:$PATH"
+export MOCK_GH_DIR="$mock_releases"
+export GH_TOKEN="test-token"
+export GITHUB_REPOSITORY="example/harness"
 git init --bare --quiet "$remote"
 git init --quiet --initial-branch=main "$repo"
 git -C "$repo" config user.name 'Harness Version Test'
 git -C "$repo" config user.email 'harness-version-test@example.invalid'
-printf 'baseline\n' > "$repo/README.md"
+printf 'initial integration\n' > "$repo/README.md"
 git -C "$repo" add README.md
-git -C "$repo" commit -qm 'Initial release baseline'
+git -C "$repo" commit -qm 'Initial integration baseline'
 initial_sha="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" tag -a 1.0 "$initial_sha" -m 'Initial integration release'
 git -C "$repo" remote add origin "$remote"
-git -C "$repo" push -q -u origin main
-
-log 'publish immutable 1.0 baseline from a feature branch'
-git -C "$repo" checkout -qb feature/version-1.1
-printf 'first feature\n' > "$repo/feature.txt"
-git -C "$repo" add feature.txt
-git -C "$repo" commit -qm 'First feature without version bump'
-feature_sha="$(git -C "$repo" rev-parse HEAD)"
-bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$initial_sha" --head-sha "$feature_sha" --initial-commit "$initial_sha"
-GITHUB_REF=refs/heads/feature/version-1.1 bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha"
-remote_initial="$(git --git-dir="$remote" rev-parse --verify 'refs/tags/1.0^{commit}')"
-[[ "$remote_initial" == "$initial_sha" ]] || fail "remote 1.0 tag mismatch: $remote_initial"
-
-log 'reject a PR that manually changes VERSION'
-printf '1.1\n' > "$repo/VERSION"
+git -C "$repo" push -q -u origin main --tags
+printf '1.4\n' > "$repo/VERSION"
+printf 'baseline\n' > "$repo/README.md"
+git -C "$repo" add VERSION README.md
+git -C "$repo" commit -qm 'Versioned baseline metadata'
+baseline_sha="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" push -q origin main
+git -C "$repo" branch dev
+git -C "$repo" push -q origin dev
+branch_state() { git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/heads | LC_ALL=C sort; }
+publish() {
+  local branch="$1" merge_sha="$2" before after status=0
+  before="$(branch_state)"
+  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" --initial-release-sha "$initial_sha" || status=$?
+  after="$(branch_state)"
+  [[ "$before" == "$after" ]] || fail "publisher modified protected branch refs during $branch publication"
+  return "$status"
+}
+merge_feature() {
+  local branch="$1" file="$2" content="$3" target="$4"
+  git -C "$repo" fetch -q origin "$target"
+  git -C "$repo" checkout -q "$target"
+  git -C "$repo" reset --hard -q "origin/$target"
+  git -C "$repo" checkout -q -b "$branch" "$target"
+  mkdir -p "$(dirname "$repo/$file")"
+  printf '%s\n' "$content" > "$repo/$file"
+  git -C "$repo" add "$file"
+  git -C "$repo" commit -qm "Add $file"
+  git -C "$repo" checkout -q "$target"
+  git -C "$repo" merge --no-ff -qm "Merge $branch" "$branch"
+  git -C "$repo" push -q origin "$target"
+  git -C "$repo" rev-parse HEAD
+}
+assert_tag() {
+  local tag="$1" expected="$2" actual
+  actual="$(git --git-dir="$remote" rev-parse "refs/tags/$tag^{commit}")"
+  [[ "$actual" == "$expected" ]] || fail "$tag points to $actual; expected $expected"
+  log "verified tag $tag -> $expected"
+}
+assert_release() {
+  local tag="$1" expected="$2" actual
+  actual="$(cat "$mock_releases/$tag" 2>/dev/null || true)"
+  [[ "$actual" == "$expected" ]] || fail "GitHub Release $tag prerelease=$actual; expected $expected"
+  log "verified GitHub Release $tag prerelease=$expected"
+}
+log 'dev merge publishes a pre-release tag but cannot publish the baseline stable tag'
+merge_one="$(merge_feature feature/one .github/workflows/publish-version.yml 'name: test publisher' dev)"
+publish dev "$merge_one"
+assert_tag 1.0 "$initial_sha"
+assert_tag 1.4.1-dev "$merge_one"
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
+if [[ -e "$mock_releases/1.4.1-dev" ]]; then fail 'dev release was not deferred while publisher workflow is absent from main'; fi
+log 'second dev merge advances D and still does not publish stable baseline'
+merge_two="$(merge_feature feature/two two.txt two dev)"
+publish dev "$merge_two"
+assert_tag 1.4.2-dev "$merge_two"
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
+log 'dev-to-main promotion publishes baseline and stable release, and backfills dev pre-releases'
+git -C "$repo" fetch -q origin main dev
+git -C "$repo" checkout -q main
+git -C "$repo" reset --hard -q origin/main
+git -C "$repo" merge --no-ff -qm 'Promote dev release' origin/dev
+git -C "$repo" push -q origin main
+main_merge="$(git -C "$repo" rev-parse HEAD)"
+publish main "$main_merge"
+assert_tag 1.4.0 "$baseline_sha"
+assert_tag 1.5.0 "$main_merge"
+assert_tag 1.4.1-dev "$merge_one"
+assert_tag 1.4.2-dev "$merge_two"
+assert_release 1.5.0 false
+assert_release 1.4.1-dev true
+assert_release 1.4.2-dev true
+log 'main publication is idempotent and does not create branch commits'
+publish main "$main_merge"
+assert_release 1.5.0 false
+log 'main-to-dev synchronization resets D without creating a release tag'
+git -C "$repo" fetch -q origin main dev
+git -C "$repo" checkout -q dev
+git -C "$repo" reset --hard -q origin/dev
+git -C "$repo" merge --no-ff -qm 'Synchronize main release into dev' origin/main
+git -C "$repo" push -q origin dev
+sync_merge="$(git -C "$repo" rev-parse HEAD)"
+publish dev "$sync_merge"
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.5.0-dev; then fail 'main-to-dev sync unexpectedly created a dev tag'; fi
+log 'next dev merge starts the new D counter at 1'
+merge_three="$(merge_feature feature/three three.txt three dev)"
+publish dev "$merge_three"
+assert_tag 1.5.1-dev "$merge_three"
+assert_release 1.5.1-dev true
+log 'direct non-merge commits do not advance D'
+git -C "$repo" fetch -q origin dev
+git -C "$repo" checkout -q dev
+git -C "$repo" reset --hard -q origin/dev
+printf 'direct\n' > "$repo/direct.txt"
+git -C "$repo" add direct.txt
+git -C "$repo" commit -qm 'Direct change is not a merge'
+git -C "$repo" push -q origin dev
+publish dev "$(git -C "$repo" rev-parse HEAD)"
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.5.2-dev; then fail 'direct commit unexpectedly advanced D'; fi
+log 'duplicate dev event reuses the exact tag and release'
+publish dev "$merge_three"
+assert_release 1.5.1-dev true
+log 'manual VERSION edits remain forbidden'
+git -C "$repo" fetch -q origin dev
+base_sha="$(git -C "$repo" rev-parse origin/dev)"
+printf '1.5\n' > "$repo/VERSION"
 git -C "$repo" add VERSION
-git -C "$repo" commit -qm 'Manual PR version bump'
-manual_sha="$(git -C "$repo" rev-parse HEAD)"
-if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$feature_sha" --head-sha "$manual_sha" --initial-commit "$initial_sha" >/dev/null 2>&1; then
-  fail 'manual PR VERSION change unexpectedly passed'
-fi
-git -C "$repo" reset --hard -q "$feature_sha"
-
-log 'merge feature and automatically publish 1.1 from main'
-git -C "$repo" checkout -q main
-git -C "$repo" merge --no-ff -qm 'Merge first feature' feature/version-1.1
-git -C "$repo" push -q origin main
-GITHUB_REF=refs/heads/main bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha"
-main_1_1="$(git -C "$repo" rev-parse HEAD)"
-[[ "$(git -C "$repo" show "$main_1_1:VERSION" | tr -d '\r\n')" == '1.1' ]] || fail 'main VERSION was not advanced to 1.1'
-remote_1_1="$(git --git-dir="$remote" rev-parse --verify 'refs/tags/1.1^{commit}')"
-[[ "$remote_1_1" == "$main_1_1" ]] || fail "remote 1.1 tag mismatch: $remote_1_1"
-
-log 'repeat main publication idempotently'
-GITHUB_REF=refs/heads/main bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha"
-[[ "$(git -C "$repo" rev-parse HEAD)" == "$main_1_1" ]] || fail 'idempotent publication created another VERSION commit'
-
-log 'keep VERSION unchanged in the next PR and publish 1.2 after merge'
-git -C "$repo" checkout -qb feature/version-1.2 main
-printf 'second feature\n' > "$repo/feature-2.txt"
-git -C "$repo" add feature-2.txt
-git -C "$repo" commit -qm 'Second feature without version bump'
-next_feature_sha="$(git -C "$repo" rev-parse HEAD)"
-bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$main_1_1" --head-sha "$next_feature_sha" --initial-commit "$initial_sha"
-GITHUB_REF=refs/heads/feature/version-1.2 bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.2; then
-  fail 'feature branch unexpectedly published version 1.2'
-fi
-git -C "$repo" checkout -q main
-git -C "$repo" merge --no-ff -qm 'Merge second feature' feature/version-1.2
-git -C "$repo" push -q origin main
-GITHUB_REF=refs/heads/main bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha"
-main_1_2="$(git -C "$repo" rev-parse HEAD)"
-[[ "$(git -C "$repo" show "$main_1_2:VERSION" | tr -d '\r\n')" == '1.2' ]] || fail 'main VERSION was not advanced to 1.2'
-remote_1_2="$(git --git-dir="$remote" rev-parse --verify 'refs/tags/1.2^{commit}')"
-[[ "$remote_1_2" == "$main_1_2" ]] || fail "remote 1.2 tag mismatch: $remote_1_2"
-
-log 'reject movement of an already-published immutable tag'
-wrong_tag_object="$(git --git-dir="$remote" rev-parse refs/tags/1.1)"
-git --git-dir="$remote" update-ref refs/tags/1.0 "$wrong_tag_object"
-if GITHUB_REF=refs/heads/feature/version-1.2 bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --initial-commit "$initial_sha" >/dev/null 2>&1; then
-  fail 'moved immutable release tag unexpectedly passed'
-fi
-
-log 'PASS: PR version immutability, main-only auto-increment, immutable tags and idempotence'
+git -C "$repo" commit -qm 'Manual baseline change'
+head_sha="$(git -C "$repo" rev-parse HEAD)"
+if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$base_sha" --head-sha "$head_sha" >/dev/null 2>&1; then fail 'manual VERSION change unexpectedly passed'; fi
+log 'immutable release tag movement is rejected'
+wrong_target="$main_merge"
+git -C "$repo" tag -f 1.5.1-dev "$wrong_target" >/dev/null
+git -C "$repo" push -q --force origin refs/tags/1.5.1-dev
+remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.5.1-dev^{commit}')"
+[[ "$remote_moved" == "$wrong_target" ]] || fail "test setup failed to move remote tag: $remote_moved"
+if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.5.1-dev unexpectedly passed'; fi
+log 'historical integration tag movement is rejected'
+git -C "$repo" tag -f 1.0 "$main_merge" >/dev/null
+git -C "$repo" push -q --force origin refs/tags/1.0
+if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved historical tag 1.0 unexpectedly passed'; fi
+git -C "$repo" push -q origin :refs/tags/1.0
+if publish dev "$merge_three" >/dev/null 2>&1; then fail 'missing historical tag 1.0 unexpectedly passed'; fi
+log 'PASS: merge-derived counters, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability'

@@ -26,6 +26,7 @@ printf '# Harness instructions\n' > "$TMP/harness-seed/AGENTS.md"
 printf '# Harness standards index\n' > "$TMP/harness-seed/.ai/standards/README.md"
 printf '# Harness workflows index\n' > "$TMP/harness-seed/.ai/workflows/README.md"
 printf 'Harness main v1\n' > "$TMP/harness-seed/README.md"
+printf '1.4\n' > "$TMP/harness-seed/VERSION"
 git -C "$TMP/harness-seed" init -q -b main
 mkdir -p "$TMP/nested-seed"
 printf 'Nested repository fixture\n' > "$TMP/nested-seed/README.md"
@@ -137,6 +138,7 @@ unzip -p "$TMP/work-context.zip" target/README.md | grep -qx 'Target fixture'
 unzip -p "$TMP/work-context.zip" target/AGENTS.md | grep -qx 'Target-specific instructions'
 unzip -p "$TMP/work-context.zip" 'target/docs/sub dir/guide note.md' | grep -qx 'A path containing spaces.'
 unzip -p "$TMP/work-context.zip" harness/README.md | grep -qx 'Harness main v2'
+unzip -p "$TMP/work-context.zip" harness/VERSION | grep -qx '1.4'
 unzip -p "$TMP/work-context.zip" harness/tools/harness/integration/README.md | grep -q 'Instruction authority and conflict resolution'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'Ownership'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'harness/tools/harness/integration/README.md'

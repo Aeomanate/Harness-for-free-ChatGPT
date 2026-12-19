@@ -11,46 +11,64 @@ Substantial
 ## Context and constraints
 
 - The initial Harness integration revision is `ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222`; immutable tag `1.0` must resolve to this exact commit.
-- This PR is the first versioned Harness change and advances `VERSION` from the implicit `1.0` baseline to `1.1`.
+- Historical implementation: the first versioned Harness change advanced `VERSION` from the implicit `1.0` baseline to `1.1`.
 - Harness PRs do not edit `VERSION` or publish tags.
-- After a change merges to `main`, Harness CI advances `VERSION` by one minor step and publishes the matching immutable tag at the resulting main commit.
-- Consumer CI detects the latest published tag and opens a pin-update PR against consumer `dev`.
-- Consumer CI already uses the exact reusable-workflow revision resolved at run start and refreshes the execution copy of the Harness submodule to that SHA; the selected snapshot contains `VERSION`, while the manifest records the selected SHA separately from the pinned gitlink.
-- Consumer committed gitlinks remain pinned and are not rewritten by CI; the Harness workflow caller must use `@main` to receive new releases automatically.
-- Do not modify `main`, merge PRs, or rewrite history.
+- The Harness repository uses `main <- dev <- feature/*`; merges into `main` advance `M`, while the subsequent main-to-dev synchronization resets `D` to zero without incrementing it.
+- The existing `VERSION=1.4` file is immutable baseline metadata at commit `14637c9871b1c8b66a225bf6ea73c335c7ad9b32`; it is not the current release version and is never rewritten.
+- Each counted dev merge publishes immutable `1.M.D-dev` and a GitHub pre-release; a main promotion publishes stable `1.M.0` and a GitHub Release. The baseline tag `1.4.0` is created only with the first main release.
+- Consumer repositories choose their own branching, release and CI workflow structure. The Harness branch policy is not inherited by consumers.
+- Consumer CI uses the exact reusable-workflow revision resolved at run start and refreshes the execution copy of the Harness submodule to that SHA; the selected snapshot contains `VERSION`, while the manifest records the selected SHA separately from the pinned gitlink.
+- Consumer committed gitlinks remain pinned and are not rewritten by CI. Consumers may follow `@main`, a release tag, another branch or an exact commit; Harness does not require a particular ref.
+- Do not modify `main` or merge PRs. History may be rewritten only after explicit user approval, and only to correct metadata on assistant-authored commits from this task when required by repository validation; preserve commit content, order and all other commits.
+
+## Updated user decisions
+
+- Version format is `1.M.D`: `M` counts merges into `main`; `D` counts merges into `dev` since the latest main-to-dev synchronization, starting at zero.
+- Consumers keep their existing branch strategy; if none exists, suggest `main <- dev <- feature/*`. Consumer repositories may use any number of caller workflows.
+- The default consumer setup is one caller workflow with optional inputs; multiple caller workflows are supported.
+- The consumer caller may select `@main`, a release tag, another branch or an exact commit. Harness CI must not require `@main`.
+- History rewriting is permitted after explicit user approval only to correct assistant-authored commit metadata required by repository validation; preserve commit content, order and all other commits.
 
 ## Acceptance criteria
 
 - Tag `1.0` is created once and permanently points to the initial integration commit.
-- Harness PRs must leave `VERSION` unchanged.
-- A push to `main` automatically advances `VERSION` exactly one minor step and publishes an immutable matching tag.
-- Consumer automation detects the new tag and opens a pin-update PR against `dev`.
-- Main pushes publish an immutable matching version tag; branch pushes may only bootstrap the initial `1.0` tag.
-- Every consumer PR CI run refreshes its Harness execution checkout to the exact reusable workflow SHA; the immutable source snapshot contains `VERSION`, and the revision manifest keeps the selected SHA and pinned gitlink separate.
+- Every PR, including `main` → `dev` synchronization, leaves the baseline `VERSION` file unchanged.
+- A counted merge commit into `dev` advances `D` and publishes immutable `1.M.D-dev` plus a GitHub pre-release.
+- A merge commit into `main` advances `M` and publishes stable `1.M.0` plus a GitHub Release.
+- The subsequent merge of `main` back into `dev` resets `D` without publishing a duplicate tag or changing `VERSION`.
+- Direct pushes and non-merge commits do not advance versions; release branches use merge-commit strategy.
+- Consumers select their own reusable-workflow ref and CI topology; Harness does not rewrite consumer gitlinks or require automatic pin-update PRs.
+- When a consumer calls the reusable workflow, that run refreshes its Harness execution checkout to the exact reusable-workflow SHA; the immutable source snapshot contains `VERSION`, and the revision manifest keeps the selected SHA and pinned gitlink separate.
 - Work-context ZIPs include `VERSION` from the selected Harness commit; their manifest records the exact commit and pinned gitlink.
 - Consumer gitlinks and PR histories remain unchanged by CI.
-- Local tests cover version validation, baseline tagging, main-only publication, idempotence and rejection of unversioned/incorrect bumps.
+- The publisher creates tag refs and GitHub Releases only; it never pushes generated commits to protected branches. If dev changes workflow files not yet present on default `main`, it defers GitHub pre-release creation while retaining the immutable `-dev` tag, then backfills the release from a later main-side run. The active ruleset requires PR merges and has no bypass actors.
+- Merged feature branches are automatically deleted by the repository setting; version tags remain independent refs.
+- Local tests cover dev pre-releases, stable main releases, baseline-tag timing, sync reset, direct-push exclusion, branch-ref immutability, idempotence and immutable-tag conflicts.
 
 ## Subtasks
 
-- [x] Define release version contract | Keep the initial baseline and two-part monotonic version.
-- [x] Publish immutable version tags | Add event-driven tag creation with fixed 1.0 target and main-only later releases.
-- [x] Refresh consumer PR execution | Confirm `@main` resolution and exact-SHA checkout without rewriting target gitlinks.
+- [x] Define release version contract | Migrate the baseline to `1.M.D` with a resettable dev counter.
+- [x] Publish immutable version tags and releases | Use `1.M.D-dev` pre-releases and `1.M.0` stable releases without branch writes.
+- [x] Refresh consumer PR execution | Preserve exact-SHA checkout while allowing consumer-selected refs and pinned gitlinks.
 - [x] Version work-context evidence | Keep the selected VERSION file and exact commit alongside the pinned gitlink.
-- [x] Test release lifecycle | Cover initial tag, automatic main publication, idempotence and feature-branch gating.
-- [x] Automate main release version | Advance `VERSION` and publish the next tag after merge.
-- [x] Validate hosted CI | Verify push and PR checks on the exact branch head.
+- [x] Test release lifecycle | Cover both release channels, reset, synchronization, idempotence, tag integrity and protected-branch immutability.
+- [x] Automate three-part merge version | Advance dev/main counters and reset `D` after main-to-dev synchronization.
+- [x] Document release and consumer flexibility | Clarify Harness-only release flow and caller-owned consumer CI.
+- [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
+- [x] Clarify approved history rewrite exception | Restrict metadata corrections to explicitly approved assistant-authored commits.
+- [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
 
 ## Pull-request allocation
 
-- PR: #11 Harness versioning and consumer refresh (targets `main`).
+- PR: #11 Harness versioning and consumer refresh (historical; targets `main`).
+- Current implementation PR: [#19](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/19), targeting `dev`.
 
 ## Validation evidence
 
 - Immutable tag `1.0` was published by the branch-push workflow and dereferences to `ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222`.
-- The PR version-check workflow previously enforced a per-PR bump; this is superseded by the main-only automatic release flow.
+- The PR version-check workflow rejects all manual `VERSION` edits; merge-derived tags own the three-part release version.
 - Local fast/full Harness adapter checks and work-context tests passed before the branch was published.
-- Existing consumer CI was verified to resolve the reusable workflow from `@refs/heads/main` and refresh its execution checkout to `job.workflow_sha`.
+- Consumer CI resolves the caller-selected reusable-workflow ref to `job.workflow_sha`; the target may choose a branch, tag or commit.
 
 
 Hosted checks:
@@ -63,4 +81,4 @@ Hosted checks:
 ## Automatic release validation
 
 - [x] Hosted Harness PR #15 version workflow run [50050865055](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50050865055) passed the release-lifecycle simulation and verified that PRs leave `VERSION` unchanged.
-- [x] The lifecycle test covers baseline tag creation, automatic main-only increments, immutable tags, idempotent reruns and rejection of manual PR version changes.
+- [x] The lifecycle test covers dev pre-releases, stable main releases, baseline-tag timing, sync reset, immutable tags, idempotent reruns, no branch writes and rejection of manual `VERSION` changes.
