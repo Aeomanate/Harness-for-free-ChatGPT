@@ -14,7 +14,6 @@ Substantial
 - Do not expose credentials or mutable validation evidence to target-controlled commands.
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
-- Full validation is a pre-merge gate; do not require redundant validation runs after merging into protected long-lived branches.
 - PR #1 dependency is satisfied; the consumer runtime acceptance remains pending.
 - Exact-head hosted validation of PR #7 and PR #10 passed on the restored event-driven Harness CI; real-consumer runtime acceptance remains separate.
 
@@ -22,7 +21,7 @@ Substantial
 
 - Target-controlled overlay commands cannot access write-capable credentials, Actions runtime credentials or mutable Harness evidence.
 - Consumer artifacts identify the exact target commit, PR base/head, selected Harness workflow SHA and target's pinned Harness gitlink.
-- A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci) before merge; no post-merge CI run is required.
+- A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
 - That runtime run also verifies the ready-transfer repetition handoff tracked by Task 01.
 
 ## Implementation
@@ -37,7 +36,6 @@ Substantial
 - [x] Bind reports to tested revisions | Pass the refresh step's exact Harness SHA to the work-context builder; verify target commit, Harness main commit and pinned gitlink against the revision manifest.
 - [x] Persist revision evidence before target execution | Write `revisions.json` before step outputs and require successful work-context packaging and verification before running the target overlay.
 - [x] Preserve draft fast checks | Run the fast Harness adapter suite on every draft PR update; reserve full validation for non-draft PRs.
-- [ ] Avoid post-merge validation duplication | Keep full validation on the final PR candidate and exclude protected long-lived branch pushes from the consumer validation caller.
 - [x] Fix syntax-check roots | Run Harness checks from the Harness root and reject missing root inputs.
 - [x] Separate provider checks | Keep workflow/API validation in provider-specific workflow tooling, outside portable core.
 - [x] Validate workflow definitions | Maintain a pinned actionlint validator for Harness and target workflow files.

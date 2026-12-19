@@ -61,19 +61,6 @@ Also enable automatic deletion of merged head branches at **Repository Settings 
 
 Treat these as owner-configured repository settings. The integration agent must report current settings, recommend the exact rules and cleanup toggle, and ask for explicit owner authorization before changing them. After the owner applies them, re-read the rulesets/protection and repository setting and verify the result. If the connector cannot inspect or change an administrative setting, provide the exact GitHub UI path and leave it as an owner action; never claim it was enabled without verification.
 
-## Validate before merge; do not repeat CI after merge
-
-Treat the final non-draft pull-request validation as the merge gate. Run the complete required validation against the exact PR merge candidate before the owner merges it; a successful pre-merge result is the validation evidence for that change.
-
-- Keep pull-request events for `opened`, `synchronize`, `reopened` and `ready_for_review` as required by the repository's lifecycle.
-- Use push-triggered fast checks only for short-lived working branches when they provide useful feedback or an exact-head snapshot. Preserve the repository's existing branch naming patterns.
-- Do not trigger a second validation run on protected long-lived branches such as `main` or `dev` after their PR has already passed its merge gate. Exclude those branches from the validation caller's `push.branches` filters.
-- When a push event validates a source branch that already has an open PR, route duplicate `pull_request.synchronize` work away before allocating another runner. Keep fork PR synchronization covered.
-- Do not add a post-merge CI requirement. After merge, verify the PR's merged state, destination ref advancement and expected tree/content; do not rerun the same validation suite solely because the merge commit was created.
-- Keep genuinely post-merge operations separate from validation. Release/tag publication or deployment may run after merge when the repository explicitly requires it; these operations must not be described as post-merge validation.
-
-For a staged `main <- dev <- feature/*` repository, a typical caller pushes to `feature/**` and listens to the PR lifecycle for feature-to-dev and dev-to-main PRs. It does not run validation on pushes to `main` or `dev`. Adapt the short-lived branch pattern to the target's observed workflow; do not impose these branch names on consumers.
-
 ## Add the submodule
 
 Choose one stable path; examples use `.harness/`.
