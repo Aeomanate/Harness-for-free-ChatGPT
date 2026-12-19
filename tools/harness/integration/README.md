@@ -68,7 +68,7 @@ Treat the final non-draft pull-request validation as the merge gate. Run the com
 - Keep pull-request events for `opened`, `synchronize`, `reopened` and `ready_for_review` as required by the repository's lifecycle.
 - Use push-triggered fast checks only for short-lived working branches when they provide useful feedback or an exact-head snapshot. Preserve the repository's existing branch naming patterns.
 - Do not trigger a second validation run on protected long-lived branches such as `main` or `dev` after their PR has already passed its merge gate. Exclude those branches from the validation caller's `push.branches` filters.
-- When a push event validates a source branch that already has an open PR, route duplicate `pull_request.synchronize` work away before allocating another runner. Keep fork PR synchronization covered.
+- When a push event validates a source branch that already has an open PR, route duplicate `pull_request.synchronize` work away before allocating another runner. If the branch is excluded from push validation (for example, `main` or `dev`), keep its same-repository PR `synchronize` event enabled. Keep fork PR synchronization covered.
 - Do not add a post-merge CI requirement. After merge, verify the PR's merged state, destination ref advancement and expected tree/content; do not rerun the same validation suite solely because the merge commit was created.
 - Keep genuinely post-merge operations separate from validation. Release/tag publication or deployment may run after merge when the repository explicitly requires it; these operations must not be described as post-merge validation.
 
