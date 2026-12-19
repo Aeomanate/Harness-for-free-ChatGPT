@@ -19,6 +19,7 @@ Substantial
 - Consumer repositories choose their own branching, release and CI workflow structure. The Harness branch policy is not inherited by consumers.
 - Consumer CI uses the exact reusable-workflow revision resolved at run start and refreshes the execution copy of the Harness submodule to that SHA; the selected snapshot contains `VERSION`, while the manifest records the selected SHA separately from the pinned gitlink.
 - Consumer committed gitlinks remain pinned and are not rewritten by CI. Consumers may follow `@main`, a release tag, another branch or an exact commit; Harness does not require a particular ref.
+- A consumer may adopt a dedicated post-integration refresh PR: branch from its selected integration branch, update the gitlink and workflow ref together, summarize every intervening release, and target that integration branch. Do not auto-bump unrelated consumer PRs.
 - Do not modify `main` or merge PRs. History may be rewritten only after explicit user approval, and only to correct metadata on assistant-authored commits from this task when required by repository validation; preserve commit content, order and all other commits.
 
 ## Updated user decisions
@@ -44,6 +45,7 @@ Substantial
 - The publisher creates tag refs and GitHub Releases only; it never pushes generated commits to protected branches. If dev changes workflow files not yet present on default `main`, it defers GitHub pre-release creation while retaining the immutable `-dev` tag, then backfills the release from a later main-side run. The active ruleset requires PR merges and has no bypass actors.
 - Merged feature branches are automatically deleted by the repository setting; version tags remain independent refs.
 - Local tests cover dev pre-releases, stable main releases, baseline-tag timing, sync reset, direct-push exclusion, branch-ref immutability, idempotence and immutable-tag conflicts.
+- Consumer refresh guidance creates a dedicated feature PR into the consumer's selected integration branch and includes a concise, sourced summary of every intervening release's abilities, scripts and restrictions.
 
 ## Subtasks
 
@@ -57,6 +59,7 @@ Substantial
 - [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
 - [x] Clarify approved history rewrite exception | Restrict metadata corrections to explicitly approved assistant-authored commits.
 - [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
+- [ ] Document consumer refresh PR notes | Require release-by-release abilities, scripts, restrictions and source links in a feature PR.
 
 ## Pull-request allocation
 
@@ -70,13 +73,11 @@ Substantial
 - Local fast/full Harness adapter checks and work-context tests passed before the branch was published.
 - Consumer CI resolves the caller-selected reusable-workflow ref to `job.workflow_sha`; the target may choose a branch, tag or commit.
 
-
 Hosted checks:
 
 - [Harness push CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825040170): passed workflow validation, fast checks, repetition review, PR body/commit gates and exact-head snapshot upload.
 - [Version PR CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825055670): passed lifecycle tests and the exact `1.0` -> `1.1` bump.
 - [Release CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49825040198): passed; verified immutable tag `1.0` remains on the baseline commit.
-
 
 ## Automatic release validation
 
