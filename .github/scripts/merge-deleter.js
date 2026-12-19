@@ -6,10 +6,11 @@ function parsePatterns(value) {
 
 function matchesProtectedBranch(branch, patterns) {
   return patterns.some((pattern) => {
-    const expression = pattern
-      .split('*')
-      .map((part) => part.replace(/[.*+?^${}()|[\\]\\]/g, '\\part.replace(/[|\\{}()[\]^$+?.]/g, '\\$&')'))
-      .join('.*');
+    const special = new Set(['.', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\']);
+    const expression = [...pattern].map((character) => {
+      if (character === '*') return '.*';
+      return special.has(character) ? '\\' + character : character;
+    }).join('');
     return new RegExp('^' + expression + '$').test(branch);
   });
 }
