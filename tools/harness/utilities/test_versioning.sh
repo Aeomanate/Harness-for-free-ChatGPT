@@ -179,7 +179,7 @@ git -C "$repo" add direct.txt
 git -C "$repo" commit -qm 'Direct change is not a merge'
 git -C "$repo" push -q origin dev
 publish dev "$(git -C "$repo" rev-parse HEAD)"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.5.2-dev; then fail 'direct commit unexpectedly advanced D'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.1-dev; then fail 'direct commit unexpectedly advanced D'; fi
 log 'duplicate dev event reuses the exact tag and release'
 publish dev "$merge_three"
 assert_release 1.5.1-dev true
