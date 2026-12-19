@@ -82,6 +82,11 @@ grep -Fq 'headRepo.id !== baseRepo.id' "$merge_deleter_script" || fail 'Merge de
 grep -Fq 'default_branch' "$merge_deleter_script" || fail 'Merge deleter must protect the default branch'
 grep -Fq 'context.payload.action !== "closed"' "$merge_deleter_script" || fail 'Merge deleter must reject non-close events'
 grep -Fq 'merge-deleter-reusable.yml@main' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must document the reusable workflow'
+merge_deleter_example="$HARNESS_ROOT/tools/harness/integration/workflows/merge-deleter.yml.example"
+[[ -f "$merge_deleter_example" ]] || fail 'Consumer merge-deleter example is missing'
+grep -Fq 'types: [closed]' "$merge_deleter_example" || fail 'Consumer merge-deleter example must listen only for PR closure'
+grep -Fq 'merge-deleter-reusable.yml@main' "$merge_deleter_example" || fail 'Consumer merge-deleter example must call the reusable workflow'
+grep -Fq 'protected_branches:' "$merge_deleter_example" || fail 'Consumer merge-deleter example must configure protected branches'
 grep -Fq 'types: [closed]' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must show the close-only trigger'
 grep -Fq 'protected_branches:' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must expose protected branches'
 command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter tests'
@@ -148,6 +153,7 @@ for root in "$HARNESS_ROOT" "$TARGET_ROOT"; do
   done < "$TMP/workflows.list"
 done
 example="$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example"
+[[ ! -f "$merge_deleter_example" ]] || files+=("$merge_deleter_example")
 [[ ! -f "$example" ]] || files+=("$example")
 (( ${#files[@]} > 0 )) || fail 'No workflow definitions found'
 printf '[workflow-check] validate %s workflow definitions\n' "${#files[@]}"

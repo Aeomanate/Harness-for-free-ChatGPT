@@ -22,6 +22,7 @@ Additive
 ## Subtasks
 
 - [ ] Add safe reusable branch deletion | Handle merged and unmerged PR closures.
+- [ ] Validate consumer caller example | Run actionlint on the documented cleanup caller.
 
 ## Pull request
 
