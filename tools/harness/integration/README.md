@@ -205,7 +205,7 @@ A consumer update is a deliberate, reviewable change; CI must not rewrite the co
 5. Create a focused feature branch from the target repository's selected integration branch. Do not assume that branch is named `dev`; use the workflow established during the preflight decision gate.
 6. Update the `.harness/` gitlink and the reusable workflow reference to the same exact Harness release commit. Preserve the consumer's chosen caller topology and CI event policy.
 7. Include the update summary and source links in the PR description, target the consumer's integration branch, and run the consumer's normal CI/review flow. The user retains merge and release-promotion authority.
-8. After the update PR is merged, update the consumer's recorded last-applied Harness version/revision in its canonical task or workflow status owner.
+8. Update the consumer's recorded Harness version/revision in the same PR's canonical task or workflow status owner; it becomes the last-applied pin only after that PR is merged.
 
 Do not create a no-op bump PR when the consumer already pins the newest release in its selected channel. Report that no update is available. Never silently move a stable consumer to a prerelease or change its branch model to make a refresh fit.
 
