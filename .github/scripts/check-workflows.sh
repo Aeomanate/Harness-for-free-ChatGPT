@@ -73,6 +73,8 @@ grep -Fq 'types: [closed]' "$merge_deleter" || fail 'Merge deleter must run only
 grep -Fq 'uses: ./.github/workflows/merge-deleter-reusable.yml' "$merge_deleter" || fail 'Harness merge-deleter caller must use the canonical reusable workflow'
 grep -Fq 'protected_branches: main,dev' "$merge_deleter" || fail 'Harness merge deleter must protect both long-lived branches'
 grep -Fq 'contents: write' "$merge_deleter_reusable" || fail 'Merge deleter requires contents write permission'
+grep -Fq 'repository: ${{ job.workflow_repository }}' "$merge_deleter_reusable" || fail 'Merge deleter must check out its own reusable workflow repository'
+grep -Fq 'ref: ${{ job.workflow_sha }}' "$merge_deleter_reusable" || fail 'Merge deleter must check out the exact reusable workflow revision'
 grep -Fq 'pull-requests: read' "$merge_deleter_reusable" || fail 'Merge deleter requires pull request read permission'
 grep -Fq 'github.rest.pulls.list' "$merge_deleter_script" || fail 'Merge deleter must check for other open PRs'
 grep -Fq 'github.rest.git.getRef' "$merge_deleter_script" || fail 'Merge deleter must resolve the current source branch head'

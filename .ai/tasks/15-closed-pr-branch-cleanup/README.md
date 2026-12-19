@@ -24,6 +24,7 @@ Additive
 - [x] Add safe reusable branch deletion | Handle merged and unmerged PR closures.
 - [x] Validate consumer caller example | Run actionlint on the documented cleanup caller.
 - [x] Record cleanup validation evidence | Document passing checks and exact-head tests.
+- [ ] Pin cleanup code to workflow revision | Checkout the exact reusable workflow source.
 
 ## Pull request
 
