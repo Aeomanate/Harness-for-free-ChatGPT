@@ -16,7 +16,7 @@ function matchesProtectedBranch(branch, patterns) {
 }
 
 async function mergeDeleter({ github, context, core, protectedBranches }) {
-  if (context.eventName !== 'pull_request' || context.payload.action !== 'closed') {
+  if (context.eventName !== 'pull_request' || context.payload.action !== "closed") {
     core.info('[merge-deleter] skipped: event is not a closed pull request');
     return { deleted: false, reason: 'not-closed-pr' };
   }
