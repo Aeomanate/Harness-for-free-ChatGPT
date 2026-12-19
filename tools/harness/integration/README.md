@@ -57,9 +57,44 @@ Configure classic rules at **Repository Settings → Branches → Add branch pro
 
 Protect `main` as the stable baseline and `dev` as the integration baseline. Both must receive PR-based, CI-validated changes; the checks may differ only where the repository's workflow intentionally differs. Verify that the rules match the actual PR directions and do not prevent the approved promotion and main-to-dev synchronization.
 
-Also enable automatic deletion of merged head branches at **Repository Settings → General → Pull Requests → Automatically delete head branches**. This is a repository-level cleanup setting, not branch protection. It deletes merged PR source branches unless a branch protection rule or repository ruleset prevents deletion. In the staged workflow, `dev` is the source of the `dev` → `main` promotion PR and `main` is the source of the `main` → `dev` synchronization PR; therefore, keep deletion blocked on **both** long-lived branches. This preserves them while allowing merged `feature/*` branches to be cleaned up. Tags are unaffected.
+GitHub's **Automatically delete head branches** setting deletes source branches after merged PRs only. Enable it at **Repository Settings → General → Pull Requests → Automatically delete head branches** for the ordinary merged-PR path. This is separate from branch protection; protected long-lived branches must still reject deletion. In the staged workflow, keep deletion blocked on both `main` and `dev`; tags are unaffected.
+
+GitHub does not apply that setting to closed, unmerged PRs. Add the separate **Merge deleter** workflow below to clean up eligible source branches whenever a PR closes, whether merged or not. It is not CI and must not rerun validation. The reusable workflow skips fork-owned branches, the repository's default branch, explicitly protected branch patterns, branches still used by another open PR, and branches whose head moved after the PR closed. It checks that the current source-branch head still matches the closed PR head immediately before deletion. GitHub's ref-deletion API has no compare-and-delete operation, so a push racing that final check cannot be excluded atomically; repositories requiring that stronger guarantee should keep deletion blocked by branch rules and use manual cleanup. A protected-branch API rejection is reported as a skip, not treated as successful deletion.
 
 Treat these as owner-configured repository settings. The integration agent must report current settings, recommend the exact rules and cleanup toggle, and ask for explicit owner authorization before changing them. After the owner applies them, re-read the rulesets/protection and repository setting and verify the result. If the connector cannot inspect or change an administrative setting, provide the exact GitHub UI path and leave it as an owner action; never claim it was enabled without verification.
+
+
+## Add the closed-PR branch cleanup workflow
+
+Add a small caller at `.github/workflows/merge-deleter.yml` in each consuming repository. It listens only for PR closure and calls the reusable cleanup implementation from Harness; it is independent of the CI caller. Set `protected_branches` to every long-lived branch or protected branch pattern used by that repository. The default branch is protected automatically.
+
+```yaml
+name: Merge deleter
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: merge-deleter-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.ref }}
+  cancel-in-progress: false
+
+jobs:
+  delete-closed-head:
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@main
+    with:
+      protected_branches: main,dev
+```
+
+Use the consumer's actual long-lived branch names instead of copying `main,dev` blindly. A consumer with a different branch model must list its own protected branches and patterns. Pin the reusable workflow to the same Harness release/ref policy selected for that repository. The workflow needs `contents: write` only for the final Git ref deletion and `pull-requests: read` to detect other open PRs. It does not modify PR state, merge anything, run CI or touch release tags.
+
+A close event is the cleanup trigger for both merged and unmerged PRs. If another open PR still uses the same source branch, cleanup is deferred; that later PR's close event gets another cleanup attempt. If new commits were pushed after closure, cleanup is skipped so unrelated work is not lost. Fork branches are never deleted by the target repository workflow.
+
 
 ## Validate before merge; do not repeat CI after merge
 
