@@ -41,6 +41,26 @@ Branch names alone do not establish a workflow. Treat a branch as active only wh
 
 If no agentic instructions exist, propose a minimal root `AGENTS.md` and `INDEX.md` that link to Harness and preserve the target's canonical documentation. Do not invent project standards or workflows. If instructions conflict, identify the owners and ask for resolution rather than overwriting either side.
 
+## Protect long-lived branches and clean up merged branches
+
+After the user approves the branch model and the consumer CI has produced stable successful check names, instruct the repository owner to configure GitHub protection for every long-lived integration or stable branch. For the staged `main <- dev <- feature/*` model, protect **both `dev` and `main`**; for another model, protect its equivalent long-lived branches. Do not create a `dev` branch solely to apply this recommendation.
+
+Configure classic rules at **Repository Settings → Branches → Add branch protection rule**, or create a repository ruleset under **Settings → Rules → Rulesets**. Target `main` and `dev` explicitly (separate rules or one ruleset matching both), then apply the following requirements:
+
+- Requires changes to arrive through pull requests; disallow direct pushes for routine work.
+- Requires the relevant successful CI status checks. Select the exact check names observed on successful runs for that branch; do not guess names or require checks that do not run there.
+- Blocks force pushes and branch deletion.
+- Requires approval/review according to the repository's actual team size and review policy. Do not invent a reviewer count or require approvals when the owner has not selected one.
+- Requires review conversations to be resolved before merge when the repository uses inline review discussions.
+- Preserves the selected merge method. In particular, do not enable a linear-history-only rule when the approved workflow relies on merge commits for promotion or synchronization.
+- Avoids routine bypass actors; document any narrowly scoped emergency bypass explicitly.
+
+Protect `main` as the stable baseline and `dev` as the integration baseline. Both must receive PR-based, CI-validated changes; the checks may differ only where the repository's workflow intentionally differs. Verify that the rules match the actual PR directions and do not prevent the approved promotion and main-to-dev synchronization.
+
+Also enable automatic deletion of merged head branches at **Repository Settings → General → Pull Requests → Automatically delete head branches**. This is a repository-level cleanup setting, not branch protection. It deletes merged PR source branches unless a branch protection rule or repository ruleset prevents deletion. In the staged workflow, `dev` is the source of the `dev` → `main` promotion PR and `main` is the source of the `main` → `dev` synchronization PR; therefore, keep deletion blocked on **both** long-lived branches. This preserves them while allowing merged `feature/*` branches to be cleaned up. Tags are unaffected.
+
+Treat these as owner-configured repository settings. The integration agent must report current settings, recommend the exact rules and cleanup toggle, and ask for explicit owner authorization before changing them. After the owner applies them, re-read the rulesets/protection and repository setting and verify the result. If the connector cannot inspect or change an administrative setting, provide the exact GitHub UI path and leave it as an owner action; never claim it was enabled without verification.
+
 ## Add the submodule
 
 Choose one stable path; examples use `.harness/`.
