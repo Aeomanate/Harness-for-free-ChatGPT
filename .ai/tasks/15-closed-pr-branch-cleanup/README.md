@@ -10,24 +10,28 @@ Additive
 
 ## Acceptance criteria
 
-- [ ] A separate close-only workflow calls a reusable Harness cleanup workflow; it is not coupled to CI validation.
-- [ ] The workflow handles merged and unmerged closed PRs.
-- [ ] Fork-owned branches, the repository default branch, configured protected branches/patterns and branches still used by another open PR are preserved.
-- [ ] A branch that advanced after PR closure is preserved by comparing its current head with the closed PR head.
-- [ ] The cleanup uses least-privilege permissions and logs every skip/deletion decision.
-- [ ] Consumer integration instructions include the caller workflow and protected-branch configuration.
-- [ ] Automated tests cover deletion and all safety guards.
-- [ ] Workflow definitions pass actionlint and the repository workflow contract checks.
+- [x] A separate close-only workflow calls a reusable Harness cleanup workflow; it is not coupled to CI validation.
+- [x] The workflow handles merged and unmerged closed PRs.
+- [x] Fork-owned branches, the repository default branch, configured protected branches/patterns and branches still used by another open PR are preserved.
+- [x] A branch that advanced after PR closure is preserved by comparing its current head with the closed PR head.
+- [x] The cleanup uses least-privilege permissions and logs every skip/deletion decision.
+- [x] Consumer integration instructions include the caller workflow and protected-branch configuration.
+- [x] Automated tests cover deletion and all safety guards.
+- [x] Workflow definitions pass actionlint and the repository workflow contract checks.
 
 ## Subtasks
 
-- [ ] Add safe reusable branch deletion | Handle merged and unmerged PR closures.
-- [ ] Validate consumer caller example | Run actionlint on the documented cleanup caller.
+- [x] Add safe reusable branch deletion | Handle merged and unmerged PR closures.
+- [x] Validate consumer caller example | Run actionlint on the documented cleanup caller.
+- [x] Record cleanup validation evidence | Document passing checks and exact-head tests.
 
 ## Pull request
 
-- Pending.
+- [PR #38](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/38) — draft, targeting `dev`.
 
 ## Verification
 
-- Pending.
+- [CI run](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50511839161) — commit/body gates, workflow contract/actionlint, fast checks, repetition review, patch-applier contract and exact-head snapshot passed.
+- [Release lifecycle check](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50511843576) — passed.
+- Exact-head snapshot installed and verified; merge-deleter unit suite: 9/9 passed.
+- Full repository checks were skipped because the PR remains draft.
