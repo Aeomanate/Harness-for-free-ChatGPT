@@ -32,7 +32,8 @@ Substantial
 
 - The zero-job root cause is identified and supported by evidence.
 - GitHub schedules the expected job for supported CI events.
-- Push events run fast checks and build/upload an exact-head snapshot; draft PR events run fast checks and snapshots; non-draft PR events run full validation.
+- Push events on short-lived working branches run fast checks and build/upload an exact-head snapshot; draft PR events run fast checks and snapshots; non-draft PR events run full validation.
+- Protected long-lived branch pushes do not rerun validation after a successful PR merge; release/tag publication remains a separate workflow.
 - Required validation steps cannot be silently skipped or converted into a pass.
 - Same-repository PR synchronize events do not allocate a second runner when the push event validates that branch; fork PR synchronize events remain validated.
 - Fast/full reports and exact-head snapshot artifacts are uploaded for their corresponding modes.
@@ -54,6 +55,7 @@ Substantial
 - [x] Pre-push validation command | Add and locally exercise `bash .github/scripts/pre-push-check.sh` against a synthetic outgoing branch; all 11 fast checks passed, including a two-commit task-label rename.
 - [x] Validate event-driven CI modes | Final push run #49114804413 on head `64c8e2fd888924df4a9618fada195c087e178dc6` passed both PR gates, hosted workflow validation, fast/full adapters (11/11 each), repetition review, patch-applier contract and exact-head snapshot upload; matching same-repository PR synchronize run #49114810438 was skipped before runner allocation. Draft-PR fast/snapshot and non-draft PR full modes were separately verified in earlier runs.
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
+- [ ] Exclude post-merge validation | Keep `main` and `dev` out of push-triggered CI while preserving release publisher events and short-lived branch checks.
 - [x] Complete review pass 4 | Review all eight implementation files and 22 authored commits; record remaining non-blocking permission and follow-up boundaries.
 - [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
