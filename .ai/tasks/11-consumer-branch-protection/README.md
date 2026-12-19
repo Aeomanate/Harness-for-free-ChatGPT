@@ -25,10 +25,11 @@ Add explicit owner-facing setup guidance for protecting long-lived consumer bran
 
 ## Verification
 
-- [Harness PR CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50503363651) — fast gates, fast repository checks, repetition review, patch-applier contract and exact-head snapshot passed; full checks were skipped because PR #28 remains draft.
-- [Release lifecycle test](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50503367924) — passed.
+- [PR #28 full CI](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50504729942) — commit/body gates, workflow validation, full repository checks, repetition review and patch-applier contract passed.
+- [PR #28 release lifecycle test](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50504729982) — passed.
+- [PR #28](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/28) was merged into `dev`; the guidance was included in stable release 1.9.0 by [PR #30](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/30).
 
 ## Handoff
 
-- PR #28 remains draft until the user authorizes the ready-for-review transition.
-- Full repository checks must run after that transition; do not treat the draft validation as full CI.
+- PR #28 is merged into `dev` and included in stable release 1.9.0.
+- Repository administrators must still apply the documented branch protection and auto-delete settings; the guidance deliberately does not change consumer repository settings automatically.
