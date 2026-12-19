@@ -25,7 +25,7 @@ Additive
 - [x] Validate consumer caller example | Run actionlint on the documented cleanup caller.
 - [x] Record cleanup validation evidence | Document passing checks and exact-head tests.
 - [x] Pin cleanup code to workflow revision | Checkout the exact reusable workflow source.
-- [ ] Record pinned workflow verification | Verify exact reusable revision checkout and final CI.
+- [x] Record pinned workflow verification | Verify exact reusable revision checkout and final CI.
 
 ## Pull request
 
@@ -33,8 +33,8 @@ Additive
 
 ## Verification
 
-- [Final CI run](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50512081680) — commit/body gates, workflow contract/actionlint (including the consumer caller example), fast checks, repetition review, patch-applier contract and exact-head snapshot passed.
-- [Release lifecycle check](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50512085710) — passed.
+- [Final CI run](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50512243825) — commit/body gates, workflow contract/actionlint (including the consumer caller example), fast checks, repetition review, patch-applier contract and exact-head snapshot passed.
+- [Release lifecycle check](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50512247496) — passed.
 - Final exact-head snapshot installed and verified; merge-deleter unit suite: 9/9 passed.
 - Reusable cleanup code checkout is pinned to `job.workflow_repository` and `job.workflow_sha`, not the consumer PR head.
 - Full repository checks were skipped because the PR remains draft.
