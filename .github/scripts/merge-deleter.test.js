@@ -43,6 +43,10 @@ test('never deletes the repository default branch', async () => {
   const f = fixture({ branch: 'main' }); const result = await f.run('dev');
   assert.equal(result.reason, 'protected-branch'); assert.deepEqual(f.calls, []);
 });
+test('accepts newline-separated protected branch patterns', async () => {
+  const f = fixture({ branch: 'release/2.0' });
+  assert.equal((await f.run('main\ndev\nrelease/*')).reason, 'protected-branch');
+});
 test('respects configured protected branch globs', async () => {
   const f = fixture({ branch: 'release/2.0' });
   assert.equal((await f.run('main,dev,release/*')).reason, 'protected-branch');

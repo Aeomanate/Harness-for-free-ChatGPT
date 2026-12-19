@@ -1,7 +1,7 @@
 'use strict';
 
 function parsePatterns(value) {
-  return String(value || '').split(/[\\n,]/).map((part) => part.trim()).filter(Boolean);
+  return String(value || '').split(/[\n,]/).map((part) => part.trim()).filter(Boolean);
 }
 
 function matchesProtectedBranch(branch, patterns) {
