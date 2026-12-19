@@ -137,6 +137,39 @@ merge_three="$(merge_feature feature/three three.txt three dev)"
 publish dev "$merge_three"
 assert_tag 1.5.1-dev "$merge_three"
 assert_release 1.5.1-dev true
+log 'main accepts an integrated feature source outside dev first-parent history'
+git -C "$repo" fetch -q origin main dev
+git -C "$repo" checkout -q dev
+git -C "$repo" reset --hard -q origin/dev
+git -C "$repo" checkout -q -b feature/integrated-main-source
+printf 'integrated feature source\\n' > "$repo/integrated-source.txt"
+git -C "$repo" add integrated-source.txt
+git -C "$repo" commit -qm 'Add already-integrated feature source'
+integrated_source="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" checkout -q dev
+git -C "$repo" merge --no-ff -qm 'Merge feature source into dev' "$integrated_source"
+git -C "$repo" push -q origin dev
+integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
+publish dev "$integrated_dev_merge"
+assert_tag 1.5.2-dev "$integrated_dev_merge"
+git -C "$repo" checkout -q main
+git -C "$repo" reset --hard -q origin/main
+git -C "$repo" merge --no-ff -qm 'Merge integrated feature source into main' "$integrated_source"
+git -C "$repo" push -q origin main
+integrated_main_merge="$(git -C "$repo" rev-parse HEAD)"
+publish main "$integrated_main_merge"
+assert_tag 1.6.0 "$integrated_main_merge"
+assert_release 1.6.0 false
+assert_release 1.5.2-dev true
+log 'main-to-dev synchronization resets D after the integrated-source merge'
+git -C "$repo" fetch -q origin main dev
+git -C "$repo" checkout -q dev
+git -C "$repo" reset --hard -q origin/dev
+git -C "$repo" merge --no-ff -qm 'Synchronize main hotfix into dev' origin/main
+git -C "$repo" push -q origin dev
+sync_merge_two="$(git -C "$repo" rev-parse HEAD)"
+publish dev "$sync_merge_two"
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.0-dev; then fail 'main-to-dev sync unexpectedly created a dev tag'; fi
 log 'direct non-merge commits do not advance D'
 git -C "$repo" fetch -q origin dev
 git -C "$repo" checkout -q dev
@@ -171,4 +204,19 @@ git -C "$repo" push -q --force origin refs/tags/1.0
 if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved historical tag 1.0 unexpectedly passed'; fi
 git -C "$repo" push -q origin :refs/tags/1.0
 if publish dev "$merge_three" >/dev/null 2>&1; then fail 'missing historical tag 1.0 unexpectedly passed'; fi
-log 'PASS: merge-derived counters, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability'
+log 'an unintegrated main source is rejected without publishing its stable tag'
+git -C "$repo" fetch -q origin main
+git -C "$repo" checkout -q main
+git -C "$repo" reset --hard -q origin/main
+git -C "$repo" checkout -q -b feature/unintegrated-main-source
+printf 'unintegrated\\n' > "$repo/unintegrated.txt"
+git -C "$repo" add unintegrated.txt
+git -C "$repo" commit -qm 'Add unintegrated main-only source'
+unintegrated_source="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" checkout -q main
+git -C "$repo" merge --no-ff -qm 'Merge unintegrated source into main' "$unintegrated_source"
+git -C "$repo" push -q origin main
+unintegrated_merge="$(git -C "$repo" rev-parse HEAD)"
+if publish main "$unintegrated_merge" >/dev/null 2>&1; then fail 'unintegrated main source unexpectedly passed'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.7.0; then fail 'unintegrated main source unexpectedly published stable tag 1.7.0'; fi
+log 'PASS: merge-derived counters, ancestry validation, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability'
