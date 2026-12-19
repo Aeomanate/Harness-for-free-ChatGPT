@@ -27,7 +27,21 @@ grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-com
 grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
 grep -Fq '::warning title=Legacy Harness commit validation::' "$consumer_workflow" || fail 'Warning mode must emit an explicit GitHub warning'
 grep -Fq 'commit_check_mode:$commit_check_mode' "$consumer_workflow" || fail 'Revision evidence must record the selected commit-check mode'
-grep -Fq 'commit-check-mode: enforce' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must explicitly select strict commit validation'
+grep -Fq -- '--arg harness_baseline "$harness_baseline"' "$consumer_workflow" || fail 'Consumer revision evidence must record the immutable Harness baseline marker'
+grep -Fq 'harness_baseline:$harness_baseline' "$consumer_workflow" || fail 'Consumer revision manifest must name the baseline explicitly'
+if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_workflow"; then fail 'Consumer workflow must not reference the removed current-version variable'; fi
+grep -Fq 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must invoke the reusable consumer workflow'
+grep -Fq '# with:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must keep optional inputs optional'
+if grep -Fq 'Consumer must call the reusable workflow from @main' "$consumer_workflow"; then fail 'Consumer CI must respect the caller-selected workflow ref'; fi
+release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
+grep -Fq 'branches: [main, dev]' "$release_workflow" || fail 'Harness release publisher must run only on main and dev'
+grep -Fq 'publish_version.sh' "$release_workflow" || fail 'Harness release publisher must invoke the canonical version tool'
+grep -Fq 'GH_TOKEN: ${{ github.token }}' "$release_workflow" || fail 'Harness release publisher must authenticate GitHub Release creation'
+publisher_script="$HARNESS_ROOT/tools/harness/utilities/publish_version.sh"
+grep -Fq 'refs/tags/' "$publisher_script" || fail 'Release publisher must publish immutable tag refs'
+grep -Fq 'verify_initial_tag' "$publisher_script" || fail 'Release publisher must verify immutable historical tag 1.0'
+if grep -Eq 'push .*refs/heads|git add VERSION|commit_version' "$publisher_script"; then fail 'Release publisher must never write protected branch refs or VERSION commits'; fi
+grep -Fq 'test_versioning.sh' "$HARNESS_ROOT/.github/workflows/version-check.yml" || fail 'Hosted version workflow must execute release lifecycle tests'
 format_check_condition="        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''"
 format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || true)"
 [[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on every PR event, including drafts'

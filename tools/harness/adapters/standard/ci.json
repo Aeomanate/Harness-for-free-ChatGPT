@@ -96,6 +96,17 @@
         "tools/harness/utilities/repeated_phrases.py",
         "--self-test"
       ]
+    },
+    {
+      "name": "Harness release lifecycle contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/test_versioning.sh"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/publish_version.sh",
+        "tools/harness/utilities/check_version_bump.sh"
+      ]
     }
   ],
   "full": [
@@ -189,6 +200,17 @@
         "30",
         "--output",
         "snapshot/repetition-report.md"
+      ]
+    },
+    {
+      "name": "Harness release lifecycle contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/test_versioning.sh"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/publish_version.sh",
+        "tools/harness/utilities/check_version_bump.sh"
       ]
     }
   ],
