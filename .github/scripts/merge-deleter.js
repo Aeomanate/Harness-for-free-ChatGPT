@@ -8,7 +8,7 @@ function matchesProtectedBranch(branch, patterns) {
   return patterns.some((pattern) => {
     const expression = pattern
       .split('*')
-      .map((part) => part.replace(/[|\\{}()[\]^$+?.]/g, '\\$&'))
+      .map((part) => part.replace(/[.*+?^${}()|[\\]\\]/g, '\\part.replace(/[|\\{}()[\]^$+?.]/g, '\\$&')'))
       .join('.*');
     return new RegExp('^' + expression + '$').test(branch);
   });
