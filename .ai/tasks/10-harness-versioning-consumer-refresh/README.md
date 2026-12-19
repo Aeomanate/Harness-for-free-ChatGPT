@@ -59,7 +59,7 @@ Substantial
 - [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
 - [x] Clarify approved history rewrite exception | Restrict metadata corrections to explicitly approved assistant-authored commits.
 - [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
-- [ ] Document consumer refresh PR notes | Require release-by-release abilities, scripts, restrictions and source links in a feature PR.
+- [x] Document consumer refresh PR notes | Require release-by-release abilities, scripts, restrictions and source links in a feature PR.
 
 ## Pull-request allocation
 
