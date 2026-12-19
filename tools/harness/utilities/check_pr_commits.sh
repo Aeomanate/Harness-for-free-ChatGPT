@@ -110,7 +110,8 @@ JSON
   GIT_AUTHOR_DATE='2026-12-16T13:50:53Z' GIT_COMMITTER_DATE='2026-12-16T13:50:53Z' git -C "$legacy" commit --allow-empty -q -m 'Unformatted commit on integration boundary'
   if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit at the integration timestamp'; fi
   merge_only="$tmp/merge-only"
-  mkdir -p "$merge_only"
+  mkdir -p "$merge_only/.ai/tasks"
+  printf '# Merge-only fixture tasks\\n' > "$merge_only/.ai/tasks/README.md"
   git -C "$merge_only" init -q
   git -C "$merge_only" config user.name 'Harness Test'
   git -C "$merge_only" config user.email 'harness-test@example.invalid'
@@ -144,13 +145,9 @@ HEAD="$(sed 's/^[^.]*\.\.//' <<< "$RANGE")"
 BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base is not a commit'
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
 ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
-[[ -n "$ALL_COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
 COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate authored commits: $BASE..$HEAD"
-if [[ -z "$COMMITS" ]]; then
-  MERGE_COUNT="$(wc -w <<< "$ALL_COMMITS" | tr -d ' ')"
-  printf '[commit-check] passed: PR range contains %s merge commit(s) and no authored commits; subject validation not applicable\\n' "$MERGE_COUNT"
-  exit 0
-fi
+MERGE_ONLY=0
+[[ -n "$COMMITS" ]] || MERGE_ONLY=1
 INTEGRATION_DATE=""
 PRE_INTEGRATION_MODE="warn"
 if [[ "$MODE" == auto && -f "$ROOT/.github/harness/ci.json" ]]; then
@@ -175,6 +172,12 @@ if [[ "$MODE" == auto ]]; then
   fi
 else
   printf '[commit-check] explicit policy override: %s\n' "$MODE"
+fi
+[[ -n "$ALL_COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
+if ((MERGE_ONLY)); then
+  MERGE_COUNT="$(wc -w <<< "$ALL_COMMITS" | tr -d ' ')"
+  printf '[commit-check] passed: PR range contains %s merge commit(s) and no authored commits; subject validation not applicable\\n' "$MERGE_COUNT"
+  exit 0
 fi
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
