@@ -58,7 +58,7 @@ Substantial
 - [x] Document release and consumer flexibility | Clarify Harness-only release flow and caller-owned consumer CI.
 - [x] Publish immutable release channels | Document deferred pre-release backfill until workflow files are present on default main.
 - [x] Clarify approved history rewrite exception | Restrict metadata corrections to explicitly approved assistant-authored commits.
-- [ ] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
+- [x] Validate hosted release CI | Verify tag and GitHub Release publication on real main/dev merge events.
 - [x] Accept integrated merge sources | Validate full dev ancestry and reject unintegrated main-only sources.
 - [x] Document consumer refresh PR notes | Require release-by-release abilities, scripts, restrictions and source links in a feature PR.
 
@@ -67,6 +67,9 @@ Substantial
 - PR: #11 Harness versioning and consumer refresh (historical; targets `main`).
 - Current implementation PR: [#19](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/19), targeting `dev`.
 - Release-publisher ancestry correction: [PR #27](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/27), targeting `main`.
+- Main-to-dev synchronization after the correction: [PR #29](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/29), targeting `dev`.
+- Stable promotion and deferred release backfill: [PR #30](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/30), targeting `main`.
+- Final main-to-dev synchronization: [PR #31](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/31), targeting `dev`.
 
 ## Validation evidence
 
