@@ -113,7 +113,7 @@ release_workflows_match_main() {
 }
 mapfile -t MAIN_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_MAIN")
 mapfile -t DEV_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_DEV")
-declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=() DEV_FIRST_PARENT=()
+declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
 for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
 main_merge_count=0
 MAIN_FIRST_PARENT["$BASELINE_SHA"]=1
@@ -124,18 +124,13 @@ while IFS= read -r sha; do
   MAIN_FIRST_PARENT["$sha"]=1
   MAIN_COUNT_AT["$sha"]="$main_merge_count"
 done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
-DEV_FIRST_PARENT["$BASELINE_SHA"]=1
-while IFS= read -r sha; do
-  [[ -n "$sha" ]] || continue
-  DEV_FIRST_PARENT["$sha"]=1
-done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_DEV")
 publish_main_releases() {
   local merge_sha second_parent count version
   (("${#MAIN_MERGES[@]}" > 0)) || { log 'main has no release merge after baseline'; return; }
   ensure_tag "$BASELINE_VERSION" "$BASELINE_SHA"
   for merge_sha in "${MAIN_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
-    [[ "${DEV_FIRST_PARENT[$second_parent]:-}" == 1 ]] || fail "main merge $merge_sha is not a promotion from dev (second parent $second_parent is not on dev first-parent history)"
+    git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$REMOTE_DEV" || fail "main merge $merge_sha has an unintegrated source (second parent $second_parent is not reachable from dev)"
     count="${MAIN_COUNT_AT[$merge_sha]}"
     version="$BASELINE_MAJOR.$((BASELINE_MINOR + count)).0"
     ensure_tag "$version" "$merge_sha"
@@ -166,8 +161,9 @@ if [[ "$TARGET_BRANCH" == main ]]; then
   if (("${#MAIN_MERGES[@]}" > 0)); then
     latest_main_merge="${MAIN_MERGES[${#MAIN_MERGES[@]}-1]}"
     latest_release_source="$(git -C "$ROOT" rev-parse "$latest_main_merge^2")"
-    if ! git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV" && [[ "$REMOTE_DEV" != "$latest_release_source" ]]; then
-      fail 'dev advanced after the latest main promotion without first synchronizing main; repair the branch sequence before publishing'
+    if ! git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV"; then
+      git -C "$ROOT" merge-base --is-ancestor "$latest_release_source" "$REMOTE_DEV" || fail 'dev does not contain the latest main release source; synchronize main before publishing'
+      git -C "$ROOT" diff --quiet "$latest_release_source" "$REMOTE_DEV" || fail 'dev has content changes beyond the latest main release source; promote or reconcile them before publishing'
     fi
   fi
   publish_main_releases
