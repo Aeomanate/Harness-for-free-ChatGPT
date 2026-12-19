@@ -51,6 +51,11 @@ test('respects configured protected branch globs', async () => {
   const f = fixture({ branch: 'release/2.0' });
   assert.equal((await f.run('main,dev,release/*')).reason, 'protected-branch');
 });
+
+test('treats regex metacharacters literally in protected branch patterns', async () => {
+  const f = fixture({ branch: 'release/2x0' });
+  assert.equal((await f.run('main,dev,release/2.0')).deleted, true);
+});
 test('defers deletion while another open PR uses the branch', async () => {
   const f = fixture({ openPullRequests: [{ number: 13, head: { ref: 'feature/example', repo: { id: 10 } } }] });
   assert.equal((await f.run()).reason, 'branch-used-by-open-pr'); assert.deepEqual(f.calls, []);
