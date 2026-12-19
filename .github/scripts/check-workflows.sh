@@ -52,7 +52,9 @@ grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_wo
 grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
 printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
-grep -Fq "branches: ['**']" "$ci_workflow" || fail 'Harness push validation must cover all branches'
+grep -Fq "      - '**'" "$ci_workflow" || fail 'Harness push validation must cover short-lived branches'
+grep -Fq "      - '!main'" "$ci_workflow" || fail 'Harness validation must exclude main pushes after merge'
+grep -Fq "      - '!dev'" "$ci_workflow" || fail 'Harness validation must exclude dev pushes after merge'
 if grep -Fq 'workflow_dispatch:' "$ci_workflow"; then fail 'CI acceptance must be exercised by repository events, not manual workflow dispatch'; fi
 grep -Fq "github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')" "$ci_workflow" || fail 'Push events must build and upload an exact-head source snapshot'
 grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository checks must run on push events'
