@@ -45,7 +45,7 @@ If no agentic instructions exist, propose a minimal root `AGENTS.md` and `INDEX.
 
 After the user approves the branch model and the consumer CI has produced stable successful check names, instruct the repository owner to configure GitHub protection for every long-lived integration or stable branch. For the staged `main <- dev <- feature/*` model, protect **both `dev` and `main`**; for another model, protect its equivalent long-lived branches. Do not create a `dev` branch solely to apply this recommendation.
 
-For each protected branch, use a branch ruleset or branch protection rule that:
+Configure classic rules at **Repository Settings → Branches → Add branch protection rule**, or create a repository ruleset under **Settings → Rules → Rulesets**. Target `main` and `dev` explicitly (separate rules or one ruleset matching both), then apply the following requirements:
 
 - Requires changes to arrive through pull requests; disallow direct pushes for routine work.
 - Requires the relevant successful CI status checks. Select the exact check names observed on successful runs for that branch; do not guess names or require checks that do not run there.
