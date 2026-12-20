@@ -52,7 +52,9 @@ grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_wo
 grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
 printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
-grep -Fq "branches: ['**']" "$ci_workflow" || fail 'Harness push validation must cover all branches'
+grep -Fq "      - '**'" "$ci_workflow" || fail 'Harness push validation must cover short-lived branches'
+grep -Fq "      - '!main'" "$ci_workflow" || fail 'Harness validation must exclude main pushes after merge'
+grep -Fq "      - '!dev'" "$ci_workflow" || fail 'Harness validation must exclude dev pushes after merge'
 if grep -Fq 'workflow_dispatch:' "$ci_workflow"; then fail 'CI acceptance must be exercised by repository events, not manual workflow dispatch'; fi
 grep -Fq "github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')" "$ci_workflow" || fail 'Push events must build and upload an exact-head source snapshot'
 grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository checks must run on push events'
@@ -60,7 +62,37 @@ grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push')" 
 grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
 grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
-grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository" "$ci_workflow" || fail 'Same-repository PR synchronize events must not allocate duplicate runners; fork PR synchronization must remain enabled'
+grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
+merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
+merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
+merge_deleter_script="$HARNESS_ROOT/.github/scripts/merge-deleter.js"
+[[ -f "$merge_deleter" ]] || fail 'Harness closed-PR cleanup caller is missing'
+[[ -f "$merge_deleter_reusable" ]] || fail 'Reusable merge-deleter workflow is missing'
+[[ -f "$merge_deleter_script" ]] || fail 'Merge-deleter implementation is missing'
+grep -Fq 'types: [closed]' "$merge_deleter" || fail 'Merge deleter must run only on PR close events'
+grep -Fq 'uses: ./.github/workflows/merge-deleter-reusable.yml' "$merge_deleter" || fail 'Harness merge-deleter caller must use the canonical reusable workflow'
+grep -Fq 'protected_branches: main,dev' "$merge_deleter" || fail 'Harness merge deleter must protect both long-lived branches'
+grep -Fq 'contents: write' "$merge_deleter_reusable" || fail 'Merge deleter requires contents write permission'
+grep -Fq 'repository: ${{ job.workflow_repository }}' "$merge_deleter_reusable" || fail 'Merge deleter must check out its own reusable workflow repository'
+grep -Fq 'ref: ${{ job.workflow_sha }}' "$merge_deleter_reusable" || fail 'Merge deleter must check out the exact reusable workflow revision'
+grep -Fq 'pull-requests: read' "$merge_deleter_reusable" || fail 'Merge deleter requires pull request read permission'
+grep -Fq 'github.rest.pulls.list' "$merge_deleter_script" || fail 'Merge deleter must check for other open PRs'
+grep -Fq 'github.rest.git.getRef' "$merge_deleter_script" || fail 'Merge deleter must resolve the current source branch head'
+grep -Fq 'github.rest.git.deleteRef' "$merge_deleter_script" || fail 'Merge deleter must delete the eligible source ref'
+grep -Fq 'head.sha' "$merge_deleter_script" || fail 'Merge deleter must compare current and closed-PR heads'
+grep -Fq 'headRepo.id !== baseRepo.id' "$merge_deleter_script" || fail 'Merge deleter must skip fork-owned branches'
+grep -Fq 'default_branch' "$merge_deleter_script" || fail 'Merge deleter must protect the default branch'
+grep -Fq 'context.payload.action !== "closed"' "$merge_deleter_script" || fail 'Merge deleter must reject non-close events'
+grep -Fq 'merge-deleter-reusable.yml@main' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must document the reusable workflow'
+merge_deleter_example="$HARNESS_ROOT/tools/harness/integration/workflows/merge-deleter.yml.example"
+[[ -f "$merge_deleter_example" ]] || fail 'Consumer merge-deleter example is missing'
+grep -Fq 'types: [closed]' "$merge_deleter_example" || fail 'Consumer merge-deleter example must listen only for PR closure'
+grep -Fq 'merge-deleter-reusable.yml@main' "$merge_deleter_example" || fail 'Consumer merge-deleter example must call the reusable workflow'
+grep -Fq 'protected_branches:' "$merge_deleter_example" || fail 'Consumer merge-deleter example must configure protected branches'
+grep -Fq 'types: [closed]' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must show the close-only trigger'
+grep -Fq 'protected_branches:' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must expose protected branches'
+command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter tests'
+node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
@@ -123,6 +155,7 @@ for root in "$HARNESS_ROOT" "$TARGET_ROOT"; do
   done < "$TMP/workflows.list"
 done
 example="$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example"
+[[ ! -f "$merge_deleter_example" ]] || files+=("$merge_deleter_example")
 [[ ! -f "$example" ]] || files+=("$example")
 (( ${#files[@]} > 0 )) || fail 'No workflow definitions found'
 printf '[workflow-check] validate %s workflow definitions\n' "${#files[@]}"

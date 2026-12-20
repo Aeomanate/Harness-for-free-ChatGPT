@@ -2,6 +2,18 @@
 
 This file owns session lifecycle, repository synchronization, PR review progression and safe handoff.
 
+## Session start and continuation gate
+
+Run the complete mandatory reading sequence from the root `INDEX.md` at the beginning of every new session **and every continuation** after interruption, context compaction, a generated summary or a handoff from another assistant/model. This is a hard gate before any user-facing answer or repository action, not merely before editing.
+
+- Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
+- In a consuming repository, also reread its root `INDEX.md`, integration guide, target entry point, every target standard and every target workflow in the exact target-defined order.
+- Then reread the active task record and only the artefacts needed to establish its current state.
+- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
+- Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
+- If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
+
+
 ## Resolve repository state
 
 For either a consuming repository or the Harness repository, use the GitHub Connector to resolve the default branch, active branch/head and active pull request. Record the exact head SHA before inspecting or changing files.
@@ -27,7 +39,7 @@ A PR review has deliberate stages; do not pretend the first pass is a complete i
 2. **Subsequent reviews — implementation review.** Review every changed file for behavior, contracts, error paths, security, portability, dependency direction, extension points, tests and documentation consistency. Inspect relevant callers and consumers, not only the changed lines. Mark each file as architecturally sound/in the right place, misplaced but reusable, or harmful to extension/reuse; explain the reason.
 3. **Pass-to-pass difference.** Put a concise difference line in each file's review comment: new finding, unchanged finding, resolved, regressed, or not rechecked. Link to the earlier pass and compare against its exact reviewed head.
 4. **Evidence and disposition.** Separate confirmed defects from risks or suggestions. Give each finding its reproduction/evidence, impact, required change and validation. Recheck trivial blockers and fix them when authorized before reporting a blocker.
-5. **Review conclusion.** State the exact PR head, base, CI run and mode, checks executed/skipped, remaining findings and whether the PR is ready. Green CI does not erase defects found by code review; post-merge consumer acceptance must remain clearly separate from pre-merge code review.
+5. **Review conclusion.** State the exact PR head, base, CI run and mode, checks executed/skipped, remaining findings and whether the PR is ready. Green CI does not erase defects found by code review. Run required consumer validation on the final PR candidate before merge; do not require redundant post-merge CI. After merge, verify the merged PR, destination ref and expected tree. Keep necessary release/tag publication or deployment separate from validation.
 
 The first review is intentionally limited to file descriptions and architectural placement/reuse relevance. Every later review must deepen the assessment rather than repeat the inventory as if it were a fresh review.
 

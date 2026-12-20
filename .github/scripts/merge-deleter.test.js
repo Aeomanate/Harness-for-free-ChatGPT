@@ -1,0 +1,74 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const mergeDeleter = require('./merge-deleter');
+
+function fixture(options = {}) {
+  const calls = [];
+  const pr = {
+    number: 12, merged: options.merged ?? false,
+    head: { ref: options.branch || 'feature/example', sha: options.prHeadSha || 'head-at-close',
+      repo: { id: options.headRepoId ?? 10, full_name: options.headRepoName || 'owner/repo' } },
+    base: { ref: options.baseBranch || 'dev', repo: { id: options.baseRepoId ?? 10, full_name: 'owner/repo' } }
+  };
+  const github = { rest: {
+    repos: { get: async () => ({ data: { default_branch: options.defaultBranch || 'main' } }) },
+    pulls: { list: async () => ({ data: options.openPullRequests || [] }) },
+    git: {
+      getRef: async () => {
+        calls.push('getRef');
+        if (options.missingBranch) { const error = new Error('missing'); error.status = 404; throw error; }
+        return { data: { object: { sha: options.currentSha || 'head-at-close' } } };
+      },
+      deleteRef: async () => { calls.push('deleteRef'); }
+    }
+  }};
+  const context = { eventName: 'pull_request', repo: { owner: 'owner', repo: 'repo' },
+    payload: { action: options.action || 'closed', repository: { id: options.currentRepoId ?? 10 }, pull_request: pr } };
+  const messages = [];
+  const core = { info: (message) => messages.push(message), warning: (message) => messages.push(message) };
+  return { calls, messages, pr, github, context,
+    run: (protectedBranches = 'main,dev') => mergeDeleter({ github, context, core, protectedBranches }) };
+}
+
+test('deletes a closed unmerged PR source branch', async () => {
+  const f = fixture({ merged: false }); const result = await f.run();
+  assert.equal(result.deleted, true); assert.deepEqual(f.calls, ['getRef', 'deleteRef']);
+});
+test('deletes a closed merged PR source branch', async () => {
+  const f = fixture({ merged: true }); assert.equal((await f.run()).deleted, true);
+});
+test('never deletes the repository default branch', async () => {
+  const f = fixture({ branch: 'main' }); const result = await f.run('dev');
+  assert.equal(result.reason, 'protected-branch'); assert.deepEqual(f.calls, []);
+});
+test('accepts newline-separated protected branch patterns', async () => {
+  const f = fixture({ branch: 'release/2.0' });
+  assert.equal((await f.run('main\ndev\nrelease/*')).reason, 'protected-branch');
+});
+test('respects configured protected branch globs', async () => {
+  const f = fixture({ branch: 'release/2.0' });
+  assert.equal((await f.run('main,dev,release/*')).reason, 'protected-branch');
+});
+
+test('treats regex metacharacters literally in protected branch patterns', async () => {
+  const f = fixture({ branch: 'release/2x0' });
+  assert.equal((await f.run('main,dev,release/2.0')).deleted, true);
+});
+test('defers deletion while another open PR uses the branch', async () => {
+  const f = fixture({ openPullRequests: [{ number: 13, head: { ref: 'feature/example', repo: { id: 10 } } }] });
+  assert.equal((await f.run()).reason, 'branch-used-by-open-pr'); assert.deepEqual(f.calls, []);
+});
+test('never deletes a fork-owned source branch', async () => {
+  const f = fixture({ headRepoId: 20, headRepoName: 'contributor/repo' });
+  assert.equal((await f.run()).reason, 'fork-or-cross-repository'); assert.deepEqual(f.calls, []);
+});
+test('preserves newer work pushed after PR closure', async () => {
+  const f = fixture({ currentSha: 'newer-commit' });
+  assert.equal((await f.run()).reason, 'branch-head-changed'); assert.deepEqual(f.calls, ['getRef']);
+});
+test('treats an already-absent branch as a safe no-op', async () => {
+  const f = fixture({ missingBranch: true });
+  assert.equal((await f.run()).reason, 'branch-already-absent'); assert.deepEqual(f.calls, ['getRef']);
+});

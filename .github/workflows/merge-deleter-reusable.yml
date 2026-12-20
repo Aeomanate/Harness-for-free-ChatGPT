@@ -1,0 +1,37 @@
+name: Merge deleter (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      protected_branches:
+        description: Comma- or newline-separated branch names/patterns that must never be deleted.
+        required: false
+        type: string
+        default: main,dev
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  delete-closed-head:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout the workflow implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Delete eligible closed-PR head branch
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PROTECTED_BRANCHES: ${{ inputs.protected_branches }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const cleanup = require('./.github/scripts/merge-deleter.js');
+            await cleanup({ github, context, core, protectedBranches: process.env.PROTECTED_BRANCHES });
