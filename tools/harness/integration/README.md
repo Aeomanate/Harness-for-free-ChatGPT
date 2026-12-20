@@ -187,7 +187,8 @@ A target can add this read-only probe to its optional overlay checks to verify t
   "name": "Harness target-overlay isolation",
   "command": [
     "bash",
-    ".harness/tools/harness/integration/probes/verify-target-isolation.sh"
+    "-c",
+    "bash \"$HARNESS_DIR/tools/harness/integration/probes/verify-target-isolation.sh\""
   ]
 }
 ~~~

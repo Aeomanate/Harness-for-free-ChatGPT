@@ -19,6 +19,15 @@ run_probe(){
 run_probe > "$ROOT/pass.log" 2>&1
 grep -Fq 'PASS: target overlay has no write-capable credentials or mutable Harness evidence' "$ROOT/pass.log" || { cat "$ROOT/pass.log" >&2; exit 1; }
 printf '[consumer-isolation-test] PASS: clean target environment accepted\n'
+CUSTOM_HARNESS=shared/harness
+mkdir -p "$TARGET/$CUSTOM_HARNESS/snapshot"
+env -i PATH="$PATH" GITHUB_WORKSPACE="$TARGET" RUNNER_TEMP="$RUNNER" HARNESS_DIR="$CUSTOM_HARNESS" \
+  GITHUB_TOKEN= GH_TOKEN= ACTIONS_RUNTIME_TOKEN= ACTIONS_RUNTIME_URL= ACTIONS_RESULTS_URL= \
+  ACTIONS_ID_TOKEN_REQUEST_URL= ACTIONS_ID_TOKEN_REQUEST_TOKEN= GITHUB_ENV= GITHUB_OUTPUT= GITHUB_PATH= GITHUB_STATE= \
+  bash "$SCRIPT" > "$ROOT/custom.log" 2>&1
+grep -Fq 'PASS: target overlay has no write-capable credentials or mutable Harness evidence' "$ROOT/custom.log" || { cat "$ROOT/custom.log" >&2; exit 1; }
+printf '[consumer-isolation-test] PASS: configured Harness path accepted\n'
+
 
 for name in GITHUB_TOKEN GH_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_RUNTIME_URL ACTIONS_RESULTS_URL ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN GITHUB_ENV GITHUB_OUTPUT GITHUB_PATH GITHUB_STATE; do
   if run_probe "$name=probe-value" > "$ROOT/fail.log" 2>&1; then
