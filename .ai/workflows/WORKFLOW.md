@@ -50,6 +50,8 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - After each fix, inspect the updated full diff, rerun relevant checks and repeat review. Continue until no actionable in-scope defect remains.
 - Stop only for a genuine decision boundary: user intent/approval, external repository or owner action, missing permission/infrastructure, or a risk that cannot be resolved safely. Explain the issue, evidence, recommended solution and why it needs that decision; continue independent work.
 - Present the user with issues found and the correction/decision path, not merely a claim that work is complete.
+- Never hide a dirty fix or present it as a clean solution. Define the underlying cause and the workaround's limitations; compare it in a decision table with the proper/root-cause correction and the best credible advanced/reliable alternative. Explain why the selected approach wins on reliability, complexity, maintenance, compatibility, cost and delivery risk.
+- If a dirty workaround is the only safe immediate mitigation, label it temporary and record its owner, explicit removal/replacement condition and residual risk. Ask the user before accepting a material reliability or architectural trade-off that exceeds the task's authority.
 - Move a PR to Ready for review only after scope completion, the fix-and-recheck loop and required validation. The user owns review, approval and merge; never infer permission to merge.
 - Run focused checks first, then relevant repository-wide checks. Record skipped checks and missing prerequisites explicitly.
 - A skipped check is not a pass. Classify each result using [the evidence standards](../standards/evidence-standards.md).

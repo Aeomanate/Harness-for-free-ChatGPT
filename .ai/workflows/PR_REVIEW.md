@@ -44,6 +44,22 @@ The reviewer role is read-only, but the PR implementation workflow must not stop
 
 Do not mark a PR ready merely because a review pass or CI run completed. A PR is ready for the user's review only when its requested scope is complete, no actionable in-scope defect remains, and every required validation has passed or is explicitly identified as an external/user-owned gate. The user retains review, approval and merge decisions.
 
+## Dirty fixes and solution selection
+
+A dirty fix is a workaround that suppresses a symptom or bypasses a failing path without correcting the underlying contract or cause, or that adds hidden coupling, brittle assumptions, duplicated state, broad exception handling, silent fallback, manual cleanup or security/maintenance debt.
+
+Do not silently choose a dirty fix because it is faster. Surface it to the user before treating it as the selected long-term solution, and compare it with credible alternatives, including a more advanced or reliable design where one exists. A temporary workaround may be used only when it is safe, scoped, reversible and clearly labelled with an owner, removal condition and follow-up.
+
+For every material design choice involving a dirty fix, provide a comparison table:
+
+| Approach | Reliability and failure modes | Complexity and maintenance | Compatibility/migration | Cost and delivery risk | Decision |
+|---|---|---|---|---|---|
+| Minimal workaround | What it fixes and what it leaves exposed | Ongoing debt and operational burden | Constraints or coupling | Time/effort and risk | Why accepted or rejected |
+| Proper/root-cause correction | What it guarantees and residual risks | Implementation and long-term burden | Compatibility impact | Time/effort and risk | Why accepted or rejected |
+| Advanced/stronger alternative | Additional guarantees and trade-offs | Additional machinery and ownership | Integration/migration needs | Time/effort and risk | Why accepted or rejected |
+
+Tailor the rows to real alternatives; do not invent a sophisticated option just to fill the table. Compare against the best credible reliable approach, not only the easiest alternative. State assumptions and evidence, explain why the chosen option is proportionate, and identify what reliability or maintainability is sacrificed. If the advanced option is materially safer and feasible, do not reject it solely because the workaround is quicker; ask the user when the trade-off changes scope, cost, architecture or operational ownership. If the workaround is necessary as an interim mitigation, document its limitations and explicit replacement/removal trigger.
+
 ## Final review conclusion
 
 Report exact PR head/base, CI run/mode, checks executed/skipped, remaining findings, unresolved risks and consumer-validation status.

@@ -24,6 +24,7 @@ If the intended base, exact head, review range or mandatory instructions cannot 
 6. Compare each later pass with the prior report at its exact reviewed head. Classify each earlier finding as resolved, unchanged, regressed, or not rechecked; record newly found issues separately.
 7. Separate confirmed defects from risks, assumptions, questions and optional improvements. Preserve uncertainty and conflicting evidence.
 8. Recommend the smallest change that addresses each confirmed defect without expanding scope.
+9. Identify workarounds that hide symptoms or create hidden coupling, brittle assumptions, silent fallback, broad exception handling or maintenance debt. Flag them as dirty fixes and require the implementation owner to surface a decision comparison rather than silently normalizing them.
 
 ## Finding severity
 
@@ -69,6 +70,10 @@ Provide a concise review report containing:
 5. Pass-to-pass changes when a prior report exists.
 6. Remaining risks, unknowns and consumer validation gaps.
 7. Readiness recommendation: ready, ready with documented minor findings, or not ready.
+
+## Dirty-fix review
+
+When a proposed correction appears to be a workaround rather than a root-cause fix, say so explicitly. Require the implementation report to compare the workaround with the root-cause correction and the strongest credible advanced/reliable alternative, covering reliability/failure modes, complexity/maintenance, compatibility/migration, cost/delivery risk and residual debt. Review whether a temporary mitigation has an owner, removal trigger and documented residual risk. Do not dictate the implementation choice; assess whether the trade-off is explicit and justified.
 
 ## Boundaries
 

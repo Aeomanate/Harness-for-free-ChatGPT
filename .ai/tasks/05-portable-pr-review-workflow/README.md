@@ -19,6 +19,7 @@ Additive
 - Do not include commit identifiers, temporary paths, session artifacts or internal prompt text.
 - Separate review findings from implementation, approval and merge decisions.
 - Require the implementation owner to fix safely actionable findings and repeat review/validation before user handoff; stop only at a genuine decision boundary and explain the decision path.
+- Surface every dirty workaround to the user and compare it with the root-cause correction and strongest credible advanced/reliable alternative in a decision table. Explain reliability, failure modes, complexity, maintenance, compatibility, cost, delivery risk and residual debt; label any interim workaround with owner and removal trigger.
 
 ## Acceptance criteria
 
@@ -45,6 +46,7 @@ Additive
 - [x] Define portable review scope | Specify how to identify the intended base, proposed changes and complete review range.
 - [x] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
 - [x] Define implementation correction loop | Require in-scope fixes, exact-head re-review and user-visible decision paths before ready handoff.
+- [x] Define dirty-fix decision disclosure | Require alternatives table, reliability/maintenance trade-offs and explicit interim-workaround removal conditions.
 - [ ] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
 - [ ] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
 - [ ] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
