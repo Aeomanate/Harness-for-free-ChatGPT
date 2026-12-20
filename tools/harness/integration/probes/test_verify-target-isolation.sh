@@ -56,3 +56,27 @@ touch "$RUNNER/_runner_file_commands/set_env_fixture"
 if run_probe > "$ROOT/commands.log" 2>&1; then printf '[consumer-isolation-test] ERROR: exposed runner command-file directory was not rejected\n' >&2; exit 1; fi
 grep -Fq 'Runner command-file directory remains accessible' "$ROOT/commands.log" || { cat "$ROOT/commands.log" >&2; exit 1; }
 printf '[consumer-isolation-test] PASS: exposed runner command-file directory rejected\n'
+
+if command -v docker >/dev/null 2>&1; then
+  HARNESS_ROOT="$(cd "$(dirname "$SCRIPT")/../../../.." && pwd -P)"
+  printf '[consumer-isolation-test] run probe inside a workspace-only container\n'
+  docker pull ubuntu:24.04 >/dev/null
+  docker run --rm --network none \
+    --cap-drop ALL --security-opt no-new-privileges --read-only \
+    --volume "$HARNESS_ROOT:/workspace:ro" \
+    --tmpfs /tmp:rw,nosuid,size=32m \
+    --workdir /workspace --user 65534:65534 \
+    --env GITHUB_WORKSPACE=/workspace --env HARNESS_DIR=tools/harness \
+    --env RUNNER_TEMP=/tmp --env HOME=/tmp \
+    --env GITHUB_TOKEN= --env GH_TOKEN= \
+    --env ACTIONS_RUNTIME_TOKEN= --env ACTIONS_RUNTIME_URL= --env ACTIONS_RESULTS_URL= \
+    --env ACTIONS_ID_TOKEN_REQUEST_URL= --env ACTIONS_ID_TOKEN_REQUEST_TOKEN= \
+    --env GITHUB_ENV= --env GITHUB_OUTPUT= --env GITHUB_PATH= --env GITHUB_STATE= \
+    ubuntu:24.04 bash tools/harness/integration/probes/verify-target-isolation.sh
+  printf '[consumer-isolation-test] PASS: host command files are not mounted in the target container\n'
+elif [[ "${REQUIRE_DOCKER:-0}" == 1 ]]; then
+  printf '[consumer-isolation-test] ERROR: Docker is required for the container-isolation test\n' >&2
+  exit 1
+else
+  printf '[consumer-isolation-test] SKIP: Docker is unavailable outside the hosted CI runner\n'
+fi
