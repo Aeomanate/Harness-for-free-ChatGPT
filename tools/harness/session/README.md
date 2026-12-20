@@ -30,7 +30,7 @@ ZIP archives may include ordinary directory entries such as `patches/` and `patc
 
 - Bash 4.0 or newer.
 - Git with worktree support and a remote that supports atomic pushes.
-- `sha256sum`, `awk`, `sort`, `uniq`, `unzip`, `zipinfo`, `find`, `sed`, `grep` and `dirname`.
+- `sha256sum`, `awk`, `sort`, `uniq`, `unzip`, `zipinfo`, `find`, `sed`, `dirname` and `basename`.
 - Standard shell/core utilities (`mktemp`, `cp`, `mkdir`, `rm`).
 - Configured Git `user.name` and `user.email` in the target checkout.
 
