@@ -38,6 +38,29 @@ The runner fetches the latest remote tip for each target branch and applies cont
 
 Bundles intentionally do not pin a base commit or tree SHA: patches are checked against the freshly fetched branch contents. A patch that does not apply, or that produces no change, is an error; already-applied patches are not silently skipped. The runner requires a clean working tree and a Git remote that supports atomic pushes.
 
+## Obtain and use without Harness integration
+
+The runner is a standalone Bash script. Its canonical source remains in this repository; a target repository does not need the Harness submodule, Harness CI, configuration files or copied helper scripts.
+
+For a reproducible tool version, obtain the script from an immutable stable release tag:
+
+- [Harness 1.10.0 — apply_patch_bundle.sh](https://github.com/Aeomanate/Harness-for-free-ChatGPT/blob/1.10.0/tools/harness/session/apply_patch_bundle.sh)
+- [Raw script](https://raw.githubusercontent.com/Aeomanate/Harness-for-free-ChatGPT/1.10.0/tools/harness/session/apply_patch_bundle.sh)
+
+Save the raw file outside the target checkout (for example, in a temporary tools directory), inspect the selected version, and invoke it with the patch directory or ZIP as its only argument:
+
+~~~bash
+bash /path/to/apply_patch_bundle.sh /path/to/patch-bundle.zip
+~~~
+
+The target checkout needs only Git, a clean working tree, an `origin` remote that supports atomic pushes, and configured Git author identity. The script uses standard Git and archive utilities; it does not read Harness configuration or require a Harness submodule.
+
+When a newer stable Harness release is published, use that release's immutable tag in the source links. Do not silently switch an in-progress patch batch to a different runner version.
+
+## Portability evidence
+
+The regression fixture runs the runner by its external script path while the target is a separate temporary Git repository with no Harness files or submodule. It prepares two dependent branch/PR series, injects a later-branch failure to verify no partial publication, and then validates a successful atomic retry. This is evidence of target independence and multi-branch behavior; it is not a runtime test against a separately hosted consumer repository.
+
 ## Regression test
 
 Run the [local bare-remote fixture](test_apply_patch_bundle.sh):

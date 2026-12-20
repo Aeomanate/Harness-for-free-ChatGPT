@@ -29,15 +29,20 @@ Additive
 ## Subtasks
 
 - [x] Record follow-up task | Capture scope, dependency and acceptance criteria.
-- [ ] Audit the existing applier | Identify its true runtime dependencies, repository assumptions, inputs, outputs and safety guarantees.
-- [ ] Define portable delivery | Choose a distribution mechanism usable from an agent-assisted ChatGPT online session and independent of the target repository.
-- [ ] Separate tool from target | Ensure invocation does not require copying Harness files into the target or installing Harness there.
-- [ ] Preserve multi-branch behavior | Verify patch batches can target multiple branches/PRs without relying on the caller's current branch.
-- [ ] Preserve safety guarantees | Retain preflight validation, ordered application, failure handling and non-destructive Git state behavior.
-- [ ] Document agent workflow | Specify how an agent obtains, configures, invokes and validates the tool with only the patch bundle/configuration inputs intended by the workflow.
+- [x] Audit the existing applier | Confirm its one-argument bundle contract, Git/archive dependencies, clean-checkout preflight and atomic multi-branch publication.
+- [x] Define portable delivery | Publish a versioned raw-script entry point at an immutable stable release tag.
+- [x] Separate tool from target | Keep the standalone runner outside the target checkout; require no Harness submodule or CI integration.
+- [x] Preserve multi-branch behavior | Keep ordered dependent branch series and atomic publication independent of the caller's branch.
+- [x] Preserve safety guarantees | Retain clean-tree preflight, manifest validation, temporary worktrees, failure recovery and atomic push.
+- [x] Document agent workflow | Document immutable source acquisition, external storage, one-argument invocation and validation.
 - [ ] Validate independent use | Exercise the delivered tool against Harness and at least one unrelated consumer repository without Harness CI integration.
-- [ ] Record maintenance ownership | Define where the canonical implementation lives and how updates reach users of the portable tool.
+- [x] Record maintenance ownership | Keep one canonical runner in Harness and version its distribution links by stable release tag.
+
+## Validation boundary
+
+- The existing regression fixture exercises a separate temporary target repository without Harness installation and covers two dependent branches, failure atomicity and retry.
+- A separately hosted unrelated consumer repository has not yet been exercised; do not claim that acceptance criterion as complete.
 
 ## Pull-request allocation
 
-- Separate follow-on pull request; do not mix implementation into PR #1 or PR #2.
+- PR #45 — standalone acquisition and invocation documentation; the external-consumer runtime check remains open.
