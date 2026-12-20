@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/verify-target-isolation.sh}"
+ROOT="$(mktemp -d)"
+cleanup(){ rm -rf -- "$ROOT"; }
+trap cleanup EXIT
+TARGET="$ROOT/target"
+RUNNER="$ROOT/runner"
+mkdir -p "$TARGET/.harness/snapshot" "$RUNNER"
+
+run_probe(){
+  env -i PATH="$PATH" GITHUB_WORKSPACE="$TARGET" RUNNER_TEMP="$RUNNER" HARNESS_DIR=.harness \
+    GITHUB_TOKEN= GH_TOKEN= ACTIONS_RUNTIME_TOKEN= ACTIONS_RUNTIME_URL= ACTIONS_RESULTS_URL= \
+    ACTIONS_ID_TOKEN_REQUEST_URL= ACTIONS_ID_TOKEN_REQUEST_TOKEN= GITHUB_ENV= GITHUB_OUTPUT= GITHUB_PATH= GITHUB_STATE= \
+    "$@" bash "$SCRIPT"
+}
+
+run_probe > "$ROOT/pass.log" 2>&1
+grep -Fq 'PASS: target overlay has no write-capable credentials or mutable Harness evidence' "$ROOT/pass.log" || { cat "$ROOT/pass.log" >&2; exit 1; }
+printf '[consumer-isolation-test] PASS: clean target environment accepted\n'
+
+for name in GITHUB_TOKEN GH_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_RUNTIME_URL ACTIONS_RESULTS_URL ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN GITHUB_ENV GITHUB_OUTPUT GITHUB_PATH GITHUB_STATE; do
+  if run_probe "$name=probe-value" > "$ROOT/fail.log" 2>&1; then
+    printf '[consumer-isolation-test] ERROR: %s was not rejected\n' "$name" >&2
+    exit 1
+  fi
+  grep -Fq "$name must be empty or unset" "$ROOT/fail.log" || { cat "$ROOT/fail.log" >&2; exit 1; }
+  if grep -Fq 'probe-value' "$ROOT/fail.log"; then printf '[consumer-isolation-test] ERROR: probe value leaked into diagnostics\n' >&2; exit 1; fi
+  printf '[consumer-isolation-test] PASS: %s rejected without printing its value\n' "$name"
+done
+
+touch "$TARGET/.harness/snapshot/repetition-report.md"
+if run_probe > "$ROOT/report.log" 2>&1; then printf '[consumer-isolation-test] ERROR: exposed snapshot report was not rejected\n' >&2; exit 1; fi
+grep -Fq 'snapshot repetition report remains accessible' "$ROOT/report.log" || { cat "$ROOT/report.log" >&2; exit 1; }
+rm "$TARGET/.harness/snapshot/repetition-report.md"
+printf '[consumer-isolation-test] PASS: exposed snapshot report rejected\n'
+
+mkdir -p "$RUNNER/harness-ci"
+if run_probe > "$ROOT/evidence.log" 2>&1; then printf '[consumer-isolation-test] ERROR: exposed evidence workspace was not rejected\n' >&2; exit 1; fi
+grep -Fq 'Private Harness evidence workspace remains accessible' "$ROOT/evidence.log" || { cat "$ROOT/evidence.log" >&2; exit 1; }
+printf '[consumer-isolation-test] PASS: exposed private evidence workspace rejected\n'

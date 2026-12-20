@@ -22,6 +22,10 @@ if ! awk '
   fail 'Consumer refresh must write the revision manifest before setting step outputs'
 fi
 grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 'Target overlay must wait for successful work-context verification'
+grep -Fq 'cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be staged in the private evidence workspace'
+grep -Fq 'rm -- "$snapshot_report"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be removed from the target-visible workspace before overlay execution'
+grep -Fq 'HARNESS_DIR: ${{ inputs.harness-dir }}' "$consumer_workflow" || fail 'Evidence cleanup must resolve the configured Harness submodule path'
+grep -Fq '${{ runner.temp }}/harness-ci/harness-repetition-report.md' "$consumer_workflow" || fail 'Snapshot repetition evidence must be uploaded from the private evidence workspace'
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
 grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'
 grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
@@ -63,6 +67,11 @@ grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')"
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
 grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
+isolation_probe="$HARNESS_ROOT/tools/harness/integration/probes/verify-target-isolation.sh"
+isolation_probe_test="$HARNESS_ROOT/tools/harness/integration/probes/test_verify-target-isolation.sh"
+[[ -f "$isolation_probe" && ! -L "$isolation_probe" ]] || fail 'Portable target-overlay isolation probe is missing or unsafe'
+[[ -f "$isolation_probe_test" && ! -L "$isolation_probe_test" ]] || fail 'Target-overlay isolation probe test is missing or unsafe'
+bash "$isolation_probe_test" "$isolation_probe"
 merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
 merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
 merge_deleter_script="$HARNESS_ROOT/.github/scripts/merge-deleter.js"

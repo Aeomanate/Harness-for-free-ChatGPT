@@ -28,7 +28,8 @@ Substantial
 ## Implementation
 
 - [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted. Runner command-file variables are blanked for target commands.
-- [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove the local evidence workspace first.
+- [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove all local evidence first.\n- [x] Isolate target commands | Provide a read-only probe for credential scrubbing and removal of mutable Harness evidence.
+- [x] Remove snapshot evidence before target checks | Stage the snapshot report with private evidence, then delete its target-visible copy before overlay execution.
 - [x] Validate configured paths | Reject unsafe Harness paths, symlinks and escapes; require the canonical remote and direct submodule gitlink.
 - [x] Preserve pinned dependencies | Initialize nested submodules at recorded gitlink revisions and verify their status.
 - [x] Correct validation triggers | Select full checks for non-draft PR events; document the caller event set, including `synchronize`.
