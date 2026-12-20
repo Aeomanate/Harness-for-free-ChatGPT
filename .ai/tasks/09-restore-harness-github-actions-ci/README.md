@@ -59,8 +59,13 @@ Substantial
 - [x] Exclude post-merge validation | Keep `main` and `dev` out of push-triggered CI while preserving release publisher events and short-lived branch checks.
 - [x] Preserve PR synchronize validation | Keep promotion and synchronization PR updates validated when long-lived branch pushes are excluded.
 - [x] Complete review pass 4 | Review all eight implementation files and 22 authored commits; record remaining non-blocking permission and follow-up boundaries.
-- [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
+- [x] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
+
+## Consumer-CI revalidation
+
+- PR #7 exact-head push run [#49119211849](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49119211849) passed full repository checks and enforcement.
+- PR #10 exact-head ready-event run [#49119033412](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49119033412) passed full repository checks and enforcement.
 
 ## Verification
 
