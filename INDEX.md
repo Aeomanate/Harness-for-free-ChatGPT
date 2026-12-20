@@ -39,6 +39,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 
 | Path | Ownership | Load when |
 |---|---|---|
+| `.ai/roles/` | Independently loadable agent-role definitions | A task assigns a specialist role |
 | `.ai/templates/` | Reusable task/research templates | Creating those records |
 | `.ai/tasks/` | Active and archived work records | Selecting, continuing or closing a task |
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |

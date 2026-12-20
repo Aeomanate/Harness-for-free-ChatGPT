@@ -31,17 +31,9 @@ Follow the [target repository integration guide](../../tools/harness/integration
 5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 6. Find the canonical content owner before reading or editing dependent files.
 
-## PR review progression
+## PR review
 
-A PR review has deliberate stages; do not pretend the first pass is a complete implementation audit.
-
-1. **First review — architecture inventory.** For every changed file, state what it contains or owns, why it belongs in that location, and whether its responsibility is appropriately scoped for extension and reuse in other repositories. Do not imply that runtime behavior, edge cases, security or tests have been fully verified at this stage.
-2. **Subsequent reviews — implementation review.** Review every changed file for behavior, contracts, error paths, security, portability, dependency direction, extension points, tests and documentation consistency. Inspect relevant callers and consumers, not only the changed lines. Mark each file as architecturally sound/in the right place, misplaced but reusable, or harmful to extension/reuse; explain the reason.
-3. **Pass-to-pass difference.** Put a concise difference line in each file's review comment: new finding, unchanged finding, resolved, regressed, or not rechecked. Link to the earlier pass and compare against its exact reviewed head.
-4. **Evidence and disposition.** Separate confirmed defects from risks or suggestions. Give each finding its reproduction/evidence, impact, required change and validation. Recheck trivial blockers and fix them when authorized before reporting a blocker.
-5. **Review conclusion.** State the exact PR head, base, CI run and mode, checks executed/skipped, remaining findings and whether the PR is ready. Green CI does not erase defects found by code review. Run required consumer validation on the final PR candidate before merge; do not require redundant post-merge CI. After merge, verify the merged PR, destination ref and expected tree. Keep necessary release/tag publication or deployment separate from validation.
-
-The first review is intentionally limited to file descriptions and architectural placement/reuse relevance. Every later review must deepen the assessment rather than repeat the inventory as if it were a fresh review.
+Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load the [PR reviewer role](../roles/PR_REVIEWER.md) for review assignments. This file owns session lifecycle and handoff, not review methodology.
 
 ## Work blocks
 
