@@ -4,7 +4,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 HARNESS_ROOT="${HARNESS_DIR:-$(cd -- "$SCRIPT_DIR/../.." && pwd -P)}"
 TARGET_ROOT="${GITHUB_WORKSPACE:-$HARNESS_ROOT}"
 fail(){ printf '[workflow-check] ERROR: %s\n' "$*" >&2; exit 2; }
-trap 'status=$?; printf '[workflow-check] ERROR line=%s status=%s command=%s\n' "$LINENO" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
+trap 'status=$?; printf "[workflow-check] ERROR line=%s status=%s command=%s\n" "$LINENO" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
 [[ -d "$HARNESS_ROOT" ]] || fail "Harness root missing: $HARNESS_ROOT"
 [[ -d "$TARGET_ROOT" ]] || fail "Target root missing: $TARGET_ROOT"
 HARNESS_ROOT="$(cd "$HARNESS_ROOT" && pwd -P)" || fail "Cannot resolve Harness root"
