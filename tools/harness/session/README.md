@@ -30,11 +30,10 @@ ZIP archives may include ordinary directory entries such as `patches/` and `patc
 
 - Bash 4.0 or newer.
 - Git with worktree support and a remote that supports atomic pushes.
-- `sha256sum`, `awk`, `sort`, `uniq`, `unzip`, `zipinfo`, `find`, `sed`, `dirname` and `basename`.
-- Standard shell/core utilities (`mktemp`, `cp`, `mkdir`, `rm`).
+- `sha256sum`, `awk`, `sort`, `uniq`, `unzip`, `zipinfo`, `find`, `sed`, `dirname`, `basename`, `mktemp`, `cp`, `mkdir` and `rm`.
 - Configured Git `user.name` and `user.email` in the target checkout.
 
-The runner checks its Bash version and required external commands before preparing any target branch.
+The runner checks its Bash version and all required external commands before resolving the bundle path or preparing any target branch. The linked 1.10.0 stable release predates these complete preflight checks; it still requires Bash 4+ and the listed commands, but does not explicitly guard the Bash version or check every dependency. The complete preflight becomes available in a stable release only after this change is integrated and promoted.
 
 ## Execution contract
 

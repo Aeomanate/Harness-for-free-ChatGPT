@@ -37,6 +37,7 @@ Additive
 - [x] Preserve multi-branch behavior | Keep ordered dependent branch series and atomic publication independent of the caller's branch.
 - [x] Preserve safety guarantees | Retain clean-tree preflight, manifest validation, temporary worktrees, failure recovery and atomic push.
 - [x] Document agent workflow | Document immutable source acquisition, external storage, one-argument invocation and validation.
+- [ ] Publish guarded runner in stable channel | After approved integration and release promotion, update download links to the stable tag containing the complete preflight.
 - [ ] Validate independent use | Exercise the delivered tool against Harness and at least one unrelated consumer repository without Harness CI integration.
 - [x] Record maintenance ownership | Keep one canonical runner in Harness and version its distribution links by stable release tag.
 

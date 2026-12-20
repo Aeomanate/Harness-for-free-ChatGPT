@@ -13,7 +13,7 @@ safe_relative_path() {
 }
 
 [[ $# -eq 1 ]] || { usage >&2; fail 'Provide exactly one patch folder or ZIP archive'; }
-for tool in git sha256sum awk sort uniq unzip zipinfo find sed dirname basename; do command -v "$tool" >/dev/null 2>&1 || fail "Required tool missing: $tool"; done
+for tool in git sha256sum awk sort uniq unzip zipinfo find sed dirname basename mktemp cp mkdir rm; do command -v "$tool" >/dev/null 2>&1 || fail "Required tool missing: $tool"; done
 INPUT=$1
 if [[ -d "$INPUT" ]]; then INPUT="$(cd "$INPUT" && pwd -P)"; elif [[ -f "$INPUT" ]]; then INPUT="$(cd "$(dirname "$INPUT")" && pwd -P)/$(basename "$INPUT")"; fi
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Run inside the local target Git repository'
