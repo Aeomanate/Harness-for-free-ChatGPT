@@ -4,6 +4,7 @@ set -Eeuo pipefail
 usage() { printf 'Usage: %s PATCH_FOLDER_OR_ZIP\n' "$(basename "$0")"; }
 fail() { printf '[patch-applier] ERROR: %s\n' "$*" >&2; exit 1; }
 info() { printf '[patch-applier] %s\n' "$*"; }
+(( BASH_VERSINFO[0] >= 4 )) || fail "Bash 4.0 or newer is required (found $BASH_VERSION)"
 safe_relative_path() {
   local path=$1
   [[ -n "$path" && "$path" != /* && "$path" != *$'\n'* && "$path" != *$'\r'* ]] || return 1
@@ -22,7 +23,7 @@ git remote get-url "$REMOTE" >/dev/null 2>&1 || fail "Git remote '$REMOTE' does 
 GIT_USER_NAME=$(git config user.name || true)
 GIT_USER_EMAIL=$(git config user.email || true)
 [[ -n "$GIT_USER_NAME" && -n "$GIT_USER_EMAIL" ]] || fail 'Configure git user.name and user.email first'
-for tool in git sha256sum awk sort unzip zipinfo find sed; do command -v "$tool" >/dev/null 2>&1 || fail "Required tool missing: $tool"; done
+for tool in git sha256sum awk sort unzip zipinfo find sed grep; do command -v "$tool" >/dev/null 2>&1 || fail "Required tool missing: $tool"; done
 
 TMP_DIR=$(mktemp -d)
 FETCH_HEAD_PATH=$(git rev-parse --git-path FETCH_HEAD)

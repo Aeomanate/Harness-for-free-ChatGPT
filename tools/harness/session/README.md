@@ -26,6 +26,16 @@ Each series file contains tab-separated patch paths (relative to `patches/`) and
 
 ZIP archives may include ordinary directory entries such as `patches/` and `patches/pr1/`. Absolute paths, traversal, backslashes, control characters, symlinks, special files, unexpected files, duplicate entries, incomplete manifests and invalid patch records are rejected before branch preparation.
 
+## Runtime prerequisites
+
+- Bash 4.0 or newer.
+- Git with worktree support and a remote that supports atomic pushes.
+- `sha256sum`, `awk`, `sort`, `unzip`, `zipinfo`, `find`, `sed` and `grep`.
+- Standard shell/core utilities (`mktemp`, `cp`, `mkdir`, `rm`, `basename`).
+- Configured Git `user.name` and `user.email` in the target checkout.
+
+The runner checks its Bash version and required external commands before preparing any target branch.
+
 ## Execution contract
 
 Run from any clean checkout of the target repository with an `origin` remote and configured `user.name` / `user.email`:

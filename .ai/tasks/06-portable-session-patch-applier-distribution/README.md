@@ -30,6 +30,7 @@ Additive
 
 - [x] Record follow-up task | Capture scope, dependency and acceptance criteria.
 - [x] Audit the existing applier | Confirm its one-argument bundle contract, Git/archive dependencies, clean-checkout preflight and atomic multi-branch publication.
+- [x] Declare runtime prerequisites | Document Bash and external command requirements; fail clearly on unsupported Bash versions.
 - [x] Define portable delivery | Publish a versioned raw-script entry point at an immutable stable release tag.
 - [x] Confirm stable source | Verify the immutable 1.10.0 tag contains the canonical runner at the documented path.
 - [x] Separate tool from target | Keep the standalone runner outside the target checkout; require no Harness submodule or CI integration.
