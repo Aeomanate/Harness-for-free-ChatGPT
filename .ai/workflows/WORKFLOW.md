@@ -1,6 +1,6 @@
 # Session workflow
 
-This file owns session lifecycle, repository synchronization, PR review progression and safe handoff.
+This file owns session lifecycle, repository synchronization and safe handoff.
 
 ## Session start and continuation gate
 
