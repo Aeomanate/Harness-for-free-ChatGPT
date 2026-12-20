@@ -24,6 +24,7 @@ fi
 grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 'Target overlay must wait for successful work-context verification'
 grep -Fq 'cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be staged in the private evidence workspace'
 grep -Fq 'rm -- "$snapshot_report"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be removed from the target-visible workspace before overlay execution'
+grep -Fq 'HARNESS_DIR: ${{ inputs.harness-dir }}' "$consumer_workflow" || fail 'Evidence cleanup must resolve the configured Harness submodule path'
 grep -Fq '${{ runner.temp }}/harness-ci/harness-repetition-report.md' "$consumer_workflow" || fail 'Snapshot repetition evidence must be uploaded from the private evidence workspace'
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
 grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'

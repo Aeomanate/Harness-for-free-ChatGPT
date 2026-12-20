@@ -327,6 +327,8 @@ jobs:
         id: evidence_cleanup
         if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
         shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
         run: |
           set -Eeuo pipefail
           snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
