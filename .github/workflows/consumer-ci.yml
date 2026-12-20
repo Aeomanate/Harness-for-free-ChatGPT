@@ -318,7 +318,7 @@ jobs:
             ${{ runner.temp }}/harness-ci/target-repetition-report.md
             ${{ runner.temp }}/harness-ci/work-context.zip
             ${{ runner.temp }}/harness-ci/work-context-manifest.json
-            ${{ github.workspace }}/${{ inputs.harness-dir }}/snapshot/repetition-report.md
+            ${{ runner.temp }}/harness-ci/harness-repetition-report.md
           if-no-files-found: warn
           retention-days: 14
           compression-level: 0
@@ -329,6 +329,16 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
+          snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
+          if [[ -e "$snapshot_report" || -L "$snapshot_report" ]]; then
+            [[ -f "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] snapshot repetition report is not a regular file" >&2; exit 2; }
+            cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"
+            rm -- "$snapshot_report"
+            [[ ! -e "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] failed to remove snapshot repetition report before target commands" >&2; exit 2; }
+            echo "[harness-ci] preserved snapshot repetition report in private evidence workspace"
+          else
+            echo "[harness-ci] no snapshot repetition report was produced"
+          fi
           rm -rf -- "$RUNNER_TEMP/harness-ci"
           [[ ! -e "$RUNNER_TEMP/harness-ci" ]] || { echo "[harness-ci] failed to remove local Harness evidence" >&2; exit 2; }
 
