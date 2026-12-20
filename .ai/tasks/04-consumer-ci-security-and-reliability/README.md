@@ -30,6 +30,7 @@ Substantial
 - [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted.
 - [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove all local evidence first.
 - [x] Isolate target commands | Run overlay checks in a container with only the target workspace mounted; probe credentials, private evidence and host command-file isolation.
+- [x] Guard container hardening | Assert the actual reusable workflow retains non-root execution, dropped capabilities, no-new-privileges, read-only filesystem, private tmpfs and network-off default.
 - [x] Remove snapshot evidence before target checks | Stage the snapshot report with private evidence, then delete its target-visible copy before overlay execution.
 - [x] Validate configured paths | Reject unsafe Harness paths, symlinks and escapes; require the canonical remote and direct submodule gitlink.
 - [x] Preserve pinned dependencies | Initialize nested submodules at recorded gitlink revisions and verify their status.

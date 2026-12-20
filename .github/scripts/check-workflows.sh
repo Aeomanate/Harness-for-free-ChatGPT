@@ -83,6 +83,13 @@ target_overlay_dockerfile="$HARNESS_ROOT/.github/docker/target-overlay.Dockerfil
 grep -Fq 'name: Run optional target checks in an isolated container' "$consumer_workflow" || fail 'Target-controlled checks must run in the isolated container'
 grep -Fq 'docker run --rm --network "$TARGET_CONTAINER_NETWORK"' "$consumer_workflow" || fail 'Target overlay must execute in an isolated Docker container'
 grep -Fq -- '--volume "$GITHUB_WORKSPACE:/workspace"' "$consumer_workflow" || fail 'Target container must mount only the target workspace'
+grep -Fq -- '--cap-drop ALL' "$consumer_workflow" || fail 'Target container must drop all Linux capabilities'
+grep -Fq -- '--security-opt no-new-privileges' "$consumer_workflow" || fail 'Target container must prevent privilege escalation'
+grep -Fq -- '--read-only' "$consumer_workflow" || fail 'Target container filesystem must be read-only'
+grep -Fq -- '--user "$(id -u):$(id -g)"' "$consumer_workflow" || fail 'Target container must run as the host workspace UID/GID, not root'
+grep -Fq -- '--tmpfs /tmp:rw,nosuid,size=512m' "$consumer_workflow" || fail 'Target container must use a bounded private no-suid temporary filesystem'
+grep -Fq 'default: none' "$consumer_workflow" || fail 'Target container network must default to none'
+grep -Fq 'case "$TARGET_CONTAINER_NETWORK" in none|bridge)' "$consumer_workflow" || fail 'Target container network opt-in must be restricted to none or bridge'
 grep -Fq -- '--env RUNNER_TEMP=/tmp' "$consumer_workflow" || fail 'Target container must use a private temporary directory'
 grep -Fq 'target-container-image:' "$consumer_workflow" || fail 'Consumer workflow must support a target-specific container image'
 if grep -Fq -- '--volume "$RUNNER_TEMP' "$consumer_workflow" || grep -Fq '/var/run/docker.sock' "$consumer_workflow"; then
