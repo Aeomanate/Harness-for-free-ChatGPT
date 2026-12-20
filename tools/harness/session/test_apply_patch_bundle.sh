@@ -56,12 +56,12 @@ git -C "$WORK" worktree remove -f "$TMP_PATCH"
 (cd "$BUNDLE" && sha256sum patches.conf patches/pr1/series.tsv patches/pr2/series.tsv patches/pr1/add.patch patches/pr2/update.patch > MANIFEST.sha256)
 # Reject path separators that could be reinterpreted on another platform.
 printf 'not a patch\\n' > "$BUNDLE/patches/pr1/bad\\\\path.patch"
-if (cd "$WORK" && "$SCRIPT" "$BUNDLE") >"$ROOT/backslash.log" 2>&1; then echo 'expected backslash path rejection'; exit 1; fi
+if (cd "$WORK" && bash "$SCRIPT" "$BUNDLE") >"$ROOT/backslash.log" 2>&1; then echo 'expected backslash path rejection'; exit 1; fi
 rm "$BUNDLE/patches/pr1/bad\\\\path.patch"
 printf 'PASS: unsafe backslash paths rejected\n'
 if command -v mkfifo >/dev/null 2>&1; then
   mkfifo "$BUNDLE/patches/pr1/special.pipe"
-  if (cd "$WORK" && "$SCRIPT" "$BUNDLE") >"$ROOT/special.log" 2>&1; then echo 'expected special-file rejection'; exit 1; fi
+  if (cd "$WORK" && bash "$SCRIPT" "$BUNDLE") >"$ROOT/special.log" 2>&1; then echo 'expected special-file rejection'; exit 1; fi
   rm "$BUNDLE/patches/pr1/special.pipe"
   printf 'PASS: special bundle files rejected\n'
 else
@@ -71,7 +71,7 @@ fi
 cp "$BUNDLE/MANIFEST.sha256" "$ROOT/full.manifest"
 sed '/patches\/pr2\/update.patch/d' "$BUNDLE/MANIFEST.sha256" > "$ROOT/partial.manifest"
 cp "$ROOT/partial.manifest" "$BUNDLE/MANIFEST.sha256"
-if (cd "$WORK" && "$SCRIPT" "$BUNDLE") >"$ROOT/manifest.log" 2>&1; then echo 'expected manifest coverage failure'; exit 1; fi
+if (cd "$WORK" && bash "$SCRIPT" "$BUNDLE") >"$ROOT/manifest.log" 2>&1; then echo 'expected manifest coverage failure'; exit 1; fi
 mv "$ROOT/full.manifest" "$BUNDLE/MANIFEST.sha256"
 # Failure on PR2 must leave both remote refs, local refs and checkout untouched.
 cp "$BUNDLE/patches/pr2/update.patch" "$ROOT/good.patch"
@@ -81,7 +81,7 @@ LOCAL_REFS_BEFORE=$(git -C "$WORK" show-ref --heads)
 BAD_OUT=$(git -C "$WORK" ls-remote origin refs/heads/pr1 refs/heads/pr2)
 BAD_PR1=$(git -C "$WORK" rev-parse refs/heads/pr1)
 BAD_PR2=$(git -C "$WORK" rev-parse refs/heads/pr2)
-if (cd "$WORK" && "$SCRIPT" "$BUNDLE") >"$ROOT/fail.log" 2>&1; then echo 'expected injected failure'; exit 1; fi
+if (cd "$WORK" && bash "$SCRIPT" "$BUNDLE") >"$ROOT/fail.log" 2>&1; then echo 'expected injected failure'; exit 1; fi
 [[ "$BAD_OUT" == "$(git -C "$WORK" ls-remote origin refs/heads/pr1 refs/heads/pr2)" ]]
 [[ "$BAD_PR1" == "$(git -C "$WORK" rev-parse refs/heads/pr1)" ]]
 [[ "$BAD_PR2" == "$(git -C "$WORK" rev-parse refs/heads/pr2)" ]]
@@ -93,7 +93,7 @@ if (cd "$WORK" && "$SCRIPT" "$BUNDLE") >"$ROOT/fail.log" 2>&1; then echo 'expect
 mv "$ROOT/good.patch" "$BUNDLE/patches/pr2/update.patch"
 (cd "$BUNDLE" && sha256sum patches.conf patches/pr1/series.tsv patches/pr2/series.tsv patches/pr1/add.patch patches/pr2/update.patch > MANIFEST.sha256)
 (cd "$BUNDLE" && zip -qr "$ROOT/bundle.zip" .)
-(cd "$WORK" && "$SCRIPT" "$ROOT/bundle.zip") > "$ROOT/pass.log" 2>&1
+(cd "$WORK" && bash "$SCRIPT" "$ROOT/bundle.zip") > "$ROOT/pass.log" 2>&1
 [[ "$LOCAL_REFS_BEFORE" == "$(git -C "$WORK" show-ref --heads)" ]]
 [[ "$FETCH_HEAD_BEFORE" == "$(cat "$WORK/$FETCH_HEAD_PATH")" ]]
 PR1=$(git -C "$WORK" ls-remote origin refs/heads/pr1 | awk '{print $1}')

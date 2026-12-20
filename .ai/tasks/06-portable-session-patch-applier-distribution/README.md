@@ -29,6 +29,7 @@ Additive
 ## Subtasks
 
 - [x] Record follow-up task | Capture scope, dependency and acceptance criteria.
+- [x] Fix regression fixture invocation | Run the non-executable runner through Bash in every fixture path.
 - [x] Audit the existing applier | Confirm its one-argument bundle contract, Git/archive dependencies, clean-checkout preflight and atomic multi-branch publication.
 - [x] Declare runtime prerequisites | Document every external command requirement and fail before path handling when a dependency is missing.
 - [x] Define portable delivery | Publish a versioned raw-script entry point at an immutable stable release tag.
