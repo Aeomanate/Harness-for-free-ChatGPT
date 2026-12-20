@@ -77,6 +77,16 @@ isolation_probe_test="$HARNESS_ROOT/tools/harness/integration/probes/test_verify
 [[ -f "$isolation_probe" && ! -L "$isolation_probe" ]] || fail 'Portable target-overlay isolation probe is missing or unsafe'
 [[ -f "$isolation_probe_test" && ! -L "$isolation_probe_test" ]] || fail 'Target-overlay isolation probe test is missing or unsafe'
 bash "$isolation_probe_test" "$isolation_probe"
+target_overlay_dockerfile="$HARNESS_ROOT/.github/docker/target-overlay.Dockerfile"
+[[ -f "$target_overlay_dockerfile" && ! -L "$target_overlay_dockerfile" ]] || fail 'Isolated target-overlay Dockerfile is missing or unsafe'
+grep -Fq 'name: Run optional target checks in an isolated container' "$consumer_workflow" || fail 'Target-controlled checks must run in the isolated container'
+grep -Fq 'docker run --rm --network bridge' "$consumer_workflow" || fail 'Target overlay must execute in an isolated Docker container'
+grep -Fq -- '--volume "$GITHUB_WORKSPACE:/workspace"' "$consumer_workflow" || fail 'Target container must mount only the target workspace'
+grep -Fq -- '--env RUNNER_TEMP=/tmp' "$consumer_workflow" || fail 'Target container must use a private temporary directory'
+grep -Fq 'target-container-image:' "$consumer_workflow" || fail 'Consumer workflow must support a target-specific container image'
+if grep -Fq -- '--volume "$RUNNER_TEMP' "$consumer_workflow" || grep -Fq '/var/run/docker.sock' "$consumer_workflow"; then
+  fail 'Target container must not mount runner temp or the Docker socket'
+fi
 merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
 merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
 merge_deleter_script="$HARNESS_ROOT/.github/scripts/merge-deleter.js"

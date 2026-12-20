@@ -20,16 +20,16 @@ Substantial
 
 ## Acceptance criteria
 
-- Target-controlled overlay commands cannot access write-capable credentials, Actions runtime credentials or mutable Harness evidence.
+- Target-controlled overlay commands run in a container that mounts only the target workspace; host runner temp, command files, credentials and mutable Harness evidence are inaccessible.
 - Consumer artifacts identify the exact target commit, PR base/head, selected Harness workflow SHA and target's pinned Harness gitlink.
 - A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci) before merge; no post-merge CI run is required.
 - That runtime run also verifies the ready-transfer repetition handoff tracked by Task 01.
 
 ## Implementation
 
-- [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted. Runner command-file variables are blanked for target commands.
+- [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted.
 - [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove all local evidence first.
-- [x] Isolate target commands | Provide a read-only probe for credential scrubbing and removal of mutable Harness evidence.
+- [x] Isolate target commands | Run overlay checks in a container with only the target workspace mounted; probe credentials, private evidence and host command-file isolation.
 - [x] Remove snapshot evidence before target checks | Stage the snapshot report with private evidence, then delete its target-visible copy before overlay execution.
 - [x] Validate configured paths | Reject unsafe Harness paths, symlinks and escapes; require the canonical remote and direct submodule gitlink.
 - [x] Preserve pinned dependencies | Initialize nested submodules at recorded gitlink revisions and verify their status.
@@ -39,7 +39,7 @@ Substantial
 - [x] Bind reports to tested revisions | Pass the refresh step's exact Harness SHA to the work-context builder; verify target commit, Harness main commit and pinned gitlink against the revision manifest.
 - [x] Persist revision evidence before target execution | Write `revisions.json` before step outputs and require successful work-context packaging and verification before running the target overlay.
 - [x] Preserve draft fast checks | Run the fast Harness adapter suite on every draft PR update; reserve full validation for non-draft PRs.
-- [ ] Avoid post-merge validation duplication | Keep full validation on the final PR candidate and exclude protected long-lived branch pushes from the consumer validation caller.
+- [x] Avoid post-merge validation duplication | Keep full validation on the final PR candidate and exclude protected long-lived branch pushes from the consumer validation caller; verified by Harness PR #36 and consumer PR #12.
 - [x] Fix syntax-check roots | Run Harness checks from the Harness root and reject missing root inputs.
 - [x] Separate provider checks | Keep workflow/API validation in provider-specific workflow tooling, outside portable core.
 - [x] Validate workflow definitions | Maintain a pinned actionlint validator for Harness and target workflow files.

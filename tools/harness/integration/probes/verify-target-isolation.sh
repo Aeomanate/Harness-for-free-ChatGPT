@@ -26,4 +26,8 @@ snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
 evidence_dir="$RUNNER_TEMP/harness-ci"
 [[ ! -e "$evidence_dir" && ! -L "$evidence_dir" ]] || fail 'Private Harness evidence workspace remains accessible to target commands'
 
-info 'PASS: target overlay has no write-capable credentials or mutable Harness evidence'
+for command_dir in "$RUNNER_TEMP/_runner_file_commands" /github/file_commands /home/runner/work/_temp/_runner_file_commands; do
+  [[ ! -e "$command_dir" && ! -L "$command_dir" ]] || fail "Runner command-file directory remains accessible: $command_dir"
+done
+
+info 'PASS: isolated target container has no write-capable credentials, mutable Harness evidence or host runner command files'
