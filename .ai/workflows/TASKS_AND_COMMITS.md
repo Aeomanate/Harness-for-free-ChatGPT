@@ -63,7 +63,7 @@ Use this subject format:
 - Copy the exact task title and checklist label. Never use a placeholder.
 - Task-item labels are at most eight words; detail after the colon is at most fifteen words.
 - Reject unresolved placeholders such as TODO, TBD, angle-bracket templates and generic commit subjects.
-- Before creating each commit, finish and stage the intended task-record state, then require `git diff --exit-code -- .ai/tasks` to pass so the checker reads the same task records that will be committed.
+- Before creating each commit, finish and stage the intended task-record state, then require `git diff --exit-code -- .ai/tasks` and `test -z "$(git ls-files --others --exclude-standard -- .ai/tasks)"` to pass, so there are no unstaged or untracked task records that the checker could read but the commit would omit.
 - Write the proposed subject to a temporary message file and run `bash tools/harness/utilities/check_commit_message.sh --message-file <message-file> --root "$PWD"` (or the equivalent `tools/harness/utilities/` path in the Harness repository). Do this before `git commit`; a failed check means correct the task title/checklist label or subject, not bypass the checker.
 - Run `check_commit_message.sh --message-file <message-file>` as the mandatory pre-commit validation; never create or push a commit first and rely on CI to discover a malformed subject.
 - Group one coherent implementation unit into one or more commits. Keep subjects distinct; add a body when it provides useful implementation or verification context.
