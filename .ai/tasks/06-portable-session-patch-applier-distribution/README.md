@@ -31,12 +31,19 @@ Additive
 - [x] Record follow-up task | Capture scope, dependency and acceptance criteria.
 - [x] Audit the existing applier | Confirm its one-argument bundle contract, Git/archive dependencies, clean-checkout preflight and atomic multi-branch publication.
 - [x] Define portable delivery | Publish a versioned raw-script entry point at an immutable stable release tag.
+- [x] Confirm stable source | Verify the immutable 1.10.0 tag contains the canonical runner at the documented path.
 - [x] Separate tool from target | Keep the standalone runner outside the target checkout; require no Harness submodule or CI integration.
 - [x] Preserve multi-branch behavior | Keep ordered dependent branch series and atomic publication independent of the caller's branch.
 - [x] Preserve safety guarantees | Retain clean-tree preflight, manifest validation, temporary worktrees, failure recovery and atomic push.
 - [x] Document agent workflow | Document immutable source acquisition, external storage, one-argument invocation and validation.
 - [ ] Validate independent use | Exercise the delivered tool against Harness and at least one unrelated consumer repository without Harness CI integration.
 - [x] Record maintenance ownership | Keep one canonical runner in Harness and version its distribution links by stable release tag.
+
+## Verification
+
+- The stable-tag source file exists at the documented 1.10.0 path.
+- The existing regression fixture invokes the runner from its Harness location against a separate temporary Git repository, without adding Harness files to the target.
+- The fixture covers ordered dependent branches, atomic failure, retry and preservation of the original checkout.
 
 ## Validation boundary
 
