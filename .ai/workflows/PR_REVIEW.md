@@ -6,7 +6,7 @@ This workflow is portable across Harness and consuming repositories. It defines 
 
 1. Read the repository's mandatory instructions, standards and workflows in their canonical order. In a consumer, read both the target and Harness sets as required by the target index.
 2. Load the PR reviewer role. Load additional specialist roles only when the task needs them.
-3. Resolve the PR, intended base, exact head and complete change range from repository state. Record the exact revisions in the review artefact.
+3. Resolve the PR, intended base, exact head and complete change range from repository state. Record the PR number, base/head refs and a stable link that identifies the exact reviewed revision (for example, an exact-head CI run or immutable revision permalink). Do not paste raw commit identifiers into narrative review text.
 4. Read the original user request, task acceptance criteria, PR description, prior review reports and relevant canonical design/contract owners.
 5. Inventory every changed path. Identify relevant callers, consumers, tests, workflows and documentation that may be affected.
 

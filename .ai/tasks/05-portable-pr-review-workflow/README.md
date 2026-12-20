@@ -39,6 +39,7 @@ Additive
 
 - [x] Define modular role structure | Specify discovery, loading, ownership and composition of reusable roles and workflows.
 - [x] Define the PR reviewer role | Set review scope, evidence standards, severity, reporting and decision boundaries.
+- [x] Keep revision references readable | Identify exact reviewed revisions through stable links without raw IDs in narrative reports.
 - [x] Define portable review scope | Specify how to identify the intended base, proposed changes and complete review range.
 - [x] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
 - [ ] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
