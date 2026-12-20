@@ -178,6 +178,23 @@ Commands execute from the target repository root by default. Set `working_direct
 
 The overlay can call shared Harness utilities without copying them. For example, `bash .harness/tools/harness/utilities/check_english_only.sh --root .` runs the shared English-script policy against target-root content. The explicit `--root .` matters because the utility otherwise defaults to scanning the Harness checkout containing the script.
 
+### Verify target-overlay isolation
+
+A target can add this read-only probe to its optional overlay checks to verify the environment that target-controlled commands actually receive:
+
+~~~json
+{
+  "name": "Harness target-overlay isolation",
+  "command": [
+    "bash",
+    "-c",
+    "bash \"$HARNESS_DIR/tools/harness/integration/probes/verify-target-isolation.sh\""
+  ]
+}
+~~~
+
+The probe checks that write-capable GitHub tokens, Actions runtime/OIDC credentials and GitHub command-file variables are empty or unset. It also checks that the mutable Harness repetition report and private evidence workspace are absent before target commands run. It reports variable names only, never credential values. Add the check to the target's fast and full modes when both modes are configured. It is an acceptance probe, not a substitute for inspecting the workflow or the uploaded revision evidence.
+
 ## Build the work-context ZIP
 
 Run from the consuming repository root:
