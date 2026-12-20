@@ -73,7 +73,7 @@ Provide a concise review report containing:
 
 ## Dirty-fix review
 
-When a proposed correction appears to be a workaround rather than a root-cause fix, say so explicitly. Require the implementation report to compare the workaround with the root-cause correction and the strongest credible advanced/reliable alternative, covering reliability/failure modes, complexity/maintenance, compatibility/migration, cost/delivery risk and residual debt. Review whether a temporary mitigation has an owner, removal trigger and documented residual risk. Do not dictate the implementation choice; assess whether the trade-off is explicit and justified.
+For suspected dirty fixes, apply the canonical [dirty-fix review procedure](../workflows/PR_REVIEW.md#dirty-fixes-and-solution-selection). Assess whether the implementation owner surfaced and justified the trade-off; do not duplicate that procedure here.
 
 ## Boundaries
 
