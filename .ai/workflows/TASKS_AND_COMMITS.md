@@ -29,6 +29,7 @@ When work on an active pull request reveals an actionable task outside that PR's
 - Record the purpose, scope, dependencies/order and acceptance criteria.
 - Keep the task record separate from the current PR's implementation; recording the follow-up does not expand the PR's code scope.
 - If the repository has no canonical task list, identify or establish its canonical location before adding the record.
+- For a backlog-only request with no active implementation branch, update or create the task record without opening a pull request solely for that record; carry it with the next focused implementation change.
 
 ## Severity
 
