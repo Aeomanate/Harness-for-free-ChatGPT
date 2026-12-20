@@ -12,16 +12,16 @@ Substantial
 
 - Hosted CI minutes are scarce: batch work, reuse exact-head session archives, and request CI only for a genuinely needed snapshot, CI debugging, or the user-requested ready transition.
 - This is a focused follow-up to the reusable Harness extraction; the PR #1 dependency is satisfied. Do not modify its merged state.
-- The reusable-workflow revision and target gitlink contract are defined in the [consumer integration guide](../../../tools/harness/integration/README.md).
+- The reusable-workflow revision and target gitlink contract are defined in the [consumer integration guide](../../../../tools/harness/integration/README.md).
 - Only the user may initiate the ready transition.
 
 ## Acceptance criteria
 
 - A consuming repository can call the reusable workflow and run the Harness baseline plus its optional target-owned overlay.
 - Each run uses and records the exact Harness workflow revision resolved for that run.
-- Event selection, fast/full routing and repetition behavior follow the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
+- Event selection, fast/full routing and repetition behavior follow the [consumer CI contract](../../../../tools/harness/integration/README.md#reusable-target-ci).
 - Fast/full validation reports and the exact-head work-context evidence are uploaded for the relevant lifecycle events.
-- Failed-validation draft restoration follows the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci).
+- Failed-validation draft restoration follows the [consumer CI contract](../../../../tools/harness/integration/README.md#reusable-target-ci).
 - Integration inspects and preserves an established target Git and agentic workflow; when either is absent, the agent explains the proposed choice and obtains approval before changing it.
 
 ## Subtasks
@@ -57,13 +57,13 @@ The user requested replacing orchestration already provided by basic GitHub Acti
 
 ## Runtime acceptance ownership
 
-The first real consumer run must also verify the ready-transfer repetition report and review handoff. That runtime acceptance is tracked once in [Task 04](../04-consumer-ci-security-and-reliability/README.md), alongside credential isolation and revision integrity; do not create a second checklist for the same run.
+The first real consumer run must also verify the ready-transfer repetition report and review handoff. That runtime acceptance is tracked once in [Task 04](../../04-consumer-ci-security-and-reliability/README.md), alongside credential isolation and revision integrity; do not create a second checklist for the same run.
 
 ## Pull-request allocation
 
 - PR #2: reusable consumer CI implementation.
 - PR #5: canonical consumer setup and AI-instruction composition; follow-up to merged PR #4.
 
-The [integration guide](../../../tools/harness/integration/README.md) owns the follow-on procedure. This task record tracks the subtask only; it does not duplicate setup or authority instructions.
+The [integration guide](../../../../tools/harness/integration/README.md) owns the follow-on procedure. This task record tracks the subtask only; it does not duplicate setup or authority instructions.
 
 - PR #5 implementation review: [pass 3 findings and verification boundary](artefacts/pr5-review-pass3.md).

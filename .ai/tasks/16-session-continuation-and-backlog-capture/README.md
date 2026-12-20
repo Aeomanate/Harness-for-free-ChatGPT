@@ -36,6 +36,8 @@ Substantial
 - [ ] Validate target composition | Ensure consumer and Harness reading sets are both reloaded.
 - [ ] Check session handoff | Verify summaries cannot replace repository rules or state.
 
+- [x] Normalize task records | Archive completed records and assign unique active prefixes.
+
 ## Pull-request allocation
 
 - PR #14 introduced the continuation gate and backlog-capture policy; PR #15 carries those changes into the consolidated workflow PR.
