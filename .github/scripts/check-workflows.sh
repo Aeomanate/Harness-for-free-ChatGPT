@@ -22,8 +22,13 @@ if ! awk '
   fail 'Consumer refresh must write the revision manifest before setting step outputs'
 fi
 grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 'Target overlay must wait for successful work-context verification'
+stage_line="$(grep -nF 'name: Stage snapshot report in private evidence workspace' "$consumer_workflow" | cut -d: -f1)"
+upload_line="$(grep -nF 'name: Preserve Harness-owned evidence before target commands' "$consumer_workflow" | cut -d: -f1)"
+cleanup_line="$(grep -nF 'name: Remove Harness evidence workspace before target commands' "$consumer_workflow" | cut -d: -f1)"
+[[ -n "$stage_line" && -n "$upload_line" && -n "$cleanup_line" ]] || fail 'Snapshot evidence stage, upload and cleanup steps are required'
+(( stage_line < upload_line && upload_line < cleanup_line )) || fail 'Snapshot evidence must be staged before upload and cleaned after upload'
 grep -Fq 'cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be staged in the private evidence workspace'
-grep -Fq 'rm -- "$snapshot_report"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be removed from the target-visible workspace before overlay execution'
+grep -Fq 'rm -- "$snapshot_report"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be removed from the target-visible workspace after upload'
 grep -Fq 'HARNESS_DIR: ${{ inputs.harness-dir }}' "$consumer_workflow" || fail 'Evidence cleanup must resolve the configured Harness submodule path'
 grep -Fq '${{ runner.temp }}/harness-ci/harness-repetition-report.md' "$consumer_workflow" || fail 'Snapshot repetition evidence must be uploaded from the private evidence workspace'
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
