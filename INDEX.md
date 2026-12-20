@@ -30,7 +30,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 
 | File | Owns |
 |---|---|
-| [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | Session lifecycle, repository synchronization, staged PR review, execution and handoff |
+| [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | Session lifecycle, repository synchronization, execution and handoff |
 | [`.ai/workflows/PR_REVIEW.md`](.ai/workflows/PR_REVIEW.md) | Portable staged PR review procedure, evidence and finding disposition |
 | [`.ai/workflows/TASKS_AND_COMMITS.md`](.ai/workflows/TASKS_AND_COMMITS.md) | Task ownership/capture, severity, task records, commits and PR descriptions |
 | [`.ai/workflows/DOCUMENTATION_MAINTENANCE.md`](.ai/workflows/DOCUMENTATION_MAINTENANCE.md) | Markdown ownership review, content maintenance, repetition and link validation |

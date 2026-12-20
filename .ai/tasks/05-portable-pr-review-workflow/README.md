@@ -41,9 +41,9 @@ Additive
 - [x] Define the PR reviewer role | Set review scope, evidence standards, severity, reporting and decision boundaries.
 - [x] Define portable review scope | Specify how to identify the intended base, proposed changes and complete review range.
 - [x] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
-- [x] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
-- [x] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
-- [x] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
+- [ ] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
+- [ ] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
+- [ ] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
 - [ ] Re-review corrections | Verify fixes against the original findings and check for regressions after Task 04 consumer acceptance.
 - [ ] Compare review effectiveness | Record additional, missed, changed and correctly dismissed findings across review passes.
 - [x] Keep review independent | Define review as separate from implementation, approval and merge authority.
@@ -52,4 +52,4 @@ Additive
 
 ## Pull-request allocation
 
-- PR #44 — modular PR reviewer role and portable review workflow.
+- PR #47 — modular PR reviewer role and portable review workflow; review execution, pass comparison and consumer portability remain pending.
