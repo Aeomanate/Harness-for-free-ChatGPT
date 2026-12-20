@@ -23,6 +23,11 @@ on:
         required: false
         type: string
         default: ''
+      target-container-network:
+        description: Target container network mode (none by default; bridge only when checks require network access)
+        required: false
+        type: string
+        default: none
 
 permissions:
   contents: read
@@ -374,6 +379,7 @@ jobs:
           HARNESS_DIR: ${{ inputs.harness-dir }}
           CHECK_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && 'full' || 'fast' }}
           TARGET_CONTAINER_IMAGE: ${{ inputs.target-container-image }}
+          TARGET_CONTAINER_NETWORK: ${{ inputs.target-container-network }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_REF: ${{ github.ref }}
@@ -388,6 +394,7 @@ jobs:
           elif [[ -e "$overlay" ]]; then
             [[ -f "$overlay" ]] || fail "target overlay is not a regular file: $overlay"
             command -v docker >/dev/null 2>&1 || fail 'Docker is required to isolate target-controlled checks'
+            case "$TARGET_CONTAINER_NETWORK" in none|bridge) ;; *) fail 'target-container-network must be none or bridge' ;; esac
             if [[ -n "$TARGET_CONTAINER_IMAGE" ]]; then
               [[ "$TARGET_CONTAINER_IMAGE" != -* && "$TARGET_CONTAINER_IMAGE" != *[$' \t\n\r']* ]] || fail 'target-container-image must be a single image reference'
               image="$TARGET_CONTAINER_IMAGE"
@@ -401,7 +408,8 @@ jobs:
                 -t "$image" "$HARNESS_DIR"
             fi
             echo "[harness-ci] execute target checks with only the target workspace mounted"
-            docker run --rm --network bridge \
+            docker run --rm --network "$TARGET_CONTAINER_NETWORK" \
+              --cap-drop ALL --security-opt no-new-privileges --read-only \
               --volume "$GITHUB_WORKSPACE:/workspace" \
               --tmpfs /tmp:rw,nosuid,size=512m \
               --workdir /workspace \
