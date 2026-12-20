@@ -1,6 +1,28 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 SCRIPT=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/apply_patch_bundle.sh}
+
+# Missing dependencies must fail during preflight, before the bundle path is resolved.
+PREFLIGHT_BIN="$ROOT/preflight-bin"
+mkdir -p "$PREFLIGHT_BIN"
+for tool in git sha256sum awk sort uniq unzip zipinfo find sed dirname basename mktemp cp mkdir rm; do
+  [[ "$tool" == zipinfo ]] && continue
+  tool_path="$(command -v "$tool")"
+  ln -s "$tool_path" "$PREFLIGHT_BIN/$tool"
+done
+BASH_BIN="$(command -v bash)"
+if PATH="$PREFLIGHT_BIN" "$BASH_BIN" "$SCRIPT" "$ROOT/missing-bundle" >"$ROOT/preflight.log" 2>&1; then
+  echo 'expected missing dependency preflight failure'
+  exit 1
+fi
+grep -Fq 'Required tool missing: zipinfo' "$ROOT/preflight.log" || { cat "$ROOT/preflight.log" >&2; exit 1; }
+if grep -Fq 'Patch bundle not found' "$ROOT/preflight.log"; then
+  echo 'bundle path was resolved before dependency preflight'
+  cat "$ROOT/preflight.log" >&2
+  exit 1
+fi
+printf 'PASS: missing dependency rejected before bundle path resolution\\n'
+
 ROOT=$(mktemp -d)
 cleanup(){ rm -rf "$ROOT"; }
 trap cleanup EXIT
