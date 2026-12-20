@@ -18,6 +18,7 @@ Additive
 - Keep the procedure independent of Claude-specific tools, GitLab conventions, personal machine setup and project-specific naming.
 - Do not include commit identifiers, temporary paths, session artifacts or internal prompt text.
 - Separate review findings from implementation, approval and merge decisions.
+- Require the implementation owner to fix safely actionable findings and repeat review/validation before user handoff; stop only at a genuine decision boundary and explain the decision path.
 
 ## Acceptance criteria
 
@@ -26,6 +27,7 @@ Additive
 - Reviews verify automated claims against their actual triggers, implementation and results.
 - Corrected PRs are reviewed again and findings are compared across passes.
 - The workflow is validated against the Harness and a consuming-repository example and does not assume authority to implement, approve or merge.
+- The implementation workflow continues through in-scope fixes and rechecks until no actionable defect remains before handing a PR to the user as ready for review.
 
 ## Execution order
 
@@ -42,15 +44,16 @@ Additive
 - [x] Keep revision references readable | Identify exact reviewed revisions through stable links without raw IDs in narrative reports.
 - [x] Define portable review scope | Specify how to identify the intended base, proposed changes and complete review range.
 - [x] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
+- [x] Define implementation correction loop | Require in-scope fixes, exact-head re-review and user-visible decision paths before ready handoff.
 - [ ] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
 - [ ] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
 - [ ] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
 - [ ] Re-review corrections | Verify fixes against the original findings and check for regressions after Task 04 consumer acceptance.
 - [ ] Compare review effectiveness | Record additional, missed, changed and correctly dismissed findings across review passes.
-- [x] Keep review independent | Define review as separate from implementation, approval and merge authority.
 - [ ] Validate consumer portability | Exercise the procedure against both the Harness and a consuming-repository example.
+- [x] Keep review independent | Define review as separate from implementation, approval and merge authority.
 - [x] Integrate navigation | Add the workflow and role entry points to canonical indexes and repository navigation.
 
 ## Pull-request allocation
 
-- PR #47 — modular PR reviewer role and portable review workflow; review execution, pass comparison and consumer portability remain pending.
+- PR #47 — modular PR reviewer role and portable review workflow; implementation-loop policy is defined, while review execution, pass comparison and consumer portability remain pending.

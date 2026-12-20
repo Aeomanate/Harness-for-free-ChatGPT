@@ -6,7 +6,7 @@ This workflow is portable across Harness and consuming repositories. It defines 
 
 1. Read the repository's mandatory instructions, standards and workflows in their canonical order. In a consumer, read both the target and Harness sets as required by the target index.
 2. Load the PR reviewer role. Load additional specialist roles only when the task needs them.
-3. Resolve the PR, intended base, exact head and complete change range from repository state. Record the PR number, base/head refs and a stable link that identifies the exact reviewed revision (for example, an exact-head CI run or immutable revision permalink). Do not paste raw commit identifiers into narrative review text.
+3. Resolve the PR, intended base, exact head and complete change range from repository state. Record the PR number, base/head refs and a stable link that identifies the exact reviewed revision. Do not paste raw commit identifiers into narrative review text.
 4. Read the original user request, task acceptance criteria, PR description, prior review reports and relevant canonical design/contract owners.
 5. Inventory every changed path. Identify relevant callers, consumers, tests, workflows and documentation that may be affected.
 
@@ -16,52 +16,36 @@ Do not proceed as a complete review when the base/head, change range or mandator
 
 For every changed file, report its responsibility, canonical owner, reason for placement, dependency direction and suitability for extension/reuse in unrelated repositories.
 
-Classify placement as:
-
-- Correctly placed and scoped.
-- Misplaced but reusable.
-- Harmful to extension or reuse.
-
-Identify missing ownership, duplicated authority, unnecessary dependencies and consumer-specific assumptions. This pass does not establish implementation correctness, runtime behavior, security or test coverage.
+Classify placement as correctly placed and scoped, misplaced but reusable, or harmful to extension or reuse. Identify missing ownership, duplicated authority, unnecessary dependencies and consumer-specific assumptions. This pass does not establish implementation correctness, runtime behavior, security or test coverage.
 
 ## Pass 2 and later — implementation review
 
-Inspect every changed file and the relevant surrounding code. Review:
+Inspect every changed file and relevant surrounding code for contract/behavior, validation, error handling, partial failure, retries, cleanup, recovery, state, persistence, ordering, concurrency, idempotency, security boundaries, credentials, permissions, untrusted input, evidence integrity, portability, dependency direction, configuration, extension points, consumer overrides, tests, workflow triggers, artifacts, hosted results and documentation consistency.
 
-- Contract and behavior against the original request and acceptance criteria.
-- Input validation, error handling, partial failure, retries, cleanup and recovery.
-- State, persistence, ordering, concurrency and idempotency where applicable.
-- Security boundaries, credentials, permissions, untrusted input and evidence integrity.
-- Portability, dependency direction, configuration, extension points and consumer overrides.
-- Tests, workflow event triggers, check conditions, artifacts and actual hosted results.
-- Documentation ownership, links, examples and consistency with implementation.
-
-For reusable changes, inspect at least one real consumer or a clearly scoped consumer fixture. State the difference between a fixture result and real-consumer runtime evidence.
+For reusable changes, inspect at least one real consumer or a clearly scoped consumer fixture. State the difference between fixture results and real-consumer runtime evidence.
 
 ## Evidence and findings
 
-Use the evidence classes in [Evidence standards](../standards/evidence-standards.md). Keep observed facts, source claims, inferences, test results and unknowns separate.
-
-Report each confirmed defect with severity, location, reproduction/evidence, impact, required correction and validation. Record risks and suggestions separately. Do not promote a possible issue to a confirmed defect without evidence.
+Use [Evidence standards](../standards/evidence-standards.md). Keep observed facts, source claims, inferences, test results and unknowns separate. Report confirmed defects with severity, location, reproduction/evidence, impact, required correction and validation. Record risks and suggestions separately. Do not promote a possible issue to a confirmed defect without evidence.
 
 Verify automated claims against their real trigger and run. Distinguish static checks, local tests, Harness self-tests, consumer CI and runtime acceptance. A skipped check is not a pass.
 
 ## Correction and re-review
 
-1. Hand confirmed findings to the implementation owner; the reviewer role remains read-only.
-2. Re-resolve the PR's exact head after each correction. Never compare results from different heads as though they were the same review.
-3. Recheck every finding against the changed implementation and inspect for regressions or new defects.
-4. In the report, classify prior findings as resolved, unchanged, regressed or not rechecked. Add new findings and explain dismissed findings.
-5. Repeat implementation review until no blocker or major finding remains and all required validation evidence is present.
+The reviewer role is read-only, but the PR implementation workflow must not stop at producing a finding.
+
+1. Route each confirmed finding to the implementation owner with evidence, impact, smallest proposed correction and acceptance condition.
+2. When the current agent owns implementation, apply every in-scope correction it can safely make. Do not wait for a separate request to fix an obvious, authorized defect. Keep unrelated improvements out of the PR.
+3. If a finding requires user intent, repository-owner permissions, another repository's change, unavailable infrastructure or a scope decision, stop only that blocked item. Explain the evidence, decision needed, recommended solution and consequence of viable alternatives; continue independent in-scope work.
+4. After each correction, resolve the exact new PR head, rerun the narrowest relevant checks, inspect the complete updated diff for regressions and look for new findings.
+5. Compare each finding with the exact revision on which it was raised. Classify it as resolved, unchanged, regressed, dismissed with evidence, or blocked.
+6. Repeat review, correction and validation until no actionable in-scope defect remains and all required evidence is present. Minor defects are not silently waived; fix them or record an explicit, evidence-based disposition. Suggestions may remain separate from defects.
+7. Tell the user what issues were found, why they mattered, the correction chosen, alternatives rejected where relevant, and the checks proving the result. Make the decision path auditable.
+
+Do not mark a PR ready merely because a review pass or CI run completed. A PR is ready for the user's review only when its requested scope is complete, no actionable in-scope defect remains, and every required validation has passed or is explicitly identified as an external/user-owned gate. The user retains review, approval and merge decisions.
 
 ## Final review conclusion
 
-Report the exact PR head and base, CI run/mode, checks executed and skipped, remaining findings, unresolved risks and consumer-validation status.
+Report exact PR head/base, CI run/mode, checks executed/skipped, remaining findings, unresolved risks and consumer-validation status.
 
-Recommend one of:
-
-- **Ready:** required behavior and validation are supported; no material finding remains.
-- **Ready with minor findings:** no blocker or major finding remains; each minor item has an explicit disposition.
-- **Not ready:** a blocker/major finding remains, required evidence is missing, or the change violates an applicable contract.
-
-The review recommendation does not approve or merge the PR. The user retains PR readiness, approval and merge authority. Follow the repository's pre-merge validation gate; do not require redundant post-merge CI.
+Recommend **Ready** when required behavior and validation are supported with no actionable defect; **Ready with documented minor disposition** when each minor finding has an evidence-based disposition; otherwise **Not ready**. The recommendation does not approve or merge the PR. Follow the pre-merge validation gate; do not require redundant post-merge CI.

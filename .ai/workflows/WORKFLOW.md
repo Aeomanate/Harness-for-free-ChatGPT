@@ -13,7 +13,6 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
 
-
 ## Resolve repository state
 
 For either a consuming repository or the Harness repository, use the GitHub Connector to resolve the default branch, active branch/head and active pull request. Record the exact head SHA before inspecting or changing files.
@@ -46,7 +45,13 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 
 - Keep changes within the user's requested scope. Separate unrelated cleanup and proposals.
 - Prefer small, reviewable changes with one canonical owner per rule, procedure and executable entry point.
-- Run focused checks first, then the relevant repository-wide checks. Record skipped checks and their missing prerequisites explicitly.
+- For every PR, complete the requested implementation and acceptance criteria, then perform a basic self-review before handoff.
+- When self-review or CI finds a defect, record its evidence, impact, smallest correction and acceptance condition; fix it when it is in scope and authorized. Do not stop at reporting an issue that can be safely corrected.
+- After each fix, inspect the updated full diff, rerun relevant checks and repeat review. Continue until no actionable in-scope defect remains.
+- Stop only for a genuine decision boundary: user intent/approval, external repository or owner action, missing permission/infrastructure, or a risk that cannot be resolved safely. Explain the issue, evidence, recommended solution and why it needs that decision; continue independent work.
+- Present the user with issues found and the correction/decision path, not merely a claim that work is complete.
+- Move a PR to Ready for review only after scope completion, the fix-and-recheck loop and required validation. The user owns review, approval and merge; never infer permission to merge.
+- Run focused checks first, then relevant repository-wide checks. Record skipped checks and missing prerequisites explicitly.
 - A skipped check is not a pass. Classify each result using [the evidence standards](../standards/evidence-standards.md).
 
 ## Git and handoff
