@@ -67,6 +67,11 @@ grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')"
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
 grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
+isolation_probe="$HARNESS_ROOT/tools/harness/integration/probes/verify-target-isolation.sh"
+isolation_probe_test="$HARNESS_ROOT/tools/harness/integration/probes/test_verify-target-isolation.sh"
+[[ -f "$isolation_probe" && ! -L "$isolation_probe" ]] || fail 'Portable target-overlay isolation probe is missing or unsafe'
+[[ -f "$isolation_probe_test" && ! -L "$isolation_probe_test" ]] || fail 'Target-overlay isolation probe test is missing or unsafe'
+bash "$isolation_probe_test" "$isolation_probe"
 merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
 merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
 merge_deleter_script="$HARNESS_ROOT/.github/scripts/merge-deleter.js"
