@@ -10,7 +10,7 @@ Substantial
 
 ## Status
 
-Superseded by the user's explicit clarification on 2026-12-17. “One workflow” refers to the CI entrypoint, not agent workflow documents. The earlier consolidation of Harness agent workflows was incorrect and is being reversed. The corrected CI-only task is [Task 13](../../13-single-ci-workflow-entrypoint/README.md).
+Superseded by the user's explicit clarification on 2026-12-17. “One workflow” refers to the CI entrypoint, not agent workflow documents. The earlier consolidation of Harness agent workflows was incorrect and is being reversed. The corrected CI-only task is [Task 13](../single-ci-workflow-entrypoint/README.md).
 
 ## Historical implementation
 
