@@ -62,7 +62,7 @@ Save the raw file outside the target checkout (for example, in a temporary tools
 bash /path/to/apply_patch_bundle.sh /path/to/patch-bundle.zip
 ~~~
 
-The target checkout needs only Git, a clean working tree, an `origin` remote that supports atomic pushes, and configured Git author identity. The script uses standard Git and archive utilities; it does not read Harness configuration or require a Harness submodule.
+The target checkout needs a clean working tree, an `origin` remote that supports atomic pushes, and configured Git author identity. The machine running the script needs the runtime prerequisites listed above. The target repository itself does not need Harness configuration or a Harness submodule.
 
 When a newer stable Harness release is published, use that release's immutable tag in the source links. Do not silently switch an in-progress patch batch to a different runner version.
 
