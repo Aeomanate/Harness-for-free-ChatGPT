@@ -49,3 +49,9 @@ mkdir -p "$RUNNER/harness-ci"
 if run_probe > "$ROOT/evidence.log" 2>&1; then printf '[consumer-isolation-test] ERROR: exposed evidence workspace was not rejected\n' >&2; exit 1; fi
 grep -Fq 'Private Harness evidence workspace remains accessible' "$ROOT/evidence.log" || { cat "$ROOT/evidence.log" >&2; exit 1; }
 printf '[consumer-isolation-test] PASS: exposed private evidence workspace rejected\n'
+
+mkdir -p "$RUNNER/_runner_file_commands"
+touch "$RUNNER/_runner_file_commands/set_env_fixture"
+if run_probe > "$ROOT/commands.log" 2>&1; then printf '[consumer-isolation-test] ERROR: exposed runner command-file directory was not rejected\n' >&2; exit 1; fi
+grep -Fq 'Runner command-file directory remains accessible' "$ROOT/commands.log" || { cat "$ROOT/commands.log" >&2; exit 1; }
+printf '[consumer-isolation-test] PASS: exposed runner command-file directory rejected\n'
