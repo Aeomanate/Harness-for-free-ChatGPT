@@ -31,6 +31,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 | File | Owns |
 |---|---|
 | [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | Session lifecycle, repository synchronization, staged PR review, execution and handoff |
+| [`.ai/workflows/PR_REVIEW.md`](.ai/workflows/PR_REVIEW.md) | Portable staged PR review procedure, evidence and finding disposition |
 | [`.ai/workflows/TASKS_AND_COMMITS.md`](.ai/workflows/TASKS_AND_COMMITS.md) | Task ownership/capture, severity, task records, commits and PR descriptions |
 | [`.ai/workflows/DOCUMENTATION_MAINTENANCE.md`](.ai/workflows/DOCUMENTATION_MAINTENANCE.md) | Markdown ownership review, content maintenance, repetition and link validation |
 | [`.ai/workflows/RESEARCH.md`](.ai/workflows/RESEARCH.md) | Source inspection, evidence capture and decision support |
@@ -39,6 +40,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 
 | Path | Ownership | Load when |
 |---|---|---|
+| `.ai/roles/` | Independently loadable agent-role definitions | A task assigns a specialist role |
 | `.ai/templates/` | Reusable task/research templates | Creating those records |
 | `.ai/tasks/` | Active and archived work records | Selecting, continuing or closing a task |
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |

@@ -37,19 +37,19 @@ Additive
 
 ## Subtasks
 
-- [ ] Define modular role structure | Specify discovery, loading, ownership and composition of reusable roles and workflows.
-- [ ] Define the PR reviewer role | Set review scope, evidence standards, severity, reporting and decision boundaries.
-- [ ] Define portable review scope | Specify how to identify the intended base, proposed changes and complete review range.
-- [ ] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
-- [ ] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
-- [ ] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
-- [ ] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
-- [ ] Re-review corrections | Verify fixes against the original findings and check for regressions.
+- [x] Define modular role structure | Specify discovery, loading, ownership and composition of reusable roles and workflows.
+- [x] Define the PR reviewer role | Set review scope, evidence standards, severity, reporting and decision boundaries.
+- [x] Define portable review scope | Specify how to identify the intended base, proposed changes and complete review range.
+- [x] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
+- [x] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
+- [x] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
+- [x] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
+- [ ] Re-review corrections | Verify fixes against the original findings and check for regressions after Task 04 consumer acceptance.
 - [ ] Compare review effectiveness | Record additional, missed, changed and correctly dismissed findings across review passes.
-- [ ] Keep review independent | Define review as separate from implementation, approval and merge authority.
+- [x] Keep review independent | Define review as separate from implementation, approval and merge authority.
 - [ ] Validate consumer portability | Exercise the procedure against both the Harness and a consuming-repository example.
-- [ ] Integrate navigation | Add the workflow and role entry points to canonical indexes and repository navigation.
+- [x] Integrate navigation | Add the workflow and role entry points to canonical indexes and repository navigation.
 
 ## Pull-request allocation
 
-- Unassigned
+- PR #44 — modular PR reviewer role and portable review workflow.
