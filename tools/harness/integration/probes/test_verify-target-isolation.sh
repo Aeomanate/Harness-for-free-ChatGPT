@@ -17,7 +17,7 @@ run_probe(){
 }
 
 run_probe > "$ROOT/pass.log" 2>&1
-grep -Fq 'PASS: target overlay has no write-capable credentials or mutable Harness evidence' "$ROOT/pass.log" || { cat "$ROOT/pass.log" >&2; exit 1; }
+grep -Fq 'PASS: isolated target container has no write-capable credentials, mutable Harness evidence or host runner command files' "$ROOT/pass.log" || { cat "$ROOT/pass.log" >&2; exit 1; }
 printf '[consumer-isolation-test] PASS: clean target environment accepted\n'
 CUSTOM_HARNESS=shared/harness
 mkdir -p "$TARGET/$CUSTOM_HARNESS/snapshot"
@@ -25,7 +25,7 @@ env -i PATH="$PATH" GITHUB_WORKSPACE="$TARGET" RUNNER_TEMP="$RUNNER" HARNESS_DIR
   GITHUB_TOKEN= GH_TOKEN= ACTIONS_RUNTIME_TOKEN= ACTIONS_RUNTIME_URL= ACTIONS_RESULTS_URL= \
   ACTIONS_ID_TOKEN_REQUEST_URL= ACTIONS_ID_TOKEN_REQUEST_TOKEN= GITHUB_ENV= GITHUB_OUTPUT= GITHUB_PATH= GITHUB_STATE= \
   bash "$SCRIPT" > "$ROOT/custom.log" 2>&1
-grep -Fq 'PASS: target overlay has no write-capable credentials or mutable Harness evidence' "$ROOT/custom.log" || { cat "$ROOT/custom.log" >&2; exit 1; }
+grep -Fq 'PASS: isolated target container has no write-capable credentials, mutable Harness evidence or host runner command files' "$ROOT/custom.log" || { cat "$ROOT/custom.log" >&2; exit 1; }
 printf '[consumer-isolation-test] PASS: configured Harness path accepted\n'
 
 
@@ -49,3 +49,10 @@ mkdir -p "$RUNNER/harness-ci"
 if run_probe > "$ROOT/evidence.log" 2>&1; then printf '[consumer-isolation-test] ERROR: exposed evidence workspace was not rejected\n' >&2; exit 1; fi
 grep -Fq 'Private Harness evidence workspace remains accessible' "$ROOT/evidence.log" || { cat "$ROOT/evidence.log" >&2; exit 1; }
 printf '[consumer-isolation-test] PASS: exposed private evidence workspace rejected\n'
+rm -rf -- "$RUNNER/harness-ci"
+
+mkdir -p "$RUNNER/_runner_file_commands"
+touch "$RUNNER/_runner_file_commands/set_env_fixture"
+if run_probe > "$ROOT/commands.log" 2>&1; then printf '[consumer-isolation-test] ERROR: exposed runner command-file directory was not rejected\n' >&2; exit 1; fi
+grep -Fq 'Runner command-file directory remains accessible' "$ROOT/commands.log" || { cat "$ROOT/commands.log" >&2; exit 1; }
+printf '[consumer-isolation-test] PASS: exposed runner command-file directory rejected\n'
