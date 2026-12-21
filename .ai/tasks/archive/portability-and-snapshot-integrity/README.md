@@ -1,5 +1,9 @@
 # Portable consumer paths and snapshot integrity
 
+## Task number
+
+02
+
 ## Original request
 
 Create tasks for the confirmed gaps found while reviewing the reusable Harness and its consumer integration.

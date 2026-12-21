@@ -1,5 +1,9 @@
 # PR #1–#2 content and automation audit
 
+## Task number
+
+03
+
 ## Request
 
 Review the complete stacked changes in PR #1 and PR #2, then remove misleading, obsolete, duplicated, or non-actionable documentation. The goal is to keep the Harness usable, not to preserve process prose for its own sake.
