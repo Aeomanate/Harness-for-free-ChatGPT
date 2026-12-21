@@ -32,7 +32,7 @@ P4 — repository housekeeping; keep it behind active implementation and integra
 - Every task README records its task number; every active task also records its priority rationale.
 - Completed and superseded tasks are archived under their unprefixed task names.
 - All maintained Markdown links resolve after the migration.
-- The task and commit rules define allocation, reprioritization, ordering and archival.
+- The canonical policy file specifies allocation, reprioritization, ordering and archival.
 
 ## Subtasks
 

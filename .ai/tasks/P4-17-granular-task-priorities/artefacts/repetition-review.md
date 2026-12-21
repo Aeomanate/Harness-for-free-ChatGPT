@@ -17,5 +17,5 @@ Source: fast repetition report from the first complete migration commit (25 chan
 
 - No historical evidence or independently owned task context was removed.
 - The only actionable content duplication in this migration was removed from Task 17; `TASKS_AND_COMMITS.md` remains the single policy owner.
-- The report's Task `P4-16` path references describe the initial commit only. The final branch uses Task `P4-17`; Task 16 is retained for the archived consumer branch-protection record.
+- The report's Task `P4-16` path references describe the initial commit only. The final branch uses Task `P4-17`; Task 16 remains the identifier for the historical protection task.
 - Remaining clusters are intentional historical evidence or separate task acceptance/dependency context. No further changes are justified by this migration's scope.
