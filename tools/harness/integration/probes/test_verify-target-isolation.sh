@@ -71,7 +71,7 @@ if command -v docker >/dev/null 2>&1; then
     --env GITHUB_TOKEN= --env GH_TOKEN= \
     --env ACTIONS_RUNTIME_TOKEN= --env ACTIONS_RUNTIME_URL= --env ACTIONS_RESULTS_URL= \
     --env ACTIONS_ID_TOKEN_REQUEST_URL= --env ACTIONS_ID_TOKEN_REQUEST_TOKEN= \
-    --env GITHUB_ENV= --env GITHUB_OUTPUT= --env GITHUB_PATH= --env GITHUB_STATE= GITHUB_STEP_SUMMARY= \
+    --env GITHUB_ENV= --env GITHUB_OUTPUT= --env GITHUB_PATH= --env GITHUB_STATE= --env GITHUB_STEP_SUMMARY= \
     ubuntu:24.04 bash tools/harness/integration/probes/verify-target-isolation.sh
   printf '[consumer-isolation-test] PASS: host command files are not mounted in the target container\n'
 elif [[ "${REQUIRE_DOCKER:-0}" == 1 ]]; then

@@ -29,6 +29,7 @@ Substantial
 
 - [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted.
 - [x] Probe all runner command files | Include GITHUB_STEP_SUMMARY in the isolation probe and regression loop.
+- [x] Correct Docker probe environment | Pass GITHUB_STEP_SUMMARY as an explicit Docker environment argument.
 - [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove all local evidence first.
 - [x] Isolate target commands | Run overlay checks in a container with only the target workspace mounted; probe credentials, private evidence and host command-file isolation.
 - [x] Guard container hardening | Assert the actual reusable workflow retains non-root execution, dropped capabilities, no-new-privileges, read-only filesystem, private tmpfs and network-off default.
@@ -48,6 +49,10 @@ Substantial
 - [x] Update action dependencies | Pin supported checkout, artifact and GitHub-script action releases.
 - [x] Align dependent documentation | Apply the current two-user maturity invariant and content-based patch-runner contract to PR2; fix broken lifecycle links.
 - [x] Run full Harness inventory | Full adapter passed locally after the link corrections: 10 executed, 0 skipped, 0 failed; 52 files and 31 Markdown files inventoried.
+
+## Verification note
+
+- Push run 50760989314 exposed a malformed Docker test argument after the new step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; rerun validation is pending.
 
 ## Hosted revalidation
 
