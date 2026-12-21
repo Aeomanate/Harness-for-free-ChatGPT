@@ -48,6 +48,7 @@ Additive
 - Latest exact-head fast CI [run 50671373510](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50671373510) passed PR gates, workflow validation, all 12 fast checks, repetition review, the patch-applier contract (including missing-dependency preflight) and exact-head snapshot upload; full validation was skipped by draft policy.
 - The stable-tag source file exists at the documented 1.10.0 path.
 - The existing regression fixture invokes the runner from its Harness location against a separate temporary Git repository, without adding Harness files to the target.
+- The missing-dependency preflight fixture installs its cleanup trap before the first assertion and emits a real newline in its PASS diagnostic, including on early failure paths.
 - The fixture covers ordered dependent branches, atomic failure, retry and preservation of the original checkout.
 
 ## Validation boundary

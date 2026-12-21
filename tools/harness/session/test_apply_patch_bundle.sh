@@ -3,6 +3,8 @@ set -Eeuo pipefail
 SCRIPT=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/apply_patch_bundle.sh}
 
 ROOT=$(mktemp -d)
+cleanup(){ rm -rf -- "$ROOT"; }
+trap cleanup EXIT
 # Missing dependencies must fail during preflight, before the bundle path is resolved.
 PREFLIGHT_BIN="$ROOT/preflight-bin"
 mkdir -p "$PREFLIGHT_BIN"
@@ -22,9 +24,7 @@ if grep -Fq 'Patch bundle not found' "$ROOT/preflight.log"; then
   cat "$ROOT/preflight.log" >&2
   exit 1
 fi
-printf 'PASS: missing dependency rejected before bundle path resolution\\n'
-cleanup(){ rm -rf "$ROOT"; }
-trap cleanup EXIT
+printf 'PASS: missing dependency rejected before bundle path resolution\n'
 REMOTE="$ROOT/remote.git"
 WORK="$ROOT/work"
 BUNDLE="$ROOT/bundle"
