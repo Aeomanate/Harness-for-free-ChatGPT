@@ -3,13 +3,12 @@
 ## Original request
 Reconstruction from the user's request: provide a recovery plan for the repository's failing GitHub Actions workflow and record the work in the appropriate pull request.
 
-
 ## Severity
 Substantial
 
 ## Priority
 
-P2 — First within P2; core CI is restored, with remaining work dependent on permissions and consumer revalidation.
+P2 — First within P2; core CI is restored, with owner-only permissions work remaining.
 
 ## Context and constraints
 
@@ -17,7 +16,7 @@ P2 — First within P2; core CI is restored, with remaining work dependent on pe
 - The initial push runs on main and task branches failed with zero jobs and zero artifacts.
 - Root cause confirmed by the user's GitHub Actions UI diagnostic: `.github/workflows/ci.yml` was rejected as an invalid workflow because both Fast gate step names contained unquoted colons followed by spaces. GitHub rejected YAML parsing before job creation; this was not a commit-message checker failure.
 - Main was unprotected and had no required status checks when inspected.
-- PR #7 and PR #10 address separate consumer-CI defects owned by [consumer CI security and reliability](../P0-0-consumer-ci-security-and-reliability/README.md); keep their implementation scope separate from Harness CI restoration.
+- PR #7 and PR #10 address separate consumer-CI defects owned by [P0 consumer CI security and reliability](../P0-0-consumer-ci-security-and-reliability/README.md). Keep their implementation scope separate from Harness CI restoration.
 - Do not weaken checks, skip required gates, or treat workflow runs with zero jobs as successful validation.
 - Do not modify main directly, merge PRs, rewrite history or change repository administration settings without authorization.
 
@@ -46,7 +45,7 @@ P2 — First within P2; core CI is restored, with remaining work dependent on pe
 - Hosted exact-head runs demonstrate fast and full adapter outcomes.
 - PR #7 and PR #10 receive hosted validation after CI restoration.
 - Required status checks are configured only after their names and behavior are stable.
-- consumer CI security and reliability real-consumer acceptance can proceed without relying on broken Harness CI.
+- Task 04 real-consumer acceptance can proceed without relying on broken Harness CI.
 
 ## Subtasks
 
@@ -63,9 +62,15 @@ P2 — First within P2; core CI is restored, with remaining work dependent on pe
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
 - [x] Exclude post-merge validation | Keep `main` and `dev` out of push-triggered CI while preserving release publisher events and short-lived branch checks.
 - [x] Preserve PR synchronize validation | Keep promotion and synchronization PR updates validated when long-lived branch pushes are excluded.
+- [x] Preserve migration state | Carry PR #49's latest revalidation evidence and owner-action status into P2-0.
 - [x] Complete review pass 4 | Review all eight implementation files and 22 authored commits; record remaining non-blocking permission and follow-up boundaries.
-- [ ] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
+- [x] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
+
+## Consumer-CI revalidation
+
+- PR #7 exact-head push run [#49119211849](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49119211849) passed full repository checks and enforcement.
+- PR #10 exact-head ready-event run [#49119033412](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49119033412) passed full repository checks and enforcement.
 
 ## Verification
 
@@ -74,7 +79,7 @@ P2 — First within P2; core CI is restored, with remaining work dependent on pe
 
 ## Pull-request allocation
 
-- PR #9: Harness GitHub Actions CI restoration diagnosis, workflow repair and local pre-push validation.
-- PR #7 and PR #10 remain separate consumer CI security and reliability implementation PRs; hosted revalidation follows CI restoration.
+- PR #9: Task 09 diagnosis, workflow repair and local pre-push validation.
+- PR #7 and PR #10 are closed; hosted revalidation completed after CI restoration (exact-head runs are linked above).
 - PR #8 was closed as superseded by PR #10; the corrected PR uses the same tree on the intended branch.
-- consumer CI security and reliability owns real-consumer runtime acceptance after the CI and consumer-CI fixes are integrated.
+- P0 consumer CI security and reliability owns real-consumer acceptance; Resume Builder PR #38 completed it using the PR #51 candidate [full run 50786633143](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50786633143).
