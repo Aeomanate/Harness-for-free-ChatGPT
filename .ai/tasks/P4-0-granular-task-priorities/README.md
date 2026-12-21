@@ -45,6 +45,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Fix duplicated archived title | Keep the archived task heading concise and unique.
 - [x] Prepare PR for review | Complete final review, validation and the authorized ready transition.
 - [x] Record PR naming and priority-label follow-up | Capture task-based `[N] <task>` titles, priority labels and conditional consumer guidance as P4-1, not as part of this migration.
+- [x] Align task item with commit mapping | Keep the exact backlog item label available for commit-range validation.
 - [ ] Reconcile P0 task after PR51 | After PR #51 merges, fold its current Task 04 evidence into P0-0 and remove the duplicate legacy task path before final migration validation.
 - [ ] User review and merge | Await the user's review and explicit merge decision.
 
