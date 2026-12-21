@@ -51,6 +51,8 @@ Additive
 - The existing regression fixture invokes the runner from its Harness location against a separate temporary Git repository, without adding Harness files to the target.
 - The missing-dependency preflight fixture installs its cleanup trap before the first assertion and emits a real newline in its PASS diagnostic, including on early failure paths.
 - The fixture covers ordered dependent branches, atomic failure, retry and preservation of the original checkout.
+- Exact-head non-draft PR validation [run 50820093603](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50820093603) passed all PR gates, workflow validation, fast and full repository checks, repetition review, patch-applier contract, exact-head snapshot and full validation enforcement.
+- The remote-identity regression rejects a split fetch/push URL before bundle-path handling; the same fixture still exercises dependent branches, failure atomicity, retry and preservation of the original checkout.
 
 ## Validation boundary
 
