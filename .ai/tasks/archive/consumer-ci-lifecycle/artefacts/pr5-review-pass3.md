@@ -6,7 +6,7 @@
 - Code-review head: `cd549f25b3998e27f935c0981decc69e0b6fbe26`.
 - Base: `3304cd584c9d0ad199f5988421e726ce441306c1`.
 - Scope: all 16 changed files; implementation behavior, failure paths, portability, generated package navigation, CI routing and documentation ownership.
-- Consumer runtime acceptance is separate and remains tracked by Task 04.
+- Consumer runtime acceptance is separate and remains tracked by consumer CI security and reliability.
 
 ## Pass 2 completion status
 
