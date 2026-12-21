@@ -18,7 +18,7 @@ P4 — repository housekeeping; keep it behind active implementation and integra
 
 ## Context and constraints
 
-- Canonical folder naming, priority semantics, task-number allocation and archival are owned by [TASKS_AND_COMMITS.md](../../workflows/TASKS_AND_COMMITS.md#task-records).
+- Canonical folder naming, priority semantics, task-number allocation and archival are owned by [TASKS_AND_COMMITS.md](../../../workflows/TASKS_AND_COMMITS.md#task-records).
 - Existing active work keeps its assigned task number; the migration only reconciles legacy records without IDs and a historical duplicate.
 - The two pre-existing archive records had no recorded task number; assign 02 to portable consumer paths/snapshot integrity and 03 to the PR #1–#2 content audit during this migration. These are migration assignments, not recovered historical IDs.
 - The historical task folders contained two distinct tasks numbered `11`. Preserve `11` for session continuation and assign `16` to the archived consumer branch-protection task to resolve the collision.
@@ -40,7 +40,7 @@ P4 — repository housekeeping; keep it behind active implementation and integra
 - [x] Classify active tasks and archive completed tasks | Assign explicit priority and preserve completed history.
 - [x] Migrate task paths and internal links | Keep folder moves and dependent references atomic.
 - [x] Update canonical task and commit rules | Define creation, reprioritization, ordering and archival.
-- [ ] Validate task links and repository checks | Run final link, workflow, fast CI and repetition checks.
+- [x] Validate task links and repository checks | Run final link, workflow, fast CI and repetition checks.
 
 ## Review evidence
 
@@ -53,4 +53,8 @@ P4 — repository housekeeping; keep it behind active implementation and integra
 ## Handoff
 
 - The migration is intentionally the latest task (`N=17`) and is assigned `P4`.
+- Final exact-head fast CI run [50781246581](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50781246581) passed all 12 fast checks, workflow validation, commit/PR-body gates, patch-applier contract and snapshot upload; full validation was skipped under draft policy.
+- The final repetition report found no repeated clusters in the last policy-only change. The first migration report's top clusters were reviewed; historical run and review evidence was preserved, and actionable policy duplication was removed.
+- First-pass review found and fixed missing task numbers in legacy archives and one archived record; final re-review found no remaining actionable issues.
+- The commit-message preflight was missed before the first two assistant-authored commits; hosted checks accepted both. Subsequent commits received local preflight.
 - No existing PR branch, readiness state or merge order is changed by this task.
