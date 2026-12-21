@@ -53,7 +53,7 @@ P4 — repository housekeeping; keep it behind active implementation and integra
 ## Handoff
 
 - The migration is intentionally the latest task (`N=17`) and is assigned `P4`.
-- Final exact-head fast CI run [50781246581](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50781246581) passed all 12 fast checks, workflow validation, commit/PR-body gates, patch-applier contract and snapshot upload; full validation was skipped under draft policy.
+- Fast CI run [50781246581](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50781246581) passed all 12 fast checks, workflow validation, commit/PR-body gates, patch-applier contract and snapshot upload. The subsequent archive-only commit passed the same fast gates; full validation remained skipped under draft policy.
 - The final repetition report found no repeated clusters in the last policy-only change. The first migration report's top clusters were reviewed; historical run and review evidence was preserved, and actionable policy duplication was removed.
 - First-pass review found and fixed missing task numbers in legacy archives and one archived record; final re-review found no remaining actionable issues.
 - The commit-message preflight was missed before the first two assistant-authored commits; hosted checks accepted both. Subsequent commits received local preflight.
