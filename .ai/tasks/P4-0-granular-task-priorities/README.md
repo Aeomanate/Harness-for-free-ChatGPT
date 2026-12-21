@@ -16,7 +16,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 
 - Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../workflows/TASKS_AND_COMMITS.md#task-records).
 - `N` is a subpriority within its selected `P`, not a task number or stable identifier. It may repeat under another priority and may be reassigned when a task moves or its order changes.
-- Active priorities are assigned manually: P0 — consumer CI security and reliability; P1 — portable session patch-applier distribution; P2 — Harness CI restoration, then session continuation and backlog capture; P3 — unused; P4 — this migration.
+- Active priorities are assigned manually: P0 — consumer CI security and reliability; P1 — portable session patch-applier distribution; P2 — Harness CI restoration; session continuation and backlog capture are completed by PR #49 and excluded from active priorities; P3 — unused; P4 — this migration.
 - The migration remains the latest active task in P4 and is intentionally the final PR in the current merge sequence. It does not alter the other PR branches or their readiness states.
 
 ## Acceptance criteria
@@ -37,6 +37,8 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Update canonical task and commit rules | Define priority-local ordering, reprioritization and archival.
 - [x] Validate task links and repository checks | Exact-head fast CI passed; Markdown links report 0 missing and 0 undefined targets.
 - [x] Review final migration | Confirm priority-local ordering, absent task-number fields and clean archive.
+- [x] Avoid duplicate continuation task | Exclude the completed record archived by PR #49 from active priorities.
+- [ ] Verify PR49 archive after merge | Confirm the completed continuation/backlog record remains archived with no active duplicate.
 - [x] Fix duplicated archived title | Keep the archived task heading concise and unique.
 - [x] Prepare PR for review | Complete final review, validation and the authorized ready transition.
 - [ ] Reconcile P0 task after PR51 | After PR #51 merges, fold its current Task 04 evidence into P0-0 and remove the duplicate legacy task path before final migration validation.
