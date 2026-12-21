@@ -18,14 +18,11 @@ P4 — repository housekeeping; keep it behind active implementation and integra
 
 ## Context and constraints
 
-- `P0` is highest priority; `P4` is lowest. Intermediate levels remain available.
-- `N` is a globally unique, monotonically allocated task number across active and archived tasks. It remains stable when priority changes and is retained in archived README files.
-- Priority is separate from task severity, which describes the kind of change.
-- Existing active work keeps its original task number.
+- Canonical folder naming, priority semantics, task-number allocation and archival are owned by [TASKS_AND_COMMITS.md](../../workflows/TASKS_AND_COMMITS.md#task-records).
+- Existing active work keeps its assigned task number; the migration only reconciles legacy records without IDs and a historical duplicate.
 - The two pre-existing archive records had no recorded task number; assign 02 to portable consumer paths/snapshot integrity and 03 to the PR #1–#2 content audit during this migration. These are migration assignments, not recovered historical IDs.
 - The historical task folders contained two distinct tasks numbered `11`. Preserve `11` for session continuation and assign `16` to the archived consumer branch-protection task to resolve the collision.
 - This migration itself uses `N=17`, the latest allocated number, so it is not inserted ahead of existing implementation work.
-- Completed work moves to the archive without a priority prefix; no compatibility aliases or duplicate task records.
 
 ## Acceptance criteria
 
@@ -44,6 +41,10 @@ P4 — repository housekeeping; keep it behind active implementation and integra
 - [x] Migrate task paths and internal links | Keep folder moves and dependent references atomic.
 - [x] Update canonical task and commit rules | Define creation, reprioritization, ordering and archival.
 - [ ] Validate task links and repository checks | Run final link, workflow, fast CI and repetition checks.
+
+## Review evidence
+
+- The first-pass review of the top repeated-phrase clusters is recorded in [repetition-review.md](artefacts/repetition-review.md).
 
 ## Pull-request allocation
 

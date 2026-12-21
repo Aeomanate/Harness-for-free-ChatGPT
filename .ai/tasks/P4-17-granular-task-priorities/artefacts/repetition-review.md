@@ -1,0 +1,21 @@
+# Priority migration repetition review
+
+Source: fast repetition report from the first complete migration commit (25 changed Markdown files). The report found no identical file contents.
+
+## Cluster review
+
+| Cluster | Evidence locations | Decision |
+|---|---|---|
+| Repeated fast/full adapter result lines | Task 09 CI investigation artefact, multiple run/pass entries | Preserve. Each occurrence records a distinct validation event; collapsing them would erase chronology. |
+| Repeated PR #7 / PR #10 review headings and findings | Task 04 review-pass artefacts | Preserve. These are separate review passes with independent findings and handoff evidence. |
+| Repeated “no remaining code-level blocker” statements | Task 04 pass-2 artefacts | Preserve. The statements close different review passes and are not duplicate active guidance. |
+| PR #1 / PR #2 merged dependency wording | Tasks 05 and 06 | Preserve. The same prerequisite applies independently to two separately owned deliverables; it is task context, not a duplicated procedure. |
+| Repeated CI run summaries and draft/full-mode descriptions | Task 09 README and supporting artefacts | Preserve as historical evidence; the detailed records distinguish runs and lifecycle states. |
+| Priority and task-number rules repeated in the new Task 17 context | Task 17 README and `TASKS_AND_COMMITS.md` | Fix. Replace the repeated policy text with a link to the canonical task-record rules. |
+
+## Outcome
+
+- No historical evidence or independently owned task context was removed.
+- The only actionable content duplication in this migration was removed from Task 17; `TASKS_AND_COMMITS.md` remains the single policy owner.
+- The report's Task `P4-16` path references describe the initial commit only. The final branch uses Task `P4-17`; Task 16 is retained for the archived consumer branch-protection record.
+- Remaining clusters are intentional historical evidence or separate task acceptance/dependency context. No further changes are justified by this migration's scope.
