@@ -34,6 +34,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Define priority tiers and sub-order | Make N a priority-local ordering value, not task identity.
 - [x] Classify active tasks and archives | Assign priorities manually and preserve task names and history.
 - [x] Migrate paths and links | Keep folder moves and dependent references consistent.
+- [x] Refresh audit path inventory | Update embedded path references after task renames and archive moves.
 - [x] Update canonical task and commit rules | Define priority-local ordering, reprioritization and archival.
 - [x] Validate task links and repository checks | Exact-head fast CI passed; Markdown links report 0 missing and 0 undefined targets.
 - [x] Review final migration | Confirm priority-local ordering, absent task-number fields and clean archive.
