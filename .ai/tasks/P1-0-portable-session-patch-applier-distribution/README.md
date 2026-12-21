@@ -4,14 +4,9 @@
 
 Reconstruction from the user's request: make the session patch applier available as a portable agent-workflow tool, not merely as a script stored inside the Harness repository.
 
-
 ## Severity
 
 Additive
-
-## Priority
-
-P1 — First within P1; high-value portable tooling with unrelated-consumer runtime acceptance outstanding.
 
 ## Context and constraints
 
@@ -34,15 +29,34 @@ P1 — First within P1; high-value portable tooling with unrelated-consumer runt
 ## Subtasks
 
 - [x] Record follow-up task | Capture scope, dependency and acceptance criteria.
-- [ ] Audit the existing applier | Identify its true runtime dependencies, repository assumptions, inputs, outputs and safety guarantees.
-- [ ] Define portable delivery | Choose a distribution mechanism usable from an agent-assisted ChatGPT online session and independent of the target repository.
-- [ ] Separate tool from target | Ensure invocation does not require copying Harness files into the target or installing Harness there.
-- [ ] Preserve multi-branch behavior | Verify patch batches can target multiple branches/PRs without relying on the caller's current branch.
-- [ ] Preserve safety guarantees | Retain preflight validation, ordered application, failure handling and non-destructive Git state behavior.
-- [ ] Document agent workflow | Specify how an agent obtains, configures, invokes and validates the tool with only the patch bundle/configuration inputs intended by the workflow.
+- [x] Fix regression fixture invocation | Run the non-executable runner through Bash in every fixture path.
+- [x] Audit the existing applier | Confirm its one-argument bundle contract, Git/archive dependencies, clean-checkout preflight and atomic multi-branch publication.
+- [x] Declare runtime prerequisites | Document every external command requirement and fail before path handling when a dependency is missing.
+- [x] Test dependency preflight | Verify missing commands fail before bundle path resolution.
+- [x] Define portable delivery | Publish a versioned raw-script entry point at an immutable stable release tag.
+- [x] Confirm stable source | Verify the immutable 1.10.0 tag contains the canonical runner at the documented path.
+- [x] Separate tool from target | Keep the standalone runner outside the target checkout; require no Harness submodule or CI integration.
+- [x] Preserve multi-branch behavior | Keep ordered dependent branch series and atomic publication independent of the caller's branch.
+- [x] Preserve safety guarantees | Retain clean-tree preflight, manifest validation, temporary worktrees, failure recovery and atomic push.
+- [x] Document agent workflow | Document immutable source acquisition, external storage, one-argument invocation and validation.
+- [ ] Publish guarded runner in stable channel | After approved integration and release promotion, update download links to the stable tag containing the complete preflight.
 - [ ] Validate independent use | Exercise the delivered tool against Harness and at least one unrelated consumer repository without Harness CI integration.
-- [ ] Record maintenance ownership | Define where the canonical implementation lives and how updates reach users of the portable tool.
+- [x] Record maintenance ownership | Keep one canonical runner in Harness and version its distribution links by stable release tag.
+- [x] Preserve migration state | Carry verified implementation progress and remaining acceptance into the renamed priority folder.
+
+## Verification
+
+- Latest exact-head fast CI [run 50671373510](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50671373510) passed PR gates, workflow validation, all 12 fast checks, repetition review, the patch-applier contract (including missing-dependency preflight) and exact-head snapshot upload; full validation was skipped by draft policy.
+- The stable-tag source file exists at the documented 1.10.0 path.
+- The existing regression fixture invokes the runner from its Harness location against a separate temporary Git repository, without adding Harness files to the target.
+- The missing-dependency preflight fixture installs its cleanup trap before the first assertion and emits a real newline in its PASS diagnostic, including on early failure paths.
+- The fixture covers ordered dependent branches, atomic failure, retry and preservation of the original checkout.
+
+## Validation boundary
+
+- The existing regression fixture exercises a separate temporary target repository without Harness installation and covers two dependent branches, failure atomicity and retry.
+- A separately hosted unrelated consumer repository has not yet been exercised; do not claim that acceptance criterion as complete.
 
 ## Pull-request allocation
 
-- Separate follow-on pull request; do not mix implementation into PR #1 or PR #2.
+- PR #45 — standalone acquisition and invocation documentation; the external-consumer runtime check remains open.
