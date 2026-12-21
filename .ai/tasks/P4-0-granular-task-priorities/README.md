@@ -36,6 +36,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Migrate paths and links | Keep folder moves and dependent references consistent.
 - [x] Refresh audit path inventory | Update embedded path references after task renames and archive moves.
 - [x] Update canonical task and commit rules | Define priority-local ordering, reprioritization and archival.
+- [x] Preserve backlog-only task policy | Keep PR49's no-standalone-PR rule with priority ordering.
 - [x] Validate task links and repository checks | Exact-head fast CI passed; Markdown links report 0 missing and 0 undefined targets.
 - [x] Review final migration | Confirm priority-local ordering, absent task-number fields and clean archive.
 - [x] Avoid duplicate continuation task | Exclude the completed record archived by PR #49 from active priorities.
