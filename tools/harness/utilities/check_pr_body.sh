@@ -96,7 +96,7 @@ validate_section(){
   ' "$BODY_FILE")" || fail "Required section missing: $heading"
   compact="$(printf '%s' "$body" | tr -d '[:space:]')"
   (("${#compact}" >= 40)) || fail "$heading section is empty or too short; provide a concrete explanation (at least 40 non-whitespace characters)"
-  if grep -Eiq '(^|[[:space:]])(TODO|TBD|TBA|PLACEHOLDER)([[:space:]]|$)' <<< "$body"; then
+  if grep -Eiq '(^|[^[:alnum:]_])(TODO|TBD|TBA|PLACEHOLDER)([^[:alnum:]_]|$)' <<< "$body"; then
     fail "$heading section contains unresolved placeholder text"
   fi
 }
