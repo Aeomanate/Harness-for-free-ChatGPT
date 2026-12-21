@@ -17,7 +17,7 @@ P2 — First within P2; core CI is restored, with remaining work dependent on pe
 - The initial push runs on main and task branches failed with zero jobs and zero artifacts.
 - Root cause confirmed by the user's GitHub Actions UI diagnostic: `.github/workflows/ci.yml` was rejected as an invalid workflow because both Fast gate step names contained unquoted colons followed by spaces. GitHub rejected YAML parsing before job creation; this was not a commit-message checker failure.
 - Main was unprotected and had no required status checks when inspected.
-- PR #7 and PR #10 address separate consumer CI security and reliability consumer-CI defects. Keep their implementation scope separate from Harness CI restoration.
+- PR #7 and PR #10 address separate consumer-CI defects owned by [consumer CI security and reliability](../P0-0-consumer-ci-security-and-reliability/README.md); keep their implementation scope separate from Harness CI restoration.
 - Do not weaken checks, skip required gates, or treat workflow runs with zero jobs as successful validation.
 - Do not modify main directly, merge PRs, rewrite history or change repository administration settings without authorization.
 
