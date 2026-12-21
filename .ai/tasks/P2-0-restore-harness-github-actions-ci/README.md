@@ -3,16 +3,13 @@
 ## Original request
 Reconstruction from the user's request: provide a recovery plan for the repository's failing GitHub Actions workflow and record the work in the appropriate pull request.
 
-## Task number
-
-09
 
 ## Severity
 Substantial
 
 ## Priority
 
-P2 — Core CI is restored; remaining work depends on external repository permissions and consumer revalidation.
+P2 — First within P2; core CI is restored, with remaining work dependent on permissions and consumer revalidation.
 
 ## Context and constraints
 
@@ -20,7 +17,7 @@ P2 — Core CI is restored; remaining work depends on external repository permis
 - The initial push runs on main and task branches failed with zero jobs and zero artifacts.
 - Root cause confirmed by the user's GitHub Actions UI diagnostic: `.github/workflows/ci.yml` was rejected as an invalid workflow because both Fast gate step names contained unquoted colons followed by spaces. GitHub rejected YAML parsing before job creation; this was not a commit-message checker failure.
 - Main was unprotected and had no required status checks when inspected.
-- PR #7 and PR #10 address separate Task 04 consumer-CI defects. Keep their implementation scope separate from Harness CI restoration.
+- PR #7 and PR #10 address separate consumer CI security and reliability consumer-CI defects. Keep their implementation scope separate from Harness CI restoration.
 - Do not weaken checks, skip required gates, or treat workflow runs with zero jobs as successful validation.
 - Do not modify main directly, merge PRs, rewrite history or change repository administration settings without authorization.
 
@@ -49,7 +46,7 @@ P2 — Core CI is restored; remaining work depends on external repository permis
 - Hosted exact-head runs demonstrate fast and full adapter outcomes.
 - PR #7 and PR #10 receive hosted validation after CI restoration.
 - Required status checks are configured only after their names and behavior are stable.
-- Task 04 real-consumer acceptance can proceed without relying on broken Harness CI.
+- consumer CI security and reliability real-consumer acceptance can proceed without relying on broken Harness CI.
 
 ## Subtasks
 
@@ -77,7 +74,7 @@ P2 — Core CI is restored; remaining work depends on external repository permis
 
 ## Pull-request allocation
 
-- PR #9: Task 09 diagnosis, workflow repair and local pre-push validation.
-- PR #7 and PR #10 remain separate Task 04 implementation PRs; hosted revalidation follows CI restoration.
+- PR #9: Harness GitHub Actions CI restoration diagnosis, workflow repair and local pre-push validation.
+- PR #7 and PR #10 remain separate consumer CI security and reliability implementation PRs; hosted revalidation follows CI restoration.
 - PR #8 was closed as superseded by PR #10; the corrected PR uses the same tree on the intended branch.
-- Task 04 owns real-consumer runtime acceptance after the CI and consumer-CI fixes are integrated.
+- consumer CI security and reliability owns real-consumer runtime acceptance after the CI and consumer-CI fixes are integrated.

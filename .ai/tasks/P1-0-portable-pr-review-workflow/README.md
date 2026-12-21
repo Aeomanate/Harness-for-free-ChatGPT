@@ -4,9 +4,6 @@
 
 Reconstruction from the user's request: create a general pull-request review workflow that applies to the Harness repository and to repositories that consume the Harness.
 
-## Task number
-
-05
 
 ## Severity
 
@@ -14,7 +11,7 @@ Additive
 
 ## Priority
 
-P1 — High-value reusable review procedure; final acceptance depends on the consumer security gate.
+P1 — First within P1; high-impact reusable review procedure, dependent on the consumer security gate.
 
 ## Context and constraints
 
@@ -38,7 +35,7 @@ P1 — High-value reusable review procedure; final acceptance depends on the con
 ## Execution order
 
 1. Confirm PR #1 and PR #2 are merged through the user's review process (satisfied).
-2. Complete Task 04's real-consumer runtime acceptance.
+2. Complete the [consumer CI security and reliability task](../P0-0-consumer-ci-security-and-reliability/README.md)'s real-consumer runtime acceptance.
 3. Design and implement the reusable, optionally-loaded role and workflow structure in a separate pull request.
 4. Add and validate the `PR reviewer` role and its supporting review procedures.
 5. Re-review the corrected pull requests with the new workflow; record coverage, findings and differences from the earlier review.

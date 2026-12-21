@@ -1,8 +1,5 @@
 # PR #1–#2 content and automation audit
 
-## Task number
-
-03
 
 ## Request
 

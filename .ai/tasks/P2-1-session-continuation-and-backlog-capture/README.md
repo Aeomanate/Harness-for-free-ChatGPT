@@ -4,9 +4,6 @@
 
 The user requires the complete Harness rules and workflows to be reread at the start of every session and whenever work continues after a session interruption or context-summary handoff. A prior-session summary must not replace the repository's mandatory reading set. Backlog-only requests must be recorded as task folders in the owning repository's canonical task list, not turned into standalone pull requests.
 
-## Task number
-
-11
 
 ## Severity
 
@@ -14,7 +11,7 @@ Substantial
 
 ## Priority
 
-P2 — Important operating-policy completion, but current session and PR work can proceed under the existing mandatory workflow.
+P2 — Second within P2; important operating-policy completion, while current work proceeds under the existing mandatory workflow.
 
 ## Context and constraints
 
@@ -22,7 +19,7 @@ P2 — Important operating-policy completion, but current session and PR work ca
 - Every file listed by the Harness standards and workflow indexes is mandatory before responding or taking repository action.
 - Consumer repositories add their own mandatory reading set; the Harness integration guide defines how the two sets compose.
 - Session summaries are navigation aids only. They may omit constraints and never establish current repository state or waive mandatory reads.
-- Task capture follows [WORKFLOW.md task-management section](../../workflows/TASKS_AND_COMMITS.md) and the consumer repository's task template and numbering.
+- Task capture follows [WORKFLOW.md task-management section](../../workflows/TASKS_AND_COMMITS.md) and the consumer repository's task template and priority-ordering rules.
 - A backlog record is not implementation. Do not create a standalone PR solely to add or update a task record.
 - Keep task records in the owning repository. Do not copy consumer task records into the Harness repository or vice versa.
 

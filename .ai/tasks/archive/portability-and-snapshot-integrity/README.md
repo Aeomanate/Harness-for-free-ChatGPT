@@ -1,8 +1,5 @@
 # Portable consumer paths and snapshot integrity
 
-## Task number
-
-02
 
 ## Original request
 

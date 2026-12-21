@@ -4,9 +4,6 @@
 
 Reconstruction from the user's request: make the session patch applier available as a portable agent-workflow tool, not merely as a script stored inside the Harness repository.
 
-## Task number
-
-06
 
 ## Severity
 
@@ -14,7 +11,7 @@ Additive
 
 ## Priority
 
-P1 — High-value portable tooling; unrelated-consumer runtime acceptance remains outstanding.
+P1 — Second within P1; high-value portable tooling with unrelated-consumer runtime acceptance outstanding.
 
 ## Context and constraints
 

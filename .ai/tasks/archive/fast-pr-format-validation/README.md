@@ -4,9 +4,6 @@
 
 “Add it. Along with other fast format check for pr body too”
 
-## Task number
-
-08
 
 ## Severity
 

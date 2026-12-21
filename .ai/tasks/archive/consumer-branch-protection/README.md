@@ -4,9 +4,6 @@
 
 Add explicit owner-facing setup guidance for protecting long-lived consumer branches and cleaning up merged feature branches.
 
-## Task number
-
-16
 
 **Severity:** Additive
 

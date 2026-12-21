@@ -4,9 +4,6 @@
 
 Reconstruction from the user's request: harden the reusable consumer workflow against target-controlled execution and verify its revision-bound evidence in a real consuming repository.
 
-## Task number
-
-04
 
 ## Severity
 
@@ -14,7 +11,7 @@ Substantial
 
 ## Priority
 
-P0 — Critical security and revision-integrity acceptance for the reusable consumer workflow; it blocks dependent review-workflow acceptance.
+P0 — Critical security and revision-integrity acceptance; it blocks dependent review-workflow acceptance.
 
 ## Context and constraints
 
@@ -31,7 +28,7 @@ P0 — Critical security and revision-integrity acceptance for the reusable cons
 - Target-controlled overlay commands cannot access write-capable credentials, Actions runtime credentials or mutable Harness evidence.
 - Consumer artifacts identify the exact target commit, PR base/head, selected Harness workflow SHA and target's pinned Harness gitlink.
 - A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci) before merge; no post-merge CI run is required.
-- That runtime run also verifies the ready-transfer repetition handoff tracked by Task 01.
+- That runtime run also verifies the ready-transfer repetition handoff tracked by consumer CI lifecycle.
 
 ## Implementation
 
@@ -67,9 +64,9 @@ P0 — Critical security and revision-integrity acceptance for the reusable cons
 ## Pull-request allocation
 
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
-- PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Task 09.
+- PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Harness GitHub Actions CI restoration.
 - PR #10: remote credential redaction on the intended -v2 branch; supersedes PR #8.
-- PR #9: owns the Task 09 recovery plan and implementation; complete CI restoration before hosted revalidation and real-consumer acceptance.
+- PR #9: owns the Harness GitHub Actions CI restoration recovery plan and implementation; complete CI restoration before hosted revalidation and real-consumer acceptance.
 
 ## Verification status
 

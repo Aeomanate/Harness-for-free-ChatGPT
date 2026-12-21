@@ -1,4 +1,4 @@
-# Task 07: Markdown architecture and content audit
+# Markdown architecture and content audit: Markdown architecture and content audit
 
 ## Original request
 
@@ -16,9 +16,6 @@
 >
 > Is it in the right place? I think, it's a part of some workflow, and not an invariant. Ensure that each file consists of what it is expected to consist of. It may be a large task, so write its definition and progress first and execute.
 
-## Task number
-
-07
 
 ## Severity
 
@@ -72,7 +69,7 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 - [x] Normalize commit history | Replace incremental edits with task-linked reviewable commits.
 - [x] Remove duplicated index guidance | Keep mandatory reading ownership in root INDEX.md.
 - [x] Normalize active task checklists | Match every active task record to the template.
-- [x] Reconcile active task status | Update Task 01, Task 04 and Task 05 after prerequisite merges; synchronize PR4 with current main and refresh its handoff.
+- [x] Reconcile active task status | Update consumer CI lifecycle, consumer CI security and reliability and portable pull request review workflow after prerequisite merges; synchronize PR4 with current main and refresh its handoff.
 
 ## Current findings
 
@@ -81,4 +78,4 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Pull-request allocation
 
-- PR #4; the task record and audit changes are included on the active branch. Task 06 remains a separate follow-up; its [task record](../../P1-06-portable-session-patch-applier-distribution/README.md) owns its dependency and acceptance criteria.
+- PR #4; the task record and audit changes are included on the active branch. portable session patch-applier distribution remains a separate follow-up; its [task record](../../P1-1-portable-session-patch-applier-distribution/README.md) owns its dependency and acceptance criteria.
