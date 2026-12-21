@@ -1,4 +1,4 @@
-# Markdown architecture and content audit: Markdown architecture and content audit
+# Markdown architecture and content audit
 
 ## Original request
 

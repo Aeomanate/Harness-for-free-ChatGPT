@@ -37,7 +37,9 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Update canonical task and commit rules | Define priority-local ordering, reprioritization and archival.
 - [x] Validate task links and repository checks | Exact-head fast CI passed; Markdown links report 0 missing and 0 undefined targets.
 - [x] Review final migration | Confirm priority-local ordering, absent task-number fields and clean archive.
-- [ ] User review and merge | Keep the PR draft until the user explicitly authorizes readiness and merge.
+- [x] Fix duplicated archived title | Keep the archived task heading concise and unique.
+- [x] Prepare PR for review | Complete final review, validation and the authorized ready transition.
+- [ ] User review and merge | Await the user's review and explicit merge decision.
 
 ## Review evidence
 
@@ -50,8 +52,8 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 ## Handoff
 
 - The migration is placed at `P4-0`, after all higher-priority groups.
-- Exact-head fast CI run [#50783236684](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50783236684) passed commit-message and PR-body gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and snapshot upload.
-- Snapshot manifest matches commit `61433863075d5a156c953a71cbdf5969686f118d`.
+- Prior exact-head fast CI run [#50783500844](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50783500844) passed commit-message and PR-body gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and snapshot upload.
+- Snapshot manifest for that run matches commit `cb9911d981858164212f3ed9b752abf93673a057`.
 - Independent Markdown link validation scanned 52 files and 97 local targets: 0 missing and 0 undefined references. The obsolete path/task-number scan is clean.
-- Full validation remains skipped because the PR is draft; user review and authorization are still required.
-- No existing PR branch, readiness state or merge order is changed by this task.
+- Full validation is scheduled by the authorized ready transition; merge remains user-controlled.
+- The migration remains isolated from other implementation branches and does not change their merge order.
