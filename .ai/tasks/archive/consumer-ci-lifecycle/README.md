@@ -4,6 +4,10 @@
 
 “Could we reuse our ci parts from here in the target repo? ... each target's ci run must update the pin to fetch the freshest harness. ... Ensure the full run includes repetition checks ... full ci run should be after moving the PR to the not-draft state ... The draft state should be switched only by my command ... harness instructs you to check the freshest snapshot in the ci ... At the end ... trigger only the snapshot ci + fast checks and put the report of all checks to the archive ... if the draft-to-ready transition fails by checks, the PR should be marked as draft again and you automatically fix all surfaced by ci problems.”
 
+## Task number
+
+01
+
 ## Severity
 
 Substantial

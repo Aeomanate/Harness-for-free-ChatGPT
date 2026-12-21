@@ -4,6 +4,10 @@
 
 <Preserve the user's request verbatim when available. If unavailable, write a grounded task-specific reconstruction and label it explicitly. Never invent a quotation.>
 
+## Task number
+
+<Next globally unused task number>
+
 ## Severity
 
 <Substantial | Additive | Fixes>

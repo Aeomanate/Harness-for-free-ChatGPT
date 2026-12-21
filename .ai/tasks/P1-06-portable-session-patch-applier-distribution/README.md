@@ -4,6 +4,10 @@
 
 Reconstruction from the user's request: make the session patch applier available as a portable agent-workflow tool, not merely as a script stored inside the Harness repository.
 
+## Task number
+
+06
+
 ## Severity
 
 Additive

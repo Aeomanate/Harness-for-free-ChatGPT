@@ -4,6 +4,10 @@
 
 The user requires the complete Harness rules and workflows to be reread at the start of every session and whenever work continues after a session interruption or context-summary handoff. A prior-session summary must not replace the repository's mandatory reading set. Backlog-only requests must be recorded as task folders in the owning repository's canonical task list, not turned into standalone pull requests.
 
+## Task number
+
+11
+
 ## Severity
 
 Substantial

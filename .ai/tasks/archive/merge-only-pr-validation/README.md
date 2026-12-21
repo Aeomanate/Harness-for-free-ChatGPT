@@ -4,6 +4,10 @@
 
 Fix PR commit-range validation so a legitimate main-to-dev synchronization containing only merge commits can pass, without allowing an actually empty PR range.
 
+## Task number
+
+14
+
 ## Severity
 
 Fixes

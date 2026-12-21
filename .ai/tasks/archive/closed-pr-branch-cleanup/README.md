@@ -4,6 +4,10 @@
 
 Add a separate merge-deleter workflow so source branches are cleaned up when a pull request closes, including when it closes without merging.
 
+## Task number
+
+15
+
 ## Severity
 
 Additive

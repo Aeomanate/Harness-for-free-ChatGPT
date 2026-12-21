@@ -4,29 +4,34 @@
 
 “More granular priorities. Like, `P<0-4>-<N>-<task-name>/`. Manually redefine priorities, and make this the latest task so it does not interfere with merges already in progress.”
 
+## Task number
+
+17
+
 ## Severity
 
 Substantial
 
 ## Priority
 
-P4 — this is repository housekeeping and should remain behind active implementation and integration work.
+P4 — repository housekeeping; keep it behind active implementation and integration work.
 
 ## Context and constraints
 
 - `P0` is highest priority; `P4` is lowest. Intermediate levels remain available.
-- `N` is a globally unique, monotonically allocated task number. It does not encode priority and never changes when a task is reprioritized.
-- Priority is separate from task severity, which continues to describe the kind of change.
-- Existing active work keeps its original task number. Completed work moves to the archive without a priority prefix.
-- The new migration task uses `N=16`, the latest allocated task number, to avoid inserting it ahead of existing work.
-- Task folders and links must migrate atomically; no compatibility aliases or duplicate task records.
+- `N` is a globally unique, monotonically allocated task number across active and archived tasks. It remains stable when priority changes and is retained in archived README files.
+- Priority is separate from task severity, which describes the kind of change.
+- Existing active work keeps its original task number.
+- The historical task folders contained two distinct tasks numbered `11`. Preserve `11` for session continuation and assign `16` to the archived consumer branch-protection task to resolve the collision.
+- This migration itself uses `N=17`, the latest allocated number, so it is not inserted ahead of existing implementation work.
+- Completed work moves to the archive without a priority prefix; no compatibility aliases or duplicate task records.
 
 ## Acceptance criteria
 
 - Active task folders use `P<0-4>-<N>-<task-name>`.
 - Priority order is deterministic: `P0` through `P4`, then ascending task number.
-- Task numbers are unique, monotonic and stable across priority changes.
-- Every active task has an explicit priority rationale in its README.
+- Task numbers are unique, monotonic and stable across priority changes and archival.
+- Every task README records its task number; every active task also records its priority rationale.
 - Completed and superseded tasks are archived under their unprefixed task names.
 - All maintained Markdown links resolve after the migration.
 - The task and commit rules define allocation, reprioritization, ordering and archival.
@@ -45,5 +50,5 @@ P4 — this is repository housekeeping and should remain behind active implement
 
 ## Handoff
 
-- The migration is intentionally the latest task (`N=16`) and is assigned `P4`.
+- The migration is intentionally the latest task (`N=17`) and is assigned `P4`.
 - No existing PR branch, readiness state or merge order is changed by this task.

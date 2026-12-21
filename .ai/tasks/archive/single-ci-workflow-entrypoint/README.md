@@ -4,13 +4,13 @@
 
 “Single workflow should be for the CIs. Agents may have as many as need workflows. Don't mix them. Each workflow consist of rules and workflow itself. Ensure you revert your "smart" changes properly. Ensure the agent workflow calls only one CI workflow.”
 
+## Task number
+
+13
+
 ## Severity
 
 Substantial
-
-## Priority
-
-P0 — Active consumer integration; the full adapter must work under the isolated Harness runner.
 
 ## Context and constraints
 

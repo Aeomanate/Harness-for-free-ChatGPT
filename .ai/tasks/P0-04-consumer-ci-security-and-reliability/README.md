@@ -4,6 +4,10 @@
 
 Reconstruction from the user's request: harden the reusable consumer workflow against target-controlled execution and verify its revision-bound evidence in a real consuming repository.
 
+## Task number
+
+04
+
 ## Severity
 
 Substantial
