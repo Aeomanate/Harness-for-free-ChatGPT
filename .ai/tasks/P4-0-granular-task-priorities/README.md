@@ -17,7 +17,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../workflows/TASKS_AND_COMMITS.md#task-records).
 - `N` is a subpriority within its selected `P`, not a task number or stable identifier. It may repeat under another priority and may be reassigned when a task moves or its order changes.
 - Active priorities are assigned manually: P0 — consumer CI security and reliability; P1 — portable PR review workflow, then portable session patch-applier distribution; P2 — Harness CI restoration, then session continuation and backlog capture; P3 — unused; P4 — this migration.
-- The migration remains the latest active task by placing it in the lowest-priority group, P4. It does not change existing PR branches, readiness states or merge order.
+- The migration remains the latest active task in P4 and is intentionally the final PR in the current merge sequence. It does not alter the other PR branches or their readiness states.
 
 ## Acceptance criteria
 
@@ -52,8 +52,8 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 ## Handoff
 
 - The migration is placed at `P4-0`, after all higher-priority groups.
-- Prior exact-head fast CI run [#50783500844](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50783500844) passed commit-message and PR-body gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and snapshot upload.
-- Snapshot manifest for that run matches commit `cb9911d981858164212f3ed9b752abf93673a057`.
+- Latest exact-head fast CI run [#50788651183](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50788651183) passed commit-message and PR-body gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and exact-head snapshot upload.
+- The run produced an exact-head snapshot artifact for the current branch revision.
 - Independent Markdown link validation scanned 52 files and 97 local targets: 0 missing and 0 undefined references. The obsolete path/task-number scan is clean.
 - Full validation is scheduled by the authorized ready transition; merge remains user-controlled.
-- The migration remains isolated from other implementation branches and does not change their merge order.
+- The migration is intentionally last in the merge sequence to avoid task-path conflicts with other open PRs; it does not alter their branches or readiness states.
