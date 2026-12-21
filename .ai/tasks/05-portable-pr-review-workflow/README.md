@@ -50,11 +50,25 @@ Additive
 - [x] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
 - [x] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
 - [x] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
-- [ ] Re-review corrections | Verify fixes against the original findings and check for regressions after Task 04 consumer acceptance.
-- [ ] Compare review effectiveness | Record additional, missed, changed and correctly dismissed findings across review passes.
-- [ ] Validate consumer portability | Exercise the procedure against both the Harness and a consuming-repository example.
+- [x] Re-review corrections | Re-reviewed corrected Harness PRs #45, #49 and #51 and consumer PRs #33 and #38 after Task 04 acceptance; compared current heads with prior findings and checked for regressions.
+- [x] Compare review effectiveness | Recorded the architecture-only first pass and later implementation findings, corrections, evidence and dispositions below.
+- [x] Validate consumer portability | Applied the workflow to Harness PRs and Resume Builder PRs #33/#38 without copying Harness review files into the consumer.
 - [x] Keep review independent | Define review as separate from implementation, approval and merge authority.
 - [x] Integrate navigation | Add the workflow and role entry points to canonical indexes and repository navigation.
+
+## Final review comparison and portability evidence
+
+- First-pass scope was architecture/ownership inventory only; later passes verified implementation, tests, workflow triggers, exact CI evidence and consumer boundaries. The role/workflow correctly kept reviewer authority read-only while the implementation owner applied fixes.
+- Harness PR #45: implementation review found missing dependency-preflight coverage, then a fixture cleanup/logging defect. Both were corrected; exact-head fast CI [run 50760682118](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50760682118) passed. Remaining stable publication and separately hosted unrelated-consumer acceptance are external follow-ups, not silently treated as complete.
+- Harness PR #49: archive moves, task ownership and relative links were rechecked; no actionable defect found. Exact-head fast CI [run 50650765715](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50650765715) passed.
+- Harness PR #51: review found missing container-isolation assertions and a probe invocation typo; both were corrected. Exact-head fast CI [run 50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed.
+- Consumer PR #33: semantic review found unsupported/overstated claims, generic summary copy, a confidential product name, duplicated stack text, an over-expanded headline and an obsolete task record. The implementation corrected these. Latest exact-head PR checks [50792556588](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50792556588) and [50792556997](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50792556997) passed; the preserved PDF is one page, DOCX integrity passed and Nunito Sans is embedded.
+- Consumer PR #38: the review identified that the original runtime adapter's LibreOffice/font installation conflicted with the isolated non-root, read-only, network-off target. The caller moved to a pinned immutable image and exact Harness candidate workflow; real-consumer acceptance [run 50786633143](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50786633143) passed, including isolation probes and artifact handoff.
+- Comparison outcome: later passes found implementation and content defects that the architecture-only pass intentionally did not assess. Those findings were fixed and revalidated; no unresolved actionable finding remains in PR #47 itself. The consumer run demonstrates portability of the review procedure and the Harness consumer workflow, not a claim that every separate tool task has completed all release follow-ups.
+
+## Review status
+
+PR #47 implementation review found no actionable defect. Exact-head fast CI [run 50761453553](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761453553) passed workflow validation, all 12 fast checks, repetition review, patch-applier contract and snapshot upload. Full validation will run on the ready transition.
 
 ## Pull-request allocation
 
