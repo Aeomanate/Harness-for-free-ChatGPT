@@ -8,6 +8,10 @@ The user requires the complete Harness rules and workflows to be reread at the s
 
 Substantial
 
+## Priority
+
+P2 — Important operating-policy completion, but current session and PR work can proceed under the existing mandatory workflow.
+
 ## Context and constraints
 
 - The root Harness INDEX.md owns the mandatory reading order.

@@ -8,6 +8,10 @@ Reconstruction from the user's request: create a general pull-request review wor
 
 Additive
 
+## Priority
+
+P1 — High-value reusable review procedure; final acceptance depends on the consumer security gate.
+
 ## Context and constraints
 
 - Keep the review procedure in a separate pull request from those fixes.

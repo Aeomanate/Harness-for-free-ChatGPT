@@ -8,6 +8,10 @@
 
 Substantial
 
+## Priority
+
+P0 — Active consumer integration; the full adapter must work under the isolated Harness runner.
+
 ## Context and constraints
 
 - The single-entrypoint requirement applies to GitHub Actions CI, not agent workflow documents.

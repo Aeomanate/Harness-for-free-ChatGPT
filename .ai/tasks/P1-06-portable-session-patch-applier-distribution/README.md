@@ -8,6 +8,10 @@ Reconstruction from the user's request: make the session patch applier available
 
 Additive
 
+## Priority
+
+P1 — High-value portable tooling; unrelated-consumer runtime acceptance remains outstanding.
+
 ## Context and constraints
 
 - Dependency satisfied: PR #1 and PR #2 are merged.

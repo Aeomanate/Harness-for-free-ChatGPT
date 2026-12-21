@@ -34,7 +34,7 @@ The evidence-gate checklist item is checked and describes the actual manifest pe
 
 | File | Placement | Review result |
 |---|---|---|
-| `.ai/tasks/04-consumer-ci-security-and-reliability/README.md` | Canonical task record | Sound; checklist and PR allocation align with implementation. |
+| `.ai/tasks/P0-04-consumer-ci-security-and-reliability/README.md` | Canonical task record | Sound; checklist and PR allocation align with implementation. |
 | `.github/scripts/check-workflows.sh` | Provider-specific workflow checks | Sound; additive assertions preserve PR #9 contracts. |
 | `.github/workflows/consumer-ci.yml` | Reusable workflow orchestration | Sound; manifest persistence and execution gating are ordered correctly. |
 

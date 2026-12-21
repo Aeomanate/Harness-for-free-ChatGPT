@@ -8,6 +8,10 @@ Reconstruction from the user's request: harden the reusable consumer workflow ag
 
 Substantial
 
+## Priority
+
+P0 — Critical security and revision-integrity acceptance for the reusable consumer workflow; it blocks dependent review-workflow acceptance.
+
 ## Context and constraints
 
 - Keep the reusable workflow usable by unrelated consuming repositories.

@@ -6,6 +6,10 @@ Reconstruction from the user's request: provide a recovery plan for the reposito
 ## Severity
 Substantial
 
+## Priority
+
+P2 — Core CI is restored; remaining work depends on external repository permissions and consumer revalidation.
+
 ## Context and constraints
 
 - Workflow: `.github/workflows/ci.yml`; GitHub reports it as active.

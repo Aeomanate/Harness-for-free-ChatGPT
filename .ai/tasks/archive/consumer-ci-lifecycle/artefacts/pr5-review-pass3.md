@@ -23,7 +23,7 @@ Pass 2's implementation fixes were applied, but hosted verification is not compl
 |---|---|---|
 | `.ai/README.md` | Correct navigation owner; no duplicated setup procedure. | Unchanged; formatting only. |
 | `.ai/standards/README.md` | Correctly makes the complete shared standard set mandatory. | Unchanged. |
-| `.ai/tasks/01-consumer-ci-lifecycle/README.md` | Correct task owner for consumer lifecycle and PR #5 allocation. | New subtasks and PR allocation are consistent. |
+| `.ai/tasks/archive/consumer-ci-lifecycle/README.md` | Correct task owner for consumer lifecycle and PR #5 allocation. | New subtasks and PR allocation are consistent. |
 | `.ai/workflows/README.md` | Correctly requires the full workflow set. | Unchanged. |
 | `.ai/workflows/WORKFLOW.md` | Consumer startup now delegates to the canonical integration guide rather than duplicating its steps. | Resolved prior duplication concern. |
 | `.github/workflows/ci.yml` | Gate order and edited-event fast-only routing are sound. Fixed a double-escaped newline in the commit-range diagnostic. | New pass-3 finding; fixed in commit `f9fb0a859ccc06359114d886019ee73a939ed842`. |

@@ -42,11 +42,13 @@ Assign exactly one severity to each general original task. Severity describes th
 
 ## Task records
 
-- Active tasks live under .ai/tasks/NN-<task-name>/. Two-digit prefixes define priority and must be unique.
+- Active task folders use `.ai/tasks/P<0-4>-<N>-<task-name>/`. `P0` is highest priority and `P4` lowest; `N` is a globally unique, monotonically allocated task number that never changes when priority changes. Sort active tasks lexicographically by priority, then `N`.
+- Priority is urgency/order, not severity or effort. Assign it from blockers, dependencies, delivery impact and timing; do not infer it from the severity classification. Keep unused priority levels available.
+- When a task changes priority, rename its folder and update every affected link in the same change. Never reuse an `N`.
 - Each active task folder contains README.md with the original request, exactly one severity, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; artefacts/ holds supporting research, evidence, drafts and handoff material.
 - Keep acceptance criteria focused on the completed outcome; subtasks track implementation progress and next actions.
 - Keep subtasks short and actionable. Check an item only when its stated result is complete.
-- When every subtask is complete, move the folder to .ai/tasks/archive/<task-name>/ and remove the numeric prefix.
+- When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove the priority prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
 
 ## Validation command roots
