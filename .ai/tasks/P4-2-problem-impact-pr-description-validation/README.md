@@ -8,6 +8,10 @@ Require every pull request description to explain the problem being solved and t
 
 Substantial
 
+## Priority
+
+P4 — a process-quality improvement that should land after the active higher-priority Harness CI and integration work; it does not block current delivery.
+
 ## Context and constraints
 
 - Extend the existing canonical PR body validator; do not create a parallel validation path.
