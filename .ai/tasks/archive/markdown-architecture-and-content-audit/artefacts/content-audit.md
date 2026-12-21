@@ -55,7 +55,7 @@ Scope: every maintained Markdown file in the original PR #4 audit tree. The init
 
 ## Link and reference validation
 
-- The canonical checker behavior is documented in the [core README](../../../../tools/harness/core/README.md); the checker skips external URLs, so external availability is validated separately.
+- The canonical checker behavior is documented in the [core README](../../../../../tools/harness/core/README.md); the checker skips external URLs, so external availability is validated separately.
 - The repository's actual link checker ran on the installed CI snapshot at head `42aa297a730a8e89610efb0a4ec0153e63c5cf24`: 34 Markdown files, 72 local targets, 7 external URLs skipped, 0 missing targets and 0 undefined references.
 - The seven external GitHub links in the changed task/audit files were checked against the public `Aeomanate/ClaudeTooling` repository tree. All five referenced source documents exist.
 - The full standard adapter ran locally on the installed exact-head snapshot `42aa297a730a8e89610efb0a4ec0153e63c5cf24`: 10 checks executed, 0 skipped and 0 failed.

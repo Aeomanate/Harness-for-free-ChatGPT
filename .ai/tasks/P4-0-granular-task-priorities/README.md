@@ -14,7 +14,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 
 ## Context and constraints
 
-- Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../../workflows/TASKS_AND_COMMITS.md#task-records).
+- Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../workflows/TASKS_AND_COMMITS.md#task-records).
 - `N` is a subpriority within its selected `P`, not a task number or stable identifier. It may repeat under another priority and may be reassigned when a task moves or its order changes.
 - Active priorities are assigned manually: P0 — consumer CI security and reliability; P1 — portable PR review workflow, then portable session patch-applier distribution; P2 — Harness CI restoration, then session continuation and backlog capture; P3 — unused; P4 — this migration.
 - The migration remains the latest active task by placing it in the lowest-priority group, P4. It does not change existing PR branches, readiness states or merge order.
