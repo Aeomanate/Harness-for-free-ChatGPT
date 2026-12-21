@@ -44,7 +44,7 @@ if (cd "$WORK" && bash "$SCRIPT" "$ROOT/missing-bundle") >"$ROOT/remote-url.log"
 fi
 grep -Fq "Fetch and push URLs for 'origin' must match exactly" "$ROOT/remote-url.log" || { cat "$ROOT/remote-url.log" >&2; exit 1; }
 git -C "$WORK" remote set-url --delete --push origin https://example.invalid/other.git
-printf 'PASS: mismatched fetch/push remote URLs rejected before bundle handling\\n'
+printf 'PASS: mismatched fetch/push remote URLs rejected before bundle handling\n'
 git -C "$WORK" push -q -u origin main
 git -C "$WORK" switch -qc pr1
 git -C "$WORK" push -q -u origin pr1
