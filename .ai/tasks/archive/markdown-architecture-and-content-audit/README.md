@@ -78,4 +78,4 @@ Verify that every maintained Markdown file has a clear owner and contains only t
 
 ## Pull-request allocation
 
-- PR #4; the task record and audit changes are included on the active branch. portable session patch-applier distribution remains a separate follow-up; its [task record](../../P1-1-portable-session-patch-applier-distribution/README.md) owns its dependency and acceptance criteria.
+- PR #4; the task record and audit changes are included on the active branch. portable session patch-applier distribution remains a separate follow-up; its [task record](../../P1-0-portable-session-patch-applier-distribution/README.md) owns its dependency and acceptance criteria.

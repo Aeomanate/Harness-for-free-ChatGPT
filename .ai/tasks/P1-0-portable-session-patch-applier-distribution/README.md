@@ -11,7 +11,7 @@ Additive
 
 ## Priority
 
-P1 — Second within P1; high-value portable tooling with unrelated-consumer runtime acceptance outstanding.
+P1 — First within P1; high-value portable tooling with unrelated-consumer runtime acceptance outstanding.
 
 ## Context and constraints
 
