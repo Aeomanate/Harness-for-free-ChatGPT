@@ -47,9 +47,9 @@ Additive
 - [x] Classify review evidence | Distinguish confirmed defects, risks, assumptions and behavior that appears correct.
 - [x] Define implementation correction loop | Require in-scope fixes, exact-head re-review and user-visible decision paths before ready handoff.
 - [x] Define dirty-fix decision disclosure | Require alternatives table, reliability/maintenance trade-offs and explicit interim-workaround removal conditions.
-- [ ] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
-- [ ] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
-- [ ] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
+- [x] Review ownership and contracts | Check architecture, security, compatibility, documentation and consumer boundaries.
+- [x] Verify automated claims | Trace each claimed check to its actual trigger, implementation and result.
+- [x] Consolidate review findings | Produce one actionable review report with evidence, impact and acceptance conditions.
 - [ ] Re-review corrections | Verify fixes against the original findings and check for regressions after Task 04 consumer acceptance.
 - [ ] Compare review effectiveness | Record additional, missed, changed and correctly dismissed findings across review passes.
 - [ ] Validate consumer portability | Exercise the procedure against both the Harness and a consuming-repository example.
@@ -58,4 +58,14 @@ Additive
 
 ## Pull-request allocation
 
-- PR #47 — modular PR reviewer role and portable review workflow; implementation-loop policy is defined, while review execution, pass comparison and consumer portability remain pending.
+## Review status
+
+- PR #47: exact-head push CI [run 50677896476](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50677896476) passed both PR format gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and exact-head snapshot upload. Full validation was skipped under draft policy.
+- PR #45: implementation review found a missing dependency-preflight regression case; the later pass also corrected early-failure fixture cleanup and its newline diagnostic. Exact-head fast CI [run 50760682118](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50760682118) passed. Separate-consumer acceptance and stable publication remain open.
+- PR #49: task moves, archive paths and ownership were reviewed; no actionable defect found. Exact-head fast CI [run 50650765715](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50650765715) passed.
+- PR #51: implementation review added workflow assertions for container hardening; a later pass added `GITHUB_STEP_SUMMARY` to the probe and regression loop. One test invocation typo was exposed by CI and corrected. Exact-head fast CI [run 50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed. Task 04's real-consumer acceptance remains pending.
+- Consumer PR #38 in `Aeomanate/ChatGPT-Resume-Builder`: found a major compatibility issue. Its full adapter installs LibreOffice at runtime with `sudo apt-get`, invokes fontconfig and expects Nunito Sans; the isolated default container is non-root, read-only and network-off. The existing consumer caller supplies no custom image. The consumer owner must choose a compatible dependency-image strategy before real-consumer acceptance.
+
+**Sequencing deviation:** Task 05's planned order required Task 04 real-consumer acceptance before design. The review workflow was implemented before that external gate completed. This does not waive Task 04; end-to-end consumer portability and final correction re-review remain blocked on it.
+
+## Pull-request allocation\n\n- PR #47 — modular PR reviewer role and portable review workflow; implementation review and current cross-repository findings are recorded above; Task 04 consumer acceptance and final portability re-review remain pending.
