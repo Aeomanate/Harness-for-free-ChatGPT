@@ -32,6 +32,7 @@ Additive
 - [x] Fix regression fixture invocation | Run the non-executable runner through Bash in every fixture path.
 - [x] Audit the existing applier | Confirm its one-argument bundle contract, Git/archive dependencies, clean-checkout preflight and atomic multi-branch publication.
 - [x] Declare runtime prerequisites | Document every external command requirement and fail before path handling when a dependency is missing.
+- [x] Validate remote identity | Reject split or multi-URL remotes before preparing branches so atomic publication targets the fetched repository.
 - [x] Test dependency preflight | Verify missing commands fail before bundle path resolution.
 - [x] Define portable delivery | Publish a versioned raw-script entry point at an immutable stable release tag.
 - [x] Confirm stable source | Verify the immutable 1.10.0 tag contains the canonical runner at the documented path.
@@ -51,6 +52,8 @@ Additive
 - The existing regression fixture invokes the runner from its Harness location against a separate temporary Git repository, without adding Harness files to the target.
 - The missing-dependency preflight fixture installs its cleanup trap before the first assertion and emits a real newline in its PASS diagnostic, including on early failure paths.
 - The fixture covers ordered dependent branches, atomic failure, retry and preservation of the original checkout.
+- Exact-head non-draft PR validation [run 50820093603](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50820093603) passed all PR gates, workflow validation, fast and full repository checks, repetition review, patch-applier contract, exact-head snapshot and full validation enforcement.
+- The remote-identity regression rejects a split fetch/push URL before bundle-path handling; the same fixture still exercises dependent branches, failure atomicity, retry and preservation of the original checkout.
 
 ## Validation boundary
 
