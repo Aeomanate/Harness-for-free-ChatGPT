@@ -91,6 +91,7 @@ grep -Fq -- '--tmpfs /tmp:rw,nosuid,size=512m' "$consumer_workflow" || fail 'Tar
 grep -Fq 'default: none' "$consumer_workflow" || fail 'Target container network must default to none'
 grep -Fq 'case "$TARGET_CONTAINER_NETWORK" in none|bridge)' "$consumer_workflow" || fail 'Target container network opt-in must be restricted to none or bridge'
 grep -Fq -- '--env RUNNER_TEMP=/tmp' "$consumer_workflow" || fail 'Target container must use a private temporary directory'
+grep -Fq -- '--env GITHUB_STEP_SUMMARY=' "$consumer_workflow" || fail 'Target container must not inherit the runner step-summary command file'
 grep -Fq 'target-container-image:' "$consumer_workflow" || fail 'Consumer workflow must support a target-specific container image'
 if grep -Fq -- '--volume "$RUNNER_TEMP' "$consumer_workflow" || grep -Fq '/var/run/docker.sock' "$consumer_workflow"; then
   fail 'Target container must not mount runner temp or the Docker socket'

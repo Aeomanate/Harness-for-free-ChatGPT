@@ -14,7 +14,7 @@ for part in "${parts[@]}"; do
   [[ -n "$part" && "$part" != . && "$part" != .. ]] || fail 'HARNESS_DIR contains an unsafe path segment'
 done
 
-for name in GITHUB_TOKEN GH_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_RUNTIME_URL ACTIONS_RESULTS_URL ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN GITHUB_ENV GITHUB_OUTPUT GITHUB_PATH GITHUB_STATE; do
+for name in GITHUB_TOKEN GH_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_RUNTIME_URL ACTIONS_RESULTS_URL ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN GITHUB_ENV GITHUB_OUTPUT GITHUB_PATH GITHUB_STATE GITHUB_STEP_SUMMARY; do
   value="$(printenv "$name" 2>/dev/null || true)"
   [[ -z "$value" ]] || fail "$name must be empty or unset for target-controlled commands"
   info "$name is empty"
