@@ -35,8 +35,9 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Classify active tasks and archives | Assign priorities manually and preserve task names and history.
 - [x] Migrate paths and links | Keep folder moves and dependent references consistent.
 - [x] Update canonical task and commit rules | Define priority-local ordering, reprioritization and archival.
-- [ ] Validate task links and repository checks | Re-run exact-head validation after the corrected migration.
-- [ ] Review final migration | Confirm ordering, absent task-number fields and clean archive.
+- [x] Validate task links and repository checks | Exact-head fast CI passed; Markdown links report 0 missing and 0 undefined targets.
+- [x] Review final migration | Confirm priority-local ordering, absent task-number fields and clean archive.
+- [ ] User review and merge | Keep the PR draft until the user explicitly authorizes readiness and merge.
 
 ## Review evidence
 
@@ -49,7 +50,8 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 ## Handoff
 
 - The migration is placed at `P4-0`, after all higher-priority groups.
-- The earlier fast CI run [50781246581](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50781246581) validated the previous, incorrect task-number model on head `20c68bb61753da2fa39979f24fb106be7edf8b2a`.
-- The subsequent head `6618004d800f6efdfb2e51f56f09140ace971a6d` had its CI job skipped; neither result validates this corrected model.
-- Exact-head fast CI, snapshot upload, link validation and final review remain pending.
+- Exact-head fast CI run [#50783236684](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50783236684) passed commit-message and PR-body gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and snapshot upload.
+- Snapshot manifest matches commit `61433863075d5a156c953a71cbdf5969686f118d`.
+- Independent Markdown link validation scanned 52 files and 97 local targets: 0 missing and 0 undefined references. The obsolete path/task-number scan is clean.
+- Full validation remains skipped because the PR is draft; user review and authorization are still required.
 - No existing PR branch, readiness state or merge order is changed by this task.
