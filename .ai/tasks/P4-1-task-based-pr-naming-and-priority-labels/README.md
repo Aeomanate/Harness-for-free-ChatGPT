@@ -1,4 +1,4 @@
-# Task-based pull-request naming and priority labels
+# [1] Task-based pull-request naming and priority labels
 
 ## Original request
 
@@ -16,8 +16,8 @@ P4 — workflow discoverability and repository housekeeping; schedule immediatel
 
 - This task follows [Granular task priorities and folder migration](../P4-0-granular-task-priorities/README.md); do not implement it as part of that migration.
 - The canonical task title is the identity of the PR. Commits remain subtasks/implementation units under that task and must not rename the PR around an individual commit.
-- The PR title should expose the priority-local ordering token as well as the canonical task title, so a merge candidate is recognizable without opening the PR: `P<priority>-<N> — <Canonical task title>`.
-- Use one custom priority label from `priority:P0` through `priority:P4`; labels support filtering while the title exposes the ordering number.
+- The PR title is `[N] <Canonical task title>`. `N` is the same priority-local subpriority used by the task folder. The matching priority label communicates the P0–P4 tier; the title stays in the user's requested compact form.
+- Use exactly one custom priority label from `priority:P0` through `priority:P4`. The label communicates the priority tier and the title's `[N]` communicates ordering within that tier.
 - Keep the affected-area heading/table in the PR description. A single task may touch related project sides; the table describes those impacts without turning them into multiple PR identities.
 - Consumer guidance is conditional: recommend the baseline only when a consumer has no established PR naming/priority policy. Do not override or duplicate an existing consumer policy.
 - Keep the PR policy in the Harness workflow owner; consumer-specific adoption decisions remain in each consumer repository.
@@ -25,8 +25,8 @@ P4 — workflow discoverability and repository housekeeping; schedule immediatel
 ## Acceptance criteria
 
 - Every PR title identifies its canonical task, not an individual commit or subtask.
-- The title includes the task's current priority and local subpriority in the form `P<priority>-<N> — <Canonical task title>`.
-- Exactly one `priority:P0`–`priority:P4` label is assigned to each open PR; its value matches the task folder priority.
+- The title follows `[N] <Canonical task title>`; N matches the task folder's priority-local subpriority.
+- Exactly one `priority:P0`–`priority:P4` label is assigned to each open PR; its value matches the task folder's P tier.
 - The PR description retains an affected-area table for related repository/project areas touched by the task.
 - Commit subjects continue to use the canonical task title and exact subtask label.
 - The workflow explains how to handle a task requiring multiple independently reviewable PRs without treating commits as separate tasks.
@@ -35,8 +35,8 @@ P4 — workflow discoverability and repository housekeeping; schedule immediatel
 
 ## Subtasks
 
-- [ ] Define canonical PR title | Align task folder identity, title prefix and task title.
-- [ ] Define priority label taxonomy | Specify exactly one matching priority label per open PR.
+- [ ] Define canonical PR title | Use `[N] <Canonical task title>` and keep N aligned with the task folder.
+- [ ] Define priority label taxonomy | Specify and create exactly one matching priority label per open PR.
 - [ ] Preserve affected-area summary | Keep a concise PR-body table for related project sides.
 - [ ] Align commit and PR identity | Ensure commits remain subtasks of the PR's canonical task.
 - [ ] Define multi-PR task handling | Avoid ambiguous titles when a task needs independent PRs.
