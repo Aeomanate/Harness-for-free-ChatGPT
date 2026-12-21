@@ -21,6 +21,10 @@ cd "$ROOT"
 [[ -z "$(git status --porcelain)" ]] || fail 'Working tree must be clean'
 REMOTE=origin
 git remote get-url "$REMOTE" >/dev/null 2>&1 || fail "Git remote '$REMOTE' does not exist"
+mapfile -t FETCH_URLS < <(git remote get-url --all "$REMOTE") || fail "Cannot resolve fetch URL for '$REMOTE'"
+mapfile -t PUSH_URLS < <(git remote get-url --push --all "$REMOTE") || fail "Cannot resolve push URL for '$REMOTE'"
+((${#FETCH_URLS[@]} == 1 && ${#PUSH_URLS[@]} == 1)) || fail "Remote '$REMOTE' must have exactly one fetch URL and one push URL"
+[[ "${FETCH_URLS[0]}" == "${PUSH_URLS[0]}" ]] || fail "Fetch and push URLs for '$REMOTE' must match exactly"
 GIT_USER_NAME=$(git config user.name || true)
 GIT_USER_EMAIL=$(git config user.email || true)
 [[ -n "$GIT_USER_NAME" && -n "$GIT_USER_EMAIL" ]] || fail 'Configure git user.name and user.email first'

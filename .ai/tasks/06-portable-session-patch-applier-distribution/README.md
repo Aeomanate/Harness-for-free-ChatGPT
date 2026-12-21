@@ -32,6 +32,7 @@ Additive
 - [x] Fix regression fixture invocation | Run the non-executable runner through Bash in every fixture path.
 - [x] Audit the existing applier | Confirm its one-argument bundle contract, Git/archive dependencies, clean-checkout preflight and atomic multi-branch publication.
 - [x] Declare runtime prerequisites | Document every external command requirement and fail before path handling when a dependency is missing.
+- [x] Validate remote identity | Reject split or multi-URL remotes before preparing branches so atomic publication targets the fetched repository.
 - [x] Test dependency preflight | Verify missing commands fail before bundle path resolution.
 - [x] Define portable delivery | Publish a versioned raw-script entry point at an immutable stable release tag.
 - [x] Confirm stable source | Verify the immutable 1.10.0 tag contains the canonical runner at the documented path.

@@ -32,6 +32,7 @@ ZIP archives may include ordinary directory entries such as `patches/` and `patc
 - Git with worktree support and a remote that supports atomic pushes.
 - `sha256sum`, `awk`, `sort`, `uniq`, `unzip`, `zipinfo`, `find`, `sed`, `dirname`, `basename`, `mktemp`, `cp`, `mkdir` and `rm`.
 - Configured Git `user.name` and `user.email` in the target checkout.
+- Exactly one `origin` fetch URL and one push URL, with identical URL values; split or multi-URL remotes are rejected to preserve the single-target atomic-push guarantee.
 
 The runner checks its Bash version and all required external commands before resolving the bundle path or preparing any target branch. The linked 1.10.0 stable release predates these complete preflight checks; it still requires Bash 4+ and the listed commands, but does not explicitly guard the Bash version or check every dependency. The complete preflight becomes available in a stable release only after this change is integrated and promoted.
 
@@ -43,7 +44,7 @@ Run from any clean checkout of the target repository with an `origin` remote and
 bash tools/harness/session/apply_patch_bundle.sh PATH_TO_PATCH_FOLDER_OR_ZIP
 ~~~
 
-The runner fetches the latest remote tip for each target branch and applies content-based patches in detached temporary worktrees. It does not switch the user's checkout or update local branch refs. It restores the original `FETCH_HEAD`, prepares every branch before publication, and publishes all branch updates in one atomic push. If preparation fails, local branch refs and remote branches remain unchanged; if the remote moves before publication, the atomic push is rejected rather than overwriting the newer work.
+The runner requires `origin` to resolve to one identical fetch and push URL, then fetches the latest remote tip for each target branch and applies content-based patches in detached temporary worktrees. It does not switch the user's checkout or update local branch refs. It restores the original `FETCH_HEAD`, prepares every branch before publication, and publishes all branch updates in one atomic push. If preparation fails, local branch refs and remote branches remain unchanged; if the remote moves before publication, the atomic push is rejected rather than overwriting the newer work.
 
 Bundles intentionally do not pin a base commit or tree SHA: patches are checked against the freshly fetched branch contents. A patch that does not apply, or that produces no change, is an error; already-applied patches are not silently skipped. The runner requires a clean working tree and a Git remote that supports atomic pushes.
 

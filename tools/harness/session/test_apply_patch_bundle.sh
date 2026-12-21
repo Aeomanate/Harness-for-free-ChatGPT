@@ -36,6 +36,15 @@ git -C "$WORK" config user.email tester@example.invalid
 printf 'base\n' > "$WORK/shared.txt"
 git -C "$WORK" add . && git -C "$WORK" commit -qm 'initial'
 git -C "$WORK" remote add origin "$REMOTE"
+# A split fetch/push remote could publish prepared commits to a different repository.
+git -C "$WORK" remote set-url --push origin https://example.invalid/other.git
+if (cd "$WORK" && bash "$SCRIPT" "$ROOT/missing-bundle") >"$ROOT/remote-url.log" 2>&1; then
+  echo 'expected mismatched fetch/push URL rejection'
+  exit 1
+fi
+grep -Fq "Fetch and push URLs for 'origin' must match exactly" "$ROOT/remote-url.log" || { cat "$ROOT/remote-url.log" >&2; exit 1; }
+git -C "$WORK" remote set-url --delete --push origin https://example.invalid/other.git
+printf 'PASS: mismatched fetch/push remote URLs rejected before bundle handling\\n'
 git -C "$WORK" push -q -u origin main
 git -C "$WORK" switch -qc pr1
 git -C "$WORK" push -q -u origin pr1
