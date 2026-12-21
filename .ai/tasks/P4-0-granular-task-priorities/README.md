@@ -17,7 +17,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../workflows/TASKS_AND_COMMITS.md#task-records).
 - `N` is a subpriority within its selected `P`, not a task number or stable identifier. It may repeat under another priority and may be reassigned when a task moves or its order changes.
 - Active priorities are assigned manually: P0 — consumer CI security and reliability; P1 — portable session patch-applier distribution; P2 — Harness CI restoration; session continuation and backlog capture are completed by PR #49 and excluded from active priorities; P3 — unused; P4 — this migration.
-- The migration remains the latest active task in P4 and is intentionally the final PR in the current merge sequence. It does not alter the other PR branches or their readiness states.
+- This migration is `P4-0` and remains intentionally the final PR in the current merge sequence. The next P4 task is `P4-1` — [Task-based pull-request naming and priority labels](../P4-1-task-based-pr-naming-and-priority-labels/README.md); it must be implemented separately after this priority migration. It does not alter the other PR branches or their readiness states.
 
 ## Acceptance criteria
 
@@ -44,6 +44,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [ ] Verify PR45 patch-applier merge | Confirm the final runner and P1 task record land before this migration, then rerun final checks.
 - [x] Fix duplicated archived title | Keep the archived task heading concise and unique.
 - [x] Prepare PR for review | Complete final review, validation and the authorized ready transition.
+- [x] Capture follow-up PR naming task | Record task-based `[N] <task>` titles, priority labels and conditional consumer guidance as P4-1, not as part of this migration.
 - [ ] Reconcile P0 task after PR51 | After PR #51 merges, fold its current Task 04 evidence into P0-0 and remove the duplicate legacy task path before final migration validation.
 - [ ] User review and merge | Await the user's review and explicit merge decision.
 
