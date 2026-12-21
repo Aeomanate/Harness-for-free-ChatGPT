@@ -82,7 +82,11 @@ Use this subject format:
 
 The PR body is the concise review surface; the task artefact preserves detailed history.
 
-- Keep the top-level section order: Original task; Execution / implementation; Handoff.
+- Keep the top-level section order: Problem; Impact; Original task; Execution / implementation; Handoff.
+- Problem states the observable defect, limitation, missing capability or unmet requirement that this PR addresses; describe the current state, not the proposed change.
+- Impact states the concrete consequence of leaving the problem unresolved for users, maintainers, correctness, security, reliability or workflow. Do not repeat the problem or describe the solution.
+- Ground both sections in task records, reproduced behavior, repository evidence or explicitly labelled uncertainty. Do not invent a failure mode or impact to fill the template.
+- Keep each section concise but substantive; placeholders, empty sections and generic claims such as “improve quality” are invalid. The checker enforces section presence and non-placeholder content; reviewers remain responsible for semantic accuracy.
 - Preserve every general original task in the three-row severity table.
 - Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.
