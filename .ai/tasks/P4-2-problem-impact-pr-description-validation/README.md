@@ -47,10 +47,12 @@ P4 — a process-quality improvement that should land after the active higher-pr
 
 - This task is implemented in a dedicated Harness PR stacked on the granular task-priority migration. Existing PRs remain unmerged.
 
-
 ## Verification
 
-- Exact-head push CI [run 50852776753](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50852776753) passed both PR format gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and exact-head snapshot upload. Full repository checks were skipped because PR #53 remained draft.
-- The PR-body checker self-test passed valid-body, missing-Problem, empty-Impact, placeholder, severity-row and HTML-list cases.
-- Workflow validation passed the edited-event contract and confirmed that body-only edits do not require full repository checks.
-- All eight open PR descriptions (#45, #47, #49, #51, #52, #53, Resume Builder #33 and #38) were checked for the required five-section order, substantive Problem/Impact content and the existing severity rows. The updated checker itself has run against PR #53; the other PRs are structurally compliant and will be rechecked when the new workflow is present in their base branch.
+- Exact-head push CI [run 50853028442](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50853028442) passed both PR format gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and exact-head snapshot upload. Full checks were skipped because PR #53 was draft at that time.
+- PR-description edit CI [run 50853218818](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50853218818) passed the body gate, workflow validation and fast checks.
+- Ready-state exact-head full CI [run 50857584394](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50857584394) passed commit validation, PR-body validation, workflow validation, all 12 full checks, repetition review and patch-applier contract.
+- All eight open PR descriptions (#45, #47, #49, #51, #52, #53, Resume Builder #33 and #38) have evidence-backed Problem and Impact sections and retain their severity rows and implementation/handoff content.
+- The legacy checker on Harness PR branches #45, #47, #49, #51 and #52 still requires exactly the three original top-level sections. PR #47's ready-state run [50857529621](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50857529621) demonstrated this compatibility boundary: full repository checks passed, but its body gate rejected the five-section format. Those PRs remain draft until the updated validator reaches their base branch.
+- The updated checker passed on PR #53, which is ready for review and remains stacked on PR #52. PR #52 has a separate commit-history validation blocker. Resume Builder PRs #33 and #38 retain successful full consumer validation.
+- No PR was merged.
