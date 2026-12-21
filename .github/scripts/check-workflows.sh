@@ -61,7 +61,9 @@ grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository c
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push')" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
 grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
-grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
+grep -Fq 'types: [opened, synchronize, reopened, ready_for_review, edited]' "$ci_workflow" || fail 'PR body edits must trigger the format-validation gates'
+grep -Fq "github.event.action == 'edited' && 'success' || steps.full_checks.outcome" "$ci_workflow" || fail 'PR body edits must not require the expensive full repository checks'
+grep -Fq "github.event.action != 'edited'" "$ci_workflow" || fail 'Full repository checks must be skipped for PR-description-only edits'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
 merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
 merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
