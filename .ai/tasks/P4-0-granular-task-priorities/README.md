@@ -41,6 +41,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Review final migration | Confirm priority-local ordering, absent task-number fields and clean archive.
 - [x] Avoid duplicate continuation task | Exclude the completed record archived by PR #49 from active priorities.
 - [ ] Verify PR49 archive after merge | Confirm the completed continuation/backlog record remains archived with no active duplicate.
+- [ ] Verify PR45 patch-applier merge | Confirm the final runner and P1 task record land before this migration, then rerun final checks.
 - [x] Fix duplicated archived title | Keep the archived task heading concise and unique.
 - [x] Prepare PR for review | Complete final review, validation and the authorized ready transition.
 - [ ] Reconcile P0 task after PR51 | After PR #51 merges, fold its current Task 04 evidence into P0-0 and remove the duplicate legacy task path before final migration validation.
