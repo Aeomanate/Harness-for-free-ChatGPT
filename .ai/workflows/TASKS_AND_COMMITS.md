@@ -42,11 +42,11 @@ Assign exactly one severity to each general original task. Severity describes th
 
 ## Task records
 
-- Active task folders use `.ai/tasks/P<0-4>-<N>-<task-name>/`. `P0` is highest priority and `P4` lowest; `N` is a globally unique, monotonically allocated task number across active and archived tasks. Use at least two digits, zero-padding values below 10; record `N` in every task README and never change it when priority changes. Sort active tasks lexicographically by priority, then numeric `N`.
+- Active task folders use `.ai/tasks/P<0-4>-<N>-<task-name>/`. `P0` is highest priority and `P4` lowest; `N` is a globally unique, monotonically allocated task number across active and archived tasks. Allocate the next number above every existing active and archived number. Use at least two digits, zero-padding values below 10; record `N` in every task README and never change it when priority changes. Sort active tasks lexicographically by priority, then numeric `N`.
 - Priority is urgency/order, not severity or effort. Assign it from blockers, dependencies, delivery impact and timing; do not infer it from severity. Keep unused priority levels available.
 - When a task changes priority, rename its folder and update every affected link in the same change. Never reuse an `N`.
 - When migrating a legacy archived task without a recorded number, assign an unused number and record that it was assigned during migration; do not present it as a recovered historical identifier.
-- Each active task folder contains README.md with the original request, exactly one severity, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; artefacts/ holds supporting research, evidence, drafts and handoff material.
+- Each active task folder contains README.md with its task number, original request, exactly one severity, one priority with rationale, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; artefacts/ holds supporting research, evidence, drafts and handoff material.
 - Keep acceptance criteria focused on the completed outcome; subtasks track implementation progress and next actions.
 - Keep subtasks short and actionable. Check an item only when its stated result is complete.
 - When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove the priority prefix; retain its task number in the README so it cannot be reused.
