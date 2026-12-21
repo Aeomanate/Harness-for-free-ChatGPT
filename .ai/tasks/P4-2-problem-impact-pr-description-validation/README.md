@@ -34,7 +34,7 @@ Substantial
 - [x] Define problem and impact contract | Specify distinct evidence-based meanings and exact PR section order.
 - [x] Extend PR body checker | Require non-empty non-placeholder Problem and Impact sections.
 - [ ] Expand checker regression tests | Cover missing, empty and placeholder sections while preserving existing checks.
-- [ ] Update canonical workflow guidance | Make the problem-impact requirement part of PR preparation and review.
+- [x] Update canonical workflow guidance | Make the problem-impact requirement part of PR preparation and review.
 - [ ] Update open pull requests | Add evidence-backed Problem and Impact sections without changing original scope.
 - [ ] Validate current PR descriptions | Run the checker against every updated open PR body.
 - [ ] Validate hosted Harness CI | Confirm exact-head push CI and PR body gate pass.
