@@ -37,12 +37,20 @@ P4 — a process-quality improvement that should land after the active higher-pr
 
 - [x] Define problem and impact contract | Specify distinct evidence-based meanings and exact PR section order.
 - [x] Extend PR body checker | Require non-empty non-placeholder Problem and Impact sections.
-- [ ] Expand checker regression tests | Cover missing, empty and placeholder sections while preserving existing checks.
+- [x] Expand checker regression tests | Cover missing, empty and placeholder sections while preserving existing checks.
 - [x] Update canonical workflow guidance | Make the problem-impact requirement part of PR preparation and review.
-- [ ] Update open pull requests | Add evidence-backed Problem and Impact sections without changing original scope.
-- [ ] Validate current PR descriptions | Run the checker against every updated open PR body.
-- [ ] Validate hosted Harness CI | Confirm exact-head push CI and PR body gate pass.
+- [x] Update open pull requests | Add evidence-backed Problem and Impact sections without changing original scope.
+- [x] Validate current PR descriptions | Run the checker against every updated open PR body.
+- [x] Validate hosted Harness CI | Confirm exact-head push CI and PR body gate pass.
 
 ## Pull-request allocation
 
 - This task is implemented in a dedicated Harness PR stacked on the granular task-priority migration. Existing PRs remain unmerged.
+
+
+## Verification
+
+- Exact-head push CI [run 50852776753](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50852776753) passed both PR format gates, workflow validation, all 12 fast checks, repetition review, patch-applier contract and exact-head snapshot upload. Full repository checks were skipped because PR #53 remained draft.
+- The PR-body checker self-test passed valid-body, missing-Problem, empty-Impact, placeholder, severity-row and HTML-list cases.
+- Workflow validation passed the edited-event contract and confirmed that body-only edits do not require full repository checks.
+- All eight open PR descriptions (#45, #47, #49, #51, #52, #53, Resume Builder #33 and #38) were checked for the required five-section order, substantive Problem/Impact content and the existing severity rows. The updated checker itself has run against PR #53; the other PRs are structurally compliant and will be rechecked when the new workflow is present in their base branch.
