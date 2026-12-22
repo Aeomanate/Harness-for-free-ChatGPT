@@ -77,7 +77,7 @@ test('rejects malformed links and placeholder descriptions', () => {
 
 test('requires every description to be traceable to its merged PR body/title', async () => {
   const body = promotion.body.replace('Standalone patch-applier distribution', 'Unrelated deployment settings');
-  await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /not traceable/);
+  await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /at least two meaningful terms/);
 });
 
 test('requires at least two meaningful source terms and at least half of the description terms', () => {
