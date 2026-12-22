@@ -18,6 +18,16 @@ on:
         required: false
         type: string
         default: ''
+      target-container-image:
+        description: Optional public container image for target checks; must include Bash, jq, realpath and target dependencies
+        required: false
+        type: string
+        default: ''
+      target-container-network:
+        description: Target container network mode (none by default; bridge only when checks require network access)
+        required: false
+        type: string
+        default: none
 
 permissions:
   contents: read
@@ -303,6 +313,25 @@ jobs:
             "$RUNNER_TEMP/harness-ci/revisions.json" > "$RUNNER_TEMP/harness-ci/revisions.updated.json"
           mv "$RUNNER_TEMP/harness-ci/revisions.updated.json" "$RUNNER_TEMP/harness-ci/revisions.json"
 
+      - name: Stage snapshot report in private evidence workspace
+        id: evidence_stage
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          set -Eeuo pipefail
+          snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
+          if [[ -e "$snapshot_report" || -L "$snapshot_report" ]]; then
+            [[ -f "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] snapshot repetition report is not a regular file" >&2; exit 2; }
+            mkdir -p "$RUNNER_TEMP/harness-ci"
+            cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"
+            [[ -f "$RUNNER_TEMP/harness-ci/harness-repetition-report.md" && ! -L "$RUNNER_TEMP/harness-ci/harness-repetition-report.md" ]] || { echo "[harness-ci] failed to stage snapshot repetition report" >&2; exit 2; }
+            echo "[harness-ci] staged snapshot repetition report in private evidence workspace"
+          else
+            echo "[harness-ci] no snapshot repetition report was produced"
+          fi
+
       - name: Preserve Harness-owned evidence before target commands
         id: evidence
         if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
@@ -318,21 +347,30 @@ jobs:
             ${{ runner.temp }}/harness-ci/target-repetition-report.md
             ${{ runner.temp }}/harness-ci/work-context.zip
             ${{ runner.temp }}/harness-ci/work-context-manifest.json
-            ${{ github.workspace }}/${{ inputs.harness-dir }}/snapshot/repetition-report.md
+            ${{ runner.temp }}/harness-ci/harness-repetition-report.md
           if-no-files-found: warn
           retention-days: 14
           compression-level: 0
 
       - name: Remove Harness evidence workspace before target commands
         id: evidence_cleanup
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_stage.outcome == 'success'
         shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
         run: |
           set -Eeuo pipefail
+          snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
+          if [[ -e "$snapshot_report" || -L "$snapshot_report" ]]; then
+            [[ -f "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] snapshot repetition report is not a regular file" >&2; exit 2; }
+            rm -- "$snapshot_report"
+            [[ ! -e "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] failed to remove snapshot repetition report before target commands" >&2; exit 2; }
+            echo "[harness-ci] removed target-visible snapshot repetition report after upload"
+          fi
           rm -rf -- "$RUNNER_TEMP/harness-ci"
           [[ ! -e "$RUNNER_TEMP/harness-ci" ]] || { echo "[harness-ci] failed to remove local Harness evidence" >&2; exit 2; }
 
-      - name: Run optional target checks
+      - name: Run optional target checks in an isolated container
         id: overlay
         if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.work_context.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
         continue-on-error: true
@@ -340,28 +378,72 @@ jobs:
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
           CHECK_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && 'full' || 'fast' }}
-          GITHUB_TOKEN: ''
-          GH_TOKEN: ''
-          ACTIONS_RUNTIME_TOKEN: ''
-          ACTIONS_RUNTIME_URL: ''
-          ACTIONS_RESULTS_URL: ''
-          ACTIONS_ID_TOKEN_REQUEST_URL: ''
-          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ''
-          GITHUB_ENV: ''
-          GITHUB_OUTPUT: ''
-          GITHUB_PATH: ''
-          GITHUB_STATE: ''
+          TARGET_CONTAINER_IMAGE: ${{ inputs.target-container-image }}
+          TARGET_CONTAINER_NETWORK: ${{ inputs.target-container-network }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
         run: |
           set -Eeuo pipefail
+          fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
           overlay="$GITHUB_WORKSPACE/.github/harness/ci.json"
           if [[ -L "$overlay" ]]; then
-            echo "[harness-ci] target overlay must not be a symlink: $overlay" >&2
-            exit 2
+            fail "target overlay must not be a symlink: $overlay"
           elif [[ -e "$overlay" ]]; then
-            [[ -f "$overlay" ]] || { echo "[harness-ci] target overlay is not a regular file: $overlay" >&2; exit 2; }
-            HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
-              bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" \
-                "$CHECK_MODE" .github/harness/ci.json
+            [[ -f "$overlay" ]] || fail "target overlay is not a regular file: $overlay"
+            command -v docker >/dev/null 2>&1 || fail 'Docker is required to isolate target-controlled checks'
+            case "$TARGET_CONTAINER_NETWORK" in none|bridge) ;; *) fail 'target-container-network must be none or bridge' ;; esac
+            if [[ -n "$TARGET_CONTAINER_IMAGE" ]]; then
+              [[ "$TARGET_CONTAINER_IMAGE" != -* && "$TARGET_CONTAINER_IMAGE" != *[$' \t\n\r']* ]] || fail 'target-container-image must be a single image reference'
+              image="$TARGET_CONTAINER_IMAGE"
+              echo "[harness-ci] pull consumer-selected target image: $image"
+              docker pull "$image"
+            else
+              image="harness-target-overlay:${GITHUB_RUN_ID:-local}"
+              echo "[harness-ci] build Harness-owned isolated target image"
+              docker build --pull \
+                -f "$HARNESS_DIR/.github/docker/target-overlay.Dockerfile" \
+                -t "$image" "$HARNESS_DIR"
+            fi
+            echo "[harness-ci] execute target checks with only the target workspace mounted"
+            docker run --rm --network "$TARGET_CONTAINER_NETWORK" \
+              --cap-drop ALL --security-opt no-new-privileges --read-only \
+              --volume "$GITHUB_WORKSPACE:/workspace" \
+              --tmpfs /tmp:rw,nosuid,size=512m \
+              --workdir /workspace \
+              --user "$(id -u):$(id -g)" \
+              --env GITHUB_WORKSPACE=/workspace \
+              --env HARNESS_WORKSPACE_ROOT=/workspace \
+              --env HARNESS_DIR="$HARNESS_DIR" \
+              --env CHECK_MODE="$CHECK_MODE" \
+              --env RUNNER_TEMP=/tmp \
+              --env HOME=/tmp/harness-target-home \
+              --env GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" \
+              --env GITHUB_SHA="$GITHUB_SHA" \
+              --env GITHUB_REF="$GITHUB_REF" \
+              --env GITHUB_BASE_REF="$GITHUB_BASE_REF" \
+              --env GITHUB_HEAD_REF="$GITHUB_HEAD_REF" \
+              --env GITHUB_TOKEN= \
+              --env GH_TOKEN= \
+              --env ACTIONS_RUNTIME_TOKEN= \
+              --env ACTIONS_RUNTIME_URL= \
+              --env ACTIONS_RESULTS_URL= \
+              --env ACTIONS_ID_TOKEN_REQUEST_URL= \
+              --env ACTIONS_ID_TOKEN_REQUEST_TOKEN= \
+              --env GITHUB_ENV= \
+              --env GITHUB_OUTPUT= \
+              --env GITHUB_PATH= \
+              --env GITHUB_STATE= \
+              --env GITHUB_STEP_SUMMARY= \
+              --env CI=true \
+              --env GITHUB_ACTIONS=true \
+              "$image" bash -Eeuo pipefail -c '
+                mkdir -p "$HOME"
+                bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" \
+                  "$CHECK_MODE" .github/harness/ci.json
+              '
           else
             echo "[harness-ci] no target overlay at .github/harness/ci.json; Harness baseline only"
           fi
