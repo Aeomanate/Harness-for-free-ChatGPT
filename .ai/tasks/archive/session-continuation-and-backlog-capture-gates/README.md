@@ -14,7 +14,7 @@ Substantial
 - Every file listed by the Harness standards and workflow indexes is mandatory before responding or taking repository action.
 - Consumer repositories add their own mandatory reading set; the Harness integration guide defines how the two sets compose.
 - Session summaries are navigation aids only. They may omit constraints and never establish current repository state or waive mandatory reads.
-- Task capture follows [WORKFLOW.md task-management section](../../workflows/TASKS_AND_COMMITS.md) and the consumer repository's task template and numbering.
+- Task capture follows [WORKFLOW.md task-management section](../../../workflows/TASKS_AND_COMMITS.md) and the consumer repository's task template and numbering.
 - A backlog record is not implementation. Do not create a standalone PR solely to add or update a task record.
 - Keep task records in the owning repository. Do not copy consumer task records into the Harness repository or vice versa.
 
@@ -31,11 +31,14 @@ Substantial
 
 ## Subtasks
 
-- [ ] Enforce continuation reading | Require full mandatory reread after every interruption or summary handoff.
-- [ ] Clarify backlog capture | Prohibit standalone PRs for task-record-only changes.
-- [ ] Validate target composition | Ensure consumer and Harness reading sets are both reloaded.
-- [ ] Check session handoff | Verify summaries cannot replace repository rules or state.
+- [x] Enforce continuation reading | Require full mandatory reread after every interruption or summary handoff.
+- [x] Clarify backlog capture | Prohibit standalone PRs for task-record-only changes.
+- [x] Validate target composition | Ensure consumer and Harness reading sets are both reloaded.
+- [x] Check session handoff | Verify summaries cannot replace repository rules or state.
+
+- [x] Normalize task records | Archive completed records and assign unique active prefixes.
 
 ## Pull-request allocation
 
 - PR #14 introduced the continuation gate and backlog-capture policy; PR #15 carries those changes into the consolidated workflow PR.
+- PR #49 completes task-record normalization and the explicit backlog-only no-PR rule.
