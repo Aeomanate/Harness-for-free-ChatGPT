@@ -42,6 +42,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Publish every dev pre-release immediately | Create the `1.M.D-dev` GitHub Release on the same dev push as its immutable tag.
 - [x] Document the agentic release contract | Define table ownership, merge window and mid-working version behavior.
 - [ ] Validate hosted workflow behavior | Confirm push-to-dev and ready-event gates on real runner events.
+- [x] Record hosted push evidence | Record the successful fast CI and version lifecycle run results.
 - [x] Update the current development promotion PR | Add the complete header table to the open `dev` → `main` PR.
 - [ ] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
 
@@ -49,6 +50,11 @@ P1 — Release completeness and traceability are required before a development b
 
 - One focused Harness PR targeting `dev` for the release-table checker, CI trigger changes, workflow guidance and regression tests.
 - Operational cleanup of stale branches is separate from the implementation PR and does not merge into `main` or `dev`.
+
+## Hosted validation
+
+- Push CI run [51185622794](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51185622794) passed workflow-definition checks, fast repository checks, repetition review, patch-applier contract and exact-head snapshot upload. PR-specific commit/body gates were skipped because the branch push completed before PR #56 was created.
+- Version-check run [51185622764](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51185622764) passed the release lifecycle test. The baseline VERSION comparison was skipped because no associated PR existed at that event time.
 
 ## Handoff
 
