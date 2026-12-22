@@ -4,9 +4,14 @@
 
 <Preserve the user's request verbatim when available. If unavailable, write a grounded task-specific reconstruction and label it explicitly. Never invent a quotation.>
 
+
 ## Severity
 
 <Substantial | Additive | Fixes>
+
+## Priority
+
+<P0 | P1 | P2 | P3 | P4> — <brief urgency/dependency rationale>
 
 ## Context and constraints
 

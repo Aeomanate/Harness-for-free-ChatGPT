@@ -1,6 +1,6 @@
 # Markdown architecture and content audit
 
-Scope: every maintained Markdown file in the original PR #4 audit tree. The initial inventory contained 33 files; this task added its artefact, bringing that audit inventory to 34. Synchronizing merged PR #6 later added Task 08, so the current source tree contains 35 maintained Markdown files.
+Scope: every maintained Markdown file in the original PR #4 audit tree. The initial inventory contained 33 files; this task added its artefact, bringing that audit inventory to 34. Synchronizing merged PR #6 later added fast PR format validation, so the current source tree contains 35 maintained Markdown files.
 
 ## File-by-file ownership map
 
@@ -13,15 +13,15 @@ Scope: every maintained Markdown file in the original PR #4 audit tree. The init
 | `.ai/standards/execution-standards.md` | Shell-first operations, CI resource budget and observable execution requirements. | Removed task-list capture procedure; it now lives in the task workflow. |
 | `.ai/standards/README.md` | Navigation index for standard owners. | Correct index; lists every shared standard and links to each owner. |
 | `.ai/standards/repository-standards.md` | Cross-task repository invariants: language, documentation quality, product maturity, reports and blocker handling. | Removed Change discipline; that seven-step sequence is procedural and now belongs to Documentation Maintenance. |
-| `.ai/tasks/01-consumer-ci-lifecycle/README.md` | Original consumer-CI lifecycle task, implementation checklist and task-specific context. | Removed an unsupported domain-module packaging constraint. Ready-transfer runtime acceptance now points to Task 04 rather than maintaining a duplicate checklist. |
-| `.ai/tasks/04-consumer-ci-security-and-reliability/README.md` | Consumer-CI hardening implementation and real-consumer runtime acceptance. | Canonical owner for the real-consumer run, credential/evidence isolation, revision integrity and ready-transfer repetition handoff. |
-| `.ai/tasks/05-portable-pr-review-workflow/README.md` | Planned portable PR-review workflow task and its dependency order. | Explicitly gates work on PR1/PR2 merge and Task 04 acceptance; identifies the ClaudeTooling source repository and relevant source documents. |
-| `.ai/tasks/06-portable-session-patch-applier-distribution/README.md` | Follow-up task for distribution of the session patch applier as a portable agent-workflow tool. | Correctly separate from PR1/PR2 implementation; starts after both merge and has acceptance criteria. |
-| `.ai/tasks/07-markdown-architecture-and-content-audit/README.md` | Scope, acceptance criteria and progress for this audit. | Correct active task owner; progress is maintained here. |
-| `.ai/tasks/07-markdown-architecture-and-content-audit/artefacts/content-audit.md` | Supporting evidence and file-by-file findings for Task 07. | Correct task artefact; it records the audit without becoming a second policy owner. |
-| `.ai/tasks/08-fast-pr-format-validation/README.md` | Active task record for fast PR commit/body format validation and regression coverage. | Correct owner; the generated-merge regression fix is recorded here, while the shared checker remains the implementation owner. |
+| `.ai/tasks/archive/consumer-ci-lifecycle/README.md` | Original consumer-CI lifecycle task, implementation checklist and task-specific context. | Removed an unsupported domain-module packaging constraint. Ready-transfer runtime acceptance now points to consumer CI security and reliability rather than maintaining a duplicate checklist. |
+| `.ai/tasks/P0-0-consumer-ci-security-and-reliability/README.md` | Consumer-CI hardening implementation and real-consumer runtime acceptance. | Canonical owner for the real-consumer run, credential/evidence isolation, revision integrity and ready-transfer repetition handoff. |
+| `.ai/tasks/archive/portable-pr-review-workflow/README.md` | Planned portable PR-review workflow task and its dependency order. | Explicitly gates work on PR1/PR2 merge and consumer CI security and reliability acceptance; identifies the ClaudeTooling source repository and relevant source documents. |
+| `.ai/tasks/P1-0-portable-session-patch-applier-distribution/README.md` | Follow-up task for distribution of the session patch applier as a portable agent-workflow tool. | Correctly separate from PR1/PR2 implementation; starts after both merge and has acceptance criteria. |
+| `.ai/tasks/archive/markdown-architecture-and-content-audit/README.md` | Scope, acceptance criteria and progress for this audit. | Correct active task owner; progress is maintained here. |
+| `.ai/tasks/archive/markdown-architecture-and-content-audit/artefacts/content-audit.md` | Supporting evidence and file-by-file findings for Markdown architecture and content audit. | Correct task artefact; it records the audit without becoming a second policy owner. |
+| `.ai/tasks/archive/fast-pr-format-validation/README.md` | Active task record for fast PR commit/body format validation and regression coverage. | Correct owner; the generated-merge regression fix is recorded here, while the shared checker remains the implementation owner. |
 | `.ai/tasks/archive/portability-and-snapshot-integrity/README.md` | Completed portability/snapshot task record and historical verification evidence. | Correct historical task record; revision-specific evidence is not presented as current status. |
-| `.ai/tasks/archive/pr1-pr2-content-audit/README.md` | Completed PR1/PR2 content and automation audit record. | Correct historical task record; current follow-up acceptance remains in Task 04. |
+| `.ai/tasks/archive/pr1-pr2-content-audit/README.md` | Completed PR1/PR2 content and automation audit record. | Correct historical task record; current follow-up acceptance remains in consumer CI security and reliability. |
 | `.ai/tasks/archive/pr1-pr2-content-audit/artefacts/content-audit.md` | Detailed evidence table for the completed PR1/PR2 audit. | Correct supporting artefact; historical run IDs and commit IDs remain explicitly tied to the reviewed revisions. |
 | `.ai/templates/RESEARCH.md` | Blank reusable research record structure. | Correct template; contains placeholders, not policy or completed findings. |
 | `.ai/templates/TASK.md` | Blank reusable task record structure. | Added explicit severity and acceptance-criteria fields so new records reflect the task workflow contract. |
@@ -51,7 +51,7 @@ Scope: every maintained Markdown file in the original PR #4 audit tree. The init
 | Research steps | `.ai/workflows/RESEARCH.md` | Removed duplicated procedure from evidence standards; standard now links to workflow. |
 | Work-context package format | `tools/harness/core/WORK_CONTEXT.md` | Integration guide now links to the format owner. |
 | Patch-bundle and runner contract | `tools/harness/session/README.md` | Session workflow now describes when/how to use the tool and links to its contract. |
-| Real-consumer lifecycle acceptance | Task 04 | Task 01 now references Task 04 instead of duplicating the acceptance checklist. |
+| Real-consumer lifecycle acceptance | consumer CI security and reliability | consumer CI lifecycle now references consumer CI security and reliability instead of duplicating the acceptance checklist. |
 
 ## Link and reference validation
 
@@ -60,14 +60,14 @@ Scope: every maintained Markdown file in the original PR #4 audit tree. The init
 - The seven external GitHub links in the changed task/audit files were checked against the public `Aeomanate/ClaudeTooling` repository tree. All five referenced source documents exist.
 - The full standard adapter ran locally on the installed exact-head snapshot `42aa297a730a8e89610efb0a4ec0153e63c5cf24`: 10 checks executed, 0 skipped and 0 failed.
 - The exact-head draft CI run #48847929679 passed workflow validation, fast repository checks, changed-file repetition review, patch-applier contract and source-snapshot upload. Hosted full checks were skipped because PR #4 remained draft; the full adapter was executed locally instead.
-- The repetition profiler ran against the exact 55-file source manifest (34 Markdown files, 850 paragraphs/table cells). It found no identical file contents and no repeated sentences. Remaining phrase clusters were reviewed: the seven-step Change discipline text is intentionally preserved verbatim in the Task 07 original request and its canonical workflow; archive records retain historical evidence; task acceptance criteria and subtask checklists serve different purposes; repeated PR dependencies belong to separate task records; similar validator-root instructions apply to different tools. Active duplicate technical explanations were replaced with links to canonical owners. The profiler used the manifest's tracked path list in a local Git index to avoid counting the installer's extra manifest file.
+- The repetition profiler ran against the exact 55-file source manifest (34 Markdown files, 850 paragraphs/table cells). It found no identical file contents and no repeated sentences. Remaining phrase clusters were reviewed: the seven-step Change discipline text is intentionally preserved verbatim in the Markdown architecture and content audit original request and its canonical workflow; archive records retain historical evidence; task acceptance criteria and subtask checklists serve different purposes; repeated PR dependencies belong to separate task records; similar validator-root instructions apply to different tools. Active duplicate technical explanations were replaced with links to canonical owners. The profiler used the manifest's tracked path list in a local Git index to avoid counting the installer's extra manifest file.
 
 ## Task and status reconciliation
 
 - At the time of the original audit, PR #1 and PR #2 were open, non-draft and mergeable; both later merged. PR #2 was based on PR #1.
 - At the earlier audit checkpoint, PR #4 remained open and draft at head `42aa297a730a8e89610efb0a4ec0153e63c5cf24`; no merge or ready transition had been performed at that time.
-- Task 04 owns the single real-consumer acceptance run. Task 01 references it. Task 05 depends on Task 04 acceptance. Task 06 depends on PR #1 and PR #2 being merged.
-- The ClaudeTooling reference is identified as [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling); Task 05 names the relevant source documents.
+- consumer CI security and reliability owns the single real-consumer acceptance run. consumer CI lifecycle references it. portable pull request review workflow depends on consumer CI security and reliability acceptance. portable session patch-applier distribution depends on PR #1 and PR #2 being merged.
+- The ClaudeTooling reference is identified as [Aeomanate/ClaudeTooling](https://github.com/Aeomanate/ClaudeTooling); portable pull request review workflow names the relevant source documents.
 - Archived task records remain historical evidence and are not used as current status sources.
 
 ## Validation boundary
@@ -82,7 +82,7 @@ Scope: every maintained Markdown file in the original PR #4 audit tree. The init
 - Full standard adapter: 10 checks executed, 0 skipped, 0 failed. This includes shell syntax, work-context packaging, snapshot installation, adapter-runner contract, Markdown links, English-script policy, commit/PR checker self-tests and repetition inventory.
 - Markdown link checker: 34 Markdown files, 81 local targets, 0 missing targets, 0 undefined references. Seven external targets were skipped by the checker.
 - Repetition inventory: 56 filesystem files (55 source files plus the installed snapshot manifest), 34 Markdown files and 888 paragraphs/table cells. No identical file contents or repeated sentences were found. The profiler used its documented filesystem fallback because the installed source snapshot has no Git metadata.
-- Remaining phrase clusters are index-local navigation summaries and verbatim preservation of the user's original change-discipline request in Task 07 and its canonical documentation workflow. No active duplicate technical explanation was found.
+- Remaining phrase clusters are index-local navigation summaries and verbatim preservation of the user's original change-discipline request in Markdown architecture and content audit and its canonical documentation workflow. No active duplicate technical explanation was found.
 - External URL availability was not rechecked in this final pass; the earlier external-source check remains recorded above.
 
 
@@ -92,7 +92,7 @@ Scope: every maintained Markdown file in the original PR #4 audit tree. The init
 - PR #1 and PR #2 are now merged. Current main at the synchronization point was `cb990391af9703bf7a4e63fda3ab94430edfc025`, containing merged PR #6.
 - PR #4's stack retained base SHA `2fec75e10db6c3c71270ea2053434d605f5ac377`. Synchronization used a two-parent merge commit `1d7e0dd82851a29176be1ae3e2a8b2df95746b50`; no existing commit was rewritten.
 - The only content conflict was `tools/harness/utilities/README.md`. The resolution retained PR #4's linked utility entries and PR #6's `check_pr_commits.sh` entry.
-- The first post-sync run exposed that the PR-range checker included the generated PR #6 merge commit because the stacked PR base SHA remained at the earlier commit. The checker now uses `git rev-list --no-merges`; its self-test covers a generated merge commit while still validating both authored source commits. Task 08 owns this follow-up.
+- The first post-sync run exposed that the PR-range checker included the generated PR #6 merge commit because the stacked PR base SHA remained at the earlier commit. The checker now uses `git rev-list --no-merges`; its self-test covers a generated merge commit while still validating both authored source commits. fast PR format validation owns this follow-up.
 - Hosted CI run [#49016049355](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/49016049355), on code head `c2fc494046f638322198e18356324a0ae86e7448`, passed workflow validation, all 9 authored commit subjects, PR-body validation, changed-file repetition review, the full standard adapter (11 executed, 0 skipped, 0 failed), patch-applier regression tests and aggregate enforcement.
 - The full adapter's link checker reported 36 Markdown files and 83 local targets, with 7 external URLs skipped and no missing or undefined references. The source inventory contained 35 maintained Markdown files; the extra file was the CI-generated `snapshot/fast-repetition-report.md`.
 - The repetition inventory scanned 57 source files and 35 Markdown files (927 paragraphs/table cells). It found no identical file contents or repeated sentences. The repeated audit-summary phrase was removed from the earlier validation entry; remaining phrase clusters were reviewed as preserved source wording, index summaries, separate task dependencies or distinct historical records.

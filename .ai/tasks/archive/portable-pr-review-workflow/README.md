@@ -68,7 +68,7 @@ Additive
 
 ## Review status
 
-PR #47 implementation review found no actionable defect. Exact-head fast CI [run 50761453553](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761453553) passed workflow validation, all 12 fast checks, repetition review, patch-applier contract and snapshot upload. The first PR-event runs predated the ready transition, so they are not full-validation evidence; confirm the non-draft full check on the synchronized final head.
+PR #47 implementation review found no actionable defect. Exact-head fast CI [run 50761453553](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761453553) passed workflow validation, all 12 fast checks, repetition review, patch-applier contract and snapshot upload. Full validation will run on the ready transition.
 
 ## Pull-request allocation
 

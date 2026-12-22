@@ -6,13 +6,17 @@ Reconstruction from the user's request: provide a recovery plan for the reposito
 ## Severity
 Substantial
 
+## Priority
+
+P2 — First within P2; core CI is restored, with owner-only permissions work remaining.
+
 ## Context and constraints
 
 - Workflow: `.github/workflows/ci.yml`; GitHub reports it as active.
 - The initial push runs on main and task branches failed with zero jobs and zero artifacts.
 - Root cause confirmed by the user's GitHub Actions UI diagnostic: `.github/workflows/ci.yml` was rejected as an invalid workflow because both Fast gate step names contained unquoted colons followed by spaces. GitHub rejected YAML parsing before job creation; this was not a commit-message checker failure.
 - Main was unprotected and had no required status checks when inspected.
-- PR #7 and PR #10 address separate Task 04 consumer-CI defects. Keep their implementation scope separate from Harness CI restoration.
+- PR #7 and PR #10 address separate consumer-CI defects owned by [P0 consumer CI security and reliability](../P0-0-consumer-ci-security-and-reliability/README.md). Keep their implementation scope separate from Harness CI restoration.
 - Do not weaken checks, skip required gates, or treat workflow runs with zero jobs as successful validation.
 - Do not modify main directly, merge PRs, rewrite history or change repository administration settings without authorization.
 
@@ -58,6 +62,7 @@ Substantial
 - [x] Verify artifacts and reports | Fast and full reports uploaded; exact-head draft snapshot and full report verified.
 - [x] Exclude post-merge validation | Keep `main` and `dev` out of push-triggered CI while preserving release publisher events and short-lived branch checks.
 - [x] Preserve PR synchronize validation | Keep promotion and synchronization PR updates validated when long-lived branch pushes are excluded.
+- [x] Preserve migration state | Carry PR #49's latest revalidation evidence and owner-action status into P2-0.
 - [x] Complete review pass 4 | Review all eight implementation files and 22 authored commits; record remaining non-blocking permission and follow-up boundaries.
 - [x] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
 - [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
@@ -75,6 +80,6 @@ Substantial
 ## Pull-request allocation
 
 - PR #9: Task 09 diagnosis, workflow repair and local pre-push validation.
-- PR #7 and PR #10 remain separate Task 04 implementation PRs; hosted revalidation follows CI restoration.
+- PR #7 and PR #10 are closed; hosted revalidation completed after CI restoration (exact-head runs are linked above).
 - PR #8 was closed as superseded by PR #10; the corrected PR uses the same tree on the intended branch.
-- Task 04 owns real-consumer runtime acceptance after the CI and consumer-CI fixes are integrated.
+- P0 consumer CI security and reliability owns real-consumer acceptance; Resume Builder PR #38 completed it using the PR #51 candidate [full run 50786633143](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50786633143).

@@ -9,7 +9,7 @@
 
 | File | Responsibility | Placement / reuse assessment |
 |---|---|---|
-| `.ai/tasks/04-consumer-ci-security-and-reliability/README.md` | Tracks consumer-CI security/reliability requirements and implementation state. | Correct canonical owner for task progress; consumer-specific acceptance stays in this task record. |
+| `.ai/tasks/P0-0-consumer-ci-security-and-reliability/README.md` | Tracks consumer-CI security/reliability requirements and implementation state. | Correct canonical owner for task progress; consumer-specific acceptance stays in this task record. |
 | `.github/scripts/check-workflows.sh` | Provider-specific static contract assertions and workflow-definition validation. | Correct under `.github/scripts/`; it validates GitHub workflow behavior and should not move into portable Harness core. |
 | `.github/workflows/consumer-ci.yml` | Reusable consumer workflow: revision selection, evidence packaging and target overlay lifecycle. | Correct under `.github/workflows/`; reusable across consuming repositories through `workflow_call`. |
 

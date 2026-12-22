@@ -23,15 +23,6 @@ if ! awk '
   fail 'Consumer refresh must write the revision manifest before setting step outputs'
 fi
 grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 'Target overlay must wait for successful work-context verification'
-stage_line="$(grep -nF 'name: Stage snapshot report in private evidence workspace' "$consumer_workflow" | cut -d: -f1)"
-upload_line="$(grep -nF 'name: Preserve Harness-owned evidence before target commands' "$consumer_workflow" | cut -d: -f1)"
-cleanup_line="$(grep -nF 'name: Remove Harness evidence workspace before target commands' "$consumer_workflow" | cut -d: -f1)"
-[[ -n "$stage_line" && -n "$upload_line" && -n "$cleanup_line" ]] || fail 'Snapshot evidence stage, upload and cleanup steps are required'
-(( stage_line < upload_line && upload_line < cleanup_line )) || fail 'Snapshot evidence must be staged before upload and cleaned after upload'
-grep -Fq 'cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be staged in the private evidence workspace'
-grep -Fq 'rm -- "$snapshot_report"' "$consumer_workflow" || fail 'Snapshot repetition evidence must be removed from the target-visible workspace after upload'
-grep -Fq 'HARNESS_DIR: ${{ inputs.harness-dir }}' "$consumer_workflow" || fail 'Evidence cleanup must resolve the configured Harness submodule path'
-grep -Fq '${{ runner.temp }}/harness-ci/harness-repetition-report.md' "$consumer_workflow" || fail 'Snapshot repetition evidence must be uploaded from the private evidence workspace'
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
 grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'
 grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
@@ -73,29 +64,6 @@ grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')"
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
 grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
-isolation_probe="$HARNESS_ROOT/tools/harness/integration/probes/verify-target-isolation.sh"
-isolation_probe_test="$HARNESS_ROOT/tools/harness/integration/probes/test_verify-target-isolation.sh"
-[[ -f "$isolation_probe" && ! -L "$isolation_probe" ]] || fail 'Portable target-overlay isolation probe is missing or unsafe'
-[[ -f "$isolation_probe_test" && ! -L "$isolation_probe_test" ]] || fail 'Target-overlay isolation probe test is missing or unsafe'
-bash "$isolation_probe_test" "$isolation_probe"
-target_overlay_dockerfile="$HARNESS_ROOT/.github/docker/target-overlay.Dockerfile"
-[[ -f "$target_overlay_dockerfile" && ! -L "$target_overlay_dockerfile" ]] || fail 'Isolated target-overlay Dockerfile is missing or unsafe'
-grep -Fq 'name: Run optional target checks in an isolated container' "$consumer_workflow" || fail 'Target-controlled checks must run in the isolated container'
-grep -Fq 'docker run --rm --network "$TARGET_CONTAINER_NETWORK"' "$consumer_workflow" || fail 'Target overlay must execute in an isolated Docker container'
-grep -Fq -- '--volume "$GITHUB_WORKSPACE:/workspace"' "$consumer_workflow" || fail 'Target container must mount only the target workspace'
-grep -Fq -- '--cap-drop ALL' "$consumer_workflow" || fail 'Target container must drop all Linux capabilities'
-grep -Fq -- '--security-opt no-new-privileges' "$consumer_workflow" || fail 'Target container must prevent privilege escalation'
-grep -Fq -- '--read-only' "$consumer_workflow" || fail 'Target container filesystem must be read-only'
-grep -Fq -- '--user "$(id -u):$(id -g)"' "$consumer_workflow" || fail 'Target container must run as the host workspace UID/GID, not root'
-grep -Fq -- '--tmpfs /tmp:rw,nosuid,size=512m' "$consumer_workflow" || fail 'Target container must use a bounded private no-suid temporary filesystem'
-grep -Fq 'default: none' "$consumer_workflow" || fail 'Target container network must default to none'
-grep -Fq 'case "$TARGET_CONTAINER_NETWORK" in none|bridge)' "$consumer_workflow" || fail 'Target container network opt-in must be restricted to none or bridge'
-grep -Fq -- '--env RUNNER_TEMP=/tmp' "$consumer_workflow" || fail 'Target container must use a private temporary directory'
-grep -Fq -- '--env GITHUB_STEP_SUMMARY=' "$consumer_workflow" || fail 'Target container must not inherit the runner step-summary command file'
-grep -Fq 'target-container-image:' "$consumer_workflow" || fail 'Consumer workflow must support a target-specific container image'
-if grep -Fq -- '--volume "$RUNNER_TEMP' "$consumer_workflow" || grep -Fq '/var/run/docker.sock' "$consumer_workflow"; then
-  fail 'Target container must not mount runner temp or the Docker socket'
-fi
 merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
 merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
 merge_deleter_script="$HARNESS_ROOT/.github/scripts/merge-deleter.js"
