@@ -28,13 +28,13 @@ The original overlay condition checked refresh, evidence upload and cleanup, but
 
 ### Resolved — implementation checklist state
 
-The evidence-gate checklist item is checked and describes the actual manifest persistence and work-context success gate. PR #7's allocation remains recorded in Task 04.
+The evidence-gate checklist item is checked and describes the actual manifest persistence and work-context success gate. PR #7's allocation remains recorded in consumer CI security and reliability.
 
 ## File-level implementation assessment
 
 | File | Placement | Review result |
 |---|---|---|
-| `.ai/tasks/04-consumer-ci-security-and-reliability/README.md` | Canonical task record | Sound; checklist and PR allocation align with implementation. |
+| `.ai/tasks/P0-0-consumer-ci-security-and-reliability/README.md` | Canonical task record | Sound; checklist and PR allocation align with implementation. |
 | `.github/scripts/check-workflows.sh` | Provider-specific workflow checks | Sound; additive assertions preserve PR #9 contracts. |
 | `.github/workflows/consumer-ci.yml` | Reusable workflow orchestration | Sound; manifest persistence and execution gating are ordered correctly. |
 
@@ -46,7 +46,7 @@ The evidence-gate checklist item is checked and describes the actual manifest pe
 - Overlay-gate assertion: passed; negative fixture without the work-context success condition was rejected.
 - Current PR #9 workflow assertions: retained in the updated checker.
 - Local actionlint installation could not complete because `proxy.golang.org` DNS resolution timed out. This is not counted as a pass; exact-head hosted workflow validation is required.
-- Real-consumer runtime acceptance remains a separate Task 04 gate and is not established by Harness self-tests.
+- Real-consumer runtime acceptance remains a separate consumer CI security and reliability gate and is not established by Harness self-tests.
 
 ## Review conclusion
 

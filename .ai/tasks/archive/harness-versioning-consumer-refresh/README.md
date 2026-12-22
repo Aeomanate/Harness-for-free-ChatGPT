@@ -4,6 +4,7 @@
 
 “Mark the current first integration commit with tag 1.0. Any new harness version should automatically update during work on any consumer repo's PRs; ensure this is automated in CI for any PR. Bump the harness version starting with any new PR.”
 
+
 ## Severity
 
 Substantial

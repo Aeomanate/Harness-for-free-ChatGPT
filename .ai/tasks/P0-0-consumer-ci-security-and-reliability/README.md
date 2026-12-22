@@ -8,6 +8,10 @@ Reconstruction from the user's request: harden the reusable consumer workflow ag
 
 Substantial
 
+## Priority
+
+P0 — Critical security and revision-integrity acceptance; it blocks dependent review-workflow acceptance.
+
 ## Context and constraints
 
 - Keep the reusable workflow usable by unrelated consuming repositories.
@@ -23,7 +27,7 @@ Substantial
 - Target-controlled overlay commands run in a container that mounts only the target workspace; host runner temp, command files, credentials and mutable Harness evidence are inaccessible.
 - Consumer artifacts identify the exact target commit, PR base/head, selected Harness workflow SHA and target's pinned Harness gitlink.
 - A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci) before merge; no post-merge CI run is required.
-- That runtime run also verifies the ready-transfer repetition handoff tracked by Task 01.
+- That runtime run also verifies the ready-transfer repetition handoff tracked by the archived consumer CI lifecycle task.
 
 ## Implementation
 

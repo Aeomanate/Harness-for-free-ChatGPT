@@ -43,6 +43,7 @@ Additive
 - [ ] Publish guarded runner in stable channel | After approved integration and release promotion, update download links to the stable tag containing the complete preflight.
 - [ ] Validate independent use | Exercise the delivered tool against Harness and at least one unrelated consumer repository without Harness CI integration.
 - [x] Record maintenance ownership | Keep one canonical runner in Harness and version its distribution links by stable release tag.
+- [x] Preserve migration state | Carry verified implementation progress and remaining acceptance into the renamed priority folder.
 
 ## Verification
 
