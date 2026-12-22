@@ -70,3 +70,13 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - After updating the branch, verify the branch head and fetch representative files to confirm no unrelated paths disappeared.
 - Never merge, force-push or rewrite history unless explicitly authorized. The user reviews and merges.
 - Before handoff, state the exact branch/head, completed work, checks and results, skipped checks, unresolved blockers and review action.
+
+
+## Harness development release lifecycle
+
+- Merge feature PRs into `dev` with merge commits. The `publish-version.yml` push workflow publishes a new `1.M.D-dev` tag and GitHub pre-release for each counted feature merge to `dev`; the main-to-dev synchronization resets `D` and does not create a development release.
+- A direct commit to `dev` does not advance `D`; a merged PR does. The release publisher derives the counter from first-parent merge history and is idempotent for duplicate push events.
+- Before promoting `dev` to `main`, maintain the required `### Changes included in this development release` table at the start of the promotion PR's `## Original task` section, before its severity table. Its rows enumerate all PRs merged directly into `dev` since the latest main-to-dev synchronization, in merge order, with each exact PR number and a short source-grounded description.
+- A push to `dev` checks the open promotion PR table; moving the promotion PR to `ready_for_review` checks it again as part of full validation. Do not rely on initial PR-open validation; it is intentionally not triggered.
+- The checker uses GitHub merged-PR metadata, each source PR's `Original task` body and merge-commit reachability from the exact `dev` head. Missing, extra, duplicate, stale, malformed or untraceable rows fail.
+- Create pull requests as drafts. The initial `opened` event is intentionally not validated; pushes run fast checks and associated-PR gates, while `ready_for_review` runs the full validation before review. Do not create a non-draft PR directly.

@@ -1,0 +1,121 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { checkDevReleaseTable, parseHeaderTable } = require('./check-dev-release-table');
+
+const repository = 'Aeomanate/Harness-for-free-ChatGPT';
+const source = (number, title, mergedAt, mergeSha, body = null) => ({
+  number, title, merged_at: mergedAt, merge_commit_sha: mergeSha,
+  base: { ref: 'dev' }, head: { ref: 'feature/task' },
+  body: body || `## Original task\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | ${title} |\n| **Additive** | — |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Done.\n\n## Handoff\n\n- Complete.`
+});
+const sync = { number: 42, title: 'Synchronize stable into dev', merged_at: '2026-12-20T10:00:00Z', merge_commit_sha: 'sync-sha', base: { ref: 'dev' }, head: { ref: 'main' }, body: 'sync' };
+const prs = [
+  sync,
+  source(45, 'Document standalone patch-applier distribution', '2026-12-20T10:10:42Z', 'merge-45'),
+  source(47, 'Add portable PR reviewer role and review workflow', '2026-12-20T10:11:34Z', 'merge-47'),
+  source(49, 'Normalize completed task records and active numbering', '2026-12-20T10:12:32Z', 'merge-49'),
+  source(51, 'Protect consumer CI from target-controlled runner access', '2026-12-20T10:10:00Z', 'merge-51'),
+  source(52, 'Granular task priorities and folder migration', '2026-12-20T10:50:00Z', 'merge-52'),
+  { ...source(53, 'Require explicit PR problem and impact sections', '2026-12-20T10:45:00Z', 'merge-53'), base: { ref: 'task/stacked' } }
+];
+const tableRows = [
+  '| PR | Change |', '|---|---|',
+  `| [#51](https://github.com/${repository}/pull/51) | Target-controlled CI execution isolation |`,
+  `| [#45](https://github.com/${repository}/pull/45) | Standalone patch-applier distribution |`,
+  `| [#47](https://github.com/${repository}/pull/47) | Portable PR reviewer role and workflow |`,
+  `| [#49](https://github.com/${repository}/pull/49) | Completed task records and active numbering |`,
+  `| [#52](https://github.com/${repository}/pull/52) | Granular task priorities and folder migration |`
+];
+const rows = tableRows.join('\n');
+const promotion = {
+  number: 54,
+  body: `## Original task\n\n### Changes included in this development release\n\n${rows}\n\n### Problem\n\nPromote the validated development history.\n\n### Impact\n\nConsumers need a traceable stable promotion.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Promote the validated development history. |\n| **Additive** | — |\n| **Fixes** | — |`,
+  head: { ref: 'dev', sha: 'dev-head' }, base: { ref: 'main' }
+};
+
+function fixture({ eventName = 'pull_request', action = 'ready_for_review', pullRequest = promotion, openPromotions = [promotion], merged = prs } = {}) {
+  const logs = [];
+  const github = {
+    rest: { pulls: { list: async () => ({ data: [] }) } },
+    paginate: async (_method, args) => args.state === 'open' ? openPromotions : merged
+  };
+  const context = {
+    eventName, ref: eventName === 'push' ? 'refs/heads/dev' : undefined,
+    sha: 'dev-head', repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' },
+    payload: { action, pull_request: pullRequest }
+  };
+  const core = { info: (message) => logs.push(message) };
+  const isAncestor = (ancestor, descendant) => descendant === 'dev-head' &&
+    (ancestor === 'sync-sha' || ancestor === 'sync-new' || /^merge-/.test(ancestor));
+  return { logs, run: () => checkDevReleaseTable({ github, context, core, isAncestor }) };
+}
+
+test('accepts a complete, ordered table matching every merged PR to dev since sync', async () => {
+  const result = await fixture().run();
+  assert.equal(result.checked, true);
+  assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
+});
+
+test('rejects a missing merged dev PR', async () => {
+  const body = promotion.body.replace(`${tableRows[6]}\n`, '');
+  await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /missing merged dev PRs: #52/);
+});
+
+test('rejects duplicate and unexpected PR numbers', async () => {
+  const duplicate = promotion.body.replace(tableRows[6], `${tableRows[5]}\n${tableRows[6]}`);
+  await assert.rejects(fixture({ pullRequest: { ...promotion, body: duplicate } }).run(), /duplicate PR numbers/);
+  const extra = promotion.body.replace(tableRows[6], tableRows[6] + `\n| [#53](https://github.com/${repository}/pull/53) | PR-body validation sections |`);
+  await assert.rejects(fixture({ pullRequest: { ...promotion, body: extra } }).run(), /not in the current dev release window: #53/);
+});
+
+test('rejects malformed links and placeholder descriptions', () => {
+  assert.throws(() => parseHeaderTable(`## Original task\n\n### Changes included in this development release\n\n| PR | Change |\n|---|---|\n| #45 | useful summary |`, repository), /Malformed development release header row/);
+  assert.throws(() => parseHeaderTable(`## Original task\n\n### Changes included in this development release\n\n| PR | Change |\n|---|---|\n| [#45](https://github.com/${repository}/pull/45) | TODO |`, repository), /placeholder/);
+});
+
+test('requires every description to be traceable to its merged PR body/title', async () => {
+  const body = promotion.body.replace('Standalone patch-applier distribution', 'Unrelated deployment settings');
+  await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /not traceable/);
+});
+
+test('uses the latest reachable main-to-dev synchronization as the release window boundary', async () => {
+  const newerSync = { ...sync, number: 60, merged_at: '2026-12-20T10:35:00Z', merge_commit_sha: 'sync-new' };
+  const merged = [...prs, newerSync];
+  const reducedBody = promotion.body
+    .replace(tableRows[2] + '\n', '')
+    .replace(tableRows[3] + '\n', '')
+    .replace(tableRows[4] + '\n', '')
+    .replace(tableRows[5] + '\n', '');
+  const result = await fixture({ merged, pullRequest: { ...promotion, body: reducedBody } }).run();
+  assert.deepEqual(result.mergedPrNumbers, [52]);
+});
+
+test('skips a dev push when no promotion PR exists yet', async () => {
+  const result = await fixture({ eventName: 'push', openPromotions: [] }).run();
+  assert.equal(result.checked, false);
+  assert.equal(result.reason, 'no-open-promotion');
+});
+
+test('checks the open dev promotion PR on a dev push', async () => {
+  const result = await fixture({ eventName: 'push' }).run();
+  assert.equal(result.checked, true);
+});
+
+test('ignores unrelated PR-ready events', async () => {
+  const unrelated = { ...promotion, base: { ref: 'dev' }, head: { ref: 'feature/other', sha: 'feature-sha' } };
+  const result = await fixture({ pullRequest: unrelated }).run();
+  assert.equal(result.checked, false);
+  assert.equal(result.reason, 'not-applicable');
+});
+
+test('fails when a merged dev PR is not reachable from the exact dev head', async () => {
+  const isAncestor = (ancestor) => ancestor !== 'merge-52';
+  const f = fixture();
+  await assert.rejects(checkDevReleaseTable({
+    github: { rest: { pulls: { list: async () => ({ data: [] }) } }, paginate: async (_method, args) => args.state === 'open' ? [promotion] : prs },
+    context: { eventName: 'pull_request', payload: { action: 'ready_for_review', pull_request: promotion }, repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' } },
+    core: { info() {} }, isAncestor
+  }), /not reachable from the exact dev head/);
+});

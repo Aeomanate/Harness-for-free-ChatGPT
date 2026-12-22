@@ -93,19 +93,20 @@ assert_release() {
   [[ "$actual" == "$expected" ]] || fail "GitHub Release $tag prerelease=$actual; expected $expected"
   log "verified GitHub Release $tag prerelease=$expected"
 }
-log 'dev merge publishes a pre-release tag but cannot publish the baseline stable tag'
+log 'every dev merge publishes a mid-working tag and GitHub pre-release, but never the stable baseline'
 merge_one="$(merge_feature feature/one .github/workflows/publish-version.yml 'name: test publisher' dev)"
 publish dev "$merge_one"
 assert_tag 1.0 "$initial_sha"
 assert_tag 1.4.1-dev "$merge_one"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
-if [[ -e "$mock_releases/1.4.1-dev" ]]; then fail 'dev release was not deferred while publisher workflow is absent from main'; fi
-log 'second dev merge advances D and still does not publish stable baseline'
+assert_release 1.4.1-dev true
+log 'second dev merge advances D and publishes its own pre-release immediately'
 merge_two="$(merge_feature feature/two two.txt two dev)"
 publish dev "$merge_two"
 assert_tag 1.4.2-dev "$merge_two"
+assert_release 1.4.2-dev true
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
-log 'dev-to-main promotion publishes baseline and stable release, and backfills dev pre-releases'
+log 'dev-to-main promotion publishes the stable release and verifies existing dev pre-releases'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q main
 git -C "$repo" reset --hard -q origin/main
