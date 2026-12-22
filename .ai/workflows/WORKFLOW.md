@@ -1,6 +1,6 @@
 # Session workflow
 
-This file owns session lifecycle, repository synchronization, PR review progression and safe handoff.
+This file owns session lifecycle, repository synchronization and safe handoff.
 
 ## Session start and continuation gate
 
@@ -12,7 +12,6 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
 - Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
-
 
 ## Resolve repository state
 
@@ -31,17 +30,9 @@ Follow the [target repository integration guide](../../tools/harness/integration
 5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 6. Find the canonical content owner before reading or editing dependent files.
 
-## PR review progression
+## PR review
 
-A PR review has deliberate stages; do not pretend the first pass is a complete implementation audit.
-
-1. **First review — architecture inventory.** For every changed file, state what it contains or owns, why it belongs in that location, and whether its responsibility is appropriately scoped for extension and reuse in other repositories. Do not imply that runtime behavior, edge cases, security or tests have been fully verified at this stage.
-2. **Subsequent reviews — implementation review.** Review every changed file for behavior, contracts, error paths, security, portability, dependency direction, extension points, tests and documentation consistency. Inspect relevant callers and consumers, not only the changed lines. Mark each file as architecturally sound/in the right place, misplaced but reusable, or harmful to extension/reuse; explain the reason.
-3. **Pass-to-pass difference.** Put a concise difference line in each file's review comment: new finding, unchanged finding, resolved, regressed, or not rechecked. Link to the earlier pass and compare against its exact reviewed head.
-4. **Evidence and disposition.** Separate confirmed defects from risks or suggestions. Give each finding its reproduction/evidence, impact, required change and validation. Recheck trivial blockers and fix them when authorized before reporting a blocker.
-5. **Review conclusion.** State the exact PR head, base, CI run and mode, checks executed/skipped, remaining findings and whether the PR is ready. Green CI does not erase defects found by code review. Run required consumer validation on the final PR candidate before merge; do not require redundant post-merge CI. After merge, verify the merged PR, destination ref and expected tree. Keep necessary release/tag publication or deployment separate from validation.
-
-The first review is intentionally limited to file descriptions and architectural placement/reuse relevance. Every later review must deepen the assessment rather than repeat the inventory as if it were a fresh review.
+Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load the [PR reviewer role](../roles/PR_REVIEWER.md) for review assignments. This file owns session lifecycle and handoff, not review methodology.
 
 ## Work blocks
 
@@ -54,7 +45,14 @@ The first review is intentionally limited to file descriptions and architectural
 
 - Keep changes within the user's requested scope. Separate unrelated cleanup and proposals.
 - Prefer small, reviewable changes with one canonical owner per rule, procedure and executable entry point.
-- Run focused checks first, then the relevant repository-wide checks. Record skipped checks and their missing prerequisites explicitly.
+- For every PR, complete the requested implementation and acceptance criteria, then perform a basic self-review before handoff.
+- When self-review or CI finds a defect, record its evidence, impact, smallest correction and acceptance condition; fix it when it is in scope and authorized. Do not stop at reporting an issue that can be safely corrected.
+- After each fix, inspect the updated full diff, rerun relevant checks and repeat review. Continue until no actionable in-scope defect remains.
+- Stop only for a genuine decision boundary: user intent/approval, external repository or owner action, missing permission/infrastructure, or a risk that cannot be resolved safely. Explain the issue, evidence, recommended solution and why it needs that decision; continue independent work.
+- Present the user with issues found and the correction/decision path, not merely a claim that work is complete.
+- Do not hide dirty fixes or present them as clean solutions. Follow the canonical comparison and disclosure procedure in [PR_REVIEW.md](PR_REVIEW.md#dirty-fixes-and-solution-selection).
+- Move a PR to Ready for review only after scope completion, the fix-and-recheck loop and required validation. The user owns review, approval and merge; never infer permission to merge.
+- Run focused checks first, then relevant repository-wide checks. Record skipped checks and missing prerequisites explicitly.
 - A skipped check is not a pass. Classify each result using [the evidence standards](../standards/evidence-standards.md).
 
 ## Git and handoff
