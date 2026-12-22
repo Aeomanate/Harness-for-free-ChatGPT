@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-usage() { printf 'Usage: %s PATCH_FOLDER_OR_ZIP\n' "$(basename "$0")"; }
+usage() { printf 'Usage: %s PATCH_FOLDER_OR_ZIP\n' "${0##*/}"; }
 fail() { printf '[patch-applier] ERROR: %s\n' "$*" >&2; exit 1; }
 info() { printf '[patch-applier] %s\n' "$*"; }
+(( BASH_VERSINFO[0] >= 4 )) || fail "Bash 4.0 or newer is required (found $BASH_VERSION)"
 safe_relative_path() {
   local path=$1
   [[ -n "$path" && "$path" != /* && "$path" != *$'\n'* && "$path" != *$'\r'* ]] || return 1
@@ -12,6 +13,7 @@ safe_relative_path() {
 }
 
 [[ $# -eq 1 ]] || { usage >&2; fail 'Provide exactly one patch folder or ZIP archive'; }
+for tool in git sha256sum awk sort uniq unzip zipinfo find sed dirname basename mktemp cp mkdir rm; do command -v "$tool" >/dev/null 2>&1 || fail "Required tool missing: $tool"; done
 INPUT=$1
 if [[ -d "$INPUT" ]]; then INPUT="$(cd "$INPUT" && pwd -P)"; elif [[ -f "$INPUT" ]]; then INPUT="$(cd "$(dirname "$INPUT")" && pwd -P)/$(basename "$INPUT")"; fi
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Run inside the local target Git repository'
@@ -19,11 +21,13 @@ cd "$ROOT"
 [[ -z "$(git status --porcelain)" ]] || fail 'Working tree must be clean'
 REMOTE=origin
 git remote get-url "$REMOTE" >/dev/null 2>&1 || fail "Git remote '$REMOTE' does not exist"
+mapfile -t FETCH_URLS < <(git remote get-url --all "$REMOTE") || fail "Cannot resolve fetch URL for '$REMOTE'"
+mapfile -t PUSH_URLS < <(git remote get-url --push --all "$REMOTE") || fail "Cannot resolve push URL for '$REMOTE'"
+((${#FETCH_URLS[@]} == 1 && ${#PUSH_URLS[@]} == 1)) || fail "Remote '$REMOTE' must have exactly one fetch URL and one push URL"
+[[ "${FETCH_URLS[0]}" == "${PUSH_URLS[0]}" ]] || fail "Fetch and push URLs for '$REMOTE' must match exactly"
 GIT_USER_NAME=$(git config user.name || true)
 GIT_USER_EMAIL=$(git config user.email || true)
 [[ -n "$GIT_USER_NAME" && -n "$GIT_USER_EMAIL" ]] || fail 'Configure git user.name and user.email first'
-for tool in git sha256sum awk sort unzip zipinfo find sed; do command -v "$tool" >/dev/null 2>&1 || fail "Required tool missing: $tool"; done
-
 TMP_DIR=$(mktemp -d)
 FETCH_HEAD_PATH=$(git rev-parse --git-path FETCH_HEAD)
 [[ "$FETCH_HEAD_PATH" == /* ]] || FETCH_HEAD_PATH="$ROOT/$FETCH_HEAD_PATH"
