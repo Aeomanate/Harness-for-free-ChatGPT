@@ -55,7 +55,7 @@ P1 — Release completeness and traceability are required before a development b
 
 - Push CI run [51185622794](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51185622794) passed workflow-definition checks, fast repository checks, repetition review, patch-applier contract and exact-head snapshot upload. PR-specific commit/body gates were skipped because the branch push completed before PR #56 was created.
 - Version-check run [51185622764](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51185622764) passed the release lifecycle test. The baseline VERSION comparison was skipped because no associated PR existed at that event time.
-- A follow-up push after PR #56 creation is used to exercise commit/body and baseline-VERSION checks with the associated PR context.
+- The first push event completed after the branch had already advanced beyond its event SHA; GitHub associated PR #56 with the run, but the PR-specific commit/body gates were skipped because the event SHA no longer matched the current PR head. The ready event will validate the current head.
 
 ## Handoff
 
