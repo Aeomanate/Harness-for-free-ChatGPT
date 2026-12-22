@@ -15,20 +15,25 @@ Substantial
 - Preserve the tested target revision and Harness revision in generated reports.
 - Keep the CI resource model simple and avoid duplicate workflow runs.
 - Full validation is a pre-merge gate; do not require redundant validation runs after merging into protected long-lived branches.
-- PR #1 dependency is satisfied; the consumer runtime acceptance remains pending.
-- Exact-head hosted validation of PR #7 and PR #10 passed on the restored event-driven Harness CI; real-consumer runtime acceptance remains separate.
+- PR #1 dependency and real-consumer runtime acceptance are satisfied by Resume Builder PR #38.
+- Exact-head hosted validation of PR #7 and PR #10 passed on the restored event-driven Harness CI; the real-consumer acceptance run is recorded below.
 
 ## Acceptance criteria
 
-- Target-controlled overlay commands cannot access write-capable credentials, Actions runtime credentials or mutable Harness evidence.
+- Target-controlled overlay commands run in a container that mounts only the target workspace; host runner temp, command files, credentials and mutable Harness evidence are inaccessible.
 - Consumer artifacts identify the exact target commit, PR base/head, selected Harness workflow SHA and target's pinned Harness gitlink.
 - A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci) before merge; no post-merge CI run is required.
 - That runtime run also verifies the ready-transfer repetition handoff tracked by Task 01.
 
 ## Implementation
 
-- [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted. Runner command-file variables are blanked for target commands.
-- [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove the local evidence workspace first.
+- [x] Isolate workflow credentials | Target overlay receives no write-capable token or Actions runtime credentials; checkout credentials are not persisted.
+- [x] Probe all runner command files | Include GITHUB_STEP_SUMMARY in the isolation probe and regression loop.
+- [x] Correct Docker probe environment | Pass GITHUB_STEP_SUMMARY as an explicit Docker environment argument.
+- [x] Protect Harness evidence | Upload Harness-owned reports and work context before target commands; remove all local evidence first.
+- [x] Isolate target commands | Run overlay checks in a container with only the target workspace mounted; probe credentials, private evidence and host command-file isolation.
+- [x] Guard container hardening | Assert the actual reusable workflow retains non-root execution, dropped capabilities, no-new-privileges, read-only filesystem, private tmpfs and network-off default.
+- [x] Remove snapshot evidence before target checks | Stage the snapshot report with private evidence, then delete its target-visible copy before overlay execution.
 - [x] Validate configured paths | Reject unsafe Harness paths, symlinks and escapes; require the canonical remote and direct submodule gitlink.
 - [x] Preserve pinned dependencies | Initialize nested submodules at recorded gitlink revisions and verify their status.
 - [x] Correct validation triggers | Select full checks for non-draft PR events; document the caller event set, including `synchronize`.
@@ -37,13 +42,18 @@ Substantial
 - [x] Bind reports to tested revisions | Pass the refresh step's exact Harness SHA to the work-context builder; verify target commit, Harness main commit and pinned gitlink against the revision manifest.
 - [x] Persist revision evidence before target execution | Write `revisions.json` before step outputs and require successful work-context packaging and verification before running the target overlay.
 - [x] Preserve draft fast checks | Run the fast Harness adapter suite on every draft PR update; reserve full validation for non-draft PRs.
-- [ ] Avoid post-merge validation duplication | Keep full validation on the final PR candidate and exclude protected long-lived branch pushes from the consumer validation caller.
+- [x] Avoid post-merge validation duplication | Keep full validation on the final PR candidate and exclude protected long-lived branch pushes from the consumer validation caller; verified by Harness PR #36 and consumer PR #12.
 - [x] Fix syntax-check roots | Run Harness checks from the Harness root and reject missing root inputs.
 - [x] Separate provider checks | Keep workflow/API validation in provider-specific workflow tooling, outside portable core.
 - [x] Validate workflow definitions | Maintain a pinned actionlint validator for Harness and target workflow files.
 - [x] Update action dependencies | Pin supported checkout, artifact and GitHub-script action releases.
 - [x] Align dependent documentation | Apply the current two-user maturity invariant and content-based patch-runner contract to PR2; fix broken lifecycle links.
 - [x] Run full Harness inventory | Full adapter passed locally after the link corrections: 10 executed, 0 skipped, 0 failed; 52 files and 31 Markdown files inventoried.
+- [x] Record real-consumer acceptance | Document the exact Resume Builder run, image digest, revision evidence and artifact outcomes.
+
+## Verification note
+
+- Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
 
 ## Hosted revalidation
 
@@ -51,20 +61,28 @@ Substantial
 
 ## Runtime acceptance
 
-- [ ] Exercise an actual consumer | Run the reusable workflow from a real consuming repository, not a Harness self-test.
-- [ ] Verify credential and evidence isolation | Use a target-controlled probe to confirm no write-capable credentials or mutable Harness evidence are accessible.
-- [ ] Verify revision integrity | Confirm the consumer artifact identifies the exact target, PR and Harness revisions used by the run.
-- [ ] Run the non-draft consumer lifecycle | Exercise the full validation lifecycle on an exact non-draft PR event.
+- [x] Exercise an actual consumer | Resume Builder PR #38 exercised the reusable workflow on a real non-draft PR.
+- [x] Verify credential and evidence isolation | Target-controlled probes confirmed no write-capable credentials or mutable Harness evidence were accessible.
+- [x] Verify revision integrity | The consumer run recorded the exact target, PR, Harness workflow and gitlink revisions.
+- [x] Run the non-draft consumer lifecycle | Exact-head PR #38 full validation passed before merge.
+
+## Runtime acceptance evidence
+
+- Consumer: Aeomanate/ChatGPT-Resume-Builder PR #38, exact-head full PR run [#50786633143](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50786633143).
+- Harness candidate: PR #51 workflow commit `2a500a886faa2260ad9b09b019b76157f4943bad`; immutable runtime image `ghcr.io/aeomanate/chatgpt-resume-builder-ci@sha256:bb9c30878f56c09b8a66547de2d3affead3a6d7f4b514470eb801ae3b2655c08`.
+- The package was public and the workflow pulled the image anonymously. Target execution used network-off, read-only, non-root isolation with dropped capabilities and a workspace-only mount. Probes confirmed that write-capable tokens, Actions runtime credentials, command files and private Harness evidence were unavailable.
+- The full target adapter completed 4 checks with 0 skipped and 0 failed; Windows build and Harness baseline validation also passed. Fast and full repetition checks passed.
+- Build artifact: `target-build-61e13d36e913b6f3ca20b1e4c0a36f36151c5501`; DOCX ZIP integrity and two-page PDF rendering/embedded Nunito Sans were verified. Harness evidence artifact was also preserved.
 
 ## Pull-request allocation
 
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
 - PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Task 09.
 - PR #10: remote credential redaction on the intended -v2 branch; supersedes PR #8.
-- PR #9: owns the Task 09 recovery plan and implementation; complete CI restoration before hosted revalidation and real-consumer acceptance.
+- PR #9: owns the Task 09 recovery plan and implementation; CI restoration and real-consumer acceptance are complete. Owner-only draft recovery and required-check settings remain tracked in Task 09.
 
 ## Verification status
 
 - Detailed evidence for early PR2 snapshots, draft CI and the local full-adapter rerun is preserved in the [archived PR1/PR2 content audit](../archive/pr1-pr2-content-audit/artefacts/content-audit.md). Keep that historical CI chronology in its audit artefact rather than duplicating it here.
 - PR #1 head `b69a0f0cd2b154c6374b1ea6c9d8fd4500c9112e` passed CI run #48824121526. PR #2 head `4a876e6a36281d6d36fe75e2508a87119242ef43` passed CI run #48832946350. Both PRs have since merged (PR #1 first, PR #2 second); these run IDs are historical validation evidence, not current status.
-- Real-consumer runtime acceptance remains outstanding after both merges. At the last environment check, no accessible repository had this Harness installed as a submodule with a caller workflow. Recheck available consumer repositories before scheduling the acceptance run.
+- Real-consumer runtime acceptance completed on Resume Builder PR #38; exact evidence is recorded in the Runtime acceptance evidence section.
