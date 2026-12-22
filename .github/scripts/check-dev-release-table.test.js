@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { checkDevReleaseTable, parseHeaderTable } = require('./check-dev-release-table');
+const { checkDevReleaseTable, parseHeaderTable, validateDescriptionAgainstSource } = require('./check-dev-release-table');
 
 const repository = 'Aeomanate/Harness-for-free-ChatGPT';
 const source = (number, title, mergedAt, mergeSha, body = null) => ({
@@ -78,6 +78,16 @@ test('rejects malformed links and placeholder descriptions', () => {
 test('requires every description to be traceable to its merged PR body/title', async () => {
   const body = promotion.body.replace('Standalone patch-applier distribution', 'Unrelated deployment settings');
   await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /not traceable/);
+});
+
+test('requires at least two meaningful source terms and at least half of the description terms', () => {
+  const sourcePr = source(51, 'Protect consumer CI from target-controlled runner access', '2026-12-20T10:10:00Z', 'merge-51');
+  assert.throws(() => validateDescriptionAgainstSource(
+    { number: 51, description: 'CI unrelated deployment' }, sourcePr
+  ), /at least two meaningful terms/);
+  assert.doesNotThrow(() => validateDescriptionAgainstSource(
+    { number: 51, description: 'CI target-controlled deployment' }, sourcePr
+  ));
 });
 
 test('uses the latest reachable main-to-dev synchronization as the release window boundary', async () => {

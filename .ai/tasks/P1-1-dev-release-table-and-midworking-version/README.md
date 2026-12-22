@@ -41,10 +41,10 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Restrict validation events | Run CI and version checks on pushes and ready-for-review only.
 - [x] Publish every dev pre-release immediately | Create the `1.M.D-dev` GitHub Release on the same dev push as its immutable tag.
 - [x] Document the agentic release contract | Define table ownership, merge window and mid-working version behavior.
-- [ ] Validate hosted workflow behavior | Confirm push-to-dev and ready-event gates on real runner events.
+- [x] Validate hosted workflow behavior | Confirm push-to-dev and ready-event gates on real runner events.
 - [x] Record hosted push evidence | Record the successful fast CI and version lifecycle run results.
 - [x] Update the current development promotion PR | Add the complete header table to the open `dev` → `main` PR.
-- [ ] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
+- [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
 
 ## Pull-request allocation
 
@@ -55,9 +55,11 @@ P1 — Release completeness and traceability are required before a development b
 
 - Push CI run [51185622794](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51185622794) passed workflow-definition checks, fast repository checks, repetition review, patch-applier contract and exact-head snapshot upload. PR-specific commit/body gates were skipped because the branch push completed before PR #56 was created.
 - Version-check run [51185622764](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51185622764) passed the release lifecycle test. The baseline VERSION comparison was skipped because no associated PR existed at that event time.
-- The first push event completed after the branch had already advanced beyond its event SHA; GitHub associated PR #56 with the run, but the PR-specific commit/body gates were skipped because the event SHA no longer matched the current PR head. The ready event will validate the current head.
+- The first push event completed after the branch had advanced beyond its event SHA; its PR-specific gates were skipped. The subsequent ready-for-review event validated the current PR head: version workflow [51186102213](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51186102213) and CI [51186102548](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51186102548) both passed.
+- The CI job passed the complete Harness adapter (12 executed, 0 skipped, 0 failed), release lifecycle tests, workflow-definition checks, repetition review and patch-applier contract.
+- Mock cleanup PRs were merged only into disposable branch `cleanup/sink-20261223`. Merge-deleter run [51187958836](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51187958836) succeeded and deleted its source branch. Final Harness branch inventory contains only `main`, `dev` and the two active task branches for PRs #55 and #56.
 
 ## Handoff
 
 - No release PR is merged by this task.
-- Full validation is required when the implementation PR is marked ready.
+- PR #56 is ready for review. The exact head above passed the hosted ready-event gates before the follow-up traceability-threshold tightening; the follow-up push must pass before handoff.

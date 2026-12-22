@@ -61,9 +61,10 @@ function parseHeaderTable(body, repository) {
 function validateDescriptionAgainstSource(row, sourcePr) {
   const originalTask = extractOriginalTask(sourcePr.body, sourcePr.number);
   const sourceTokens = new Set(tokenize(`${sourcePr.title}\n${originalTask}`).filter((token) => token.length > 2 && !STOP_WORDS.has(token)));
-  const matching = tokenize(row.description).filter((token) => token.length > 2 && !STOP_WORDS.has(token) && sourceTokens.has(token));
-  if (matching.length === 0) {
-    throw new Error(`PR #${row.number} description is not traceable to its merged PR title or Original task section`);
+  const descriptionTokens = tokenize(row.description).filter((token) => token.length > 2 && !STOP_WORDS.has(token));
+  const matching = descriptionTokens.filter((token) => sourceTokens.has(token));
+  if (matching.length < 2 || matching.length / descriptionTokens.length < 0.5) {
+    throw new Error(`PR #${row.number} description must share at least two meaningful terms and half its terms with the merged PR title or Original task section`);
   }
 }
 
