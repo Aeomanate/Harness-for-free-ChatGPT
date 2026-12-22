@@ -64,3 +64,10 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - Independent Markdown link validation scanned 51 Markdown files and 95 local targets: 0 missing and 0 undefined references. Obsolete task-path, duplicate priority-index and legacy task-number scans are clean.
 - PR is ready for review; merge remains user-controlled.
 - The migration is intentionally last in the merge sequence to avoid task-path conflicts with other open PRs; it does not alter their branches or readiness states.
+
+
+## Current PR handoff
+
+- GitHub merge conflict is resolved against current `dev`; the branch preserves the clean P4-0 implementation history and incorporates the latest P0/P1/P2 task state.
+- The PR description follows the current checker contract: exactly three top-level sections. Problem and Impact stay as `###` subsections under Original task until PR #53 updates the canonical checker and reaches `dev`.
+- The P4-1 follow-up uses `P<0-4> - <task name> [- #N - <subtask name>]`; `#N` identifies a subtask, not a GitHub PR number. Priority labels are not used.
