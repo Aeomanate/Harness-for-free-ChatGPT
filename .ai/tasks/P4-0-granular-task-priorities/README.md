@@ -60,7 +60,8 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 ## Handoff
 
 - The migration is placed at `P4-0`, after all higher-priority groups.
-- Final exact-head push CI [run 50822358534](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50822358534) passed commit/body gates, workflow validation, all 12 fast checks, full repository checks, repetition review, patch-applier contract, exact-head snapshot and full-validation enforcement.
+- Pre-conflict exact-head push CI [run 50822358534](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50822358534) passed before the current-dev merge.
+- Final exact-head push CI [run 51124149801](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51124149801) on head `f07ca6a31209728e361493628baf021a289844e7` passed commit/body gates, workflow validation, all 12 fast checks, full repository checks, repetition review, patch-applier contract, exact-head snapshot and full-validation enforcement.
 - Independent Markdown link validation scanned 51 Markdown files and 95 local targets: 0 missing and 0 undefined references. Obsolete task-path, duplicate priority-index and legacy task-number scans are clean.
 - PR is ready for review; merge remains user-controlled.
 - The migration is intentionally last in the merge sequence to avoid task-path conflicts with other open PRs; it does not alter their branches or readiness states.
