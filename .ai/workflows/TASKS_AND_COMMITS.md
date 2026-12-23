@@ -9,7 +9,7 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - Preserve the user's wording when available. If unavailable, write a task-specific reconstruction grounded in surviving evidence and label it as a reconstruction. Never invent a quotation.
 - Use one short, stable task title for its task folder, commits and pull-request description.
 - Do not promote an assistant proposal into a user requirement.
-- Every user request that authorizes repository work must be captured in the owning repository's canonical task file before implementation, cleanup, PR mutation or other additional repository changes. Read-only discovery needed to identify the correct owner is allowed. Creating the dedicated feature branch needed to host the first task-record commit is the sole permitted pre-commit repository mutation.
+- Every planned repository-work request must be captured in the owning repository's canonical task file before implementation, cleanup or PR mutation. Read-only discovery needed to identify the correct owner is allowed. If an omission is discovered after work begins, use a later append-only task entry or exact-SHA mapping; never rewrite existing commits for routine bookkeeping.
 - Preserve the user's original request verbatim when available. Add scope, constraints, dependencies, acceptance criteria and the complete actionable subtask plan before implementation begins.
 - The task README must contain non-empty, actual user-request text under `## Original request`. Existing records using `## Original task` or `## Request` remain valid; empty sections, template placeholders, TODO and TBD text do not count.
 - Commit the task-record update first for planned work, with a subject mapped to the exact original task title and request-capture subtask.
@@ -28,7 +28,7 @@ Before creating a task:
 5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
 6. Before implementation, write the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan into the owning task record.
 7. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the new task record.
-8. Do not perform implementation or other additional repository changes until the task record and plan are committed. Read-only owner discovery, task-record planning and creation of the dedicated branch for the first task-record commit are the only permitted preparatory actions.
+8. For planned work, do not perform implementation or other additional repository changes until the task record and plan are committed. If work has already begun before an omission is noticed, continue safe progress and repair it append-only; read-only owner discovery and task-record planning are always allowed.
 
 ## Out-of-scope task capture
 
@@ -105,4 +105,4 @@ The PR body is the concise review surface; the task artefact preserves detailed 
 - Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.
 - Run `check_pr_body.sh --file <body>`.
-- Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair in its own tree or an explicit SHA-specific historical mapping, and the body preserves earlier scope and outcomes.
+- Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair in its own tree, current PR-head task history, or an exact SHA-specific historical mapping, and the body preserves earlier scope and outcomes.
