@@ -7,7 +7,7 @@ on:
       - '!main'
       - '!dev'
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    types: [ready_for_review, edited]
 
 permissions:
   contents: read
