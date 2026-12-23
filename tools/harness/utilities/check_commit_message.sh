@@ -113,13 +113,23 @@ Test ambiguous task ownership.
 TASK
   cp "$duplicate_root/.ai/tasks/01-first/README.md" "$duplicate_root/.ai/tasks/02-second/README.md"
   if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject ambiguous ownership' >/dev/null 2>&1; then fail 'Self-test accepted duplicate task/subtask ownership'; fi
+  missing_request="$tmp/missing-original-request"
+  mkdir -p "$missing_request/.ai/tasks/01-missing-request"
+  cat > "$missing_request/.ai/tasks/01-missing-request/README.md" <<'TASK'
+# Missing original request
+
+## Subtasks
+
+- [ ] Record request | Capture the user's original request.
+TASK
+  if bash "$0" --root "$missing_request" --subject '[Missing original request] Record request: Reject task records without request content' >/dev/null 2>&1; then fail 'Self-test accepted a task record without original request content'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (16 cases).\n'
+  printf 'Commit-message checker self-test passed (17 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }

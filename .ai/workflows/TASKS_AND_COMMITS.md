@@ -11,6 +11,7 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - Do not promote an assistant proposal into a user requirement.
 - Every user request that authorizes repository work must be captured in the owning repository's canonical task file before implementation, cleanup, branch/PR mutation or other additional repository changes. Read-only discovery needed to identify the correct owner is allowed.
 - Preserve the user's original request verbatim when available. Add scope, constraints, dependencies, acceptance criteria and the complete actionable subtask plan before implementation begins.
+- The task README must contain a non-empty `## Original request` section. Existing records using `## Original task` or `## Request` remain valid; do not replace their content with a summary or title.
 - Commit the task-record update first, with a subject mapped to the exact original task title and the request-capture subtask. Do not start implementation while the task plan is incomplete.
 
 ## Task ownership gate

@@ -48,7 +48,7 @@ P1 — foundational governance gate; it must be established before further imple
 - [ ] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.
 - [x] Assign PR allocation | Record the Harness implementation and consumer history-fix PRs.
 - [ ] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
-- [ ] Require original request content | Reject task records that contain only a title and checklist.
+- [x] Require original request content | Reject task records that contain only a title and checklist.
 - [ ] Clarify merge commit identity | Define how generated merge commits inherit source-PR task ownership.
 - [x] Record task-state corrections | Preserve an audit trail for premature completion markers.
 
