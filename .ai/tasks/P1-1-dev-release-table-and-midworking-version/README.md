@@ -28,7 +28,7 @@ P1 — Release completeness and traceability are required before a development b
 - The table parser accepts both the current legacy three-section body and the canonical five-section body (`Problem`, `Impact`, `Original task`, `Execution / implementation`, `Handoff`) while keeping the release table first within `Original task`.
 - The table contains every PR merged directly into `dev` after the latest reachable main-to-dev synchronization, in merge order.
 - Each row links the exact PR number and provides a short description traceable to the source PR title and `Original task` body.
-- The `Change` cell must exactly equal the source PR title after removing only its leading `P<0-4> - ` priority prefix and normalizing whitespace. No fuzzy token threshold or paraphrased substitute is accepted; the dev promotion body is the authoritative inventory.
+- The `Change` cell must exactly equal the source PR title after removing only a recognized leading priority marker (`P<0-4> - ` or the historical `[0-4] ` form) and normalizing whitespace. No fuzzy token threshold or paraphrased substitute is accepted; the dev promotion body is the authoritative inventory.
 - Missing, extra, duplicate, malformed, stale, untraceable or unreachable PR rows fail validation.
 - A push to `dev` validates the open promotion PR when one exists; a `ready_for_review` event validates the promotion PR again.
 - Initial PR-open events do not trigger the main CI or version-check workflows; branch pushes and ready events do.
@@ -85,6 +85,6 @@ P1 — Release completeness and traceability are required before a development b
 
 **Original request:** Ensure the `dev` branch has a proper check for merged features and that the merged-feature inventory is strictly checked in the `dev` promotion PR body.
 
-**Scope:** Strengthen the existing development release-table checker; do not add a parallel checker or change version publication. Compare the complete direct-merge PR set, exact PR links, merge order and each `Change` cell against the corresponding source PR title. Permit only removal of the leading priority prefix and whitespace normalization. Keep source `Original task` validation as an independent completeness gate.
+**Scope:** Strengthen the existing development release-table checker; do not add a parallel checker or change version publication. Compare the complete direct-merge PR set, exact PR links, merge order and each `Change` cell against the corresponding source PR title. Permit only removal of the current `P<0-4> - ` prefix or historical `[0-4] ` marker and whitespace normalization. Keep source `Original task` validation as an independent completeness gate.
 
 **Acceptance:** A title mismatch, paraphrase, omitted/extra/duplicate PR, wrong link, wrong order, malformed source task record or source merge unreachable from the exact `dev` head fails the check. Run the check on every `dev` push when the promotion PR exists and whenever the promotion PR body is edited or becomes ready for review.
