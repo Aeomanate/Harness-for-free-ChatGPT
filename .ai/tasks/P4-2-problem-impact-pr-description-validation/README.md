@@ -177,7 +177,7 @@ The overlapping paths are:
 - [x] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
 - [x] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
 - [x] Allow exact-SHA mappings for legacy long task labels | Preserve existing overlength labels without rewriting their commits.
-- [ ] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
+- [x] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
 - [ ] Run exact-head CI and review | Require all checks and the snapshot to pass.
 - [ ] Merge the restoration PR to `dev` | Merge only after exact-head validation.
 
@@ -193,3 +193,10 @@ The overlapping paths are:
 
 - Used `record_task_mapping.sh` to append exact-SHA mappings for commits `0402b89f9173b1e5925fafe4b0a1ba0b7ed4676a` and `5d3d01817de3d68704624723461df49cbc615272`. The checker now permits their legacy nine-word label only when exactly one matching mapping exists.
 - Added commit-checker self-tests for a mapped overlength legacy label and rejection of the same label without its exact SHA mapping.
+
+### Fast validation evidence
+
+- Exact validated head: `44c7ef20b3e3fe829bf8e7319d22da366d2830b5`.
+- CI run [51387727959](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51387727959) passed commit-message validation, PR-body validation, workflow-definition checks, fast repository checks, repetition review, patch-applier contract and exact-head snapshot upload. Full checks were correctly skipped while the PR was draft.
+- Version validation run [51387727973](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51387727973) passed.
+- Snapshot manifest confirms repository `Aeomanate/Harness-for-free-ChatGPT`, branch `task/pr-body-edit-trigger-repair-20261223`, and the exact head above.
