@@ -155,6 +155,8 @@ dev_sync_checker="$HARNESS_ROOT/tools/harness/utilities/check_dev_sync_complete.
 grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the development synchronization gate'
 grep -Fq "steps.pr_context.outputs.base_ref == 'dev'" "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting dev'
 grep -Fq 'DEV_SYNC_GATE_OUTCOME' "$ci_workflow" || fail 'Development synchronization gate must contribute to the final CI result'
+grep -Fq 'PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}' "$ci_workflow" || fail 'Synchronization exemptions must verify the exact PR head SHA'
+grep -Fq -- '--head-sha "$PR_HEAD_SHA"' "$ci_workflow" || fail 'Synchronization gate must receive the exact PR head SHA'
 bash "$dev_sync_checker" --self-test
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
