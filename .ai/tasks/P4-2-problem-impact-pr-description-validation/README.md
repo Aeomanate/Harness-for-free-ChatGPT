@@ -129,3 +129,27 @@ The overlapping paths are:
 - CI run [51382307986](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51382307986) passed commit-message validation, PR-body validation, workflow-definition validation, fast checks, full checks, repetition review, patch-applier contract, report uploads and exact-head snapshot upload.
 - The late task entry for commit `5f8275efd8e0555dbe6256b3b14bfb510d91559f` passed without amending or rewriting that commit.
 - Snapshot manifest confirms repository `Aeomanate/Harness-for-free-ChatGPT`, branch `task/problem-impact-pr-description-validation-20261222`, and commit `00f01e021fd5f99fccbc7429bbf128b5b507f5ba`.
+
+## Follow-up — restore body-edit validation triggers
+
+**User request:** “After a lot of work, mistakes or stucks, suggest what should change in rules or workflows to complete tasks faster and eliminate mistakes.”
+
+**Observed defect:** PR #55's body-edit trigger changes were not preserved during the integration merge. Current `.github/workflows/ci.yml` still listens to initial/open/synchronize/reopen events instead of `ready_for_review` and `edited`. Updating PR #54's body therefore did not produce a fresh hosted body check; the last check validated an earlier body snapshot.
+
+### Acceptance criteria
+
+- Run PR format checks when a PR becomes ready and when its body/title/base is edited; do not run them on initial PR open or synchronize events.
+- Run full repository checks on ready events and non-body-only edits.
+- For body-only edits, run PR-body and development-release-table validation while treating the intentionally skipped full-check step as success.
+- Keep push-triggered fast checks and exact-head validation intact.
+- Add workflow-definition assertions and a regression test for the body-only event path.
+- No manual workflow dispatch, no direct writes to `dev`/ `main`, and no history rewriting.
+
+### Ordered subtasks
+
+- [ ] Enable body-only PR edit validation | Restore `ready_for_review` and `edited` triggers.
+- [ ] Run the development release-table checker on body edits | Validate PR #54's release inventory after table changes.
+- [ ] Skip full repository checks only for body-only edits | Preserve full checks for title/base changes and ready events.
+- [ ] Strengthen workflow contract tests | Assert the exact trigger and condition behavior.
+- [ ] Validate PR #54 with the corrected workflow | Obtain a fresh hosted body and release-table pass.
+- [ ] Review and merge the workflow fix | Merge to `dev` only after exact-head checks pass.
