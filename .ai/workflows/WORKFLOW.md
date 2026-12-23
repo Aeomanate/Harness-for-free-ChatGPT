@@ -88,3 +88,17 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - A push to `dev` checks the open promotion PR table; moving the promotion PR to `ready_for_review` checks it again as part of full validation. Do not rely on initial PR-open validation; it is intentionally not triggered.
 - The checker uses GitHub merged-PR metadata, each source PR's `Original task` body and merge-commit reachability from the exact `dev` head. Missing, extra, duplicate, stale, malformed or untraceable rows fail.
 - Create pull requests as drafts. The initial `opened` event is intentionally not validated; pushes run fast checks and associated-PR gates, while `ready_for_review` runs the full validation before review. Do not create a non-draft PR directly.
+
+
+## Development release-window synchronization gate
+
+A stable promotion advances `main` before the matching main-to-dev synchronization PR is merged. During that interval, feature PRs targeting `dev` must not merge.
+
+- CI checks whether the current `main` head is an ancestor of the current `dev` head using freshly fetched remote refs.
+- If main is not reachable from dev, the feature PR fails the synchronization gate. Merge the main-to-dev synchronization PR first; then feature merges may resume.
+- The stable main push also returns already-ready feature PRs targeting `dev` to draft, closing the race where they passed validation before promotion. The exact current-main synchronization PR is left ready; feature PRs can be made ready again after sync.
+- The main-to-dev synchronization PR (`main` → `dev`) is exempt only when its PR head SHA exactly equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt. The stable promotion PR (`dev` → `main`) is exempt only when its head SHA equals current `dev`.
+- The synthetic proposed merge-tree check remains mandatory. The synchronization gate does not replace merge-tree preservation validation.
+- A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
+- The gate runs on the existing PR validation events (ready-for-review and body/title/base edits); initial PR opening remains intentionally unvalidated.
+- After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.

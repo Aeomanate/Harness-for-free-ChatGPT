@@ -37,6 +37,7 @@ grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$ci_workflow" || fail 'CI must excl
 grep -Fq 'PR_NUMBER: ${{ steps.pr_context.outputs.number }}' "$ci_workflow" || fail 'CI must resolve the associated PR number for merge-tree validation'
 grep -Fq 'PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}' "$ci_workflow" || fail 'CI must resolve the PR head branch for promotion-aware merge validation'
 grep -Fq 'PR_HEAD_REF" == "dev" && "$PR_BASE_REF" == "main"' "$ci_workflow" || fail 'CI must skip internal dev merges when validating a dev-to-main promotion'
+grep -Fq 'PR_HEAD_REF" == "main" && "$PR_BASE_REF" == "dev"' "$ci_workflow" || fail 'CI must skip ambiguous internal main merges when validating a main-to-dev synchronization'
 grep -Fq 'refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge' "$ci_workflow" || fail "CI must fetch GitHub's proposed PR merge tree"
 grep -Fq 'merge-tree-proposed-check.log' "$ci_workflow" || fail 'CI must validate the proposed merge tree against the current target branch'
 task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
@@ -65,6 +66,14 @@ grep -Fq 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci
 grep -Fq '# with:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must keep optional inputs optional'
 if grep -Fq 'Consumer must call the reusable workflow from @main' "$consumer_workflow"; then fail 'Consumer CI must respect the caller-selected workflow ref'; fi
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
+grep -Fq "pull-requests: write" "$release_workflow" || fail "Stable publisher must be able to pause dev-targeted feature PRs"
+grep -Fq "Pause dev feature PRs until stable synchronization" "$release_workflow" || fail "Main promotion pushes must pause ready dev feature PRs"
+grep -Fq "id: checkout" "$release_workflow" || fail "Stable-promotion pause step must be guarded by the checkout outcome"
+grep -Fq "pauseDevFeaturePullRequests" "$release_workflow" || fail "Release publisher must invoke the dev feature PR pause helper"
+grep -Fq "github.ref == 'refs/heads/main'" "$release_workflow" || fail "Only stable main pushes may pause dev feature PRs"
+publisher_step_line="$(grep -nF 'run: bash tools/harness/utilities/publish_version.sh' "$release_workflow" | cut -d: -f1)"
+pause_step_line="$(grep -nF 'Pause dev feature PRs until stable synchronization' "$release_workflow" | cut -d: -f1)"
+[[ -n "$publisher_step_line" && -n "$pause_step_line" && "$pause_step_line" -gt "$publisher_step_line" ]] || fail "Dev PR pause must run after stable release publication"
 grep -Fq 'branches: [main, dev]' "$release_workflow" || fail 'Harness release publisher must run only on main and dev'
 grep -Fq 'publish_version.sh' "$release_workflow" || fail 'Harness release publisher must invoke the canonical version tool'
 grep -Fq 'GH_TOKEN: ${{ github.token }}' "$release_workflow" || fail 'Harness release publisher must authenticate GitHub Release creation'
@@ -144,11 +153,21 @@ grep -Fq 'protected_branches:' "$HARNESS_ROOT/tools/harness/integration/README.m
 command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter tests'
 node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
+node --test "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.test.js"
 merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_preserves_base.sh"
 [[ -f "$merge_tree_checker" ]] || fail 'Merge-tree preservation checker is missing'
 grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against the current target tree'
 grep -Fq -- '--base-ref "refs/remotes/origin/$PR_BASE_REF"' "$ci_workflow" || fail 'Merge-tree validation must identify the target-side parent using the current target ref'
 bash "$merge_tree_checker" --self-test
+dev_sync_checker="$HARNESS_ROOT/tools/harness/utilities/check_dev_sync_complete.sh"
+[[ -f "$dev_sync_checker" ]] || fail 'Development synchronization gate is missing'
+grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the development synchronization gate'
+grep -Fq "steps.pr_context.outputs.base_ref == 'dev'" "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting dev'
+grep -Fq 'DEV_SYNC_GATE_OUTCOME' "$ci_workflow" || fail 'Development synchronization gate must contribute to the final CI result'
+grep -Fq "steps.pr_context.outputs.base_ref == 'dev' && steps.dev_sync_gate.outcome || 'success'" "$ci_workflow" || fail "A skipped synchronization gate must be neutral outside dev-targeted PRs"
+grep -Fq 'PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}' "$ci_workflow" || fail 'Synchronization exemptions must verify the exact PR head SHA'
+grep -Fq -- '--head-sha "$PR_HEAD_SHA"' "$ci_workflow" || fail 'Synchronization gate must receive the exact PR head SHA'
+bash "$dev_sync_checker" --self-test
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
