@@ -192,6 +192,7 @@ Additional acceptance: When the base branch advances and is merged into a featur
 **Original request:** After a stable dev-to-main promotion, prevent additional feature PRs from merging into dev until the corresponding main-to-dev synchronization has completed. This avoids publishing a transient development version from the prior release window.
 
 **Acceptance criteria:**
+- When stable promotion advances `main`, already-ready feature PRs targeting `dev` are automatically returned to draft until main-to-dev synchronization completes; the exact current-main synchronization PR remains ready.
 - The main-to-dev exemption is granted only when the PR head SHA equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt.
 - Feature PRs targeting `dev` fail a dedicated CI gate while the current `main` head is not an ancestor of the current `dev` head.
 - The gate explicitly exempts the main-to-dev synchronization PR (`head=main`, `base=dev`) and dev-to-main promotion PRs.
@@ -205,6 +206,7 @@ Additional acceptance: When the base branch advances and is merged into a featur
 **Ordered subtasks:**
 - [x] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
 - [x] Verify synchronization PR identity | Exempt only the exact current main head, not a fork or stale branch merely named main.
+- [ ] Pause ready feature PRs on stable promotion | Return existing dev-targeted feature PRs to draft until main-to-dev sync.
 - [x] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
 - [x] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
 - [x] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
