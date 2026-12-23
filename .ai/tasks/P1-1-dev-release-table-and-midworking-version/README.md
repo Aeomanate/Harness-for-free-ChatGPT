@@ -202,11 +202,21 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Do not change version numbering/publication behavior or consumer repository policy.
 
 **Ordered subtasks:**
-- [ ] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
-- [ ] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
-- [ ] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
-- [ ] Document the release-window merge order | Require synchronization before the next dev feature merge.
+- [x] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
+- [x] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
+- [x] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
+- [x] Document the release-window merge order | Require synchronization before the next dev feature merge.
 - [ ] Run fast/full CI and version lifecycle checks | Validate the exact PR head and inspect snapshot/report.
 - [ ] Review and merge to dev | Merge only after all checks and review pass.
 
 **Failure prevention:** A stable promotion advances main before the corresponding synchronization PR is merged. Feature PRs must be held during this interval; the synchronization PR itself must remain mergeable so it can restore the invariant.
+
+
+### Implementation review — synchronization gate
+
+- Added `check_dev_sync_complete.sh`: feature PRs targeting `dev` require the current `main` head to be reachable from current `dev`; unresolved refs fail closed.
+- Explicitly exempted `main` → `dev` synchronization and `dev` → `main` promotion PRs.
+- Wired the gate into the existing PR CI entrypoint and included its outcome in the final validation result.
+- Added deterministic self-tests for synchronized, unsynchronized, exempt synchronization/promotion, and post-sync states.
+- Added workflow-contract assertions and documented the merge-order invariant.
+- Hosted exact-head validation remains pending; do not merge until all CI and review gates pass.
