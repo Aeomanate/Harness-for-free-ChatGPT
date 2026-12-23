@@ -181,6 +181,7 @@ jobs:
           HARNESS_DIR: ${{ inputs.harness-dir }}
           COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -Eeuo pipefail
@@ -190,7 +191,7 @@ jobs:
           set +e
           HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
             bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
-              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" --mode "$COMMIT_CHECK_MODE" 2>&1 | tee "$log"
+              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" --mode "$COMMIT_CHECK_MODE" 2>&1 | tee "$log"
           pipeline_status=( "${PIPESTATUS[@]}" )
           set -e
           status="${pipeline_status[0]}"
