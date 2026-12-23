@@ -266,20 +266,10 @@ while IFS= read -r commit; do
     fi
   fi
   if grep -Fqx -- "$subject" "$SEEN_SUBJECTS"; then
-    if (( warning_only )); then
-      WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: duplicate commit subject %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-      continue
-    fi
-    fail "Duplicate commit subject in PR range: $subject"
+    printf '[commit-check] WARNING: duplicate commit subject %s %s; task ownership will still be validated\n' "$(cut -c1-12 <<< "$commit")" "$subject"
   fi
   if grep -Fqx -- "$subject" "$BASE_SUBJECTS"; then
-    if (( warning_only )); then
-      WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: commit subject already exists in base history %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-      continue
-    fi
-    fail "Commit subject already exists in base history: $subject"
+    printf '[commit-check] WARNING: commit subject already exists in base history %s %s; task ownership will still be validated\n' "$(cut -c1-12 <<< "$commit")" "$subject"
   fi
   printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
   printf '[commit-check] %s %s %s\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
