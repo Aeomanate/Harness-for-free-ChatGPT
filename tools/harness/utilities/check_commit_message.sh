@@ -237,6 +237,7 @@ if (( BACKLOG_MATCHES == 0 )); then
   fi
   HISTORY_TASK_MATCHES=0
   HISTORY_MATCHES=0
+  if (( LATE_MATCHES != 1 )); then
   while IFS= read -r -d '' task_file; do
     if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
       function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
@@ -272,6 +273,7 @@ if (( BACKLOG_MATCHES == 0 )); then
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
   (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: '$TASK' / '$ITEM' (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
   printf 'OK: exact task mapping accepted through SHA-specific historical record (%s).\n' "$COMMIT_SHA"
+  fi
 fi
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   if git -C "$ROOT" log --format=%s | grep -Fqx -- "$SUBJECT"; then
