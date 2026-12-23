@@ -88,8 +88,8 @@ self_test() {
   git -C "$tmp" add base-only.txt
   git -C "$tmp" commit -q -m 'Base branch update'
   base_head="$(git -C "$tmp" rev-parse HEAD)"
-  git -C "$tmp" checkout -q feature
-  git -C "$tmp" -c core.editor=true merge --no-ff -q --no-edit "$base_branch"
+  git -C "$tmp" checkout -q "$base_branch"
+  git -C "$tmp" -c core.editor=true merge --no-ff -q --no-edit feature
   good_merge="$(git -C "$tmp" rev-parse HEAD)"
   check_merge "$tmp" "$good_merge" >/dev/null || fail 'valid merge was rejected'
 
