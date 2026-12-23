@@ -62,3 +62,18 @@ P4 — a process-quality improvement that should land after the active higher-pr
 - PR #53 was merged into its stale stacked base, but its merge commit is not reachable from current `dev`. PR #55 reapplies the implementation directly on current `dev`.
 - The initial draft event correctly rejected the legacy three-section body after the new validator entered the PR merge ref. Updated PR #55 to the required five-section format. Exact-head fast validation [run 51181294040](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51181294040) passed commit subjects, PR body format, workflow definitions, all 12 fast checks, changed-file repetition review, patch-applier contract and exact-head snapshot upload. The PR was subsequently marked ready; latest exact-head validation is tracked separately.
 - No release PR was merged.
+
+
+## Follow-up request (2026-12-23)
+
+> Continue obvious work until you have no new findings after review passes. Make all requested prs ready.
+
+### Review plan
+
+- [ ] Inventory every open PR in Harness and Resume Builder; record its base/head, draft state, dependency chain and exact-head checks.
+- [ ] Review each PR diff, task ownership, commit subjects, body structure, mergeability, reviews and unresolved review threads.
+- [ ] Fix evidence-backed omissions in open PR descriptions while preserving compatibility with each PR's current base-branch validator.
+- [ ] Re-run required checks after every content change; do not mark a PR ready while required checks are pending, blocked or failing.
+- [ ] Keep release PRs draft when their prerequisites require integration into shared branches; do not merge or rewrite shared history without explicit authorization.
+- [ ] Record final readiness and any user-action blockers in this task and the affected PR handoffs.
+
