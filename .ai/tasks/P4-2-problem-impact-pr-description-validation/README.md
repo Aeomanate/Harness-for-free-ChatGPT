@@ -103,12 +103,12 @@ P4 — a process-quality improvement that should land after the active higher-pr
 
 ### Ordered subtasks
 
-- [ ] Record PR #55 integration plan | Capture the stale-base issue and repair sequence.
+- [x] Record PR #55 integration plan | Capture the stale-base issue and repair sequence.
 - [x] Identify overlapping files and exact conflict cause | Compare PR #55 with current `dev` from the merge base.
-- [ ] Integrate current `dev` into PR #55 | Use a merge commit; do not rewrite history.
-- [ ] Resolve overlapping workflow and documentation changes | Preserve PR #55 body checks and current dev task rules.
-- [ ] Validate late task repair and current-base filtering | Confirm the 5f8275 task entry resolves without a SHA rewrite.
-- [ ] Run exact-head CI and review | Require all gates and snapshot to pass.
+- [x] Integrate current `dev` into PR #55 | Use a merge commit; do not rewrite history.
+- [x] Resolve overlapping workflow and documentation changes | Preserve PR #55 body checks and current dev task rules.
+- [x] Validate late task repair and current-base filtering | Confirm the 5f8275 task entry resolves without a SHA rewrite.
+- [x] Run exact-head CI and review | Require all gates and snapshot to pass.
 - [ ] Merge PR #55 into `dev` | Merge only after validation and review pass.
 
 ### Integration overlap inventory
@@ -121,3 +121,11 @@ The overlapping paths are:
 - `.github/scripts/check-workflows.sh`: current `dev` already includes the edited-event/body-only assertions introduced by PR #55 and integrated through PR #56. Keep the current `dev` version.
 - `.github/workflows/ci.yml`: current `dev` already includes the ready/edited triggers and body-only full-check skip behavior. Keep the current `dev` version.
 - `.github/scripts/check-pr-body.sh` and the P4-2 task record are PR-only paths and must be carried forward unchanged.
+
+### Integration validation
+
+- Merge commit: `00f01e021fd5f99fccbc7429bbf128b5b507f5ba` (first parent current `dev`, second parent original PR #55 branch).
+- Exact validation head: `00f01e021fd5f99fccbc7429bbf128b5b507f5ba`.
+- CI run [51382307986](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51382307986) passed commit-message validation, PR-body validation, workflow-definition validation, fast checks, full checks, repetition review, patch-applier contract, report uploads and exact-head snapshot upload.
+- The late task entry for commit `5f8275efd8e0555dbe6256b3b14bfb510d91559f` passed without amending or rewriting that commit.
+- Snapshot manifest confirms repository `Aeomanate/Harness-for-free-ChatGPT`, branch `task/problem-impact-pr-description-validation-20261222`, and commit `00f01e021fd5f99fccbc7429bbf128b5b507f5ba`.
