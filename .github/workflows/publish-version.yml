@@ -25,6 +25,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
       - name: Publish merge-derived release metadata
+        shell: bash
+        env:
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/harness/utilities/publish_version.sh
+
       - name: Pause dev feature PRs until stable synchronization
         if: always() && steps.checkout.outcome == 'success' && github.ref == 'refs/heads/main'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -33,11 +41,3 @@ jobs:
           script: |
             const { pauseDevFeaturePullRequests } = require('./.github/scripts/pause-dev-feature-prs.js');
             await pauseDevFeaturePullRequests({ github, context, core });
-
-        shell: bash
-        env:
-          GITHUB_REF: ${{ github.ref }}
-          GITHUB_SHA: ${{ github.sha }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: bash tools/harness/utilities/publish_version.sh
