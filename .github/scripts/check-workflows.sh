@@ -65,6 +65,7 @@ dev_release_table_tests="$HARNESS_ROOT/.github/scripts/check-dev-release-table.t
 [[ -f "$dev_release_table_script" && -f "$dev_release_table_tests" ]] || fail 'Development release-table checker or tests are missing'
 grep -Fq 'checkDevReleaseTable' "$ci_workflow" || fail 'CI must invoke the canonical dev release-table checker'
 grep -Fq 'DEV_RELEASE_TABLE_OUTCOME' "$ci_workflow" || fail 'Ready dev promotion validation must enforce the release-table result'
+grep -Fq "github.event.action == 'ready_for_review' || github.event.action == 'edited'" "$ci_workflow" || fail 'Dev promotion table validation must also run on PR body edits'
 printf '[workflow-check] PR commit and body format gates run on associated pushes and ready events only\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
 grep -Fq "      - '**'" "$ci_workflow" || fail 'Harness push validation must cover short-lived branches'
