@@ -26,6 +26,9 @@ grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
 grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'
 grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
+grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
+grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
+grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$ci_workflow" || fail 'CI must exclude commits already reachable from the current target branch'
 task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
 commit_subject_checker="$HARNESS_ROOT/tools/harness/utilities/check_commit_message.sh"
 task_commit_workflow="$HARNESS_ROOT/.ai/workflows/TASKS_AND_COMMITS.md"
