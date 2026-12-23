@@ -87,7 +87,7 @@ jobs:
           mkdir -p snapshot
           printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
           bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
-          bash tools/harness/utilities/check_merge_tree_preserves_base.sh --root "$GITHUB_WORKSPACE" --merge-commit "$PR_HEAD_SHA" 2>&1 | tee snapshot/merge-tree-check.log
+          bash tools/harness/utilities/check_merge_tree_preserves_base.sh --root "$GITHUB_WORKSPACE" --merge-commit "$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" 2>&1 | tee snapshot/merge-tree-check.log
 
       - name: "Fast gate 2: PR body format validation"
         id: pr_body
