@@ -84,6 +84,10 @@ self_test() {
   check_gate "$root" main dev refs/heads/main refs/heads/dev
   check_gate "$root" dev main refs/heads/main refs/heads/dev
   log 'self-test: synchronization and promotion PRs exempt'
+  if "$0" --root "$root" --head-ref feature --base-ref dev --main-ref refs/heads/missing-main --dev-ref refs/heads/dev >/dev/null 2>&1; then
+    fail 'missing main ref did not fail closed'
+  fi
+  log 'self-test: missing remote ref fails closed'
   git -C "$root" checkout -q dev
   git -C "$root" merge --no-ff -qm 'sync main into dev' main
   dev_before="$(git -C "$root" rev-parse HEAD)"
