@@ -96,7 +96,7 @@ A stable promotion advances `main` before the matching main-to-dev synchronizati
 
 - CI checks whether the current `main` head is an ancestor of the current `dev` head using freshly fetched remote refs.
 - If main is not reachable from dev, the feature PR fails the synchronization gate. Merge the main-to-dev synchronization PR first; then feature merges may resume.
-- The main-to-dev synchronization PR (`main` → `dev`) and stable promotion PR (`dev` → `main`) are explicitly exempt.
+- The main-to-dev synchronization PR (`main` → `dev`) is exempt only when its PR head SHA exactly equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt. The stable promotion PR (`dev` → `main`) is exempt only when its head SHA equals current `dev`.
 - The synthetic proposed merge-tree check remains mandatory. The synchronization gate does not replace merge-tree preservation validation.
 - A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
 - The gate runs on the existing PR validation events (ready-for-review and body/title/base edits); initial PR opening remains intentionally unvalidated.

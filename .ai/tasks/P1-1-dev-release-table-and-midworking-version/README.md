@@ -192,6 +192,7 @@ Additional acceptance: When the base branch advances and is merged into a featur
 **Original request:** After a stable dev-to-main promotion, prevent additional feature PRs from merging into dev until the corresponding main-to-dev synchronization has completed. This avoids publishing a transient development version from the prior release window.
 
 **Acceptance criteria:**
+- The main-to-dev exemption is granted only when the PR head SHA equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt.
 - Feature PRs targeting `dev` fail a dedicated CI gate while the current `main` head is not an ancestor of the current `dev` head.
 - The gate explicitly exempts the main-to-dev synchronization PR (`head=main`, `base=dev`) and dev-to-main promotion PRs.
 - The check uses the current remote branch refs, not stale PR base metadata, and fails closed when refs cannot be resolved.
