@@ -29,7 +29,7 @@ P4 — a process-quality improvement that should land after the active higher-pr
 - Problem and Impact each contain meaningful non-placeholder content; empty and obvious placeholder sections fail.
 - Existing severity table, section ordering and HTML list nesting checks remain intact.
 - Self-tests cover valid bodies, missing sections, empty sections, placeholder-only content, malformed severity rows and malformed list markup.
-- CI invokes the extended existing checker on every PR event as before.
+- CI invokes the extended existing checker on `ready_for_review` and `edited` events only; initial `opened`, `synchronize` and `reopened` events remain excluded.
 - All currently open PRs in the Harness and Resume Builder repositories have evidence-backed Problem and Impact content.
 - PR descriptions retain their existing implementation and handoff information.
 - Legacy Harness PRs that must be reviewed before the strict validator reaches `dev` may temporarily retain Problem and Impact as subsections under Original task; convert them to top-level sections once the validator is available in their base branch.
@@ -43,7 +43,7 @@ P4 — a process-quality improvement that should land after the active higher-pr
 - [x] Update open pull requests | Add evidence-backed Problem and Impact sections without changing original scope.
 - [x] Validate current PR descriptions | Check section content, severity rows and compatibility with each PR's current validator.
 - [x] Validate hosted Harness CI | Confirm exact-head push CI and PR body gate pass.
-- [x] Harden edited-event validation | Skip full checks only for body-only edits; retain full validation for title/base edits.
+- [x] Harden edited-event validation | Skip full checks only for body-only edits; preserve ready-only PR triggers and retain full validation for title/base edits.
 - [ ] Complete top-level body rollout | Convert legacy-compatible Problem/Impact subsections to top-level headings after PR #55 is merged into `dev`.
 - [ ] Complete open-PR readiness review | Review every open Harness and consumer PR, correct actionable readiness defects, and preserve integration boundaries.
 
