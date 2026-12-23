@@ -26,6 +26,20 @@ grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
 grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'
 grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
+task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
+commit_subject_checker="$HARNESS_ROOT/tools/harness/utilities/check_commit_message.sh"
+task_commit_workflow="$HARNESS_ROOT/.ai/workflows/TASKS_AND_COMMITS.md"
+grep -Fq -- '--history-root "$HEAD_TASK_ROOT" --commit "$commit"' "$task_commit_checker" || fail 'PR commit validation must consult current task history only for exact-SHA reconciliation'
+grep -Fq 'Historical commit mappings' "$commit_subject_checker" || fail 'Commit validation must support explicit historical task mappings'
+grep -Fq 'Original request|Original task|Request' "$commit_subject_checker" || fail 'Commit validation must require non-empty original request content in task records'
+grep -Fq '<[^>]+>' "$commit_subject_checker" || fail 'Commit validation must reject template-only original request placeholders'
+grep -Fq 'before implementation' "$task_commit_workflow" || fail 'Task/commit workflow must require task capture and planning before implementation'
+grep -Fq 'append-only task entry' "$task_commit_workflow" || fail 'Task/commit workflow must allow late append-only task repair without rewriting history'
+grep -Fq 'current PR-head task history' "$task_commit_workflow" || fail 'Task/commit workflow must validate late task ownership against current PR-head history'
+grep -Fq 'repair it append-only' "$task_commit_workflow" || fail 'Task/commit workflow must define append-only repair for forgotten commit metadata'
+grep -Fq 'Historical commit mappings' "$task_commit_workflow" || fail 'Task/commit workflow must preserve explicit historical mappings'
+grep -Fq 'task-first gate' "$HARNESS_ROOT/.ai/workflows/WORKFLOW.md" || fail 'Session workflow must enforce task-first capture before additional changes'
+grep -Fq 'Historical commit mappings' "$HARNESS_ROOT/.ai/workflows/PR_REVIEW.md" || fail 'PR review must verify exact task/subtask mapping and historical reconciliation'
 grep -Fq '::warning title=Legacy Harness commit validation::' "$consumer_workflow" || fail 'Warning mode must emit an explicit GitHub warning'
 grep -Fq 'commit_check_mode:$commit_check_mode' "$consumer_workflow" || fail 'Revision evidence must record the selected commit-check mode'
 grep -Fq -- '--arg harness_baseline "$harness_baseline"' "$consumer_workflow" || fail 'Consumer revision evidence must record the immutable Harness baseline marker'

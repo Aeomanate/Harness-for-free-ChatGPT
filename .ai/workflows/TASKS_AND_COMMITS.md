@@ -9,6 +9,13 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - Preserve the user's wording when available. If unavailable, write a task-specific reconstruction grounded in surviving evidence and label it as a reconstruction. Never invent a quotation.
 - Use one short, stable task title for its task folder, commits and pull-request description.
 - Do not promote an assistant proposal into a user requirement.
+- Every planned repository-work request must be captured in the owning repository's canonical task file before implementation, cleanup or PR mutation. Read-only discovery needed to identify the correct owner is allowed. If an omission is discovered after work begins, use a later append-only task entry or exact-SHA mapping; never rewrite existing commits for routine bookkeeping.
+- Preserve the user's original request verbatim when available. Add scope, constraints, dependencies, acceptance criteria and the complete actionable subtask plan before implementation begins.
+- The task README must contain non-empty, actual user-request text under `## Original request`. Existing records using `## Original task` or `## Request` remain valid; empty sections, template placeholders, TODO and TBD text do not count.
+- Commit the task-record update first for planned work, with a subject mapped to the exact original task title and request-capture subtask.
+- If an omission is discovered after implementation has begun, continue safe work and repair it with a new ordinary commit; never rewrite existing commits for routine task bookkeeping. The PR-range checker accepts the repair when the current PR-head task history contains exactly one task with the exact original title, exact subtask label and non-empty original request.
+- Late repairs emit a warning. Duplicate/ambiguous ownership, mismatched labels and missing current task records remain blocking at PR readiness.
+- Use SHA-specific Historical commit mappings when a commit subject omitted task metadata, when task identity changed, or when the exact task/subtask cannot otherwise be represented by one current task entry. A single exact SHA row is sufficient to repair a forgotten task reference; do not amend or rewrite the commit.
 
 ## Task ownership gate
 
@@ -19,6 +26,9 @@ Before creating a task:
 3. Compare the requested outcome against existing owners; identify duplicates, overlapping scope and dependencies.
 4. Add implementation as a subtask under the best existing task whenever it fits. Split cross-cutting work among existing tasks rather than creating duplicate parents.
 5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
+6. Before implementation, write the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan into the owning task record.
+7. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the new task record.
+8. For planned work, do not perform implementation or other additional repository changes until the task record and plan are committed. If work has already begun before an omission is noticed, continue safe progress and repair it append-only; read-only owner discovery and task-record planning are always allowed.
 
 ## Out-of-scope task capture
 
@@ -50,6 +60,12 @@ Assign exactly one severity to each general original task. Severity describes th
 - Each active task folder contains README.md with the original request, exactly one severity, one priority with rationale, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; `artefacts/` holds supporting research, evidence, drafts and handoff material.
 - Keep acceptance criteria focused on the completed outcome; subtasks track implementation progress and next actions.
 - Keep subtasks short and actionable. Check an item only when its stated result is complete.
+- Treat the H1 original task title as stable identity. Do not silently rewrite it after commits reference it.
+- Treat every subtask label used by a commit as immutable history. Do not rename or delete it when wording or scope changes; mark it complete when appropriate and add a new subtask with the corrected wording.
+- Preserve task records and exact labels when moving folders or archiving. Archive completed tasks without deleting their original requests, subtasks or supporting evidence.
+- If a task/subtask reference is absent from an earlier commit's own tree, first check whether the current PR-head task record contains one exact matching task title and subtask label with a non-empty original request. If so, accept it as a late append-only repair and emit a warning; no per-SHA row or history rewrite is required.
+- Keep Historical commit mappings for commits whose subject omitted task metadata, genuine historical identity changes or cases where the exact task/subtask cannot be represented by one current task record. Such rows must contain the exact full commit SHA, exact original task title, exact subtask label and a concise evidence-based reason. One exact row repairs the omission; routine history rewriting is prohibited.
+- The PR-range validator must reject duplicate/ambiguous task ownership, malformed mappings, mismatched labels and commits with no exact current or historical task resolution. At PR readiness, all authored commits must resolve; a warning about a late repair is informational, not an ownership exemption.
 - When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove both the priority and subpriority prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
 
@@ -70,6 +86,7 @@ Use this subject format:
 - Before creating each commit, finish and stage the intended task-record state. Require `git diff --exit-code -- .ai/tasks` and `test -z "$(git ls-files --others --exclude-standard -- .ai/tasks)"` to pass; this prevents the checker reading task records that the commit would omit.
 - Write the proposed subject as the first line of a temporary message file. Before `git commit`, run `bash <checker-path> --message-file <message-file> --root "$PWD"`, where `<checker-path>` is `.harness/tools/harness/utilities/check_commit_message.sh` in a consumer or `tools/harness/utilities/check_commit_message.sh` in Harness. Correct any mismatch; never rely on CI to discover it after push.
 - Group one coherent implementation unit into one or more commits. Keep subjects distinct; add a body when it provides useful implementation or verification context.
+- Git-generated merge commits are integration records, not authored implementation commits, so they do not use the task-subject format. Their ownership is inherited from the merged PR, whose Original task and complete authored commit range must be validated. A merge-only synchronization PR may contain no authored implementation commits; do not treat it as an unvalidated authored change.
 - Do not squash, force-push or rewrite history as a routine cleanup. The user grants standing authorization for narrowly correcting history when the assistant itself introduced an erroneous commit or commit metadata: this includes removing an accidental assistant-authored intermediate commit, correcting assistant-authored commit metadata rejected by repository validation, and rebuilding the affected assistant-authored commit chain to preserve the intended final tree. Preserve all user-authored commits, unrelated assistant-authored commits, task scope and intended final content; do not use this authority for broad rebasing, squashing, restructuring or implementation changes. Before updating the branch, verify the complete reconstructed commit chain and final diff, then disclose the correction and its effect. If the repair would require changing user-authored content, changing scope or risking unrelated history, stop and ask.
 
 ## Pull-request scope and reviewability
@@ -88,4 +105,4 @@ The PR body is the concise review surface; the task artefact preserves detailed 
 - Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.
 - Run `check_pr_body.sh --file <body>`.
-- Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair, and the body preserves earlier scope and outcomes.
+- Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair in its own tree, current PR-head task history, or an exact SHA-specific historical mapping, and the body preserves earlier scope and outcomes.
