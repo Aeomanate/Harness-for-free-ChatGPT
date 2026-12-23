@@ -52,6 +52,8 @@ P4 — a process-quality improvement that should land after the active higher-pr
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 5f8275efd8e0555dbe6256b3b14bfb510d91559f | Require explicit PR problem and impact sections | Complete open-PR readiness review | The request and plan were recorded in this commit, but the matching subtask row was omitted from its task tree. Preserve the commit and add this exact-SHA mapping rather than rewriting history. |
+| 0402b89f9173b1e5925fafe4b0a1ba0b7ed4676a | Require explicit PR problem and impact sections | Restore PR #56 release tooling after stale merge-tree loss | The assistant-authored commit used a nine-word task label before the eight-word limit was enforced. Exact-SHA mapping preserves its history without rewriting the commit. |
+| 5d3d01817de3d68704624723461df49cbc615272 | Require explicit PR problem and impact sections | Restore PR #56 release tooling after stale merge-tree loss | The assistant-authored commit used a nine-word task label before the eight-word limit was enforced. Exact-SHA mapping preserves its history without rewriting the commit. |
 
 ## Pull-request allocation
 
@@ -129,3 +131,89 @@ The overlapping paths are:
 - CI run [51382307986](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51382307986) passed commit-message validation, PR-body validation, workflow-definition validation, fast checks, full checks, repetition review, patch-applier contract, report uploads and exact-head snapshot upload.
 - The late task entry for commit `5f8275efd8e0555dbe6256b3b14bfb510d91559f` passed without amending or rewriting that commit.
 - Snapshot manifest confirms repository `Aeomanate/Harness-for-free-ChatGPT`, branch `task/problem-impact-pr-description-validation-20261222`, and commit `00f01e021fd5f99fccbc7429bbf128b5b507f5ba`.
+
+## Follow-up — restore body-edit validation triggers
+
+**User request:** “After a lot of work, mistakes or stucks, suggest what should change in rules or workflows to complete tasks faster and eliminate mistakes.”
+
+**Observed defect:** PR #55's body-edit trigger changes were not preserved during the integration merge. Current `.github/workflows/ci.yml` still listens to initial/open/synchronize/reopen events instead of `ready_for_review` and `edited`. Updating PR #54's body therefore did not produce a fresh hosted body check; the last check validated an earlier body snapshot.
+
+### Acceptance criteria
+
+- Run PR format checks when a PR becomes ready and when its body/title/base is edited; do not run them on initial PR open or synchronize events.
+- Run full repository checks on ready events and non-body-only edits.
+- For body-only edits, run PR-body and development-release-table validation while treating the intentionally skipped full-check step as success.
+- Keep push-triggered fast checks and exact-head validation intact.
+- Add workflow-definition assertions and a regression test for the body-only event path.
+- No manual workflow dispatch, no direct writes to `dev`/ `main`, and no history rewriting.
+
+### Ordered subtasks
+
+- [x] Enable body-only PR edit validation | Restore `ready_for_review` and `edited` triggers.
+- [x] Run the development release-table checker on body edits | Validate PR #54's release inventory after table changes.
+- [x] Skip full repository checks only for body-only edits | Preserve full checks for title/base changes and ready events.
+- [x] Strengthen workflow contract tests | Assert the exact trigger and condition behavior.
+- [ ] Validate PR #54 with the corrected workflow | Obtain a fresh hosted body and release-table pass.
+- [ ] Review and merge the workflow fix | Merge to `dev` only after exact-head checks pass.
+
+## Follow-up — restore PR #56 integration content
+
+**Observed integration mistake:** While resolving PR #55, the merge tree was based on the earlier `da8dc98` tree instead of the actual first-parent `dev` tree `d770bb1`. The resulting merge commit `583f62d` therefore removed PR #56's release checker, version workflow, current-base filtering and related documentation even though PR #56 had already merged. This was an assistant-created merge-tree error; no authored history was rewritten.
+
+### Acceptance criteria
+
+- Restore every PR #56 file and subsequent current-base-filtering change from the verified PR #56 merge head `801347f`.
+- Preserve PR #55's body validator and Problem/Impact task rules.
+- Restore the body-only PR edit trigger and full-check skip behavior.
+- Ensure workflow contract checks assert the release checker, current-base commit filtering, and body-edit validation.
+- Add a regression check that preserves target-side paths and contents unless the feature explicitly changes the same paths.
+- Validate both internal feature-branch merge commits and GitHub's synthetic PR merge tree against the current target ref.
+- Run exact-head CI and verify the snapshot before merging to `dev`.
+
+### Ordered subtasks
+
+- [x] Restore PR #56 release tooling after stale merge-tree loss | Restore the verified PR #56 file set and current-base changes.
+- [x] Restore PR #56 integration content | Restore the complete release/version workflow set from the verified merged PR tree.
+- [x] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
+- [x] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
+- [x] Resolve merge parent using current base ref | Detect the target-side parent regardless of merge-parent order.
+- [x] Detect stale target-side file overwrites | Reject merge trees that discard unmodified base-side content.
+- [x] Validate GitHub's synthetic PR merge tree | Check the proposed merge result rather than only the feature head.
+- [x] Add workflow-improvement retrospective rule | Suggest automation and policy changes after repeated work, mistakes or blockers.
+- [x] Accept late task rows for subjectless commits | Infer ownership only when one exact task item was appended after the commit.
+- [x] Align agent and review guidance with late repair | Remove conflicting per-SHA-only wording.
+- [x] Allow exact-SHA mappings for legacy long task labels | Preserve existing overlength labels without rewriting their commits.
+- [x] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
+- [x] Run exact-head CI and review | Require all checks and the snapshot to pass.
+- [ ] Merge the restoration PR to `dev` | Merge only after exact-head validation.
+
+### Separate workflow improvement backlog
+
+- [ ] Add a safe PR-branch integration helper that fetches the current target ref, performs a normal no-ff merge, resolves conflicts in a working tree, and verifies the resulting tree still contains the current base tree. It must reject a stale base tree instead of allowing an API-created merge commit to silently drop unrelated files.
+
+### Restoration implementation evidence
+
+- Restored `.github/workflows/ci.yml` and `.github/scripts/check-workflows.sh` from verified PR #56 head `801347f87d93856b4cabb1be944d81d037448771`, retaining PR #55's Problem/Impact validator and task record.
+- Re-enabled `ready_for_review` and `edited` PR triggers, body-only full-check skipping, current-base commit filtering and development release-table validation on promotion-body edits.
+- Added `check_merge_tree_preserves_base.sh`: it identifies the target-side parent by ancestry against the current base ref, then rejects target-side path or content changes unless the feature side explicitly changed those paths. Its four self-test scenarios cover feature-first and base-first parent order, stale deletion/overwrite, intentional feature deletion, and non-merge commits.
+- CI validates both merge commits already present in the feature branch and GitHub's synthetic `refs/pull/<number>/merge` tree. It fetches the current target branch and proposed merge ref together, then checks the proposed integration tree before readiness.
+- The task checker accepts one uniquely appended task/subtask pair for a subjectless commit with a warning; exact-SHA mapping is required only when ownership is ambiguous. Regression tests cover unique late repair, ambiguous repair, wrong SHA, duplicate mappings, and legacy long labels.
+- Aligned `AGENTS.md` and `.ai/workflows/PR_REVIEW.md` with the append-only repair rule. The existing `record_task_mapping.sh` remains the explicit fallback; no parallel mapping script was needed.
+
+- Used `record_task_mapping.sh` to append exact-SHA mappings for commits `0402b89f9173b1e5925fafe4b0a1ba0b7ed4676a` and `5d3d01817de3d68704624723461df49cbc615272`. The checker now permits their legacy nine-word label only when exactly one matching mapping exists.
+- Added commit-checker self-tests for a mapped overlength legacy label and rejection of the same label without its exact SHA mapping.
+
+### Fast validation evidence
+
+- Exact validated head: `44c7ef20b3e3fe829bf8e7319d22da366d2830b5`.
+- CI run [51387727959](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51387727959) passed commit-message validation, PR-body validation, workflow-definition checks, fast repository checks, repetition review, patch-applier contract and exact-head snapshot upload. Full checks were correctly skipped while the PR was draft.
+- Version validation run [51387727973](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51387727973) passed.
+- Snapshot manifest confirms repository `Aeomanate/Harness-for-free-ChatGPT`, branch `task/pr-body-edit-trigger-repair-20261223`, and the exact head above.
+
+### Final exact-head validation
+
+- Exact validated head: `5f5609bc2cc84b75deb408f5ad045f7a957498e3`.
+- CI run [51394754990](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51394754990) passed commit-message validation for 49 authored commits, PR-body validation, workflow-definition validation, fast repository checks, repetition review, full repository checks, patch-applier contract and exact-head snapshot publication.
+- The proposed GitHub merge ref was checked against the current `dev` target; no target-side paths or contents were dropped or overwritten.
+- Version validation run [51394755021](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51394755021) passed.
+- Snapshot artifact: `repo-snapshot-5f5609bc2cc84b75deb408f5ad045f7a957498e3` (workflow artifact ID `17689380781`).

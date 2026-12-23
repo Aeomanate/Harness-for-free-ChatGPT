@@ -99,9 +99,18 @@ TASK
   awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$late_history/.ai/tasks/01-history/README.md" > "$late_history/task.tmp"
   mv "$late_history/task.tmp" "$late_history/.ai/tasks/01-history/README.md"
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$late_history" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a task item appended later without a per-SHA alias row'
-  if bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA'; fi
+  bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$late_history" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a uniquely appended task entry for a subjectless commit'
+  ambiguous_late="$tmp/ambiguous-late-task-reconciliation"
+  cp -a "$late_history" "$ambiguous_late"
+  printf '\n- [ ] Another late task item | This makes subjectless ownership ambiguous.\n' >> "$ambiguous_late/.ai/tasks/01-history/README.md"
+  if bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted ambiguous late task ownership without an exact SHA mapping'; fi
+  task_present_commit_tree="$tmp/task-present-commit-tree"
+  cp -a "$commit_tree" "$task_present_commit_tree"
+  printf '\n- [ ] Restore historical mapping | Reconcile an existing commit without rewriting history.\n' >> "$task_present_commit_tree/.ai/tasks/01-history/README.md"
+  if bash "$0" --root "$task_present_commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA without a late task entry'; fi
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with a different subtask label'; fi
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000 >/dev/null 2>&1; then fail 'Self-test accepted a malformed historical commit SHA'; fi
+  printf '\n- [ ] Another late task item | Force SHA mapping validation for duplicate rows.\n' >> "$historical/.ai/tasks/01-history/README.md"
   cat >> "$historical/.ai/tasks/01-history/README.md" <<'TASK'
 | 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Duplicate mapping must be rejected. |
 TASK
@@ -155,13 +164,57 @@ TASK
   mkdir -p "$duplicate_history/.ai/tasks/02-duplicate-history"
   cp "$duplicate_history/.ai/tasks/01-history/README.md" "$duplicate_history/.ai/tasks/02-duplicate-history/README.md"
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$duplicate_history" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted ambiguous historical task ownership'; fi
+  legacy_long="$tmp/legacy-long-task-label"
+  legacy_sha=1111111111111111111111111111111111111111
+  mkdir -p "$legacy_long/.ai/tasks/01-legacy-long"
+  cat > "$legacy_long/.ai/tasks/01-legacy-long/README.md" <<'TASK'
+# Legacy long label
+
+## Original request
+
+Preserve an existing commit whose task label exceeds the current word limit.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 1111111111111111111111111111111111111111 | Legacy long label | Restore historical task label beyond the eight word limit | Preserve the legacy label without rewriting its commit. |
+
+## Subtasks
+
+- [x] Restore historical task label beyond the eight word limit | Keep the original commit subject intact.
+TASK
+  bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength task label with an exact SHA mapping'
+  bash "$0" --root "$legacy_long" --subject 'Forgot task metadata in this commit' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected a late exact-SHA mapping placed before its task item'
+  if bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit 2222222222222222222222222222222222222222 >/dev/null 2>&1; then fail 'Self-test accepted an overlength task label without an exact SHA mapping'; fi
+  legacy_long_commit="$tmp/legacy-long-commit-tree"
+  mkdir -p "$legacy_long_commit/.ai/tasks/01-legacy-long"
+  cat > "$legacy_long_commit/.ai/tasks/01-legacy-long/README.md" <<'TASK'
+# Legacy long label
+
+## Original request
+
+Preserve an existing commit whose task label exceeds the current word limit.
+
+## Subtasks
+TASK
+  legacy_long_late="$tmp/legacy-long-late-history"
+  cp -a "$legacy_long" "$legacy_long_late"
+  awk '
+    /^## Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+    /^##[[:space:]]+/ && in_history { in_history=0 }
+    in_history { next }
+    { print }
+  ' "$legacy_long_late/.ai/tasks/01-legacy-long/README.md" > "$legacy_long_late/task.tmp"
+  mv "$legacy_long_late/task.tmp" "$legacy_long_late/.ai/tasks/01-legacy-long/README.md"
+  bash "$0" --root "$legacy_long_commit" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long_late" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength label repaired by one late task entry without an SHA mapping'
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (24 cases).\n'
+  printf 'Commit-message checker self-test passed (30 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -179,9 +232,70 @@ if [[ -n "$HISTORY_ROOT" ]]; then
 elif [[ -n "$COMMIT_SHA" ]]; then
   fail '--commit requires --history-root'
 fi
+task_pair_exists() {
+  local search_root="$1" wanted_task="$2" wanted_item="$3" task_file
+  [[ -d "$search_root/.ai/tasks" ]] || return 1
+  while IFS= read -r -d '' task_file; do
+    if awk -v wanted_task="$wanted_task" -v wanted_item="$wanted_item" '
+      FNR==1 && /^#[[:space:]]+/ { title=$0; sub(/^#[[:space:]]+/, "", title) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { request=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        label=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label); sub(/[[:space:]]*\|.*/, "", label)
+        if (label == wanted_item) item=1
+      }
+      END { exit !(title == wanted_task && request && item) }
+    ' "$task_file"; then
+      return 0
+    fi
+  done < <(find "$search_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
+  return 1
+}
+
+find_unique_late_task_pair() {
+  local history_root="$1" commit_root="$2" task_file task_title task_item
+  local -a files=() candidates=()
+  LATE_TASK_MATCHES=0
+  LATE_TASK_TITLE=""
+  LATE_TASK_ITEM=""
+  mapfile -d '' -t files < <(find "$history_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
+  for task_file in "${files[@]}"; do
+    while IFS=$'\t' read -r task_title task_item; do
+      [[ -n "$task_title" && -n "$task_item" ]] || continue
+      if ! task_pair_exists "$commit_root" "$task_title" "$task_item"; then
+        candidates+=("$task_title"$'\t'"$task_item")
+      fi
+    done < <(
+      awk '
+        FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+        /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+        in_request && /^##[[:space:]]+/ { in_request=0 }
+        in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { request=1 }
+        /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+          item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+          if (item != "") items[++count]=item
+        }
+        END { if (task != "" && request) for (i=1; i<=count; i++) printf "%s\t%s\n", task, items[i] }
+      ' "$task_file"
+    )
+  done
+  LATE_TASK_MATCHES="${#candidates[@]}"
+  if (( LATE_TASK_MATCHES == 1 )); then
+    IFS=$'\t' read -r LATE_TASK_TITLE LATE_TASK_ITEM <<< "${candidates[0]}"
+  fi
+}
+
 if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
-  # A later task-file commit can repair a commit whose subject omitted task metadata.
   [[ -n "$HISTORY_ROOT" ]] || fail 'Subject must be: [Original task] actual backlog label: concise detail'
+  find_unique_late_task_pair "$HISTORY_ROOT" "$ROOT"
+  if (( LATE_TASK_MATCHES == 1 )); then
+    printf 'WARNING: commit subject omitted task metadata; accepted through one uniquely appended task/subtask entry: %s / %s. No history rewrite or per-SHA row required.\n' "$LATE_TASK_TITLE" "$LATE_TASK_ITEM"
+    exit 0
+  fi
+  if (( LATE_TASK_MATCHES > 1 )); then
+    printf '[task-check] WARNING: %s late task entries are possible owners; an exact SHA mapping is required to disambiguate.\n' "$LATE_TASK_MATCHES" >&2
+  fi
   SHA_MAPPING_MATCHES=0
   while IFS= read -r -d '' task_file; do
     if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
@@ -198,22 +312,26 @@ if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
       in_history && /^##[[:space:]]+/ { in_history=0 }
       in_history && /^\|/ {
         sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
-        if (sha == wanted_sha && mapped_task == task && mapped_item in items && reason != "" && original_found) matches++
+        if (sha == wanted_sha && mapped_task == task && mapped_item != "" && reason != "" && original_found) candidates[mapped_item]++
       }
-      END { if (matches == 1) exit 0; exit matches > 1 ? 2 : 1 }
+      END {
+        for (item in candidates) if (item in items) matches += candidates[item]
+        if (matches == 1) exit 0
+        exit matches > 1 ? 2 : 1
+      }
     ' "$task_file"; then
       SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+1))
     else
       status=$?
       if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
     fi
-  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path "*/artefacts/*" -print0)
   if (( SHA_MAPPING_MATCHES == 1 )); then
     printf 'WARNING: commit subject omitted task metadata; accepted through one exact SHA-specific task record. No history rewrite required.\n'
     exit 0
   fi
   (( SHA_MAPPING_MATCHES == 0 )) || fail "Ambiguous SHA-specific task mapping for commit $COMMIT_SHA"
-  fail 'Subject must be task-linked, or the exact commit SHA must be recorded in the current task history'
+  fail 'Subject must be task-linked, or one unique late task entry or exact commit SHA must be recorded in current task history'
 fi
 TASK="${BASH_REMATCH[1]}"
 ITEM="${BASH_REMATCH[2]}"
@@ -224,7 +342,44 @@ if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(original[[:space:]]+task|backlog[[:spa
 fi
 ITEM_WORDS="$(words "$ITEM")"
 DETAIL_WORDS="$(words "$DETAIL")"
-(( ITEM_WORDS <= 8 )) || fail "Backlog item label exceeds 8 words ($ITEM_WORDS)"
+if (( ITEM_WORDS > 8 )); then
+  [[ -n "$HISTORY_ROOT" && "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "Backlog item label exceeds 8 words ($ITEM_WORDS); only a late append-only task entry or exact SHA mapping can preserve a legacy label"
+  if ! task_pair_exists "$ROOT" "$TASK" "$ITEM"; then
+    printf "WARNING: accepted legacy %s-word task label through a late append-only task entry; history preserved.\n" "$ITEM_WORDS"
+  else
+  SHA_MAPPING_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        if (item != "") items[item]=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
+        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found) matches++
+      }
+      END {
+        if (matches == 1 && wanted_item in items) exit 0
+        exit matches > 1 ? 2 : 1
+      }
+    ' "$task_file"; then
+      SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  (( SHA_MAPPING_MATCHES == 1 )) || fail "Legacy overlength task label requires exactly one matching SHA-specific task mapping; found $SHA_MAPPING_MATCHES"
+  printf 'WARNING: accepted legacy overlength task label through one exact SHA-specific mapping; history preserved.\n'
+  fi
+fi
 (( DETAIL_WORDS <= 15 )) || fail "Commit detail exceeds 15 words ($DETAIL_WORDS)"
 BACKLOG_ROWS="$(mktemp)"
 trap 'rm -f "$BACKLOG_ROWS"' EXIT

@@ -170,6 +170,7 @@ TASK
   git -C "$bad_history" config user.name 'Harness Test'
   git -C "$bad_history" config user.email 'harness-test@example.invalid'
   sed -i "s/$historical_commit/1111111111111111111111111111111111111111/" "$bad_history/.ai/tasks/01-pr-commit-range-validation/README.md"
+  printf '\n- [ ] Another late task item | Force an exact SHA mapping to disambiguate ownership.\n' >> "$bad_history/.ai/tasks/01-pr-commit-range-validation/README.md"
   git -C "$bad_history" add .ai/tasks/01-pr-commit-range-validation/README.md
   git -C "$bad_history" commit -q -m '[PR commit range validation] Reconcile historical mapping: Replace source SHA with invalid value'
   if bash "$0" --root "$bad_history" --range "$historical_base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted an incorrect historical commit SHA'; fi

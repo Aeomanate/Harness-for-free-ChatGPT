@@ -26,9 +26,23 @@ grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
 grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'
 grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
+grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref }}' "$consumer_workflow" || fail 'Reusable consumer CI must resolve the current target branch name'
+grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref ||' "$consumer_workflow" || fail 'Reusable consumer refresh must resolve the current target branch name'
+grep -Fq 'current_base_sha' "$consumer_workflow" || fail 'Reusable consumer checkout must validate against the current base commit'
+grep -Fq 'PR base parent mismatch: $base_parent != current $current_base_sha' "$consumer_workflow" || fail 'Reusable consumer must compare merge parent with the current base ref'
+grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$consumer_workflow" || fail 'Reusable consumer CI must exclude commits already reachable from the current target branch'
+grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
+grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
+grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$ci_workflow" || fail 'CI must exclude commits already reachable from the current target branch'
+grep -Fq 'PR_NUMBER: ${{ steps.pr_context.outputs.number }}' "$ci_workflow" || fail 'CI must resolve the associated PR number for merge-tree validation'
+grep -Fq 'refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge' "$ci_workflow" || fail "CI must fetch GitHub's proposed PR merge tree"
+grep -Fq 'merge-tree-proposed-check.log' "$ci_workflow" || fail 'CI must validate the proposed merge tree against the current target branch'
 task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
 commit_subject_checker="$HARNESS_ROOT/tools/harness/utilities/check_commit_message.sh"
 task_commit_workflow="$HARNESS_ROOT/.ai/workflows/TASKS_AND_COMMITS.md"
+grep -Fq '## Workflow improvement retrospective' "$task_commit_workflow" || fail 'Task workflow must require improvement suggestions after repeated work, mistakes or blockers'
+grep -Fq 'find_unique_late_task_pair' "$commit_subject_checker" || fail 'Commit checker must accept one uniquely appended task item for a subjectless commit'
+grep -Fq 'No history rewrite or per-SHA row required' "$commit_subject_checker" || fail 'Late task repair must not require history rewriting or a per-SHA row'
 grep -Fq -- '--history-root "$HEAD_TASK_ROOT" --commit "$commit"' "$task_commit_checker" || fail 'PR commit validation must consult current task history only for exact-SHA reconciliation'
 grep -Fq 'Historical commit mappings' "$commit_subject_checker" || fail 'Commit validation must support explicit historical task mappings'
 grep -Fq 'Original request|Original task|Request' "$commit_subject_checker" || fail 'Commit validation must require non-empty original request content in task records'
@@ -55,28 +69,47 @@ grep -Fq 'GH_TOKEN: ${{ github.token }}' "$release_workflow" || fail 'Harness re
 publisher_script="$HARNESS_ROOT/tools/harness/utilities/publish_version.sh"
 grep -Fq 'refs/tags/' "$publisher_script" || fail 'Release publisher must publish immutable tag refs'
 grep -Fq 'verify_initial_tag' "$publisher_script" || fail 'Release publisher must verify immutable historical tag 1.0'
+grep -Fq 'ensure_release "$version" true' "$publisher_script" || fail 'Every counted dev merge must create its GitHub pre-release immediately'
+if grep -Fq 'defer GitHub pre-release' "$publisher_script"; then fail 'Dev pre-release publication must not be deferred until main'; fi
 if grep -Eq 'push .*refs/heads|git add VERSION|commit_version' "$publisher_script"; then fail 'Release publisher must never write protected branch refs or VERSION commits'; fi
-grep -Fq 'test_versioning.sh' "$HARNESS_ROOT/.github/workflows/version-check.yml" || fail 'Hosted version workflow must execute release lifecycle tests'
+version_workflow="$HARNESS_ROOT/.github/workflows/version-check.yml"
+grep -Fq 'test_versioning.sh' "$version_workflow" || fail 'Hosted version workflow must execute release lifecycle tests'
+grep -Fq '  push:' "$version_workflow" || fail 'Version lifecycle tests must run on branch pushes'
+grep -Fq "      - '!main'" "$version_workflow" || fail 'Version checks must not run on stable main pushes'
+grep -Fq 'types: [ready_for_review]' "$version_workflow" || fail 'Version PR validation must run only when a PR becomes ready'
+grep -Fq "if: github.event_name == 'pull_request' || steps.pr_context.outputs.number != ''" "$version_workflow" || fail 'Baseline VERSION comparison must run on associated pushes and ready PR events'
+grep -Fq 'github.paginate(github.rest.pulls.list' "$version_workflow" || fail 'Version checks must resolve the associated PR on branch pushes'
+grep -Fq 'pull-requests: read' "$version_workflow" || fail 'Version PR resolution requires pull-request read permission'
 format_check_condition="        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''"
 format_check_count="$(grep -Fxc -- "$format_check_condition" "$ci_workflow" || true)"
-[[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on every PR event, including drafts'
+[[ "$format_check_count" == 2 ]] || fail 'Commit-message and PR-body format checks must run on associated pushes and ready events, not initial PR opens'
 grep -Fq 'github.rest.pulls.list' "$ci_workflow" || fail 'Push validation must resolve its associated PR through the GitHub API'
 grep -Fq 'fs.writeFileSync(bodyFile' "$ci_workflow" || fail 'Push validation must retrieve the associated PR body'
 grep -Fq 'check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA"' "$ci_workflow" || fail 'CI must validate the complete PR commit range'
 grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_workflow" || fail 'CI must aggregate commit-message validation outcome'
 grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
-printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
+dev_release_table_script="$HARNESS_ROOT/.github/scripts/check-dev-release-table.js"
+dev_release_table_tests="$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
+[[ -f "$dev_release_table_script" && -f "$dev_release_table_tests" ]] || fail 'Development release-table checker or tests are missing'
+grep -Fq 'checkDevReleaseTable' "$ci_workflow" || fail 'CI must invoke the canonical dev release-table checker'
+grep -Fq 'DEV_RELEASE_TABLE_OUTCOME' "$ci_workflow" || fail 'Ready dev promotion validation must enforce the release-table result'
+grep -Fq "github.event.action == 'ready_for_review' || (github.event.action == 'edited' && github.event.changes.body)" "$ci_workflow" || fail 'Dev promotion table validation must run on ready and body-edited events'
+grep -Fq "row.description !== expected" "$dev_release_table_script" || fail 'Dev promotion Change cells must exactly match normalized source PR titles'
+printf '[workflow-check] PR format gates run on associated pushes, ready events and edits; full checks skip body-only edits\n'
+printf '[workflow-check] PR commit and body format gates run on associated pushes and ready/edited events\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
 grep -Fq "      - '**'" "$ci_workflow" || fail 'Harness push validation must cover short-lived branches'
 grep -Fq "      - '!main'" "$ci_workflow" || fail 'Harness validation must exclude main pushes after merge'
-grep -Fq "      - '!dev'" "$ci_workflow" || fail 'Harness validation must exclude dev pushes after merge'
+grep -Fq "github.ref == 'refs/heads/dev'" "$ci_workflow" || fail 'Dev pushes must run the development release-table check'
 if grep -Fq 'workflow_dispatch:' "$ci_workflow"; then fail 'CI acceptance must be exercised by repository events, not manual workflow dispatch'; fi
 grep -Fq "github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')" "$ci_workflow" || fail 'Push events must build and upload an exact-head source snapshot'
 grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository checks must run on push events'
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push')" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
 grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
-grep -Fq 'types: [opened, synchronize, reopened, ready_for_review]' "$ci_workflow" || fail 'PR lifecycle triggers must not depend on PR-description edits'
+grep -Fq 'types: [ready_for_review, edited]' "$ci_workflow" || fail 'PR format validation must run on ready-for-review and edited events only'
+grep -Fq "(github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)" "$ci_workflow" || fail 'Only body-only PR edits may skip full repository checks'
+grep -Fq "github.event.action == 'edited' && github.event.changes.body && !github.event.changes.title && !github.event.changes.base && 'success' || steps.full_checks.outcome" "$ci_workflow" || fail 'Body-only PR edits must not fail on the intentionally skipped full-check step'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
 merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
 merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
@@ -108,6 +141,12 @@ grep -Fq 'types: [closed]' "$HARNESS_ROOT/tools/harness/integration/README.md" |
 grep -Fq 'protected_branches:' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must expose protected branches'
 command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter tests'
 node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
+node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
+merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_preserves_base.sh"
+[[ -f "$merge_tree_checker" ]] || fail 'Merge-tree preservation checker is missing'
+grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against the current target tree'
+grep -Fq -- '--base-ref "refs/remotes/origin/$PR_BASE_REF"' "$ci_workflow" || fail 'Merge-tree validation must identify the target-side parent using the current target ref'
+bash "$merge_tree_checker" --self-test
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
