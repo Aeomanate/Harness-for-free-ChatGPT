@@ -224,7 +224,37 @@ if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(original[[:space:]]+task|backlog[[:spa
 fi
 ITEM_WORDS="$(words "$ITEM")"
 DETAIL_WORDS="$(words "$DETAIL")"
-(( ITEM_WORDS <= 8 )) || fail "Backlog item label exceeds 8 words ($ITEM_WORDS)"
+if (( ITEM_WORDS > 8 )); then
+  [[ -n "$HISTORY_ROOT" && "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "Backlog item label exceeds 8 words ($ITEM_WORDS); legacy labels require an exact SHA mapping"
+  SHA_MAPPING_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        if (item != "") items[item]=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
+        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && mapped_item in items && reason != "" && original_found) matches++
+      }
+      END { if (matches == 1) exit 0; exit matches > 1 ? 2 : 1 }
+    ' "$task_file"; then
+      SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  (( SHA_MAPPING_MATCHES == 1 )) || fail "Legacy overlength task label requires exactly one matching SHA-specific task mapping; found $SHA_MAPPING_MATCHES"
+  printf 'WARNING: accepted legacy overlength task label through one exact SHA-specific mapping; history preserved.\n'
+fi
 (( DETAIL_WORDS <= 15 )) || fail "Commit detail exceeds 15 words ($DETAIL_WORDS)"
 BACKLOG_ROWS="$(mktemp)"
 trap 'rm -f "$BACKLOG_ROWS"' EXIT
