@@ -100,7 +100,7 @@ function parseHeaderTable(body, repository) {
     index += 1;
   }
   if (rows.length === 0) throw new Error('Development release header table must contain at least one PR row');
-  const allPrLinkRows = lines.filter((line) => /^\|\s*\[#\d+\]\(/.test(line));
+  const allPrLinkRows = lines.filter((line) => /^\|\s*\[#\d+\]/.test(line));
   if (allPrLinkRows.length !== rows.length) {
     throw new Error('Development promotion body contains PR-link rows outside its single release inventory table');
   }
@@ -142,7 +142,7 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
     eventPr && eventPr.base.ref === 'main' && eventPr.head.ref === 'dev';
 
   if (!isDevPush && !isReadyPromotion) {
-    core.info('[dev-release-table] skipped: event is not a dev push or a ready dev-to-main promotion');
+    core.info('[dev-release-table] skipped: event is not a dev push or a ready/body-edited dev-to-main promotion');
     return { checked: false, reason: 'not-applicable' };
   }
 
