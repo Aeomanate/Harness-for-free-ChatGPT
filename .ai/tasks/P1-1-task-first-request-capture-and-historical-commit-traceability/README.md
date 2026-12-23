@@ -115,3 +115,19 @@ Original request (2026-12-23):
 - [ ] Add a workflow-improvement retrospective rule and reusable-script evaluation checklist.
 - [ ] Review repeated manual operations in this task and implement a helper only where deterministic repetition justifies it.
 - [ ] Run focused tests, Harness fast checks and exact-head CI; inspect the full diff and record outcomes.
+
+### Append-only repair entries for this follow-up
+
+- [x] Record flexible task reconciliation and retrospective rule | Preserve this follow-up request and its complete plan.
+- [x] Record late task reconciliation | Accept exact task entries appended after an earlier commit.
+- [x] Fix late task reconciliation flow | Skip per-SHA lookup when one exact late task entry resolves.
+- [x] Test append-only task repair | Cover later task records without SHA aliases.
+- [x] Relax task bookkeeping | Permit exact late task capture without rewriting commits.
+- [x] Add workflow retrospective | Propose process or script improvements after repeated friction.
+- [x] Update agent rules | Document append-only repair for forgotten task metadata.
+- [x] Correct late repair checker | Fix shell/AWK escaping and warning output.
+- [x] Allow forgotten task metadata | Accept one exact SHA mapping for an untagged commit subject.
+- [x] Correct checker test count | Include the added append-only repair scenarios.
+- [x] Document forgotten task repair | Prefer exact SHA mapping over history rewriting.
+- [x] Clarify recovery rule | Describe SHA mapping for forgotten commit task metadata.
+- [x] Update PR review policy | Review current task history and exact-SHA repair records.
