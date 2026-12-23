@@ -146,3 +146,5 @@ Original request (2026-12-23):
 
 - [x] Relax commit subject checks | Treat duplicate subjects as warnings when exact task ownership still validates.
 - [x] Relax PR duplicate subject gate | Continue task validation after warning about repeated subjects.
+
+- [x] Relax PR duplicate subject tests | Confirm repeated subjects warn while exact task validation still runs.
