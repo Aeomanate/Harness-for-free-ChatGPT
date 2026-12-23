@@ -31,6 +31,7 @@ P1 — Release completeness and traceability are required before a development b
 - Missing, extra, duplicate, malformed, stale, untraceable or unreachable PR rows fail validation.
 - A push to `dev` validates the open promotion PR when one exists; a `ready_for_review` event validates the promotion PR again.
 - Initial PR-open events do not trigger the main CI or version-check workflows; branch pushes and ready events do.
+- Main CI also validates PR-body edits without restoring initial `opened`, `synchronize` or `reopened` checks: body-only edits run format gates and skip full repository checks, while title/base edits retain full validation. The version-check workflow remains ready-event-only.
 - The version publisher remains triggered by pushes to `dev` and creates a new `1.M.D-dev` tag and GitHub pre-release for each counted feature merge.
 - The version lifecycle test and workflow-contract checks cover the triggers and table validation.
 - Agentic workflow documentation defines the release-table rule and update procedure.
@@ -47,6 +48,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Update the current development promotion PR | Add the complete header table to the open `dev` → `main` PR.
 - [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
 - [ ] Support five-section promotion body parsing | Keep release-table validation compatible with the Problem/Impact PR-body contract.
+- [ ] Integrate body-edit validation events | Preserve ready-only review triggers while validating PR body edits cheaply.
 
 ## Pull-request allocation
 
