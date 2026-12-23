@@ -179,6 +179,7 @@ The overlapping paths are:
 - [x] Resolve merge parent using current base ref | Detect the target-side parent regardless of merge-parent order.
 - [x] Detect stale target-side file overwrites | Reject merge trees that discard unmodified base-side content.
 - [x] Validate GitHub's synthetic PR merge tree | Check the proposed merge result rather than only the feature head.
+- [ ] Skip unrelated internal merges on dev promotion | Validate the synthetic main merge without treating dev merges as main merges.
 - [x] Add workflow-improvement retrospective rule | Suggest automation and policy changes after repeated work, mistakes or blockers.
 - [x] Accept late task rows for subjectless commits | Infer ownership only when one exact task item was appended after the commit.
 - [x] Align agent and review guidance with late repair | Remove conflicting per-SHA-only wording.
