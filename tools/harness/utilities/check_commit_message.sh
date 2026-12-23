@@ -209,7 +209,7 @@ if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
   if (( SHA_MAPPING_MATCHES == 1 )); then
-    printf 'WARNING: commit subject omitted task metadata; accepted through one exact SHA-specific task record. No history rewrite required.\\n'
+    printf 'WARNING: commit subject omitted task metadata; accepted through one exact SHA-specific task record. No history rewrite required.\n'
     exit 0
   fi
   (( SHA_MAPPING_MATCHES == 0 )) || fail "Ambiguous SHA-specific task mapping for commit $COMMIT_SHA"
@@ -316,7 +316,7 @@ if (( BACKLOG_MATCHES == 0 )); then
 fi
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   if git -C "$ROOT" log --format=%s | grep -Fqx -- "$SUBJECT"; then
-    printf 'WARNING: repeated commit subject; exact task ownership remains authoritative.\\n'
+    printf 'WARNING: repeated commit subject; exact task ownership remains authoritative.\n'
   fi
 fi
 printf 'OK: commit subject accepted (%s item words, %s detail words).\n' "$ITEM_WORDS" "$DETAIL_WORDS"
