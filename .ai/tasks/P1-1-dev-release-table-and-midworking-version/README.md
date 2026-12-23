@@ -145,9 +145,21 @@ P1 — Release completeness and traceability are required before a development b
 
 ### Ordered subtasks
 
-- [ ] Identify overlapping files and exact conflict cause | Compare PR #56 and updated `dev` from their merge base.
+- [x] Identify overlapping files and exact conflict cause | Compare PR #56 and updated `dev` from their merge base.
 - [ ] Record a task-first integration plan | Preserve both feature sets and avoid rewriting history.
 - [ ] Integrate updated `dev` into the PR branch | Use a merge commit with both parent histories.
 - [ ] Resolve only genuine content conflicts | Retain the task-first rules and PR #56 release behavior.
 - [ ] Validate exact integration head | Run all required CI and release lifecycle checks.
 - [ ] Review and merge PR #56 | Confirm no regressions and merge to `dev`.
+
+### Integration overlap inventory
+
+The merge base is `85670eea8bdb89288a003b57093fe8d2127a9081`. Updated `dev` is `da8dc98f9064676be5b24079e23b3b536547b094`; PR #56 is `1061ed82dda963b41916c317e3addae39477c361`.
+
+The three overlapping paths are:
+
+- `.ai/workflows/TASKS_AND_COMMITS.md`: PR #56 adds the development-promotion inventory contract; updated `dev` adds append-only task reconciliation rules. Both sections must survive.
+- `.ai/workflows/WORKFLOW.md`: PR #56 adds development release lifecycle guidance; updated `dev` adds task-first recovery and retrospective guidance. Both sections must survive.
+- `.github/scripts/check-workflows.sh`: both branches add independent workflow contract checks. Combine the release-table/version checks with task-first/reconciliation checks; do not take either branch's file wholesale.
+
+All other PR #56 changed files are non-overlapping with the updated `dev` tree and can be carried into the merge tree unchanged.
