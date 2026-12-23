@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="\${GITHUB_WORKSPACE:-$PWD}"
+ROOT="${GITHUB_WORKSPACE:-$PWD}"
 MERGE_COMMIT="HEAD"
 BASE_REF=""
 SELF_TEST=0
@@ -45,18 +45,18 @@ check_merge() {
   parent_line="$(git -C "$root" rev-list --parents -n 1 "$merge")"
   read -r _ p1 p2 extra <<< "$parent_line"
 
-  if [[ -z "\${p2:-}" ]]; then
-    printf '[merge-tree-check] skip non-merge commit %s\n' "\${merge:0:12}"
+  if [[ -z "${p2:-}" ]]; then
+    printf '[merge-tree-check] skip non-merge commit %s\n' "${merge:0:12}"
     return 0
   fi
-  [[ -z "\${extra:-}" ]] || fail "octopus merges are not supported: \${merge:0:12}"
+  [[ -z "${extra:-}" ]] || fail "octopus merges are not supported: ${merge:0:12}"
   [[ -n "$base_ref" ]] || fail '--base-ref is required for merge commits'
   base_ref="$(git -C "$root" rev-parse --verify "$base_ref^{commit}")" || fail "base ref not found: $base_ref"
 
   if git -C "$root" merge-base --is-ancestor "$p1" "$base_ref"; then p1_is_base=1; fi
   if git -C "$root" merge-base --is-ancestor "$p2" "$base_ref"; then p2_is_base=1; fi
   if (( p1_is_base == p2_is_base )); then
-    fail "cannot uniquely identify target-side parent for merge \${merge:0:12} against \${base_ref:0:12}"
+    fail "cannot uniquely identify target-side parent for merge ${merge:0:12} against ${base_ref:0:12}"
   fi
   if (( p1_is_base )); then
     base_parent="$p1"
@@ -66,23 +66,23 @@ check_merge() {
     feature_parent="$p1"
   fi
 
-  merge_base="$(git -C "$root" merge-base "$base_parent" "$feature_parent")" || fail "unable to find merge base for \${merge:0:12}"
+  merge_base="$(git -C "$root" merge-base "$base_parent" "$feature_parent")" || fail "unable to find merge base for ${merge:0:12}"
   mapfile -d '' -t base_deleted < <(git -C "$root" diff --name-only -z --diff-filter=D "$base_parent" "$merge")
   mapfile -d '' -t feature_deleted < <(git -C "$root" diff --name-only -z --diff-filter=D "$merge_base" "$feature_parent")
 
-  for path in "\${feature_deleted[@]}"; do
+  for path in "${feature_deleted[@]}"; do
     feature_deleted_set["$path"]=1
   done
-  for path in "\${base_deleted[@]}"; do
-    [[ -n "\${feature_deleted_set[$path]+x}" ]] || unexpected+=("$path")
+  for path in "${base_deleted[@]}"; do
+    [[ -n "${feature_deleted_set[$path]+x}" ]] || unexpected+=("$path")
   done
 
-  if (("\${#unexpected[@]}")); then
-    printf '[merge-tree-check] ERROR: merge %s dropped target-side paths not deleted by the feature branch:\n' "\${merge:0:12}" >&2
-    printf '  - %s\n' "\${unexpected[@]}" >&2
+  if (("${#unexpected[@]}")); then
+    printf '[merge-tree-check] ERROR: merge %s dropped target-side paths not deleted by the feature branch:\n' "${merge:0:12}" >&2
+    printf '  - %s\n' "${unexpected[@]}" >&2
     return 1
   fi
-  printf '[merge-tree-check] validated merge %s (target parent %s); no target-side paths were dropped\n' "\${merge:0:12}" "\${base_parent:0:12}"
+  printf '[merge-tree-check] validated merge %s (target parent %s); no target-side paths were dropped\n' "${merge:0:12}" "${base_parent:0:12}"
 }
 
 self_test() {
