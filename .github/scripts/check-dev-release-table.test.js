@@ -108,6 +108,18 @@ test('rejects a missing merged dev PR', async () => {
   await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /missing merged dev PRs: #52/);
 });
 
+test('rejects PR-link rows hidden outside the single release inventory table', () => {
+  const hidden = promotion.body + '\n\n| [#999](https://github.com/' + repository + '/pull/999) | Hidden release entry |';
+  assert.throws(() => parseHeaderTable(hidden, repository), /outside its single release inventory table/);
+});
+
+test('rejects duplicate release-table headings', () => {
+  assert.throws(() => parseHeaderTable(
+    promotion.body + '\n\n### Changes included in this development release',
+    repository
+  ), /exactly one release-table heading/);
+});
+
 test('rejects duplicate and unexpected PR numbers', async () => {
   const duplicate = promotion.body.replace(tableRows[6], `${tableRows[5]}\n${tableRows[6]}`);
   await assert.rejects(fixture({ pullRequest: { ...promotion, body: duplicate } }).run(), /duplicate PR numbers/);
@@ -146,6 +158,10 @@ test('rejects source PR bodies with empty or duplicate severity rows', () => {
     { number: 60, description: 'Require strict source task content' }, empty
   ), /no substantive original task/);
   const duplicate = { ...valid, body: valid.body.replace('| **Fixes** | — |', '| **Fixes** | — |\n| **Fixes** | — |') };
+  const missingHeader = { ...valid, body: valid.body.replace('| Severity | Original tasks |', '| Severity | Task summary |') };
+  assert.throws(() => validateDescriptionAgainstSource(
+    { number: 60, description: 'Require strict source task content' }, missingHeader
+  ), /exactly one Original task severity-table header/);
   assert.throws(() => validateDescriptionAgainstSource(
     { number: 60, description: 'Require strict source task content' }, duplicate
   ), /duplicate Fixes rows/);
