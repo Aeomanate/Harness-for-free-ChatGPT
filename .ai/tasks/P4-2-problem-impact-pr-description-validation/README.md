@@ -177,6 +177,7 @@ The overlapping paths are:
 - [x] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
 - [x] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
 - [ ] Resolve merge parent using current base ref | Detect the target-side parent regardless of merge-parent order.
+- [ ] Detect stale target-side file overwrites | Reject merge trees that discard unmodified base-side content.
 - [ ] Add workflow-improvement retrospective rule | Suggest automation and policy changes after repeated work, mistakes or blockers.
 - [ ] Accept late task rows for subjectless commits | Infer ownership only when one exact task item was appended after the commit.
 - [ ] Align agent and review guidance with late repair | Remove conflicting per-SHA-only wording.
