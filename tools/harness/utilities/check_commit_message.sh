@@ -85,13 +85,29 @@ TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a valid SHA-specific historical mapping'
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA'; fi
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with a different subtask label'; fi
+  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000 >/dev/null 2>&1; then fail 'Self-test accepted a malformed historical commit SHA'; fi
+  cat >> "$historical/.ai/tasks/01-history/README.md" <<'TASK'
+| 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Duplicate mapping must be rejected. |
+TASK
+  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted duplicate historical mapping rows'; fi
+  duplicate_root="$tmp/duplicate-task-root"
+  mkdir -p "$duplicate_root/.ai/tasks/01-first" "$duplicate_root/.ai/tasks/02-second"
+  cat > "$duplicate_root/.ai/tasks/01-first/README.md" <<'TASK'
+# Duplicate task ownership
+
+## Subtasks
+
+- [ ] Record current task | Keep the current subtask label.
+TASK
+  cp "$duplicate_root/.ai/tasks/01-first/README.md" "$duplicate_root/.ai/tasks/02-second/README.md"
+  if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject ambiguous ownership' >/dev/null 2>&1; then fail 'Self-test accepted duplicate task/subtask ownership'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (13 cases).\n'
+  printf 'Commit-message checker self-test passed (17 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
