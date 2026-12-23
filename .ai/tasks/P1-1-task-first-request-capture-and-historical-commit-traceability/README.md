@@ -143,3 +143,6 @@ Original request (2026-12-23):
 - [x] Document task mapping helper | Explain the append-only SHA repair command in utility guidance.
 
 - [x] Fix task subject parser | Restore literal bracket matching for standard task-linked subjects.
+
+- [x] Relax commit subject checks | Treat duplicate subjects as warnings when exact task ownership still validates.
+- [x] Relax PR duplicate subject gate | Continue task validation after warning about repeated subjects.
