@@ -179,7 +179,7 @@ if [[ -n "$HISTORY_ROOT" ]]; then
 elif [[ -n "$COMMIT_SHA" ]]; then
   fail '--commit requires --history-root'
 fi
-if [[ ! "$SUBJECT" =~ ^\\[([^]]+)\\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
+if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
   # A later task-file commit can repair a commit whose subject omitted task metadata.
   [[ -n "$HISTORY_ROOT" ]] || fail 'Subject must be: [Original task] actual backlog label: concise detail'
   SHA_MAPPING_MATCHES=0
