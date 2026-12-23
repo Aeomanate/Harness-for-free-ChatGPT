@@ -15,7 +15,7 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - Commit the task-record update first for planned work, with a subject mapped to the exact original task title and request-capture subtask.
 - If an omission is discovered after implementation has begun, continue safe work and repair it with a new ordinary commit; never rewrite existing commits for routine task bookkeeping. The PR-range checker accepts the repair when the current PR-head task history contains exactly one task with the exact original title, exact subtask label and non-empty original request.
 - Late repairs emit a warning. Duplicate/ambiguous ownership, mismatched labels and missing current task records remain blocking at PR readiness.
-- Use SHA-specific Historical commit mappings only when task identity changed or cannot be represented by one exact current task entry. Routine late capture does not need a per-commit SHA row.
+- Use SHA-specific Historical commit mappings when a commit subject omitted task metadata, when task identity changed, or when the exact task/subtask cannot otherwise be represented by one current task entry. A single exact SHA row is sufficient to repair a forgotten task reference; do not amend or rewrite the commit.
 
 ## Task ownership gate
 
@@ -64,7 +64,7 @@ Assign exactly one severity to each general original task. Severity describes th
 - Treat every subtask label used by a commit as immutable history. Do not rename or delete it when wording or scope changes; mark it complete when appropriate and add a new subtask with the corrected wording.
 - Preserve task records and exact labels when moving folders or archiving. Archive completed tasks without deleting their original requests, subtasks or supporting evidence.
 - If a task/subtask reference is absent from an earlier commit's own tree, first check whether the current PR-head task record contains one exact matching task title and subtask label with a non-empty original request. If so, accept it as a late append-only repair and emit a warning; no per-SHA row or history rewrite is required.
-- Keep Historical commit mappings for genuine historical identity changes or cases where the exact task/subtask cannot be represented by one current task record. Such rows must contain the exact full commit SHA, exact original task title, exact subtask label and a concise evidence-based reason.
+- Keep Historical commit mappings for commits whose subject omitted task metadata, genuine historical identity changes or cases where the exact task/subtask cannot be represented by one current task record. Such rows must contain the exact full commit SHA, exact original task title, exact subtask label and a concise evidence-based reason. One exact row repairs the omission; routine history rewriting is prohibited.
 - The PR-range validator must reject duplicate/ambiguous task ownership, malformed mappings, mismatched labels and commits with no exact current or historical task resolution. At PR readiness, all authored commits must resolve; a warning about a late repair is informational, not an ownership exemption.
 - When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove both the priority and subpriority prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
