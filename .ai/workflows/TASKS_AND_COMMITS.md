@@ -106,3 +106,13 @@ The PR body is the concise review surface; the task artefact preserves detailed 
 - Never discard completed work or rewrite the original scope from memory.
 - Run `check_pr_body.sh --file <body>`.
 - Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair in its own tree, current PR-head task history, or an exact SHA-specific historical mapping, and the body preserves earlier scope and outcomes.
+
+## Development promotion PR header table
+
+A PR promoting Harness `dev` to `main` must place a `### Changes included in this development release` subsection at the start of `## Original task`, before the severity table. Use the exact `PR` and `Change` columns.
+
+- Include every PR merged directly into `dev` after the latest reachable `main` → `dev` synchronization. Exclude the synchronization PR itself, PRs merged into other bases (including stacked task branches), closed unmerged PRs and PRs from earlier release windows.
+- Include each source PR's exact number as a link and a 2–12-word `Change` value equal to the source PR title after removing only its leading current `P<0-4> - ` priority prefix or historical `[0-4] ` marker and normalizing whitespace. Do not paraphrase, abbreviate, reorder title terms or substitute wording from the `Original task` section. Preserve merge order; do not duplicate or add unrelated PRs.
+- While a promotion PR is open, update its table immediately before merging the next feature PR into `dev`; do not allow another `dev` push between the body update and that merge. The resulting `dev` push compares the prepared table against the GitHub merged-PR list, exact dev ancestry and each source PR body. If the merge is cancelled or reordered, restore the table to the current merged set before any later `dev` push. Each description must exactly match the normalized source PR title.
+- The check runs on pushes to `dev` when a promotion PR exists, on body edits to the `dev` → `main` PR and on `ready_for_review`. Initial PR opening does not allocate a validation run. Bootstrap note: the first promotion PR that introduces this checker is based on the pre-checker `main`; its first enforcement is the `dev` push after the checker lands. Prepare that promotion body's table before the checker PR merges. Once the workflow reaches `main`, later promotion PR body edits and ready transitions are checked directly.
+- Canonical implementation: `.github/scripts/check-dev-release-table.js`; CI owns invocation and enforcement.

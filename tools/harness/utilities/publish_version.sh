@@ -106,11 +106,6 @@ ensure_release() {
   gh "${args[@]}" >/dev/null || fail "cannot create GitHub Release $version (prerelease=$prerelease)"
   log "created GitHub Release $version (prerelease=$prerelease)"
 }
-release_workflows_match_main() {
-  local target_sha="$1"
-  git -C "$ROOT" cat-file -e "refs/remotes/origin/main:.github/workflows/publish-version.yml" 2>/dev/null || return 1
-  git -C "$ROOT" diff --quiet refs/remotes/origin/main "$target_sha" -- .github/workflows
-}
 mapfile -t MAIN_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_MAIN")
 mapfile -t DEV_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_DEV")
 declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
@@ -150,11 +145,7 @@ publish_development_prereleases() {
     ((development_count += 1))
     version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
     ensure_tag "$version" "$merge_sha"
-    if release_workflows_match_main "$merge_sha"; then
-      ensure_release "$version" true
-    else
-      log "defer GitHub pre-release $version until its workflow files are present on main; immutable tag is published"
-    fi
+    ensure_release "$version" true
   done
 }
 if [[ "$TARGET_BRANCH" == main ]]; then
