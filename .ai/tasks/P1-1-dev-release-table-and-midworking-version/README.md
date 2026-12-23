@@ -163,3 +163,7 @@ The three overlapping paths are:
 - `.github/scripts/check-workflows.sh`: both branches add independent workflow contract checks. Combine the release-table/version checks with task-first/reconciliation checks; do not take either branch's file wholesale.
 
 All other PR #56 changed files are non-overlapping with the updated `dev` tree and can be carried into the merge tree unchanged.
+
+- [ ] Exclude base-reachable commits from PR validation | Resolve the current base ref and validate only commits unique to the feature branch.
+
+Additional acceptance: When the base branch advances and is merged into a feature branch, commits already reachable from the current base must not be revalidated as authored commits in that feature PR. Keep feature-only commits fully validated; do not rewrite either branch's history.
