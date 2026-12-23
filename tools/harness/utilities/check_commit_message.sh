@@ -224,8 +224,8 @@ if (( BACKLOG_MATCHES == 0 )); then
       /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
       in_request && /^##[[:space:]]+/ { in_request=0 }
       in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
-      /^-[[:space:]]\\[[ xX]\\][[:space:]]+[^|]+\\|/ {
-        item=$0; sub(/^-[[:space:]]\\[[ xX]\\][[:space:]]+/, "", item); sub(/[[:space:]]*\\|.*/, "", item)
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
         if (item == wanted_item) item_found=1
       }
       END { exit !(task == wanted_task && original_found && item_found) }
@@ -234,7 +234,7 @@ if (( BACKLOG_MATCHES == 0 )); then
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
   if (( LATE_MATCHES == 1 )); then
-    printf 'WARNING: task reference was added after this commit; accepted through one exact append-only task record in current PR-head history. No history rewrite required.\\n'
+    printf 'WARNING: task reference was added after this commit; accepted through one exact append-only task record in current PR-head history. No history rewrite required.\n'
   elif (( LATE_MATCHES > 1 )); then
     fail "Ambiguous late task reconciliation: '$TASK' / '$ITEM' appears in $LATE_MATCHES current task records"
   else
