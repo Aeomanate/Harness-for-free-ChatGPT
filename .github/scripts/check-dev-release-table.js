@@ -20,10 +20,21 @@ function extractOriginalTask(body, number) {
     throw new Error(`Merged PR #${number} has no substantive Original task section`);
   }
   const section = match[1];
+  const severityRows = new Map();
+  for (const line of section.split(/\\r?\\n/)) {
+    const row = line.match(/^\\|\\s*\\*\\*(Substantial|Additive|Fixes)\\*\\*\\s*\\|\\s*(.*?)\\s*\\|$/);
+    if (!row) continue;
+    if (severityRows.has(row[1])) throw new Error(`Merged PR #${number} has duplicate ${row[1]} rows in its Original task table`);
+    severityRows.set(row[1], row[2].trim());
+  }
   for (const severity of ['Substantial', 'Additive', 'Fixes']) {
-    if (!new RegExp(`\\|\\s*\\*\\*${severity}\\*\\*\\s*\\|`).test(section)) {
+    if (!severityRows.has(severity)) {
       throw new Error(`Merged PR #${number} is missing the ${severity} row in its Original task table`);
     }
+  }
+  const taskValues = [...severityRows.values()].filter((value) => value && !/^[-—–]+$/.test(value));
+  if (taskValues.length === 0 || taskValues.some((value) => /\\b(?:TODO|TBD|PLACEHOLDER)\\b/i.test(value))) {
+    throw new Error(`Merged PR #${number} has no substantive original task in its severity table`);
   }
   return section;
 }
