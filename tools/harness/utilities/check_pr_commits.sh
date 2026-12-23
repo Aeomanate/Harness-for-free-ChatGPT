@@ -120,7 +120,7 @@ TASK
   git -C "$historical" add .ai/tasks/01-pr-commit-range-validation/README.md
   git -C "$historical" commit -q -m 'Historical task baseline'
   historical_base="$(git -C "$historical" rev-parse HEAD)"
-  git -C "$historical" commit --allow-empty -q -m '[PR commit range validation] Reconcile historical mapping: Preserve existing commit ownership'
+  git -C "$historical" commit --allow-empty -q -m 'Forgot task metadata in this commit'
   historical_commit="$(git -C "$historical" rev-parse HEAD)"
   cat >> "$historical/.ai/tasks/01-pr-commit-range-validation/README.md" <<TASK
 
