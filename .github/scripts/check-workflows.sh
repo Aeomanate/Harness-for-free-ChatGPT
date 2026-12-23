@@ -136,6 +136,10 @@ grep -Fq 'protected_branches:' "$HARNESS_ROOT/tools/harness/integration/README.m
 command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter tests'
 node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
+merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_preserves_base.sh"
+[[ -f "$merge_tree_checker" ]] || fail 'Merge-tree preservation checker is missing'
+grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against their first-parent tree'
+bash "$merge_tree_checker" --self-test
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
