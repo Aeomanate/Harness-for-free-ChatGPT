@@ -8,7 +8,7 @@ const repository = 'Aeomanate/Harness-for-free-ChatGPT';
 const source = (number, title, mergedAt, mergeSha, body = null) => ({
   number, title, merged_at: mergedAt, merge_commit_sha: mergeSha,
   base: { ref: 'dev' }, head: { ref: 'feature/task' },
-  body: body || `## Original task\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | ${title} |\n| **Additive** | — |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Done.\n\n## Handoff\n\n- Complete.`
+  body: body || `## Original task\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | ${title} |\n| **Additive** | — |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Promote the validated development history.\n\n## Handoff\n\n- User reviews and merges.\n\n## Execution / implementation\n\n- Done.\n\n## Handoff\n\n- Complete.`
 });
 const sync = { number: 42, title: 'Synchronize stable into dev', merged_at: '2026-12-20T10:00:00Z', merge_commit_sha: 'sync-sha', base: { ref: 'dev' }, head: { ref: 'main' }, body: 'sync' };
 const prs = [
