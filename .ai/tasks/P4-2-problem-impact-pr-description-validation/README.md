@@ -84,3 +84,29 @@ P4 — a process-quality improvement that should land after the active higher-pr
 - [ ] Keep release PRs draft when their prerequisites require integration into shared branches; do not merge or rewrite shared history without explicit authorization.
 - [ ] Record final readiness and any user-action blockers in this task and the affected PR handoffs.
 
+
+## Follow-up — integrate current development rules
+
+**Original request:** “Make all possible PRs ready. If all reviews pass and there are no new issues, merge to dev and then to main in the appropriate order.”
+
+**Observed integration issue:** PR #55 is based on `85670eea8bdb89288a003b57093fe8d2127a9081`, while `dev` now includes PR #89 and PR #56. Its synthetic merge ref still uses the stale base, so it runs the old commit checker and rejects a task entry added after its associated commit.
+
+### Acceptance criteria
+
+- Record the exact overlapping files and conflict cause before resolving.
+- Merge the current `dev` head into this PR branch with a normal two-parent merge commit; preserve all PR #55 commits.
+- Retain the Problem/Impact PR-body validator and its edited-event behavior.
+- Use the current-base-aware commit checker and append-only late-task repair from `dev`.
+- Ensure commits already reachable from current `dev` are excluded from PR #55's authored commit validation.
+- Keep the late task entry for commit `5f8275efd8e0555dbe6256b3b14bfb510d91559f`; do not amend that commit.
+- Run exact-head commit/body gates, workflow checks, fast/full checks, review and snapshot validation.
+
+### Ordered subtasks
+
+- [ ] Record PR #55 integration plan | Capture the stale-base issue and repair sequence.
+- [ ] Identify overlapping files and exact conflict cause | Compare PR #55 with current `dev` from the merge base.
+- [ ] Integrate current `dev` into PR #55 | Use a merge commit; do not rewrite history.
+- [ ] Resolve overlapping workflow and documentation changes | Preserve PR #55 body checks and current dev task rules.
+- [ ] Validate late task repair and current-base filtering | Confirm the 5f8275 task entry resolves without a SHA rewrite.
+- [ ] Run exact-head CI and review | Require all gates and snapshot to pass.
+- [ ] Merge PR #55 into `dev` | Merge only after validation and review pass.
