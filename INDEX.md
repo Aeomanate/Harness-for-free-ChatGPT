@@ -15,7 +15,7 @@ Load these files in order. Do not answer or take repository action until the com
 7. **Every workflow** listed in `.ai/workflows/README.md`.
 8. The active task record and only the task artefacts needed to establish current state.
 
-Before any additional repository change, capture the user's request in its owning task record, define its dependencies, acceptance criteria and complete subtask plan, and commit that record first. Creating the dedicated feature branch needed for that first task-record commit is the only allowed pre-commit repository mutation. Follow `.ai/workflows/TASKS_AND_COMMITS.md` for exact task and commit identity.
+Before planned implementation, capture the user's request in its owning task record, define dependencies, acceptance criteria and the complete subtask plan, and commit that record first. If an omission is discovered after work has begun, repair it in a new append-only task commit or exact-SHA mapping; do not rewrite existing commits or stop safe progress. Follow `.ai/workflows/TASKS_AND_COMMITS.md` for the exact repair path.
 
 The complete standards and workflow sets are mandatory, not optional or relevance-filtered. Task-specific references and component documentation are additional reads, not substitutes.
 
