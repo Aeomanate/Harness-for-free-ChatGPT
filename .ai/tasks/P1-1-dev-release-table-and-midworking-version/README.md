@@ -206,7 +206,7 @@ Additional acceptance: When the base branch advances and is merged into a featur
 **Ordered subtasks:**
 - [x] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
 - [x] Verify synchronization PR identity | Exempt only the exact current main head, not a fork or stale branch merely named main.
-- [ ] Pause ready feature PRs on stable promotion | Return existing dev-targeted feature PRs to draft until main-to-dev sync.
+- [x] Pause ready feature PRs on stable promotion | Return existing dev-targeted feature PRs to draft until main-to-dev sync.
 - [x] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
 - [x] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
 - [x] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
@@ -224,5 +224,8 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Wired the gate into the existing PR CI entrypoint and included its outcome in the final validation result.
 - Added deterministic self-tests for synchronized, unsynchronized, exempt synchronization/promotion, and post-sync states.
 - Added workflow-contract assertions and documented the merge-order invariant.
+- Added `pause-dev-feature-prs.js` to the stable publisher: main pushes compare current main/dev ancestry and return all ready feature PRs targeting dev to draft, while preserving only the exact current-main sync PR. The stable promotion publisher runs this even if release publication fails.
+- Added helper tests for synchronized, behind, diverged, exact-sync exemption, fork/stale main-named PR, existing draft and unknown comparison status.
+- Exact-head CI [51404912854](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404912854) and version lifecycle validation [51404912752](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404912752) passed.
 - Exact-head push CI [51403826570](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51403826570) passed fast checks, synchronization gate, workflow contract/self-tests, patch-applier contract, repetition review and source snapshot upload.
 - Exact-head ready-for-review CI [51404121301](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121301) passed commit/body gates, workflow definitions, full adapter checks, patch-applier contract and final validation aggregation. Version lifecycle validation [51404121316](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121316) passed.
