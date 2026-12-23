@@ -88,3 +88,16 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - A push to `dev` checks the open promotion PR table; moving the promotion PR to `ready_for_review` checks it again as part of full validation. Do not rely on initial PR-open validation; it is intentionally not triggered.
 - The checker uses GitHub merged-PR metadata, each source PR's `Original task` body and merge-commit reachability from the exact `dev` head. Missing, extra, duplicate, stale, malformed or untraceable rows fail.
 - Create pull requests as drafts. The initial `opened` event is intentionally not validated; pushes run fast checks and associated-PR gates, while `ready_for_review` runs the full validation before review. Do not create a non-draft PR directly.
+
+
+## Development release-window synchronization gate
+
+A stable promotion advances `main` before the matching main-to-dev synchronization PR is merged. During that interval, feature PRs targeting `dev` must not merge.
+
+- CI checks whether the current `main` head is an ancestor of the current `dev` head using freshly fetched remote refs.
+- If main is not reachable from dev, the feature PR fails the synchronization gate. Merge the main-to-dev synchronization PR first; then feature merges may resume.
+- The main-to-dev synchronization PR (`main` → `dev`) and stable promotion PR (`dev` → `main`) are explicitly exempt.
+- The synthetic proposed merge-tree check remains mandatory. The synchronization gate does not replace merge-tree preservation validation.
+- A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
+- The gate runs on the existing PR validation events (ready-for-review and body/title/base edits); initial PR opening remains intentionally unvalidated.
+- After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.
