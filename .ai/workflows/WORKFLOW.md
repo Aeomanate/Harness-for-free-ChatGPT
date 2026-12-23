@@ -9,7 +9,7 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
 - In a consuming repository, also reread its root `INDEX.md`, integration guide, target entry point, every target standard and every target workflow in the exact target-defined order.
 - Then reread the active task record and only the artefacts needed to establish its current state.
-- Before any additional repository action or implementation for a new user request, resolve its task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in that repository's canonical task file. Commit the task-record change first using its exact task title and request-capture subtask. Only then begin implementation or other additional repository changes.
+- Before any additional repository action or implementation for a new user request, resolve its task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in that repository's canonical task file. Creating the dedicated feature branch needed to host the first task-record commit is the sole allowed pre-commit repository mutation. Commit the task-record change first using its exact task title and request-capture subtask. Only then begin implementation or other additional repository changes.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
 - A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
 - Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
@@ -46,7 +46,7 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 ## Implementation and validation
 
 - Keep changes within the user's requested scope. Separate unrelated cleanup and proposals.
-- Enforce the task-first gate from [Tasks and commits](TASKS_AND_COMMITS.md): no implementation, cleanup, branch/PR mutation or other additional repository change begins until the request is captured in the correct task file and its complete subtask plan is recorded and committed. Read-only discovery needed to identify the correct task owner is allowed.
+- Enforce the task-first gate from [Tasks and commits](TASKS_AND_COMMITS.md): no implementation, cleanup, PR mutation or non-task branch change begins until the request is captured in the correct task file and its complete subtask plan is recorded and committed. Read-only discovery needed to identify the correct task owner is allowed.
 - Before each commit, update the owning task record's progress and verify the exact task title/subtask label. Preserve task history; never silently rename or remove a label already used by a commit.
 - Prefer small, reviewable changes with one canonical owner per rule, procedure and executable entry point.
 - For every PR, complete the requested implementation and acceptance criteria, then perform a basic self-review before handoff.

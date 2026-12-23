@@ -35,6 +35,14 @@ P1 — foundational governance gate; it must be established before further imple
 - Session and continuation workflows enforce the task-first gate before responding with repository work or taking additional actions.
 - Existing consumer PR #39's historical label mismatch receives an explicit, auditable task-history correction without rewriting user-authored commits.
 
+## Dependency order
+
+1. Capture the request and define stable task/history identity before implementation.
+2. Enforce the task-first session gate and update canonical instructions/templates.
+3. Implement exact commit mapping, SHA-specific historical reconciliation and regression tests.
+4. Record the consumer-side PR #39 correction in its owning task without rewriting the user commit.
+5. Validate the exact Harness head, complete full CI after readiness, and finish PR review.
+
 ## Subtasks
 
 - [x] Record original request and plan | Capture this user request, constraints and acceptance criteria before implementation.

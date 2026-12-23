@@ -33,6 +33,7 @@ grep -Fq -- '--history-root "$HEAD_TASK_ROOT" --commit "$commit"' "$task_commit_
 grep -Fq 'Historical commit mappings' "$commit_subject_checker" || fail 'Commit validation must support explicit historical task mappings'
 grep -Fq 'Original request|Original task|Request' "$commit_subject_checker" || fail 'Commit validation must require non-empty original request content in task records'
 grep -Fq 'before implementation' "$task_commit_workflow" || fail 'Task/commit workflow must require task capture and planning before implementation'
+grep -Fq 'sole permitted pre-commit repository mutation' "$task_commit_workflow" || fail 'Task/commit workflow must restrict pre-plan repository mutation to task branch setup'
 grep -Fq 'Historical commit mappings' "$task_commit_workflow" || fail 'Task/commit workflow must preserve explicit historical mappings'
 grep -Fq 'task-first gate' "$HARNESS_ROOT/.ai/workflows/WORKFLOW.md" || fail 'Session workflow must enforce task-first capture before additional changes'
 grep -Fq 'Historical commit mappings' "$HARNESS_ROOT/.ai/workflows/PR_REVIEW.md" || fail 'PR review must verify exact task/subtask mapping and historical reconciliation'
