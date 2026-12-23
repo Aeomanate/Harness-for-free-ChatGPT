@@ -34,6 +34,27 @@ const promotion = {
   body: `## Original task\n\n### Changes included in this development release\n\n${rows}\n\n### Problem\n\nPromote the validated development history.\n\n### Impact\n\nConsumers need a traceable stable promotion.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Promote the validated development history. |\n| **Additive** | — |\n| **Fixes** | — |`,
   head: { ref: 'dev', sha: 'dev-head' }, base: { ref: 'main' }
 };
+const modernPromotion = {
+  ...promotion,
+  body: `## Problem
+
+The current release promotion description needs to explain the integration issue.
+
+## Impact
+
+Without a traceable release table, reviewers cannot verify the complete development batch.
+
+${promotion.body.slice(promotion.body.indexOf('## Original task')).replace(/\n\n### Problem[\s\S]*$/, '')}
+
+## Execution / implementation
+
+- Promote the validated development history.
+
+## Handoff
+
+- User reviews and merges.`
+};
+
 
 function fixture({ eventName = 'pull_request', action = 'ready_for_review', pullRequest = promotion, openPromotions = [promotion], merged = prs } = {}) {
   const logs = [];
@@ -56,6 +77,19 @@ test('accepts a complete, ordered table matching every merged PR to dev since sy
   const result = await fixture().run();
   assert.equal(result.checked, true);
   assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
+});
+
+test('accepts the canonical five-section Problem/Impact promotion body', async () => {
+  const parsed = parseHeaderTable(modernPromotion.body, repository);
+  assert.deepEqual(parsed.map((row) => row.number), [51, 45, 47, 49, 52]);
+  const result = await fixture({ pullRequest: modernPromotion }).run();
+  assert.equal(result.checked, true);
+  assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
+});
+
+test('rejects a promotion body with Problem and Impact in the wrong order', () => {
+  const malformed = modernPromotion.body.replace('## Problem', '## TEMP').replace('## Impact', '## Problem').replace('## TEMP', '## Impact');
+  assert.throws(() => parseHeaderTable(malformed, repository), /must begin with/);
 });
 
 test('rejects a missing merged dev PR', async () => {

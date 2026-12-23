@@ -29,9 +29,14 @@ function extractOriginalTask(body, number) {
 }
 function parseHeaderTable(body, repository) {
   const lines = String(body || ' ').trimStart().split(/\r?\n/);
-  if (lines[0] !== '## Original task') throw new Error('Development promotion PR must begin with Original task');
+  const topHeadings = lines.filter((line) => line.startsWith('## '));
+  const legacyBody = topHeadings[0] === '## Original task';
+  const canonicalBody = topHeadings[0] === '## Problem' && topHeadings[1] === '## Impact' && topHeadings[2] === '## Original task';
+  if (!legacyBody && !canonicalBody) throw new Error('Development promotion PR must begin with the legacy Original task section or the canonical Problem/Impact/Original task sections');
+  const originalTaskIndex = lines.indexOf('## Original task');
+  if (originalTaskIndex < 0) throw new Error('Development promotion PR is missing its Original task section');
   const heading = '### Changes included in this development release';
-  let headingIndex = 1;
+  let headingIndex = originalTaskIndex + 1;
   while (headingIndex < lines.length && !lines[headingIndex].trim()) headingIndex += 1;
   if (lines[headingIndex] !== heading) throw new Error('Original task section must begin with the development release header table');
   const severityIndex = lines.indexOf('| Severity | Original tasks |');
