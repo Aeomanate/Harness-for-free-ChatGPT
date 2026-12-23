@@ -185,3 +185,28 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - PR #94 skips the internal branch-head merge scan only for the two cross-branch release operations: dev-to-main promotion and main-to-dev synchronization. The synthetic GitHub proposed-merge tree check remains mandatory.
 - Workflow contract assertions cover both directions; ordinary feature PRs retain the internal merge check.
 - Exact-head full CI and patch-applier contract passed in [run 51399573046](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51399573046). The release lifecycle and immutable VERSION check passed in [run 51399573327](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51399573327).
+
+
+## Follow-up — block development merges until stable synchronization
+
+**Original request:** After a stable dev-to-main promotion, prevent additional feature PRs from merging into dev until the corresponding main-to-dev synchronization has completed. This avoids publishing a transient development version from the prior release window.
+
+**Acceptance criteria:**
+- Feature PRs targeting `dev` fail a dedicated CI gate while the current `main` head is not an ancestor of the current `dev` head.
+- The gate explicitly exempts the main-to-dev synchronization PR (`head=main`, `base=dev`) and dev-to-main promotion PRs.
+- The check uses the current remote branch refs, not stale PR base metadata, and fails closed when refs cannot be resolved.
+- GitHub's synthetic proposed merge-tree validation remains enabled; this gate does not replace it.
+- Add a reusable shell checker with self-tests for synchronized, unsynchronized, sync-PR-exempt and promotion-PR-exempt cases.
+- Run the gate in CI for PRs targeting dev, report it in the final validation result, and cover its wiring in workflow contract checks.
+- Document the operational rule and recovery sequence: merge main-to-dev sync first, then allow feature merges.
+- Do not change version numbering/publication behavior or consumer repository policy.
+
+**Ordered subtasks:**
+- [ ] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
+- [ ] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
+- [ ] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
+- [ ] Document the release-window merge order | Require synchronization before the next dev feature merge.
+- [ ] Run fast/full CI and version lifecycle checks | Validate the exact PR head and inspect snapshot/report.
+- [ ] Review and merge to dev | Merge only after all checks and review pass.
+
+**Failure prevention:** A stable promotion advances main before the corresponding synchronization PR is merged. Feature PRs must be held during this interval; the synchronization PR itself must remain mergeable so it can restore the invariant.
