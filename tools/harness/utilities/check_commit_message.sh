@@ -145,7 +145,7 @@ TASK
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$placeholder_history" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with placeholder-only request content'; fi
   duplicate_history="$tmp/duplicate-historical-task"
   cp -a "$historical" "$duplicate_history"
-  sed -i '/Duplicate mapping must be rejected\\./d' "$duplicate_history/.ai/tasks/01-history/README.md"
+  sed -i '/Duplicate mapping must be rejected./d' "$duplicate_history/.ai/tasks/01-history/README.md"
   mkdir -p "$duplicate_history/.ai/tasks/02-duplicate-history"
   cp "$duplicate_history/.ai/tasks/01-history/README.md" "$duplicate_history/.ai/tasks/02-duplicate-history/README.md"
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$duplicate_history" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted ambiguous historical task ownership'; fi
