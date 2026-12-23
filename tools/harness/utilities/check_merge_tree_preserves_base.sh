@@ -68,30 +68,31 @@ check_merge() {
 }
 
 self_test() {
-  local tmp base_branch feature_head base_head good_merge bad_tree bad_merge delete_head delete_tree delete_merge
+  local tmp base_branch feature_head base_head good_merge bad_tree bad_merge
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' RETURN
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   printf 'base\n' > "$tmp/base.txt"
-  git -C "$tmp" add base.txt
+  printf 'shared\n' > "$tmp/shared.txt"
+  git -C "$tmp" add base.txt shared.txt
   git -C "$tmp" commit -q -m 'Initial base'
   base_branch="$(git -C "$tmp" branch --show-current)"
   git -C "$tmp" checkout -q -b feature
+  git -C "$tmp" rm -q shared.txt
   printf 'feature\n' > "$tmp/feature.txt"
   git -C "$tmp" add feature.txt
-  git -C "$tmp" commit -q -m 'Feature change'
+  git -C "$tmp" commit -q -m 'Feature deletes shared file'
   feature_head="$(git -C "$tmp" rev-parse HEAD)"
   git -C "$tmp" checkout -q "$base_branch"
   printf 'base-only\n' > "$tmp/base-only.txt"
   git -C "$tmp" add base-only.txt
   git -C "$tmp" commit -q -m 'Base branch update'
   base_head="$(git -C "$tmp" rev-parse HEAD)"
-  git -C "$tmp" checkout -q "$base_branch"
   git -C "$tmp" -c core.editor=true merge --no-ff -q --no-edit feature
   good_merge="$(git -C "$tmp" rev-parse HEAD)"
-  check_merge "$tmp" "$good_merge" >/dev/null || fail 'valid merge was rejected'
+  check_merge "$tmp" "$good_merge" >/dev/null || fail 'valid base-first merge with an intentional feature deletion was rejected'
 
   git -C "$tmp" checkout -q --detach "$good_merge"
   git -C "$tmp" rm -q base-only.txt
@@ -101,15 +102,7 @@ self_test() {
     fail 'stale-tree merge that drops a base-only file was accepted'
   fi
 
-  git -C "$tmp" checkout -q "$base_branch"
-  git -C "$tmp" checkout -q -b feature-delete
-  git -C "$tmp" rm -q base-only.txt
-  git -C "$tmp" commit -q -m 'Feature intentionally deletes base-only file'
-  delete_head="$(git -C "$tmp" rev-parse HEAD)"
-  delete_tree="$(git -C "$tmp" rev-parse "$delete_head^{tree}")"
-  delete_merge="$(printf 'Intentional deletion merge\n' | git -C "$tmp" commit-tree "$delete_tree" -p "$base_head" -p "$delete_head")"
-  check_merge "$tmp" "$delete_merge" >/dev/null || fail 'intentional feature deletion was rejected'
-
+  check_merge "$tmp" "$feature_head" >/dev/null || fail 'non-merge commit was not skipped'
   printf '[merge-tree-check] self-test passed (3 merge-tree scenarios)\n'
 }
 
