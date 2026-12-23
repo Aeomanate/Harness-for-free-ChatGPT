@@ -142,7 +142,7 @@ node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
 merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_preserves_base.sh"
 [[ -f "$merge_tree_checker" ]] || fail 'Merge-tree preservation checker is missing'
 grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against the current target tree'
-grep -Fq '--base-ref "refs/remotes/origin/$PR_BASE_REF"' "$ci_workflow" || fail 'Merge-tree validation must identify the target-side parent using the current target ref'
+grep -Fq -- '--base-ref "refs/remotes/origin/$PR_BASE_REF"' "$ci_workflow" || fail 'Merge-tree validation must identify the target-side parent using the current target ref'
 bash "$merge_tree_checker" --self-test
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
