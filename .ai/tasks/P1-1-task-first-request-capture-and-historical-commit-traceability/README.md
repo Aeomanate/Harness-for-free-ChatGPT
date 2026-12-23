@@ -48,6 +48,14 @@ P1 — foundational governance gate; it must be established before further imple
 - [x] Assign PR allocation | Record the Harness implementation and consumer history-fix PRs.
 - [ ] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
 - [ ] Clarify merge commit identity | Define how generated merge commits inherit source-PR task ownership.
+- [x] Record task-state corrections | Preserve an audit trail for premature completion markers.
+
+## Task-state correction log
+
+| Commit SHA | Task item | Historical state | Correction and evidence |
+|---|---|---|---|
+| 66b895d4f88f353c5aed4f1638a3b8fdfd2bb7ee | Enforce commit task mapping | Marked complete before the historical mapping fallback existed. | The complete fallback landed in commit a5372a81b99eb1dde6417a8a567f7083f8d703bc; exact-head fast validation passed in run [51303767736](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51303767736). |
+| a5372a81b99eb1dde6417a8a567f7083f8d703bc | Add traceability regression tests | Marked complete before the first hosted test run. | The initial archive fixture was rejected because its detail contained reserved wording. Commit 8765630150139ea4847bc51daf2a274e5a78542b corrected the fixture; run [51303767736](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51303767736) passed the PR-range checker self-test. |
 
 ## Pull-request allocation
 
