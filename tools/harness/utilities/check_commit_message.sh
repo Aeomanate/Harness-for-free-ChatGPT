@@ -200,7 +200,12 @@ Preserve an existing commit whose task label exceeds the current word limit.
 TASK
   legacy_long_late="$tmp/legacy-long-late-history"
   cp -a "$legacy_long" "$legacy_long_late"
-  awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$legacy_long_late/.ai/tasks/01-legacy-long/README.md" > "$legacy_long_late/task.tmp"
+  awk '
+    /^## Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+    /^##[[:space:]]+/ && in_history { in_history=0 }
+    in_history { next }
+    { print }
+  ' "$legacy_long_late/.ai/tasks/01-legacy-long/README.md" > "$legacy_long_late/task.tmp"
   mv "$legacy_long_late/task.tmp" "$legacy_long_late/.ai/tasks/01-legacy-long/README.md"
   bash "$0" --root "$legacy_long_commit" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long_late" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength label repaired by one late task entry without an SHA mapping'
   git -C "$tmp" init -q
