@@ -1,0 +1,52 @@
+# Task-first request capture and historical commit traceability
+
+## Original request
+
+"All commits must be tied with appropriate original tasks. Every my request must be written to the task files, you should handle the sub-tasks plan, and only after this you're allowed to perform additional changes. It's important to preserve the tasks history. Ensure this is in your rules and workflows. Change the harness appropriately and make appropriate fix"
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 — foundational governance gate; it must be established before further implementation work and prevents untracked requests or unverifiable commit ownership.
+
+## Context and constraints
+
+- The task record is the canonical owner of the user's original request, scope, constraints, acceptance criteria, subtask plan and implementation progress.
+- Search active and archived task records before assigning ownership. Extend the best existing task when the request fits; create a new task only for a distinct outcome.
+- Preserve original task wording and historical subtask labels. A renamed, completed or archived task must not erase the labels that earlier commits used.
+- Do not rewrite user-authored commits to repair a task-record mismatch. Corrections must be explicit, auditable and distinguish contemporaneous task state from later historical reconciliation.
+- Every implementation commit must resolve to one original task and one exact subtask label.
+- The task plan and acceptance criteria must be recorded before implementation changes; the initial task-record commit is the only permitted first commit and must itself identify the original task and the request-capture subtask.
+- Keep this change in Harness. Consumer repositories own their own request records; the Harness policy is reusable.
+
+## Acceptance criteria
+
+- Every user request that authorizes repository work is recorded in the owning repository's canonical task file before implementation changes or additional repository actions.
+- Existing active and archived task records are searched first; matching work is added to the correct parent task without losing its original request.
+- The task plan contains dependencies, acceptance criteria and ordered actionable subtasks before implementation begins.
+- Every authored commit is validated against an exact original task title and exact subtask label.
+- Historical task-label changes remain auditable; commits that used an earlier label continue to resolve without silently rewriting or erasing history.
+- CI rejects missing task records, unknown task titles, unknown subtask labels, ambiguous ownership and unrecorded historical aliases.
+- PR review checks task ownership and commit-to-subtask mapping, not only commit subject syntax.
+- Session and continuation workflows enforce the task-first gate before responding with repository work or taking additional actions.
+- Existing consumer PR #39's historical label mismatch receives an explicit, auditable task-history correction without rewriting user-authored commits.
+
+## Subtasks
+
+- [x] Record original request and plan | Capture this user request, constraints and acceptance criteria before implementation.
+- [ ] Define task history contract | Specify immutable original-task identity, exact subtask labels and auditable rename/completion history.
+- [ ] Enforce task-first session gate | Require task ownership and complete subtask planning before implementation.
+- [ ] Enforce commit task mapping | Validate exact original task and subtask against current or explicitly preserved historical task records.
+- [ ] Preserve historical labels | Keep renamed, completed and archived subtask labels resolvable without silently changing prior history.
+- [ ] Add traceability regression tests | Cover valid mappings, missing tasks, unknown labels, renames, archival and historical reconciliation.
+- [ ] Update Harness indexes and guidance | Keep AGENTS, session workflow, task/commit workflow and checker contract consistent.
+- [ ] Reconcile consumer historical mismatch | Correct PR #39's recorded task history without rewriting its user-authored commit.
+- [ ] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.
+- [ ] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
+
+## Pull-request allocation
+
+- Focused Harness PR targeting `dev`; implementation and consumer-history correction remain separately scoped where repository boundaries require it.
