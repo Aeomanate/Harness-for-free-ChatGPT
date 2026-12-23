@@ -18,7 +18,7 @@ Usage:
   check_merge_tree_preserves_base.sh --self-test
 
 For merge commits, identify the target-side parent by ancestry against --base-ref.
-Reject paths deleted from that parent unless the feature side explicitly deleted
+Reject target-side path or content changes unless the feature side explicitly changed
 those paths relative to the merge base. Non-merge commits are reported and skipped.
 USAGE
 }
@@ -37,8 +37,8 @@ done
 check_merge() {
   local root="$1" merge="$2" base_ref="$3" parent_line p1 p2 extra merge_base base_parent feature_parent
   local p1_is_base=0 p2_is_base=0 path
-  local -a base_deleted=() feature_deleted=() unexpected=()
-  local -A feature_deleted_set=()
+  local -a base_changed=() feature_changed=() unexpected=()
+  local -A feature_changed_set=()
 
   git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "not a git repository: $root"
   merge="$(git -C "$root" rev-parse --verify "$merge^{commit}")" || fail "merge commit not found: $merge"
@@ -67,22 +67,22 @@ check_merge() {
   fi
 
   merge_base="$(git -C "$root" merge-base "$base_parent" "$feature_parent")" || fail "unable to find merge base for ${merge:0:12}"
-  mapfile -d '' -t base_deleted < <(git -C "$root" diff --name-only -z --diff-filter=D "$base_parent" "$merge")
-  mapfile -d '' -t feature_deleted < <(git -C "$root" diff --name-only -z --diff-filter=D "$merge_base" "$feature_parent")
+  mapfile -d '' -t base_changed < <(git -C "$root" diff --name-only -z "$base_parent" "$merge")
+  mapfile -d '' -t feature_changed < <(git -C "$root" diff --name-only -z "$merge_base" "$feature_parent")
 
-  for path in "${feature_deleted[@]}"; do
-    feature_deleted_set["$path"]=1
+  for path in "${feature_changed[@]}"; do
+    feature_changed_set["$path"]=1
   done
-  for path in "${base_deleted[@]}"; do
-    [[ -n "${feature_deleted_set[$path]+x}" ]] || unexpected+=("$path")
+  for path in "${base_changed[@]}"; do
+    [[ -n "${feature_changed_set[$path]+x}" ]] || unexpected+=("$path")
   done
 
   if (("${#unexpected[@]}")); then
-    printf '[merge-tree-check] ERROR: merge %s dropped target-side paths not deleted by the feature branch:\n' "${merge:0:12}" >&2
+    printf '[merge-tree-check] ERROR: merge %s dropped or overwrote target-side paths not changed by the feature branch:\n' "${merge:0:12}" >&2
     printf '  - %s\n' "${unexpected[@]}" >&2
     return 1
   fi
-  printf '[merge-tree-check] validated merge %s (target parent %s); no target-side paths were dropped\n' "${merge:0:12}" "${base_parent:0:12}"
+  printf '[merge-tree-check] validated merge %s (target parent %s); no target-side paths were dropped or overwritten\n' "${merge:0:12}" "${base_parent:0:12}"
 }
 
 self_test() {
@@ -94,7 +94,8 @@ self_test() {
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   printf 'base\n' > "$tmp/base.txt"
   printf 'shared\n' > "$tmp/shared.txt"
-  git -C "$tmp" add base.txt shared.txt
+  printf 'base version\n' > "$tmp/target-updated.txt"
+  git -C "$tmp" add base.txt shared.txt target-updated.txt
   git -C "$tmp" commit -q -m 'Initial base'
   base_branch="$(git -C "$tmp" branch --show-current)"
   git -C "$tmp" checkout -q -b feature
@@ -105,7 +106,8 @@ self_test() {
   feature_head="$(git -C "$tmp" rev-parse HEAD)"
   git -C "$tmp" checkout -q "$base_branch"
   printf 'base-only\n' > "$tmp/base-only.txt"
-  git -C "$tmp" add base-only.txt
+  printf 'target update\n' > "$tmp/target-updated.txt"
+  git -C "$tmp" add base-only.txt target-updated.txt
   git -C "$tmp" commit -q -m 'Base branch update'
   base_head="$(git -C "$tmp" rev-parse HEAD)"
 
@@ -116,10 +118,12 @@ self_test() {
 
   git -C "$tmp" checkout -q --detach "$good_merge"
   git -C "$tmp" rm -q base-only.txt
+  printf 'base version\n' > "$tmp/target-updated.txt"
+  git -C "$tmp" add target-updated.txt
   bad_tree="$(git -C "$tmp" write-tree)"
   bad_merge="$(printf 'Bad stale-tree merge\n' | git -C "$tmp" commit-tree "$bad_tree" -p "$feature_head" -p "$base_head")"
   if check_merge "$tmp" "$bad_merge" "$base_branch" >/dev/null 2>&1; then
-    fail 'stale feature-first merge that drops a base-only file was accepted'
+    fail 'stale feature-first merge that drops or overwrites target-side content was accepted'
   fi
 
   base_first_tree="$(git -C "$tmp" rev-parse "$good_merge^{tree}")"
