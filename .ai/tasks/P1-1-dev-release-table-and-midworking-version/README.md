@@ -55,6 +55,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Enforce exact merged-feature descriptions | Require every dev promotion row to match its source PR title exactly.
 - [x] Reject hidden or malformed inventory tables | Reject duplicate release-table headings, extra PR-link rows and malformed source severity-table headers.
 - [x] Document promotion table merge sequencing | Explain pre-merge table preparation, dev-push enforcement and first-release bootstrap.
+- [ ] Preserve current promotion-body validator compatibility | Keep the first release PR in the active legacy format until the canonical body validator reaches `dev`.
 
 ## Pull-request allocation
 
@@ -115,3 +116,9 @@ P1 — Release completeness and traceability are required before a development b
 - The existing `MainProtect` ruleset covers the default branch and `dev`, and requires PR merges while prohibiting deletion and non-fast-forward updates. It does not contain a `required_status_checks` rule.
 - The CI job reports a failed release-table check when the body is wrong, but the current ruleset does not make that check merge-blocking. The GitHub connection can read rulesets but cannot update them; direct branch-protection reads return 403. No ruleset setting was changed.
 - If merge-blocking enforcement is required, a repository administrator must add a dedicated required status context for the development release-table gate to the appropriate protection ruleset. Keep this separate from the checker implementation PR.
+
+
+## Cross-validator compatibility finding (2026-12-23)
+
+- PR #56's `dev`-base CI uses the currently active three-section PR-body validator. On the first `dev` push after #56 merges, that validator also reads the open promotion PR #54 body. Therefore PR #54 must remain in the active legacy three-section format for this first release; the release-table parser accepts that format and still strictly checks its inventory.
+- Do not change PR #56's shared PR-body validator, which is owned by PR #55. Once PR #55's canonical five-section validator reaches `dev`, later promotion PRs must use the canonical format.
