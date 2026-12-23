@@ -35,6 +35,8 @@ grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities
 grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
 grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$ci_workflow" || fail 'CI must exclude commits already reachable from the current target branch'
 grep -Fq 'PR_NUMBER: ${{ steps.pr_context.outputs.number }}' "$ci_workflow" || fail 'CI must resolve the associated PR number for merge-tree validation'
+grep -Fq 'PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}' "$ci_workflow" || fail 'CI must resolve the PR head branch for promotion-aware merge validation'
+grep -Fq 'PR_HEAD_REF" == "dev" && "$PR_BASE_REF" == "main"' "$ci_workflow" || fail 'CI must skip internal dev merges when validating a dev-to-main promotion'
 grep -Fq 'refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge' "$ci_workflow" || fail "CI must fetch GitHub's proposed PR merge tree"
 grep -Fq 'merge-tree-proposed-check.log' "$ci_workflow" || fail 'CI must validate the proposed merge tree against the current target branch'
 task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
