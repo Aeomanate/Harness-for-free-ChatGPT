@@ -15,62 +15,95 @@ function tokenize(value) {
 }
 
 function extractOriginalTask(body, number) {
-  const match = String(body || '').match(/(?:^|\n)##\s+Original task\s*\n([\s\S]*?)(?=\n##\s+|$)/i);
-  if (!match || !match[1].trim()) {
-    throw new Error(`Merged PR #${number} has no substantive Original task section`);
+  const sourceBody = String(body || '');
+  const headingMatches = sourceBody.match(/^##\s+Original task\s*$/gim) || [];
+  const match = sourceBody.match(/(?:^|\n)##\s+Original task\s*\n([\s\S]*?)(?=\n##\s+|$)/i);
+  if (headingMatches.length !== 1 || !match || !match[1].trim()) {
+    throw new Error('Merged PR #' + number + ' must contain exactly one substantive Original task section');
   }
-  const section = match[1];
+  const lines = match[1].split(/\r?\n/);
+  const tableHeader = '| Severity | Original tasks |';
+  const headerIndexes = lines.map((line, index) => line.trim() === tableHeader ? index : -1).filter((index) => index >= 0);
+  if (headerIndexes.length !== 1) {
+    throw new Error('Merged PR #' + number + ' must contain exactly one Original task severity-table header');
+  }
+  const headerIndex = headerIndexes[0];
+  if (!/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[headerIndex + 1] || '')) {
+    throw new Error('Merged PR #' + number + ' has a malformed Original task severity-table separator');
+  }
   const severityRows = new Map();
-  for (const line of section.split(/\r?\n/)) {
-    const row = line.match(/^\|\s*\*\*(Substantial|Additive|Fixes)\*\*\s*\|\s*(.*?)\s*\|$/);
-    if (!row) continue;
-    if (severityRows.has(row[1])) throw new Error(`Merged PR #${number} has duplicate ${row[1]} rows in its Original task table`);
+  for (let index = headerIndex + 2; index < lines.length && lines[index].trim().startsWith('|'); index += 1) {
+    const row = lines[index].trim().match(/^\|\s*\*\*(Substantial|Additive|Fixes)\*\*\s*\|\s*(.*?)\s*\|$/);
+    if (!row) throw new Error('Merged PR #' + number + ' has a malformed Original task severity row: ' + lines[index].trim());
+    if (severityRows.has(row[1])) throw new Error('Merged PR #' + number + ' has duplicate ' + row[1] + ' rows in its Original task table');
     severityRows.set(row[1], row[2].trim());
   }
   for (const severity of ['Substantial', 'Additive', 'Fixes']) {
     if (!severityRows.has(severity)) {
-      throw new Error(`Merged PR #${number} is missing the ${severity} row in its Original task table`);
+      throw new Error('Merged PR #' + number + ' is missing the ' + severity + ' row in its Original task table');
     }
   }
   const taskValues = [...severityRows.values()].filter((value) => value && !/^[-—–]+$/.test(value));
   if (taskValues.length === 0 || taskValues.some((value) => /\b(?:TODO|TBD|PLACEHOLDER)\b/i.test(value))) {
-    throw new Error(`Merged PR #${number} has no substantive original task in its severity table`);
+    throw new Error('Merged PR #' + number + ' has no substantive original task in its severity table');
   }
-  return section;
+  return match[1];
 }
+
 function parseHeaderTable(body, repository) {
   const lines = String(body || ' ').trimStart().split(/\r?\n/);
   const topHeadings = lines.filter((line) => line.startsWith('## '));
-  const legacyBody = topHeadings[0] === '## Original task';
-  const canonicalBody = topHeadings[0] === '## Problem' && topHeadings[1] === '## Impact' && topHeadings[2] === '## Original task';
-  if (!legacyBody && !canonicalBody) throw new Error('Development promotion PR must begin with the legacy Original task section or the canonical Problem/Impact/Original task sections');
+  const legacyHeadings = ['## Original task', '## Execution / implementation', '## Handoff'];
+  const canonicalHeadings = ['## Problem', '## Impact', '## Original task', '## Execution / implementation', '## Handoff'];
+  const legacyBody = topHeadings.join('\n') === legacyHeadings.join('\n');
+  const canonicalBody = topHeadings.join('\n') === canonicalHeadings.join('\n');
+  if (!legacyBody && !canonicalBody) {
+    throw new Error('Development promotion PR must use exactly the legacy three-section or canonical five-section heading order');
+  }
   const originalTaskIndex = lines.indexOf('## Original task');
-  if (originalTaskIndex < 0) throw new Error('Development promotion PR is missing its Original task section');
+  if (originalTaskIndex < 0 || lines.filter((line) => line === '## Original task').length !== 1) {
+    throw new Error('Development promotion PR must contain exactly one Original task section');
+  }
   const heading = '### Changes included in this development release';
+  const headingIndexes = lines.map((line, index) => line === heading ? index : -1).filter((index) => index >= 0);
+  if (headingIndexes.length !== 1) throw new Error('Development promotion PR must contain exactly one release-table heading');
   let headingIndex = originalTaskIndex + 1;
   while (headingIndex < lines.length && !lines[headingIndex].trim()) headingIndex += 1;
   if (lines[headingIndex] !== heading) throw new Error('Original task section must begin with the development release header table');
-  const severityIndex = lines.indexOf('| Severity | Original tasks |');
-  if (severityIndex >= 0 && headingIndex > severityIndex) throw new Error('Development release header table must precede the severity table');
+  const severityIndexes = lines.map((line, index) => line.trim() === '| Severity | Original tasks |' ? index : -1).filter((index) => index >= 0);
+  if (severityIndexes.length !== 1) throw new Error('Development promotion PR must contain exactly one severity table');
   let tableIndex = headingIndex + 1;
   while (tableIndex < lines.length && !lines[tableIndex].trim()) tableIndex += 1;
-  if (lines[tableIndex] !== '| PR | Change |' || !/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[tableIndex + 1] || ' ')) throw new Error('Development release header table must use the exact columns: PR, Change');
+  const headerIndexes = lines.map((line, index) => line.trim() === '| PR | Change |' ? index : -1).filter((index) => index >= 0);
+  if (headerIndexes.length !== 1 || headerIndexes[0] !== tableIndex ||
+      !/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[tableIndex + 1] || '')) {
+    throw new Error('Development release header table must use exactly the columns: PR, Change');
+  }
   const rows = [];
   let index = tableIndex + 2;
   while (index < lines.length && lines[index].trim().startsWith('|')) {
     const line = lines[index].trim();
     const match = line.match(/^\|\s*\[#(\d+)\]\((https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+))\)\s*\|\s*([^|]+?)\s*\|$/);
-    if (!match) throw new Error(`Malformed development release header row ${index + 1}: ${line}`);
+    if (!match) throw new Error('Malformed development release header row ' + (index + 1) + ': ' + line);
     const number = Number(match[1]);
-    if (Number(match[3]) !== number || !match[2].startsWith(`https://github.com/${repository}/pull/`)) throw new Error(`Header row for PR #${number} must link to its exact ${repository} pull request`);
+    if (Number(match[3]) !== number || !match[2].startsWith('https://github.com/' + repository + '/pull/')) {
+      throw new Error('Header row for PR #' + number + ' must link to its exact ' + repository + ' pull request');
+    }
     const description = match[4].trim();
     const words = tokenize(description);
-    if (/^(todo|tbd|n\/a|misc|changes|updates?)$/i.test(description)) throw new Error(`PR #${number} description is a placeholder`);
-    if (description.length < 8 || description.length > 120 || words.length > 12 || words.length < 2) throw new Error(`PR #${number} description must contain 2–12 words and be 8–120 characters`);
+    if (/^(todo|tbd|n\/a|misc|changes|updates?)$/i.test(description)) throw new Error('PR #' + number + ' description is a placeholder');
+    if (description.length < 8 || description.length > 120 || words.length > 12 || words.length < 2) {
+      throw new Error('PR #' + number + ' description must contain 2–12 words and be 8–120 characters');
+    }
     rows.push({ number, description });
     index += 1;
   }
   if (rows.length === 0) throw new Error('Development release header table must contain at least one PR row');
+  const allPrLinkRows = lines.filter((line) => /^\|\s*\[#\d+\]\(/.test(line));
+  if (allPrLinkRows.length !== rows.length) {
+    throw new Error('Development promotion body contains PR-link rows outside its single release inventory table');
+  }
+  if (severityIndexes[0] <= index) throw new Error('Development release header table must precede the severity table');
   return rows;
 }
 
