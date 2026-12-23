@@ -202,6 +202,245 @@ if [[ -n "$HISTORY_ROOT" ]]; then
 elif [[ -n "$COMMIT_SHA" ]]; then
   fail '--commit requires --history-root'
 fi
+task_pair_exists() {
+  local search_root="$1" wanted_task="$2" wanted_item="$3" task_file
+  [[ -d "$search_root/.ai/tasks" ]] || return 1
+  while IFS= read -r -d '' task_file; do
+    if awk -v wanted_task="$wanted_task" -v wanted_item="$wanted_item" '
+      FNR==1 && /^#[[:space:]]+/ { title=$0; sub(/^#[[:space:]]+/, "", title) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { request=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        label=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label); sub(/[[:space:]]*\|.*/, "", label)
+        if (label == wanted_item) item=1
+      }
+      END { exit !(title == wanted_task && request && item) }
+    ' "$task_file"; then
+      return 0
+    fi
+  done < <(find "$search_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
+  return 1
+}
+
+find_unique_late_task_pair() {
+  local history_root="$1" commit_root="$2" task_file task_item task_title
+  LATE_TASK_MATCHES=0
+  LATE_TASK_TITLE=""
+  LATE_TASK_ITEM=""
+  while IFS=  # A later task-file commit can repair a commit whose subject omitted task metadata.
+  [[ -n "$HISTORY_ROOT" ]] || fail 'Subject must be: [Original task] actual backlog label: concise detail'
+  find_unique_late_task_pair "$HISTORY_ROOT" "$ROOT"
+  if (( LATE_TASK_MATCHES == 1 )); then
+    printf 'WARNING: commit subject omitted task metadata; accepted through one uniquely appended task/subtask entry: %s / %s. No history rewrite or per-SHA row required.\n' "$LATE_TASK_TITLE" "$LATE_TASK_ITEM"
+    exit 0
+  fi
+  if (( LATE_TASK_MATCHES > 1 )); then
+    printf '[task-check] WARNING: %s late task entries are possible owners; an exact SHA mapping is required to disambiguate.\n' "$LATE_TASK_MATCHES" >&2
+  fi
+  SHA_MAPPING_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        if (item != "") items[item]=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
+        if (sha == wanted_sha && mapped_task == task && mapped_item != "" && reason != "" && original_found) candidates[mapped_item]++
+      }
+      END {
+        for (item in candidates) if (item in items) matches += candidates[item]
+        if (matches == 1) exit 0
+        exit matches > 1 ? 2 : 1
+      }
+    ' "$task_file"; then
+      SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  if (( SHA_MAPPING_MATCHES == 1 )); then
+    printf 'WARNING: commit subject omitted task metadata; accepted through one exact SHA-specific task record. No history rewrite required.\n'
+    exit 0
+  fi
+  (( SHA_MAPPING_MATCHES == 0 )) || fail "Ambiguous SHA-specific task mapping for commit $COMMIT_SHA"
+  fail 'Subject must be task-linked, or the exact commit SHA must be recorded in the current task history'
+fi
+TASK="${BASH_REMATCH[1]}"
+ITEM="${BASH_REMATCH[2]}"
+DETAIL="${BASH_REMATCH[3]}"
+NORMALIZED="$(tr '[:upper:]' '[:lower:]' <<< "$SUBJECT")"
+if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(original[[:space:]]+task|backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|placeholder|tbd|todo)([^[:alnum:]_-]|$) ]] || [[ "$SUBJECT" =~ \<[^\>]+\> ]]; then
+  fail 'Subject contains an unresolved template or placeholder'
+fi
+ITEM_WORDS="$(words "$ITEM")"
+DETAIL_WORDS="$(words "$DETAIL")"
+if (( ITEM_WORDS > 8 )); then
+  [[ -n "$HISTORY_ROOT" && "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "Backlog item label exceeds 8 words ($ITEM_WORDS); only a late append-only task entry or exact SHA mapping can preserve a legacy label"
+  if ! task_pair_exists "$ROOT" "$TASK" "$ITEM"; then
+    printf "WARNING: accepted legacy %s-word task label through a late append-only task entry; history preserved.\n" "$ITEM_WORDS"
+  else
+  SHA_MAPPING_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        if (item != "") items[item]=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
+        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found) matches++
+      }
+      END {
+        if (matches == 1 && wanted_item in items) exit 0
+        exit matches > 1 ? 2 : 1
+      }
+    ' "$task_file"; then
+      SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  (( SHA_MAPPING_MATCHES == 1 )) || fail "Legacy overlength task label requires exactly one matching SHA-specific task mapping; found $SHA_MAPPING_MATCHES"
+  printf 'WARNING: accepted legacy overlength task label through one exact SHA-specific mapping; history preserved.\n'
+  fi
+fi
+(( DETAIL_WORDS <= 15 )) || fail "Commit detail exceeds 15 words ($DETAIL_WORDS)"
+BACKLOG_ROWS="$(mktemp)"
+trap 'rm -f "$BACKLOG_ROWS"' EXIT
+while IFS= read -r -d '' task_file; do
+  awk '
+    FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+    /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+    in_request && /^##[[:space:]]+/ { in_request=0 }
+    in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+    /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+      item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+      if (task != "" && item != "") print task "\t" item "\t" (original_found ? "1" : "0")
+    }
+  ' "$task_file" >> "$BACKLOG_ROWS"
+done < <(find "$ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+BACKLOG_MATCHES="$(awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item { count++ } END { print count+0 }' "$BACKLOG_ROWS")"
+REQUEST_MATCHES="$(awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item && $3=="1" { count++ } END { print count+0 }' "$BACKLOG_ROWS")"
+(( BACKLOG_MATCHES <= 1 )) || fail "Ambiguous task ownership: '$ITEM' appears under '$TASK' in $BACKLOG_MATCHES task records"
+if (( BACKLOG_MATCHES == 1 && REQUEST_MATCHES != 1 )); then
+  fail "Task '$TASK' must preserve non-empty content under an Original request, Original task or legacy Request heading"
+fi
+if (( BACKLOG_MATCHES == 0 )); then
+  [[ -n "$HISTORY_ROOT" ]] || fail "No exact backlog item '$ITEM' under original task '$TASK'"
+  # A task item added in a later ordinary commit is a valid append-only repair.
+  # Require one exact owner in current PR-head history; do not require rewriting
+  # the earlier commit or adding a per-SHA alias row for a routine omission.
+  LATE_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        if (item == wanted_item) item_found=1
+      }
+      END { exit !(task == wanted_task && original_found && item_found) }
+    ' "$task_file"; then
+      LATE_MATCHES=$((LATE_MATCHES+1))
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  if (( LATE_MATCHES == 1 )); then
+    printf 'WARNING: task reference was added after this commit; accepted through one exact append-only task record in current PR-head history. No history rewrite required.\n'
+  elif (( LATE_MATCHES > 1 )); then
+    fail "Ambiguous late task reconciliation: '$TASK' / '$ITEM' appears in $LATE_MATCHES current task records"
+  else
+    fail "No exact backlog item '$ITEM' under original task '$TASK' and no append-only repair exists in current PR-head history"
+  fi
+  HISTORY_TASK_MATCHES=0
+  HISTORY_MATCHES=0
+  if (( LATE_MATCHES != 1 )); then
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        label=$0
+        sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label)
+        sub(/[[:space:]]*\|.*/, "", label)
+        if (label == wanted_item) item_found=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        split($0, fields, "|")
+        sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
+        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "") mapping_count++
+      }
+      END {
+        if (task != wanted_task || !original_found || !item_found) exit 1
+        if (mapping_count == 1) exit 0
+        exit 2
+      }
+    ' "$task_file"; then
+      HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1))
+      HISTORY_MATCHES=$((HISTORY_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1)); fi
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: '$TASK' / '$ITEM' (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
+  printf 'OK: exact task mapping accepted through SHA-specific historical record (%s).\n' "$COMMIT_SHA"
+  fi
+fi
+if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if git -C "$ROOT" log --format=%s | grep -Fqx -- "$SUBJECT"; then
+    printf 'WARNING: repeated commit subject; exact task ownership remains authoritative.\n'
+  fi
+fi
+printf 'OK: commit subject accepted (%s item words, %s detail words).\n' "$ITEM_WORDS" "$DETAIL_WORDS"
+\t' read -r task_title task_item; do
+    [[ -n "$task_title" && -n "$task_item" ]] || continue
+    if ! task_pair_exists "$commit_root" "$task_title" "$task_item"; then
+      LATE_TASK_MATCHES=$((LATE_TASK_MATCHES+1))
+      LATE_TASK_TITLE="$task_title"
+      LATE_TASK_ITEM="$task_item"
+    fi
+  done < <(
+    while IFS= read -r -d '' task_file; do
+      awk '
+        FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+        /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+        in_request && /^##[[:space:]]+/ { in_request=0 }
+        in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { request=1 }
+        /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+          item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+          if (item != "") items[++count]=item
+        }
+        END { if (task != "" && request) for (i=1; i<=count; i++) printf "%s\t%s\n", task, items[i] }
+      ' "$task_file"
+    done < <(find "$history_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
+  )
+}
+
 if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
   # A later task-file commit can repair a commit whose subject omitted task metadata.
   [[ -n "$HISTORY_ROOT" ]] || fail 'Subject must be: [Original task] actual backlog label: concise detail'
