@@ -37,6 +37,9 @@ grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$ci_workflow" || fail 'CI must excl
 task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
 commit_subject_checker="$HARNESS_ROOT/tools/harness/utilities/check_commit_message.sh"
 task_commit_workflow="$HARNESS_ROOT/.ai/workflows/TASKS_AND_COMMITS.md"
+grep -Fq '## Workflow improvement retrospective' "$task_commit_workflow" || fail 'Task workflow must require improvement suggestions after repeated work, mistakes or blockers'
+grep -Fq 'find_unique_late_task_pair' "$commit_subject_checker" || fail 'Commit checker must accept one uniquely appended task item for a subjectless commit'
+grep -Fq 'No history rewrite or per-SHA row required' "$commit_subject_checker" || fail 'Late task repair must not require history rewriting or a per-SHA row'
 grep -Fq -- '--history-root "$HEAD_TASK_ROOT" --commit "$commit"' "$task_commit_checker" || fail 'PR commit validation must consult current task history only for exact-SHA reconciliation'
 grep -Fq 'Historical commit mappings' "$commit_subject_checker" || fail 'Commit validation must support explicit historical task mappings'
 grep -Fq 'Original request|Original task|Request' "$commit_subject_checker" || fail 'Commit validation must require non-empty original request content in task records'
