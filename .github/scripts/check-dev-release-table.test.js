@@ -13,19 +13,19 @@ const source = (number, title, mergedAt, mergeSha, body = null) => ({
 const sync = { number: 42, title: 'Synchronize stable into dev', merged_at: '2026-12-20T10:00:00Z', merge_commit_sha: 'sync-sha', base: { ref: 'dev' }, head: { ref: 'main' }, body: 'sync' };
 const prs = [
   sync,
-  source(45, 'Standalone patch-applier distribution', '2026-12-20T10:10:42Z', 'merge-45'),
-  source(47, 'Portable PR reviewer role and workflow', '2026-12-20T10:11:34Z', 'merge-47'),
-  source(49, 'Completed task records and active numbering', '2026-12-20T10:12:32Z', 'merge-49'),
-  source(51, 'Target-controlled CI execution isolation', '2026-12-20T10:10:00Z', 'merge-51'),
+  source(45, 'Document standalone patch-applier distribution', '2026-12-20T10:10:42Z', 'merge-45'),
+  source(47, 'Add portable PR reviewer role and review workflow', '2026-12-20T10:11:34Z', 'merge-47'),
+  source(49, 'Normalize completed task records and active numbering', '2026-12-20T10:12:32Z', 'merge-49'),
+  source(51, 'Protect consumer CI from target-controlled runner access', '2026-12-20T10:10:00Z', 'merge-51'),
   source(52, 'Granular task priorities and folder migration', '2026-12-20T10:50:00Z', 'merge-52'),
   { ...source(53, 'Require explicit PR problem and impact sections', '2026-12-20T10:45:00Z', 'merge-53'), base: { ref: 'task/stacked' } }
 ];
 const tableRows = [
   '| PR | Change |', '|---|---|',
-  `| [#51](https://github.com/${repository}/pull/51) | Target-controlled CI execution isolation |`,
-  `| [#45](https://github.com/${repository}/pull/45) | Standalone patch-applier distribution |`,
-  `| [#47](https://github.com/${repository}/pull/47) | Portable PR reviewer role and workflow |`,
-  `| [#49](https://github.com/${repository}/pull/49) | Completed task records and active numbering |`,
+  `| [#51](https://github.com/${repository}/pull/51) | Protect consumer CI from target-controlled runner access |`,
+  `| [#45](https://github.com/${repository}/pull/45) | Document standalone patch-applier distribution |`,
+  `| [#47](https://github.com/${repository}/pull/47) | Add portable PR reviewer role and review workflow |`,
+  `| [#49](https://github.com/${repository}/pull/49) | Normalize completed task records and active numbering |`,
   `| [#52](https://github.com/${repository}/pull/52) | Granular task priorities and folder migration |`
 ];
 const rows = tableRows.join('\n');
@@ -125,13 +125,13 @@ test('rejects a paraphrase even when it shares meaningful words with the source 
   await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /must exactly match its source PR title/);
 });
 
-test('requires exact source title after removing only the priority prefix', () => {
-  const sourcePr = source(51, 'P1 - Target-controlled CI execution isolation', '2026-12-20T10:10:00Z', 'merge-51');
+test('requires exact source title after removing only current or historical priority markers', () => {
+  const sourcePr = source(51, '[0] Protect consumer CI from target-controlled runner access', '2026-12-20T10:10:00Z', 'merge-51');
   assert.throws(() => validateDescriptionAgainstSource(
     { number: 51, description: 'Target-controlled CI execution' }, sourcePr
   ), /must exactly match its source PR title/);
   assert.doesNotThrow(() => validateDescriptionAgainstSource(
-    { number: 51, description: 'Target-controlled CI execution isolation' }, sourcePr
+    { number: 51, description: 'Protect consumer CI from target-controlled runner access' }, sourcePr
   ));
 });
 
