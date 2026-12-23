@@ -179,6 +179,7 @@ The overlapping paths are:
 - [x] Resolve merge parent using current base ref | Detect the target-side parent regardless of merge-parent order.
 - [x] Detect stale target-side file overwrites | Reject merge trees that discard unmodified base-side content.
 - [x] Validate GitHub's synthetic PR merge tree | Check the proposed merge result rather than only the feature head.
+- [x] Skip unrelated internal merges on dev promotion | Validate the synthetic main merge without treating dev merges as main merges.
 - [x] Add workflow-improvement retrospective rule | Suggest automation and policy changes after repeated work, mistakes or blockers.
 - [x] Accept late task rows for subjectless commits | Infer ownership only when one exact task item was appended after the commit.
 - [x] Align agent and review guidance with late repair | Remove conflicting per-SHA-only wording.
@@ -217,3 +218,9 @@ The overlapping paths are:
 - The proposed GitHub merge ref was checked against the current `dev` target; no target-side paths or contents were dropped or overwritten.
 - Version validation run [51394755021](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51394755021) passed.
 - Snapshot artifact: `repo-snapshot-5f5609bc2cc84b75deb408f5ad045f7a957498e3` (workflow artifact ID `17689380781`).
+
+### Promotion-specific merge validation
+
+- PR #91 exposes the associated PR head ref to CI. The internal branch-head merge scan is skipped only for head `dev` / base `main`; the synthetic GitHub PR merge ref remains mandatory and is checked against the current main target.
+- The workflow contract now asserts both the PR head-ref input and the promotion-only skip condition. Ordinary feature PRs continue checking internal branch merges and the proposed synthetic merge.
+- PR #91 fast checks passed in [run 51396297366](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51396297366). Exact-head full repository checks and patch-applier contract passed in [run 51396459074](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51396459074); the PR body was corrected and its body-only check passed in [run 51396731214](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51396731214).
