@@ -54,6 +54,8 @@ BACKLOG
   printf '%s\n' '[Commit message validation] Optional commit hook: Add opt-in local hook' 'Body text is not counted.' > "$tmp/message.txt"
   bash "$0" --root "$tmp" --message-file "$tmp/message.txt" >/dev/null || fail 'Self-test rejected a valid message file'
   run_bad '[Original task] Backlog item: concise implementation detail' || fail 'Self-test accepted the raw template'
+  run_ok '[Commit message validation] Commit subject checker: Reject placeholder-only request text' || fail 'Self-test rejected a descriptive hyphenated placeholder compound'
+  run_bad '[Commit message validation] Commit subject checker: placeholder' || fail 'Self-test accepted a standalone placeholder token'
   run_bad '[Commit message validation] Unknown item: Add a checker' || fail 'Self-test accepted a missing backlog item'
   run_bad '[Commit message validation] Commit subject checker: TODO replace this placeholder' || fail 'Self-test accepted a TODO placeholder'
   run_bad '[Commit message validation] Commit subject checker: This detail contains sixteen words and must fail the commit subject validation check every time today' || fail 'Self-test accepted an overlong detail'
@@ -153,7 +155,7 @@ TASK
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (20 cases).\n'
+  printf 'Commit-message checker self-test passed (22 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -178,7 +180,7 @@ TASK="${BASH_REMATCH[1]}"
 ITEM="${BASH_REMATCH[2]}"
 DETAIL="${BASH_REMATCH[3]}"
 NORMALIZED="$(tr '[:upper:]' '[:lower:]' <<< "$SUBJECT")"
-if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_])(original[[:space:]]+task|backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|placeholder|tbd|todo)([^[:alnum:]_]|$) ]] || [[ "$SUBJECT" =~ \<[^\>]+\> ]]; then
+if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(original[[:space:]]+task|backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|placeholder|tbd|todo)([^[:alnum:]_-]|$) ]] || [[ "$SUBJECT" =~ \<[^\>]+\> ]]; then
   fail 'Subject contains an unresolved template or placeholder'
 fi
 ITEM_WORDS="$(words "$ITEM")"
