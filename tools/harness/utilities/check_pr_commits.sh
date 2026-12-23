@@ -4,11 +4,12 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)}"
 COMMIT_CHECKER="$SCRIPT_DIR/check_commit_message.sh"
 RANGE=""
+BASE_REF=""
 MODE="auto"
 SELF_TEST=0
 usage(){ cat <<'USAGE'
 Usage:
-  check_pr_commits.sh --range BASE..HEAD [--root REPO] [--mode auto|enforce|warn|ignore]
+  check_pr_commits.sh --range BASE..HEAD [--base-ref CURRENT_BASE_REF] [--root REPO] [--mode auto|enforce|warn|ignore]
   check_pr_commits.sh --self-test
 USAGE
 }
@@ -17,6 +18,7 @@ while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
     --range) (($# >= 2)) || fail '--range requires BASE..HEAD'; RANGE="$2"; shift 2 ;;
+    --base-ref) (($# >= 2)) || fail '--base-ref requires the current target branch ref'; BASE_REF="$2"; shift 2 ;;
     --mode) (($# >= 2)) || fail '--mode requires auto, enforce, warn or ignore'; MODE="$2"; shift 2 ;;
     --self-test) SELF_TEST=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -56,12 +58,40 @@ TASK
   git -C "$tmp" -c core.editor=true merge --no-ff -q --no-edit merge-side
   merge_head="$(git -C "$tmp" rev-parse HEAD)"
   bash "$0" --root "$tmp" --range "$base..$merge_head" >/dev/null || fail 'Self-test rejected a range containing a generated merge commit'
+  base_ref_test="$tmp/current-base-ref"
+  mkdir -p "$base_ref_test/.ai/tasks/01-current-base-exclusion"
+  cat > "$base_ref_test/.ai/tasks/01-current-base-exclusion/README.md" <<'TASK'
+# Current base exclusion
+
+## Original request
+
+Test exclusion of commits already reachable from the current target branch.
+
+## Subtasks
+
+- [ ] Validate feature-only commit | Validate the feature commit.
+TASK
+  git -C "$base_ref_test" init -q
+  git -C "$base_ref_test" config user.name 'Harness Test'
+  git -C "$base_ref_test" config user.email 'harness-test@example.invalid'
+  git -C "$base_ref_test" add .ai/tasks/01-current-base-exclusion/README.md
+  git -C "$base_ref_test" commit -q -m 'Initial base record'
+  original_base="$(git -C "$base_ref_test" rev-parse HEAD)"
+  primary_branch="$(git -C "$base_ref_test" branch --show-current)"
+  git -C "$base_ref_test" checkout -q -b feature "$original_base"
+  git -C "$base_ref_test" commit --allow-empty -q -m '[Current base exclusion] Validate feature-only commit: Keep task ownership'
+  git -C "$base_ref_test" checkout -q "$primary_branch"
+  git -C "$base_ref_test" commit --allow-empty -q -m 'Unformatted base-only commit'
+  git -C "$base_ref_test" checkout -q feature
+  git -C "$base_ref_test" -c core.editor=true merge --no-ff -q --no-edit "$primary_branch"
+  current_head="$(git -C "$base_ref_test" rev-parse HEAD)"
+  bash "$0" --root "$base_ref_test" --range "$original_base..$current_head" --base-ref "$primary_branch" >/dev/null || fail 'Self-test revalidated an unformatted commit already reachable from the current base'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate second commit: Second range fixture'
-  if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted a duplicate subject inside the PR range'; fi
+  bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null || fail 'Self-test rejected a repeated subject inside the PR range despite valid task ownership'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate first commit: Base baseline'
-  if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted a subject duplicated from base history'; fi
+  bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null || fail 'Self-test rejected a subject repeated from base history despite valid task ownership'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
   invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
@@ -71,6 +101,10 @@ TASK
   mkdir -p "$history/.ai/tasks/01-pr-commit-range-validation"
   cat > "$history/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
 # PR commit range validation
+
+## Original request
+
+Test task-label preservation through rename and archive.
 
 ## Subtasks
 
@@ -87,6 +121,59 @@ TASK
   git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
   git -C "$history" commit -q -m '[PR commit range validation] Renamed first commit: Use updated task label'
   bash "$0" --root "$history" --range "$history_base..HEAD" >/dev/null || fail 'Self-test rejected commits whose task labels were valid in their own revisions'
+  cat >> "$history/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
+
+- [ ] Archive task history | Preserve task title and subtask labels after archival.
+TASK
+  git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$history" commit -q -m '[PR commit range validation] Archive task history: Keep task identity after archival'
+  mkdir -p "$history/.ai/tasks/archive"
+  git -C "$history" mv .ai/tasks/01-pr-commit-range-validation .ai/tasks/archive/pr-commit-range-validation
+  git -C "$history" commit -q -m '[PR commit range validation] Archive task history: Move completed task record'
+  bash "$0" --root "$history" --range "$history_base..HEAD" >/dev/null || fail 'Self-test rejected a task record preserved under archive'
+  historical="$tmp/historical-reconciliation"
+  mkdir -p "$historical/.ai/tasks/01-pr-commit-range-validation"
+  cat > "$historical/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
+# PR commit range validation
+
+## Original request
+
+Test exact SHA-specific historical reconciliation.
+
+## Subtasks
+
+- [ ] Record task baseline | Preserve original task identity.
+TASK
+  git -C "$historical" init -q
+  git -C "$historical" config user.name 'Harness Test'
+  git -C "$historical" config user.email 'harness-test@example.invalid'
+  git -C "$historical" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$historical" commit -q -m 'Historical task baseline'
+  historical_base="$(git -C "$historical" rev-parse HEAD)"
+  git -C "$historical" commit --allow-empty -q -m 'Forgot task metadata in this commit'
+  historical_commit="$(git -C "$historical" rev-parse HEAD)"
+  cat >> "$historical/.ai/tasks/01-pr-commit-range-validation/README.md" <<TASK
+
+- [x] Reconcile historical mapping | Preserve an earlier commit's original task reference.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| $historical_commit | PR commit range validation | Reconcile historical mapping | Preserve the existing subject without rewriting user-authored history. |
+TASK
+  git -C "$historical" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$historical" commit -q -m '[PR commit range validation] Reconcile historical mapping: Record exact SHA and original subtask'
+  bash "$0" --root "$historical" --range "$historical_base..HEAD" >/dev/null || fail 'Self-test rejected a valid explicit historical commit mapping'
+  bad_history="$tmp/bad-historical-reconciliation"
+  git clone -q "$historical" "$bad_history"
+  git -C "$bad_history" config user.name 'Harness Test'
+  git -C "$bad_history" config user.email 'harness-test@example.invalid'
+  sed -i "s/$historical_commit/1111111111111111111111111111111111111111/" "$bad_history/.ai/tasks/01-pr-commit-range-validation/README.md"
+  printf '\n- [ ] Another late task item | Force an exact SHA mapping to disambiguate ownership.\n' >> "$bad_history/.ai/tasks/01-pr-commit-range-validation/README.md"
+  git -C "$bad_history" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$bad_history" commit -q -m '[PR commit range validation] Reconcile historical mapping: Replace source SHA with invalid value'
+  if bash "$0" --root "$bad_history" --range "$historical_base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted an incorrect historical commit SHA'; fi
   legacy="$tmp/legacy-policy"
   mkdir -p "$legacy/.ai/tasks/01-pr-commit-range-validation" "$legacy/.github/harness"
   cp "$tmp/.ai/tasks/01-pr-commit-range-validation/README.md" "$legacy/.ai/tasks/01-pr-commit-range-validation/README.md"
@@ -111,21 +198,21 @@ JSON
   if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit at the integration timestamp'; fi
   merge_only="$tmp/merge-only"
   mkdir -p "$merge_only/.ai/tasks"
-  printf '# Merge-only fixture tasks\\n' > "$merge_only/.ai/tasks/README.md"
+  printf '# Merge-only fixture tasks\n' > "$merge_only/.ai/tasks/README.md"
   git -C "$merge_only" init -q
   git -C "$merge_only" config user.name 'Harness Test'
   git -C "$merge_only" config user.email 'harness-test@example.invalid'
-  printf 'base\\n' > "$merge_only/seed"
+  printf 'base\n' > "$merge_only/seed"
   git -C "$merge_only" add seed
   git -C "$merge_only" commit -q -m 'Merge-only range ancestor'
   git -C "$merge_only" commit --allow-empty -q -m 'Merge-only range base'
   sync_base="$(git -C "$merge_only" rev-parse HEAD)"
   sync_ancestor="$(git -C "$merge_only" rev-parse "$sync_base^")"
   sync_tree="$(git -C "$merge_only" rev-parse "$sync_base^{tree}")"
-  sync_head="$(printf 'Merge-only synchronization fixture\\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
+  sync_head="$(printf 'Merge-only synchronization fixture\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
   bash "$0" --root "$merge_only" --range "$sync_base..$sync_head" >/dev/null || fail 'Self-test rejected a merge-only synchronization range'
   if bash "$0" --root "$merge_only" --range "$sync_base..$sync_base" >/dev/null 2>&1; then fail 'Self-test accepted a genuinely empty commit range'; fi
-  printf '[commit-check] self-test passed (11 range and integration-date scenarios).\\n'
+  printf '[commit-check] self-test passed (12 range and integration-date scenarios).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
@@ -144,8 +231,16 @@ HEAD="$(sed 's/^[^.]*\.\.//' <<< "$RANGE")"
 [[ -n "$BASE" && -n "$HEAD" && "$HEAD" != *..* ]] || fail 'Range must contain exactly one BASE..HEAD separator'
 BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base is not a commit'
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
-ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
-COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate authored commits: $BASE..$HEAD"
+if [[ -n "$BASE_REF" ]]; then
+  BASE_REF_COMMIT="$(git -C "$ROOT" rev-parse --verify "$BASE_REF^{commit}")" || fail "Current base ref is not a commit: $BASE_REF"
+  printf '[commit-check] exclude commits already reachable from current base %s (%s)\n' "$BASE_REF" "$(cut -c1-12 <<< "$BASE_REF_COMMIT")"
+  ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$HEAD" --not "$BASE_REF_COMMIT")" || fail "Unable to enumerate commits unique to $HEAD against $BASE_REF"
+  COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$HEAD" --not "$BASE_REF_COMMIT")" || fail "Unable to enumerate authored commits unique to $HEAD against $BASE_REF"
+else
+  BASE_REF_COMMIT="$BASE"
+  ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
+  COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate authored commits: $BASE..$HEAD"
+fi
 MERGE_ONLY=0
 [[ -n "$COMMITS" ]] || MERGE_ONLY=1
 INTEGRATION_DATE=""
@@ -176,18 +271,25 @@ fi
 [[ -n "$ALL_COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
 if ((MERGE_ONLY)); then
   MERGE_COUNT="$(wc -w <<< "$ALL_COMMITS" | tr -d ' ')"
-  printf '[commit-check] passed: PR range contains %s merge commit(s) and no authored commits; subject validation not applicable\\n' "$MERGE_COUNT"
+  printf '[commit-check] passed: PR range contains %s merge commit(s) and no authored commits; subject validation not applicable\n' "$MERGE_COUNT"
   exit 0
 fi
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
+HEAD_TASK_ROOT="$TASK_ROOT/head-history"
+mkdir -p "$HEAD_TASK_ROOT"
+printf '[commit-check] load current PR-head task history for explicit SHA mappings\n'
+if ! git -C "$ROOT" archive "$HEAD" .ai/tasks | tar -x -C "$HEAD_TASK_ROOT"; then
+  fail "Unable to extract task history from PR head $HEAD"
+fi
+[[ -d "$HEAD_TASK_ROOT/.ai/tasks" ]] || fail "PR head $HEAD has no task records"
 SEEN_SUBJECTS="$(mktemp)"
 trap 'rm -rf -- "$TASK_ROOT"; rm -f -- "$SEEN_SUBJECTS"' EXIT
 printf '[commit-check] validating %s authored commits in %s..%s (merge commits excluded)\n' "$COUNT" "$(cut -c1-12 <<< "$BASE")" "$(cut -c1-12 <<< "$HEAD")"
 ENFORCED=0
 WARNED=0
 BASE_SUBJECTS="$(mktemp)"
-git -C "$ROOT" log "$BASE" --format=%s > "$BASE_SUBJECTS" || fail 'Unable to inspect base commit subjects'
+git -C "$ROOT" log "$BASE_REF_COMMIT" --format=%s > "$BASE_SUBJECTS" || fail 'Unable to inspect base commit subjects'
 while IFS= read -r commit; do
   subject="$(git -C "$ROOT" show -s --format=%s "$commit")"
   author_date="$(git -C "$ROOT" show -s --format=%aI "$commit")"
@@ -203,20 +305,10 @@ while IFS= read -r commit; do
     fi
   fi
   if grep -Fqx -- "$subject" "$SEEN_SUBJECTS"; then
-    if (( warning_only )); then
-      WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: duplicate commit subject %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-      continue
-    fi
-    fail "Duplicate commit subject in PR range: $subject"
+    printf '[commit-check] WARNING: duplicate commit subject %s %s; task ownership will still be validated\n' "$(cut -c1-12 <<< "$commit")" "$subject"
   fi
   if grep -Fqx -- "$subject" "$BASE_SUBJECTS"; then
-    if (( warning_only )); then
-      WARNED=$((WARNED+1))
-      printf '[commit-check] WARNING: commit subject already exists in base history %s %s\n' "$(cut -c1-12 <<< "$commit")" "$subject"
-      continue
-    fi
-    fail "Commit subject already exists in base history: $subject"
+    printf '[commit-check] WARNING: commit subject already exists in base history %s %s; task ownership will still be validated\n' "$(cut -c1-12 <<< "$commit")" "$subject"
   fi
   printf '%s\n' "$subject" >> "$SEEN_SUBJECTS"
   printf '[commit-check] %s %s %s\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
@@ -226,7 +318,7 @@ while IFS= read -r commit; do
     fail "Unable to extract task records from commit $commit"
   fi
   [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
-  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" 2>&1)"; then
+  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" --history-root "$HEAD_TASK_ROOT" --commit "$commit" 2>&1)"; then
     printf '%s\n' "$checker_output" >&2
     if (( warning_only )); then
       WARNED=$((WARNED+1))

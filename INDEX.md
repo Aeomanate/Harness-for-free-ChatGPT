@@ -15,6 +15,8 @@ Load these files in order. Do not answer or take repository action until the com
 7. **Every workflow** listed in `.ai/workflows/README.md`.
 8. The active task record and only the task artefacts needed to establish current state.
 
+Before planned implementation, capture the user's request in its owning task record, define dependencies, acceptance criteria and the complete subtask plan, and commit that record first. If an omission is discovered after work has begun, repair it in a new append-only task commit or exact-SHA mapping; do not rewrite existing commits or stop safe progress. Follow `.ai/workflows/TASKS_AND_COMMITS.md` for the exact repair path.
+
 The complete standards and workflow sets are mandatory, not optional or relevance-filtered. Task-specific references and component documentation are additional reads, not substitutes.
 
 ## Canonical shared standards
@@ -30,7 +32,8 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 
 | File | Owns |
 |---|---|
-| [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | Session lifecycle, repository synchronization, staged PR review, execution and handoff |
+| [`.ai/workflows/WORKFLOW.md`](.ai/workflows/WORKFLOW.md) | Session lifecycle, repository synchronization, execution and handoff |
+| [`.ai/workflows/PR_REVIEW.md`](.ai/workflows/PR_REVIEW.md) | Portable staged PR review procedure, evidence and finding disposition |
 | [`.ai/workflows/TASKS_AND_COMMITS.md`](.ai/workflows/TASKS_AND_COMMITS.md) | Task ownership/capture, severity, task records, commits and PR descriptions |
 | [`.ai/workflows/DOCUMENTATION_MAINTENANCE.md`](.ai/workflows/DOCUMENTATION_MAINTENANCE.md) | Markdown ownership review, content maintenance, repetition and link validation |
 | [`.ai/workflows/RESEARCH.md`](.ai/workflows/RESEARCH.md) | Source inspection, evidence capture and decision support |
@@ -39,6 +42,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 
 | Path | Ownership | Load when |
 |---|---|---|
+| `.ai/roles/` | Independently loadable agent-role definitions | A task assigns a specialist role |
 | `.ai/templates/` | Reusable task/research templates | Creating those records |
 | `.ai/tasks/` | Active and archived work records | Selecting, continuing or closing a task |
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |

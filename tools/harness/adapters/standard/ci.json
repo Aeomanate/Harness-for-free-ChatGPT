@@ -66,6 +66,17 @@
       ]
     },
     {
+      "name": "task mapping recorder contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/record_task_mapping.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/record_task_mapping.sh"
+      ]
+    },
+    {
       "name": "commit message checker contract",
       "command": [
         "bash",
@@ -163,6 +174,17 @@
       "command": [
         "bash",
         "tools/harness/utilities/check_english_only.sh"
+      ]
+    },
+    {
+      "name": "task mapping recorder contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/record_task_mapping.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/record_task_mapping.sh"
       ]
     },
     {

@@ -5,9 +5,8 @@ on:
     branches:
       - '**'
       - '!main'
-      - '!dev'
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [ready_for_review, edited]
 
 permissions:
   contents: read
@@ -59,10 +58,21 @@ jobs:
             fs.writeFileSync(bodyFile, pr.body || '', 'utf8');
             core.setOutput('number', String(pr.number));
             core.setOutput('base_sha', pr.base.sha);
+            core.setOutput('base_ref', pr.base.ref);
             core.setOutput('head_sha', pr.head.sha);
             core.setOutput('head_ref', pr.head.ref);
             core.setOutput('draft', String(pr.draft));
             core.setOutput('body_file', bodyFile);
+
+      - name: Validate development release PR header table
+        id: dev_release_table
+        if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev') || (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || (github.event.action == 'edited' && github.event.changes.body)) && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev'))
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { checkDevReleaseTable } = require('./.github/scripts/check-dev-release-table.js');
+            await checkDevReleaseTable({ github, context, core });
 
       - name: "Fast gate 1: PR commit-message validation"
         id: commit_messages
@@ -70,12 +80,22 @@ jobs:
         shell: bash
         env:
           PR_BASE_SHA: ${{ steps.pr_context.outputs.base_sha }}
+          PR_BASE_REF: ${{ steps.pr_context.outputs.base_ref }}
           PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}
+          PR_NUMBER: ${{ steps.pr_context.outputs.number }}
+          PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}
         run: |
           set -o pipefail
           mkdir -p snapshot
           printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
-          bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
+          bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
+          if [[ "$PR_HEAD_REF" == "dev" && "$PR_BASE_REF" == "main" ]]; then
+            printf '[merge-tree-check] skip internal dev merges for dev-to-main promotion; each source PR validates its own merge tree\n'
+          else
+            bash tools/harness/utilities/check_merge_tree_preserves_base.sh --root "$GITHUB_WORKSPACE" --merge-commit "$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" 2>&1 | tee snapshot/merge-tree-branch-check.log
+          fi
+          git fetch --no-tags origin "+refs/heads/$PR_BASE_REF:refs/remotes/origin/$PR_BASE_REF" "refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge"
+          bash tools/harness/utilities/check_merge_tree_preserves_base.sh --root "$GITHUB_WORKSPACE" --merge-commit "refs/remotes/pull/$PR_NUMBER/merge" --base-ref "refs/remotes/origin/$PR_BASE_REF" 2>&1 | tee snapshot/merge-tree-proposed-check.log
 
       - name: "Fast gate 2: PR body format validation"
         id: pr_body
@@ -130,7 +150,7 @@ jobs:
 
       - name: Full repository checks
         id: full_checks
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && github.event.action != 'edited'
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && (github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)
         shell: bash
         run: |
           mkdir -p snapshot
@@ -228,13 +248,14 @@ jobs:
         env:
           WORKFLOW_OUTCOME: ${{ steps.workflow_validation.outcome }}
           REPETITION_OUTCOME: ${{ steps.fast_repetition.outcome }}
-          FULL_CHECKS_OUTCOME: ${{ steps.full_checks.outcome }}
+          FULL_CHECKS_OUTCOME: ${{ github.event.action == 'edited' && github.event.changes.body && !github.event.changes.title && !github.event.changes.base && 'success' || steps.full_checks.outcome }}
           COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}
           PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}
+          DEV_RELEASE_TABLE_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev' && steps.dev_release_table.outcome || 'success' }}
         run: |
           set -Eeuo pipefail
           failed=0
-          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME"; do
+          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME" "Dev release PR header table:$DEV_RELEASE_TABLE_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"
             if [[ "$outcome" == success ]]; then

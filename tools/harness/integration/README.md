@@ -178,6 +178,23 @@ Commands execute from the target repository root by default. Set `working_direct
 
 The overlay can call shared Harness utilities without copying them. For example, `bash .harness/tools/harness/utilities/check_english_only.sh --root .` runs the shared English-script policy against target-root content. The explicit `--root .` matters because the utility otherwise defaults to scanning the Harness checkout containing the script.
 
+### Verify target-overlay isolation
+
+A target can add this read-only probe to its optional overlay checks to verify the environment that target-controlled commands actually receive:
+
+~~~json
+{
+  "name": "Harness target-overlay isolation",
+  "command": [
+    "bash",
+    "-c",
+    "bash \"$HARNESS_DIR/tools/harness/integration/probes/verify-target-isolation.sh\""
+  ]
+}
+~~~
+
+The probe checks that write-capable GitHub tokens, Actions runtime/OIDC credentials and GitHub command-file variables are empty or unset. It also checks that the mutable Harness repetition report and private evidence workspace are absent before target commands run. It reports variable names only, never credential values. Add the check to the target's fast and full modes when both modes are configured. It is an acceptance probe, not a substitute for inspecting the workflow or the uploaded revision evidence.
+
 ## Build the work-context ZIP
 
 Run from the consuming repository root:
@@ -244,7 +261,9 @@ The timestamp is the exact UTC time when the Harness submodule was first integra
 
 The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It selects the exact Harness reusable-workflow commit exposed by `job.workflow_repository`, `job.workflow_ref` and `job.workflow_sha`, then initializes nested modules at the gitlink revisions recorded by that commit (never remote branch tips). GitHub resolves the caller-selected ref at run start; the job does not fetch a later branch tip or silently change a pinned tag/commit. Checkout credentials are not persisted.
 
-Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is deleted before target commands start. The manifest records the tested target commit, PR head/base, resolved Harness workflow SHA, target's pinned Harness SHA and the work-context ZIP's target/Harness revisions. The work-context builder receives the exact refreshed Harness SHA through `--harness-commit`; the workflow verifies that the package's `.harness.commit` equals the SHA recorded in the revision manifest, as well as checking the target revision and pinned gitlink. The target overlay receives empty `GITHUB_TOKEN`, `GH_TOKEN`, `ACTIONS_RUNTIME_TOKEN`, `ACTIONS_RUNTIME_URL` and `ACTIONS_RESULTS_URL` variables; the write-capable token is reserved for Harness-owned routing and the final draft-restoration action.
+Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is deleted before target commands start. The manifest records the tested target commit, PR head/base, resolved Harness workflow SHA, target's pinned Harness SHA and the work-context ZIP's target/Harness revisions. The work-context builder receives the exact refreshed Harness SHA through `--harness-commit`; the workflow verifies that the package's `.harness.commit` equals the SHA recorded in the revision manifest, as well as checking the target revision and pinned gitlink.
+
+Target-controlled overlay commands run inside an isolated Docker container. The default Harness-owned image includes Bash, Git, jq, Python and the standard filesystem utilities; consumers may pass `target-container-image` when their checks need a different toolchain. The container mounts only the target workspace, uses a private `/tmp`, drops Linux capabilities, enables no-new-privileges and uses a read-only container filesystem. Network access is disabled by default; consumers may set `target-container-network: bridge` only when checks need it. The container receives only an allowlist of non-secret event/context variables and empty credential and runner file-command variables. It does not mount the host runner temp directory, `_runner_file_commands`, the Docker socket or the Harness evidence workspace. Target build outputs remain in the mounted workspace and can be uploaded by the trusted host job after the container exits.
 
 Each routed CI run produces a changed-file repetition report. A branch-push run is skipped when an open PR owns that branch, leaving the PR event as the validation source. Full adapter checks and the target-wide repetition inventory run on non-draft PR `opened`, `reopened`, `synchronize` and `ready_for_review` events; branch pushes without an open PR and draft-PR updates use fast checks. A failed validation job restores a non-draft PR to draft. The reusable workflow owns CI event routing and report production.
 

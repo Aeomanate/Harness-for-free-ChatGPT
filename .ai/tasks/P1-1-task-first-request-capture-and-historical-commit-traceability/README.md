@@ -1,0 +1,155 @@
+# Task-first request capture and historical commit traceability
+
+## Original request
+
+"All commits must be tied with appropriate original tasks. Every my request must be written to the task files, you should handle the sub-tasks plan, and only after this you're allowed to perform additional changes. It's important to preserve the tasks history. Ensure this is in your rules and workflows. Change the harness appropriately and make appropriate fix"
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 — foundational governance gate; it must be established before further implementation work and prevents untracked requests or unverifiable commit ownership.
+
+## Context and constraints
+
+- The task record is the canonical owner of the user's original request, scope, constraints, acceptance criteria, subtask plan and implementation progress.
+- Search active and archived task records before assigning ownership. Extend the best existing task when the request fits; create a new task only for a distinct outcome.
+- Preserve original task wording and historical subtask labels. A renamed, completed or archived task must not erase the labels that earlier commits used.
+- Do not rewrite user-authored commits to repair a task-record mismatch. Corrections must be explicit, auditable and distinguish contemporaneous task state from later historical reconciliation.
+- Every implementation commit must resolve to one original task and one exact subtask label.
+- The task plan and acceptance criteria must be recorded before implementation changes; the initial task-record commit is the only permitted first commit and must itself identify the original task and the request-capture subtask.
+- Keep this change in Harness. Consumer repositories own their own request records; the Harness policy is reusable.
+
+## Acceptance criteria
+
+- Planned repository work is recorded in the owning repository's canonical task file before implementation. An accidental omission is recoverable through a later append-only task commit or exact-SHA mapping; it never requires rewriting existing history or stopping unrelated safe progress.
+- The task record contains non-empty original-request text, not only a task title and checklist; legacy `Original task` and `Request` headings remain accepted.
+- Existing active and archived task records are searched first; matching work is added to the correct parent task without losing its original request.
+- The task plan contains dependencies, acceptance criteria and ordered actionable subtasks before implementation begins.
+- Every non-merge authored commit is validated against an exact original task title and exact subtask label; generated merge commits inherit task ownership from their source PR.
+- Historical task-label changes remain auditable; commits that used an earlier label continue to resolve without silently rewriting or erasing history.
+- CI rejects missing task records, unknown task titles, unknown subtask labels, ambiguous ownership and unrecorded historical aliases.
+- PR review checks task ownership and commit-to-subtask mapping, not only commit subject syntax.
+- Session and continuation workflows enforce the task-first gate before responding with repository work or taking additional actions.
+- Existing consumer PR #39's historical label mismatch receives an explicit, auditable task-history correction without rewriting user-authored commits.
+
+## Dependency order
+
+1. Capture the request and define stable task/history identity before implementation.
+2. Enforce the task-first session gate and update canonical instructions/templates.
+3. Implement exact commit mapping, SHA-specific historical reconciliation and regression tests.
+4. Record the consumer-side PR #39 correction in its owning task without rewriting the user commit.
+5. Validate the exact Harness head, complete full CI after readiness, and finish PR review.
+
+## Subtasks
+
+- [x] Record original request and plan | Capture this user request, constraints and acceptance criteria before implementation.
+- [x] Define task history contract | Specify immutable original-task identity, exact subtask labels and auditable rename/completion history.
+- [x] Enforce task-first session gate | Require task ownership and complete subtask planning before implementation.
+- [x] Enforce commit task mapping | Validate exact original task and subtask against current or explicitly preserved historical task records.
+- [x] Preserve historical labels | Keep renamed, completed and archived subtask labels resolvable without silently changing prior history.
+- [x] Add traceability regression tests | Cover valid mappings, missing tasks, unknown labels, renames, archival and historical reconciliation.
+- [x] Update Harness indexes and guidance | Keep AGENTS, session workflow, task/commit workflow and checker contract consistent.
+- [x] Reconcile consumer historical mismatch | Correct PR #39's recorded task history without rewriting its user-authored commit.
+- [x] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.
+- [x] Assign PR allocation | Record the Harness implementation and consumer history-fix PRs.
+- [x] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
+- [x] Require original request content | Reject empty or placeholder-only task request sections.
+- [x] Clarify merge commit identity | Define how generated merge commits inherit source-PR task ownership.
+- [x] Record task-state corrections | Preserve an audit trail for premature completion markers.
+
+## Verification
+
+- Exact-head Harness fast validation [run 51307570293](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51307570293) passed commit-subject and PR-body gates, workflow validation, all 12 fast checks, 22 commit-message checker cases, 11 PR-range scenarios, repetition review, patch-applier contract and exact-head snapshot upload. All authored commits in the PR range passed; generated merge commits were excluded and inherit ownership from their source PR.
+- Consumer historical correction PR #41 is ready for review; its exact-head ready-event validation [run 51304222860](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/51304222860) passed pin freshness, full target repetition inventory, target validation and Windows build/package inspection.
+- Ready-event full validation [run 51308027131](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51308027131) passed full repository checks, commit and PR-body gates, workflow validation, repetition review and the patch-applier contract. Release lifecycle validation [run 51308027264](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51308027264) passed.
+
+## Task-state correction log
+
+| Commit SHA | Task item | Historical state | Correction and evidence |
+|---|---|---|---|
+| 66b895d4f88f353c5aed4f1638a3b8fdfd2bb7ee | Enforce commit task mapping | Marked complete before the historical mapping fallback existed. | The complete fallback landed in commit a5372a81b99eb1dde6417a8a567f7083f8d703bc; exact-head fast validation passed in run [51303767736](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51303767736). |
+| a5372a81b99eb1dde6417a8a567f7083f8d703bc | Add traceability regression tests | Marked complete before the first hosted test run. | The initial archive fixture was rejected because its detail contained reserved wording. Commit 8765630150139ea4847bc51daf2a274e5a78542b corrected the fixture; run [51303767736](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51303767736) passed the PR-range checker self-test. |
+| 06dcf957965021e5ed0a7e92e9c1c917ba8e306e | Require original request content | The workflow assertion was added before the parser implementation was included in the commit tree. | Run [51305442673](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51305442673) exposed the mismatch; the parser implementation landed in 84fa5fb53dcace1ea77474cceac3799e01a6d11d and later workflow validation passed in run [51305670657](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51305670657). |
+| d74010d152f29a1437726ec2ceb39d2923d1e837 | Require original request content | The commit subject used the descriptive compound `placeholder-only`, which the earlier reserved-word check rejected too broadly. | Commit 907988a1c52c5b13321d2fd123bd4791c2261754 refined the token boundary and added positive/negative tests; exact-head validation passed in run [51307263168](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51307263168). |
+
+## Pull-request allocation
+
+- Harness PR #89 targets `dev` and owns the reusable task-first and historical traceability rules, validators and tests.
+- Consumer PR #41 targets `dev` and owns the SHA-specific mapping for PR #39's user-authored commit; it remains a separate target-repository change.
+
+
+## Follow-up request — flexible task traceability and workflow improvement
+
+Original request (2026-12-23):
+
+> Continue. Make the task check scripts not so strict: you should be able to work fast, just add a new commit with forgotten task. You shouldn't rewrite history each time. Add as a rule: after a lot of work, mistakes or stucks suggest what would be changed in rules or workflows to complete tasks faster and eliminate mistakes - maybe you need a new script for repetitive tasks.
+
+### Scope and constraints
+
+- Keep task capture as the normal first step, but allow implementation to continue when a task/subtask reference was accidentally omitted or a task entry was not yet committed.
+- Repair omissions with a later, ordinary append-only commit that adds the missing task/subtask record and an auditable commit-to-task mapping; never rewrite existing history for a routine omission.
+- Preserve exact user-authored commits and existing task wording. Do not weaken traceability for ambiguous ownership, fabricated task references or unrelated work.
+- Distinguish recoverable bookkeeping omissions from substantive ownership ambiguity; use warnings/reconciliation rather than blocking all work for the former.
+- After substantial work, repeated mistakes, failed validation loops or a stall, inspect whether rules, workflows or a small reusable script would prevent recurrence and propose concrete changes.
+
+### Acceptance criteria
+
+- Commit validation accepts a clearly identified recoverable missing-task case and reports the exact append-only repair needed; genuinely ambiguous/unmapped ownership remains blocking at PR readiness/merge.
+- A dedicated reconciliation path can add a task/subtask after the fact and associate affected exact commit SHAs without changing those commits.
+- Historical mappings remain narrow, explicit and auditable; no broad wildcard exemptions.
+- Task-first capture remains preferred and required for planned work, but an accidental omission does not force history rewriting or halt unrelated safe progress.
+- Workflow includes a retrospective trigger after substantial effort, repeated errors, stuck work or multiple failed validation cycles.
+- Retrospective output proposes specific rule/workflow/script changes, explains the recurring failure it prevents and records accepted follow-up work in the appropriate task.
+- Repetitive manual checks are evaluated for a small deterministic helper script with tests and concise logs.
+
+### Ordered subtasks
+
+- [x] Review commit-subject and PR-range validators; classify hard failures versus recoverable bookkeeping omissions.
+- [x] Design append-only task reconciliation format and command/API, preserving exact-SHA evidence.
+- [x] Update commit and PR-range validators to warn on recoverable omissions while keeping ambiguity blocking at final gates.
+- [x] Add focused regression tests for omitted task records, later reconciliation, duplicate/ambiguous ownership and invalid mappings.
+- [x] Update task-first, continuation and PR-readiness workflows with the relaxed policy and explicit repair procedure.
+- [x] Add a workflow-improvement retrospective rule and reusable-script evaluation checklist.
+- [x] Review repeated manual operations in this task and implement a helper only where deterministic repetition justifies it.
+- [x] Run focused tests, Harness fast checks and exact-head CI; inspect the full diff and record outcomes.
+
+### Append-only repair entries for this follow-up
+
+- [x] Record flexible task reconciliation and retrospective rule | Preserve this follow-up request and its complete plan.
+- [x] Record late task reconciliation | Accept exact task entries appended after an earlier commit.
+- [x] Fix late task reconciliation flow | Skip per-SHA lookup when one exact late task entry resolves.
+- [x] Test append-only task repair | Cover later task records without SHA aliases.
+- [x] Relax task bookkeeping | Permit exact late task capture without rewriting commits.
+- [x] Add workflow retrospective | Propose process or script improvements after repeated friction.
+- [x] Update agent rules | Document append-only repair for forgotten task metadata.
+- [x] Correct late repair checker | Fix shell/AWK escaping and warning output.
+- [x] Allow forgotten task metadata | Accept one exact SHA mapping for an untagged commit subject.
+- [x] Correct checker test count | Include the added append-only repair scenarios.
+- [x] Document forgotten task repair | Prefer exact SHA mapping over history rewriting.
+- [x] Clarify recovery rule | Describe SHA mapping for forgotten commit task metadata.
+- [x] Update PR review policy | Review current task history and exact-SHA repair records.
+- [x] Review final diff | Verify checker behavior, regression tests, documentation consistency and exact-head CI.
+
+- [x] Reconcile late task commits | Add exact missing subtask labels in one follow-up commit.
+- [x] Fix SHA repair test | Verify untagged subjects require a matching full commit SHA.
+- [x] Test untagged historical commit | Verify PR-range validation rejects incorrect SHA mappings.
+
+- [x] Record test corrections | Preserve the validation fixes and their exact task ownership.
+
+- [x] Automate exact SHA task mapping | Add a tested helper that validates and appends one mapping row safely.
+- [x] Test task mapping recorder | Add the helper self-test to fast and full adapter validation.
+- [x] Document task mapping helper | Explain the append-only SHA repair command in utility guidance.
+
+- [x] Fix task subject parser | Restore literal bracket matching for standard task-linked subjects.
+
+- [x] Relax commit subject checks | Treat duplicate subjects as warnings when exact task ownership still validates.
+- [x] Relax PR duplicate subject gate | Continue task validation after warning about repeated subjects.
+
+- [x] Relax PR duplicate subject tests | Confirm repeated subjects warn while exact task validation still runs.
+
+### Final validation
+
+- Exact PR head `0a09de864511cc171cf55eb0a8140cb5f5fbbb9b` passed commit-message validation, PR body validation, workflow-definition validation, fast and full repository checks, repetition review, patch-applier contract, report uploads and exact-head snapshot build in CI run [51377975981](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51377975981).

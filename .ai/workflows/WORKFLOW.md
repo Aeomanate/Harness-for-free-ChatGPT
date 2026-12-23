@@ -1,6 +1,6 @@
 # Session workflow
 
-This file owns session lifecycle, repository synchronization, PR review progression and safe handoff.
+This file owns session lifecycle, repository synchronization and safe handoff.
 
 ## Session start and continuation gate
 
@@ -9,10 +9,11 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
 - In a consuming repository, also reread its root `INDEX.md`, integration guide, target entry point, every target standard and every target workflow in the exact target-defined order.
 - Then reread the active task record and only the artefacts needed to establish its current state.
+- Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
+- Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
 - A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
 - Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
-
 
 ## Resolve repository state
 
@@ -31,17 +32,9 @@ Follow the [target repository integration guide](../../tools/harness/integration
 5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
 6. Find the canonical content owner before reading or editing dependent files.
 
-## PR review progression
+## PR review
 
-A PR review has deliberate stages; do not pretend the first pass is a complete implementation audit.
-
-1. **First review — architecture inventory.** For every changed file, state what it contains or owns, why it belongs in that location, and whether its responsibility is appropriately scoped for extension and reuse in other repositories. Do not imply that runtime behavior, edge cases, security or tests have been fully verified at this stage.
-2. **Subsequent reviews — implementation review.** Review every changed file for behavior, contracts, error paths, security, portability, dependency direction, extension points, tests and documentation consistency. Inspect relevant callers and consumers, not only the changed lines. Mark each file as architecturally sound/in the right place, misplaced but reusable, or harmful to extension/reuse; explain the reason.
-3. **Pass-to-pass difference.** Put a concise difference line in each file's review comment: new finding, unchanged finding, resolved, regressed, or not rechecked. Link to the earlier pass and compare against its exact reviewed head.
-4. **Evidence and disposition.** Separate confirmed defects from risks or suggestions. Give each finding its reproduction/evidence, impact, required change and validation. Recheck trivial blockers and fix them when authorized before reporting a blocker.
-5. **Review conclusion.** State the exact PR head, base, CI run and mode, checks executed/skipped, remaining findings and whether the PR is ready. Green CI does not erase defects found by code review. Run required consumer validation on the final PR candidate before merge; do not require redundant post-merge CI. After merge, verify the merged PR, destination ref and expected tree. Keep necessary release/tag publication or deployment separate from validation.
-
-The first review is intentionally limited to file descriptions and architectural placement/reuse relevance. Every later review must deepen the assessment rather than repeat the inventory as if it were a fresh review.
+Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load the [PR reviewer role](../roles/PR_REVIEWER.md) for review assignments. This file owns session lifecycle and handoff, not review methodology.
 
 ## Work blocks
 
@@ -53,8 +46,21 @@ The first review is intentionally limited to file descriptions and architectural
 ## Implementation and validation
 
 - Keep changes within the user's requested scope. Separate unrelated cleanup and proposals.
+- Enforce the task-first gate from [Tasks and commits](TASKS_AND_COMMITS.md) for planned work: capture the request and commit its complete subtask plan before implementation. If an omission is discovered later, use the documented append-only repair path; do not rewrite history or halt unrelated safe progress. Read-only owner discovery is always allowed.
+- Before each commit, update the owning task record's progress and verify the exact task title/subtask label. Preserve task history; never silently rename or remove a label already used by a commit.
 - Prefer small, reviewable changes with one canonical owner per rule, procedure and executable entry point.
-- Run focused checks first, then the relevant repository-wide checks. Record skipped checks and their missing prerequisites explicitly.
+- For every PR, complete the requested implementation and acceptance criteria, then perform a basic self-review before handoff.
+- When self-review or CI finds a defect, record its evidence, impact, smallest correction and acceptance condition; fix it when it is in scope and authorized. Do not stop at reporting an issue that can be safely corrected.
+- After each fix, inspect the updated full diff, rerun relevant checks and repeat review. Continue until no actionable in-scope defect remains.
+- Stop only for a genuine decision boundary: user intent/approval, external repository or owner action, missing permission/infrastructure, or a risk that cannot be resolved safely. Explain the issue, evidence, recommended solution and why it needs that decision; continue independent work.
+- After a substantial work block, repeated mistakes, two or more failed validation/fix cycles, a prolonged stall or an unexpected manual recovery, perform a short workflow-improvement retrospective before handoff.
+- Identify the recurring friction and its evidence; propose the smallest useful change to a rule, workflow, template or deterministic helper script. Prefer a tested script for repetitive mechanical work over adding more prose or manual checklist steps.
+- State the proposed change, expected time/error reduction, risks and validation needed. Add accepted improvements to the owning task/backlog; do not silently expand the current PR with unrelated tooling.
+- If no useful improvement is justified, record that conclusion briefly. Do not manufacture a process change.
+- Present the user with issues found and the correction/decision path, not merely a claim that work is complete.
+- Do not hide dirty fixes or present them as clean solutions. Follow the canonical comparison and disclosure procedure in [PR_REVIEW.md](PR_REVIEW.md#dirty-fixes-and-solution-selection).
+- Move a PR to Ready for review only after scope completion, the fix-and-recheck loop and required validation. The user owns review, approval and merge; never infer permission to merge.
+- Run focused checks first, then relevant repository-wide checks. Record skipped checks and missing prerequisites explicitly.
 - A skipped check is not a pass. Classify each result using [the evidence standards](../standards/evidence-standards.md).
 
 ## Git and handoff
@@ -72,3 +78,13 @@ The first review is intentionally limited to file descriptions and architectural
 - After updating the branch, verify the branch head and fetch representative files to confirm no unrelated paths disappeared.
 - Never merge, force-push or rewrite history unless explicitly authorized. The user reviews and merges.
 - Before handoff, state the exact branch/head, completed work, checks and results, skipped checks, unresolved blockers and review action.
+- PR commit validation must exclude commits already reachable from the current target branch ref; a branch update that merges the target into a feature PR must not make target-owned commits appear as new authored work.
+
+## Harness development release lifecycle
+
+- Merge feature PRs into `dev` with merge commits. The `publish-version.yml` push workflow publishes a new `1.M.D-dev` tag and GitHub pre-release for each counted feature merge to `dev`; the main-to-dev synchronization resets `D` and does not create a development release.
+- A direct commit to `dev` does not advance `D`; a merged PR does. The release publisher derives the counter from first-parent merge history and is idempotent for duplicate push events.
+- Before promoting `dev` to `main`, maintain the required `### Changes included in this development release` table at the start of the promotion PR's `## Original task` section, before its severity table. Its rows enumerate all PRs merged directly into `dev` since the latest main-to-dev synchronization, in merge order, with each exact PR number and a short source-grounded description.
+- A push to `dev` checks the open promotion PR table; moving the promotion PR to `ready_for_review` checks it again as part of full validation. Do not rely on initial PR-open validation; it is intentionally not triggered.
+- The checker uses GitHub merged-PR metadata, each source PR's `Original task` body and merge-commit reachability from the exact `dev` head. Missing, extra, duplicate, stale, malformed or untraceable rows fail.
+- Create pull requests as drafts. The initial `opened` event is intentionally not validated; pushes run fast checks and associated-PR gates, while `ready_for_review` runs the full validation before review. Do not create a non-draft PR directly.

@@ -1,9 +1,14 @@
 name: Validate Harness version
 on:
+  push:
+    branches:
+      - '**'
+      - '!main'
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [ready_for_review]
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   validate:
     name: Test release lifecycle and preserve baseline VERSION
@@ -11,16 +16,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout PR merge revision
+      - name: Checkout selected revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
+      - name: Resolve associated PR range
+        id: pr_context
+        if: github.event_name == 'push'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const branch = context.ref.replace('refs/heads/', '');
+            const matches = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', head: owner + ':' + branch, per_page: 100
+            });
+            const pr = matches.find((candidate) => candidate.base.ref === 'main' || candidate.base.ref === 'dev');
+            if (!pr) {
+              core.info('[version-check] no open PR is associated with this push');
+              core.setOutput('number', '');
+              return;
+            }
+            core.setOutput('number', String(pr.number));
+            core.setOutput('base_sha', pr.base.sha);
+            core.setOutput('head_sha', pr.head.sha);
       - name: Test release and tag lifecycle
         shell: bash
         run: bash tools/harness/utilities/test_versioning.sh
       - name: Reject PR-owned baseline VERSION changes
+        if: github.event_name == 'pull_request' || steps.pr_context.outputs.number != ''
         shell: bash
         env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || steps.pr_context.outputs.base_sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || steps.pr_context.outputs.head_sha }}
         run: bash tools/harness/utilities/check_version_bump.sh --base-sha "$PR_BASE_SHA" --head-sha "$PR_HEAD_SHA"
