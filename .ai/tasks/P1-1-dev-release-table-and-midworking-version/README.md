@@ -52,9 +52,9 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
 - [x] Support five-section promotion body parsing | Keep release-table validation compatible with the Problem/Impact PR-body contract.
 - [x] Integrate body-edit validation events | Preserve ready-only review triggers while validating PR body edits cheaply.
-- [ ] Enforce exact merged-feature descriptions | Require every dev promotion row to match its source PR title exactly.
-- [ ] Reject hidden or malformed inventory tables | Reject duplicate release-table headings, extra PR-link rows and malformed source severity-table headers.
-- [ ] Document promotion table merge sequencing | Explain pre-merge table preparation, dev-push enforcement and first-release bootstrap.
+- [x] Enforce exact merged-feature descriptions | Require every dev promotion row to match its source PR title exactly.
+- [x] Reject hidden or malformed inventory tables | Reject duplicate release-table headings, extra PR-link rows and malformed source severity-table headers.
+- [x] Document promotion table merge sequencing | Explain pre-merge table preparation, dev-push enforcement and first-release bootstrap.
 
 ## Pull-request allocation
 
@@ -101,3 +101,17 @@ P1 — Release completeness and traceability are required before a development b
 - PR #54's release table was updated to exact normalized source titles: `Protect consumer CI from target-controlled runner access`; `Document standalone patch-applier distribution`; `Add portable PR reviewer role and review workflow`; `Normalize completed task records and active numbering`; `Granular task priorities and folder migration`.
 - Each source PR has one row for each of Substantial, Additive and Fixes, and at least one substantive original task. The checker now rejects missing/duplicate severity rows and empty/placeholder task content.
 - The exact-title contract strips only current `P<0-4> - ` or historical `[0-4] ` prefixes, then normalizes whitespace. All other title text must match exactly.
+
+
+## Final strict-inventory validation (2026-12-23)
+
+- Live GitHub history after synchronization PR #42 contains exactly five direct merges to `dev`, in order: #51, #45, #47, #49 and #52. PR #54's body now lists each exact normalized source title in that order.
+- The final implementation head `6315bcb1ac3129507111d87f09e258d9ccdc8e0a` passed CI [run 51344428632](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51344428632) and version validation [run 51344428595](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51344428595). CI passed commit/body gates, workflow definitions, all 19 release-table tests, all 10 merge-deleter tests, 12 fast and 12 full adapter checks, repetition review, patch-applier contract and exact-head snapshot upload. The subsequent PR-body-only edit also passed [run 51344643473](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51344643473).
+- Commit metadata repair: the assistant-authored commits that used a prohibited placeholder term in their subjects were rebuilt with corrected subjects. Four replacement commits preserve the exact original tree sequence: `c0ba0af34eecb4447dc37adbfc4fe0ad0e28099e`, `42c5bc24a83ce4bf4e84f18e250fcc82766ac1b3`, `44b942aee1f735c5e3bef928401821ce4c3af604` and `36c9ac134474e2b7671970fd07c90674b1d0b295`. No user-authored commit or file content was rewritten.
+- Promotion-table operations are documented: prepare the exact row immediately before its matching feature merge to `dev`; do not allow another `dev` push between the body update and that merge. The first activation is the `dev` push after the checker PR lands because the initial promotion PR is based on pre-checker `main`; subsequent promotion PRs also validate body edits and ready events.
+
+## External enforcement configuration
+
+- The existing `MainProtect` ruleset covers the default branch and `dev`, and requires PR merges while prohibiting deletion and non-fast-forward updates. It does not contain a `required_status_checks` rule.
+- The CI job reports a failed release-table check when the body is wrong, but the current ruleset does not make that check merge-blocking. The GitHub connection can read rulesets but cannot update them; direct branch-protection reads return 403. No ruleset setting was changed.
+- If merge-blocking enforcement is required, a repository administrator must add a dedicated required status context for the development release-table gate to the appropriate protection ruleset. Keep this separate from the checker implementation PR.
