@@ -111,6 +111,8 @@ test('rejects a missing merged dev PR', async () => {
 test('rejects PR-link rows hidden outside the single release inventory table', () => {
   const hidden = promotion.body + '\n\n| [#999](https://github.com/' + repository + '/pull/999) | Hidden release entry |';
   assert.throws(() => parseHeaderTable(hidden, repository), /outside its single release inventory table/);
+  const malformedHidden = promotion.body + '\n\n| [#999] | Hidden malformed release entry |';
+  assert.throws(() => parseHeaderTable(malformedHidden, repository), /outside its single release inventory table/);
 });
 
 test('rejects duplicate release-table headings', () => {
