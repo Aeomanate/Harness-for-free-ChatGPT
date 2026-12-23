@@ -34,6 +34,9 @@ const promotion = {
   body: `## Original task\n\n### Changes included in this development release\n\n${rows}\n\n### Problem\n\nPromote the validated development history.\n\n### Impact\n\nConsumers need a traceable stable promotion.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Promote the validated development history. |\n| **Additive** | — |\n| **Fixes** | — |`,
   head: { ref: 'dev', sha: 'dev-head' }, base: { ref: 'main' }
 };
+const originalTaskWithHeader = promotion.body
+  .slice(promotion.body.indexOf('## Original task'))
+  .split('\n\n### Problem')[0];
 const modernPromotion = {
   ...promotion,
   body: `## Problem
@@ -44,7 +47,13 @@ The current release promotion description needs to explain the integration issue
 
 Without a traceable release table, reviewers cannot verify the complete development batch.
 
-${promotion.body.slice(promotion.body.indexOf('## Original task')).replace(/\n\n### Problem[\s\S]*$/, '')}
+\${originalTaskWithHeader}
+
+| Severity | Original tasks |
+|---|---|
+| **Substantial** | Promote the validated development history. |
+| **Additive** | — |
+| **Fixes** | — |
 
 ## Execution / implementation
 
