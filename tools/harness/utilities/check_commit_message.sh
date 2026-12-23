@@ -64,12 +64,20 @@ BACKLOG
   cat > "$commit_tree/.ai/tasks/01-history/README.md" <<'TASK'
 # Historical mapping validation
 
+## Original request
+
+Test an explicit historical task mapping.
+
 ## Subtasks
 
 - [ ] Record current task | Keep the current subtask label.
 TASK
   cat > "$historical/.ai/tasks/01-history/README.md" <<'TASK'
 # Historical mapping validation
+
+## Original request
+
+Test an explicit historical task mapping.
 
 ## Subtasks
 
@@ -94,6 +102,10 @@ TASK
   mkdir -p "$duplicate_root/.ai/tasks/01-first" "$duplicate_root/.ai/tasks/02-second"
   cat > "$duplicate_root/.ai/tasks/01-first/README.md" <<'TASK'
 # Duplicate task ownership
+
+## Original request
+
+Test ambiguous task ownership.
 
 ## Subtasks
 

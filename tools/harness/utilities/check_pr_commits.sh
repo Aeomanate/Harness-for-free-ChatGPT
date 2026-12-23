@@ -72,6 +72,10 @@ TASK
   cat > "$history/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
 # PR commit range validation
 
+## Original request
+
+Test task-label preservation through rename and archive.
+
 ## Subtasks
 
 - [ ] Validate first commit | Initial label before rename.
@@ -101,6 +105,10 @@ TASK
   mkdir -p "$historical/.ai/tasks/01-pr-commit-range-validation"
   cat > "$historical/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
 # PR commit range validation
+
+## Original request
+
+Test exact SHA-specific historical reconciliation.
 
 ## Subtasks
 
