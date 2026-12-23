@@ -202,6 +202,7 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Do not change version numbering/publication behavior or consumer repository policy.
 
 **Ordered subtasks:**
+- [ ] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
 - [x] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
 - [x] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
 - [x] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
