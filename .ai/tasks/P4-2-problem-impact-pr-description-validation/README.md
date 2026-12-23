@@ -153,3 +153,30 @@ The overlapping paths are:
 - [ ] Strengthen workflow contract tests | Assert the exact trigger and condition behavior.
 - [ ] Validate PR #54 with the corrected workflow | Obtain a fresh hosted body and release-table pass.
 - [ ] Review and merge the workflow fix | Merge to `dev` only after exact-head checks pass.
+
+## Follow-up — restore PR #56 integration content
+
+**Observed integration mistake:** While resolving PR #55, the merge tree was based on the earlier `da8dc98` tree instead of the actual first-parent `dev` tree `d770bb1`. The resulting merge commit `583f62d` therefore removed PR #56's release checker, version workflow, current-base filtering and related documentation even though PR #56 had already merged. This was an assistant-created merge-tree error; no authored history was rewritten.
+
+### Acceptance criteria
+
+- Restore every PR #56 file and subsequent current-base-filtering change from the verified PR #56 merge head `801347f`.
+- Preserve PR #55's body validator and Problem/Impact task rules.
+- Restore the body-only PR edit trigger and full-check skip behavior.
+- Ensure workflow contract checks assert the release checker, current-base commit filtering, and body-edit validation.
+- Add a regression check that the merged tree retains the current base tree's files unless a deletion is explicitly part of the feature.
+- Verify the exact merged tree against the current `dev` first parent before updating the branch ref.
+- Run exact-head CI and verify the snapshot before merging to `dev`.
+
+### Ordered subtasks
+
+- [ ] Restore PR #56 release tooling after stale merge-tree loss | Restore the verified PR #56 file set and current-base changes.
+- [ ] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
+- [ ] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
+- [ ] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
+- [ ] Run exact-head CI and review | Require all checks and the snapshot to pass.
+- [ ] Merge the restoration PR to `dev` | Merge only after exact-head validation.
+
+### Separate workflow improvement backlog
+
+- [ ] Add a safe PR-branch integration helper that fetches the current target ref, performs a normal no-ff merge, resolves conflicts in a working tree, and verifies the resulting tree still contains the current base tree. It must reject a stale base tree instead of allowing an API-created merge commit to silently drop unrelated files.
