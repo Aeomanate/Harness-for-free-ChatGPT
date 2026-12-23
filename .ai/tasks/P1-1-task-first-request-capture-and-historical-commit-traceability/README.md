@@ -62,7 +62,7 @@ P1 — foundational governance gate; it must be established before further imple
 
 ## Verification
 
-- Harness fast validation [run 51305670657](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51305670657) passed commit-subject and PR-body gates, workflow validation, all 12 fast checks, 17 commit-message checker cases, 11 PR-range scenarios, repetition review, patch-applier contract and exact-head snapshot upload.
+- Exact-head Harness fast validation [run 51307263168](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51307263168) passed commit-subject and PR-body gates, workflow validation, all 12 fast checks, 22 commit-message checker cases, 11 PR-range scenarios, repetition review, patch-applier contract and exact-head snapshot upload. The PR range contained 24 authored commits; generated merge commits were excluded and inherit ownership from their source PR.
 - Consumer historical correction PR #41 is ready for review; its exact-head ready-event validation [run 51304222860](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/51304222860) passed pin freshness, full target repetition inventory, target validation and Windows build/package inspection.
 - Full Harness validation is reserved for the ready-for-review transition and remains pending.
 
@@ -72,6 +72,8 @@ P1 — foundational governance gate; it must be established before further imple
 |---|---|---|---|
 | 66b895d4f88f353c5aed4f1638a3b8fdfd2bb7ee | Enforce commit task mapping | Marked complete before the historical mapping fallback existed. | The complete fallback landed in commit a5372a81b99eb1dde6417a8a567f7083f8d703bc; exact-head fast validation passed in run [51303767736](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51303767736). |
 | a5372a81b99eb1dde6417a8a567f7083f8d703bc | Add traceability regression tests | Marked complete before the first hosted test run. | The initial archive fixture was rejected because its detail contained reserved wording. Commit 8765630150139ea4847bc51daf2a274e5a78542b corrected the fixture; run [51303767736](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51303767736) passed the PR-range checker self-test. |
+| 06dcf957965021e5ed0a7e92e9c1c917ba8e306e | Require original request content | The workflow assertion was added before the parser implementation was included in the commit tree. | Run [51305442673](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51305442673) exposed the mismatch; the parser implementation landed in 84fa5fb53dcace1ea77474cceac3799e01a6d11d and later workflow validation passed in run [51305670657](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51305670657). |
+| d74010d152f29a1437726ec2ceb39d2923d1e837 | Require original request content | The commit subject used the descriptive compound `placeholder-only`, which the earlier reserved-word check rejected too broadly. | Commit 907988a1c52c5b13321d2fd123bd4791c2261754 refined the token boundary and added positive/negative tests; exact-head validation passed in run [51307263168](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51307263168). |
 
 ## Pull-request allocation
 
