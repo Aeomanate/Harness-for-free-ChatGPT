@@ -58,6 +58,7 @@ jobs:
             fs.writeFileSync(bodyFile, pr.body || '', 'utf8');
             core.setOutput('number', String(pr.number));
             core.setOutput('base_sha', pr.base.sha);
+            core.setOutput('base_ref', pr.base.ref);
             core.setOutput('head_sha', pr.head.sha);
             core.setOutput('head_ref', pr.head.ref);
             core.setOutput('draft', String(pr.draft));
@@ -79,12 +80,13 @@ jobs:
         shell: bash
         env:
           PR_BASE_SHA: ${{ steps.pr_context.outputs.base_sha }}
+          PR_BASE_REF: ${{ steps.pr_context.outputs.base_ref }}
           PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}
         run: |
           set -o pipefail
           mkdir -p snapshot
           printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
-          bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
+          bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
 
       - name: "Fast gate 2: PR body format validation"
         id: pr_body
