@@ -16,6 +16,7 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - If an omission is discovered after implementation has begun, continue safe work and repair it with a new ordinary commit; never rewrite existing commits for routine task bookkeeping. The PR-range checker accepts the repair when the current PR-head task history contains exactly one task with the exact original title, exact subtask label and non-empty original request.
 - Late repairs emit a warning. Duplicate/ambiguous ownership, mismatched labels and missing current task records remain blocking at PR readiness.
 - Use SHA-specific Historical commit mappings when a commit subject omitted task metadata, when task identity changed, or when the exact task/subtask cannot otherwise be represented by one current task entry. A single exact SHA row is sufficient to repair a forgotten task reference; do not amend or rewrite the commit.
+- When a commit subject omitted task metadata, first accept one uniquely appended task/subtask pair in the current PR-head task history and emit a warning; do not require a per-SHA row for that unambiguous repair. If multiple late entries could own the commit, use `tools/harness/utilities/record_task_mapping.sh` with the exact task, subtask, full SHA and reason. Keep ambiguous ownership blocking, but never rewrite the commit.
 
 ## Workflow improvement retrospective
 
