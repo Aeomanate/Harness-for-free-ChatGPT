@@ -127,3 +127,27 @@ P1 — Release completeness and traceability are required before a development b
 - PR #54's body was restored to the active legacy three-section shape (`Original task`, `Execution / implementation`, `Handoff`) so the first `dev` push after PR #56 lands passes the currently deployed body checker. The release-table parser independently enforces the exact merged-feature inventory inside that legacy body.
 
 - Final task/compatibility head `653a585e1865158080499e541bfaeed87a705ccc` passed full CI [run 51345537680](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51345537680) and version validation [run 51345537740](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51345537740). The final PR-body edit passed [run 51345817283](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51345817283). The promotion PR #54 legacy headings and severity rows were checked against the active body validator, and all five release rows were compared to live source PR titles.
+
+## Follow-up — integrate with the updated development branch
+
+**Original request:** “If all review are pass and there are no new issues, then merge to dev and after to main in appropriate order.”
+
+**Observed integration issue:** Harness PR #89 was merged into `dev` first. PR #56 now has a merge conflict against the updated `dev` head. Preserve both PRs' work and keep all existing commits unchanged.
+
+### Acceptance criteria
+
+- Record the exact overlapping files and conflict cause before resolving.
+- Preserve the task-first append-only repair policy from the updated `dev` branch and all PR #56 release-table/version changes.
+- Integrate the current `dev` head into this PR branch using a normal merge commit; do not rewrite PR #56's authored history.
+- Keep the release-table parser, promotion-table contract, workflow triggers and version lifecycle behavior intact.
+- Run exact-head commit/body gates, workflow validation, fast/full repository checks, release lifecycle validation and snapshot upload after integration.
+- Re-review the complete merged diff and merge PR #56 only if it is clean and all checks pass.
+
+### Ordered subtasks
+
+- [ ] Identify overlapping files and exact conflict cause | Compare PR #56 and updated `dev` from their merge base.
+- [ ] Record a task-first integration plan | Preserve both feature sets and avoid rewriting history.
+- [ ] Integrate updated `dev` into the PR branch | Use a merge commit with both parent histories.
+- [ ] Resolve only genuine content conflicts | Retain the task-first rules and PR #56 release behavior.
+- [ ] Validate exact integration head | Run all required CI and release lifecycle checks.
+- [ ] Review and merge PR #56 | Confirm no regressions and merge to `dev`.
