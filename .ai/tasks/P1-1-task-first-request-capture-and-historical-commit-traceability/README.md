@@ -79,3 +79,39 @@ P1 — foundational governance gate; it must be established before further imple
 
 - Harness PR #89 targets `dev` and owns the reusable task-first and historical traceability rules, validators and tests.
 - Consumer PR #41 targets `dev` and owns the SHA-specific mapping for PR #39's user-authored commit; it remains a separate target-repository change.
+
+
+## Follow-up request — flexible task traceability and workflow improvement
+
+Original request (2026-12-23):
+
+> Continue. Make the task check scripts not so strict: you should be able to work fast, just add a new commit with forgotten task. You shouldn't rewrite history each time. Add as a rule: after a lot of work, mistakes or stucks suggest what would be changed in rules or workflows to complete tasks faster and eliminate mistakes - maybe you need a new script for repetitive tasks.
+
+### Scope and constraints
+
+- Keep task capture as the normal first step, but allow implementation to continue when a task/subtask reference was accidentally omitted or a task entry was not yet committed.
+- Repair omissions with a later, ordinary append-only commit that adds the missing task/subtask record and an auditable commit-to-task mapping; never rewrite existing history for a routine omission.
+- Preserve exact user-authored commits and existing task wording. Do not weaken traceability for ambiguous ownership, fabricated task references or unrelated work.
+- Distinguish recoverable bookkeeping omissions from substantive ownership ambiguity; use warnings/reconciliation rather than blocking all work for the former.
+- After substantial work, repeated mistakes, failed validation loops or a stall, inspect whether rules, workflows or a small reusable script would prevent recurrence and propose concrete changes.
+
+### Acceptance criteria
+
+- Commit validation accepts a clearly identified recoverable missing-task case and reports the exact append-only repair needed; genuinely ambiguous/unmapped ownership remains blocking at PR readiness/merge.
+- A dedicated reconciliation path can add a task/subtask after the fact and associate affected exact commit SHAs without changing those commits.
+- Historical mappings remain narrow, explicit and auditable; no broad wildcard exemptions.
+- Task-first capture remains preferred and required for planned work, but an accidental omission does not force history rewriting or halt unrelated safe progress.
+- Workflow includes a retrospective trigger after substantial effort, repeated errors, stuck work or multiple failed validation cycles.
+- Retrospective output proposes specific rule/workflow/script changes, explains the recurring failure it prevents and records accepted follow-up work in the appropriate task.
+- Repetitive manual checks are evaluated for a small deterministic helper script with tests and concise logs.
+
+### Ordered subtasks
+
+- [ ] Review commit-subject and PR-range validators; classify hard failures versus recoverable bookkeeping omissions.
+- [ ] Design append-only task reconciliation format and command/API, preserving exact-SHA evidence.
+- [ ] Update commit and PR-range validators to warn on recoverable omissions while keeping ambiguity blocking at final gates.
+- [ ] Add focused regression tests for omitted task records, later reconciliation, duplicate/ambiguous ownership and invalid mappings.
+- [ ] Update task-first, continuation and PR-readiness workflows with the relaxed policy and explicit repair procedure.
+- [ ] Add a workflow-improvement retrospective rule and reusable-script evaluation checklist.
+- [ ] Review repeated manual operations in this task and implement a helper only where deterministic repetition justifies it.
+- [ ] Run focused tests, Harness fast checks and exact-head CI; inspect the full diff and record outcomes.
