@@ -128,8 +128,13 @@ test('rejects duplicate and unexpected PR numbers', async () => {
 });
 
 test('rejects malformed links and placeholder descriptions', () => {
-  assert.throws(() => parseHeaderTable(`## Original task\n\n### Changes included in this development release\n\n| PR | Change |\n|---|---|\n| #45 | useful summary |`, repository), /Malformed development release header row/);
-  assert.throws(() => parseHeaderTable(`## Original task\n\n### Changes included in this development release\n\n| PR | Change |\n|---|---|\n| [#45](https://github.com/${repository}/pull/45) | TODO |`, repository), /placeholder/);
+  const malformed = promotion.body.replace(tableRows[2], '| #51 | useful summary |');
+  assert.throws(() => parseHeaderTable(malformed, repository), /Malformed development release header row/);
+  const placeholder = promotion.body.replace(
+    tableRows[2],
+    '| [#51](https://github.com/' + repository + '/pull/51) | TODO |'
+  );
+  assert.throws(() => parseHeaderTable(placeholder, repository), /placeholder/);
 });
 
 test('rejects a paraphrase even when it shares meaningful words with the source PR', async () => {
