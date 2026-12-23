@@ -25,6 +25,7 @@ P1 — Release completeness and traceability are required before a development b
 ## Acceptance criteria
 
 - A `dev` → `main` promotion PR places a `### Changes included in this development release` table at the start of `## Original task`, before the severity table, using exact `PR` and `Change` columns.
+- The table parser accepts both the current legacy three-section body and the canonical five-section body (`Problem`, `Impact`, `Original task`, `Execution / implementation`, `Handoff`) while keeping the release table first within `Original task`.
 - The table contains every PR merged directly into `dev` after the latest reachable main-to-dev synchronization, in merge order.
 - Each row links the exact PR number and provides a short description traceable to the source PR title and `Original task` body.
 - Missing, extra, duplicate, malformed, stale, untraceable or unreachable PR rows fail validation.
@@ -45,6 +46,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Record hosted push evidence | Record the successful fast CI and version lifecycle run results.
 - [x] Update the current development promotion PR | Add the complete header table to the open `dev` → `main` PR.
 - [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
+- [ ] Support five-section promotion body parsing | Keep release-table validation compatible with the Problem/Impact PR-body contract.
 
 ## Pull-request allocation
 
