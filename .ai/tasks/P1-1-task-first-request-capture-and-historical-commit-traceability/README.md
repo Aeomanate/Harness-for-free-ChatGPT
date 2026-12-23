@@ -24,7 +24,7 @@ P1 — foundational governance gate; it must be established before further imple
 
 ## Acceptance criteria
 
-- Every user request that authorizes repository work is recorded in the owning repository's canonical task file before implementation changes or additional repository actions.
+- Planned repository work is recorded in the owning repository's canonical task file before implementation. An accidental omission is recoverable through a later append-only task commit or exact-SHA mapping; it never requires rewriting existing history or stopping unrelated safe progress.
 - The task record contains non-empty original-request text, not only a task title and checklist; legacy `Original task` and `Request` headings remain accepted.
 - Existing active and archived task records are searched first; matching work is added to the correct parent task without losing its original request.
 - The task plan contains dependencies, acceptance criteria and ordered actionable subtasks before implementation begins.
