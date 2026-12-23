@@ -12,7 +12,10 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - Every user request that authorizes repository work must be captured in the owning repository's canonical task file before implementation, cleanup, PR mutation or other additional repository changes. Read-only discovery needed to identify the correct owner is allowed. Creating the dedicated feature branch needed to host the first task-record commit is the sole permitted pre-commit repository mutation.
 - Preserve the user's original request verbatim when available. Add scope, constraints, dependencies, acceptance criteria and the complete actionable subtask plan before implementation begins.
 - The task README must contain non-empty, actual user-request text under `## Original request`. Existing records using `## Original task` or `## Request` remain valid; empty sections, template placeholders, TODO and TBD text do not count.
-- Commit the task-record update first, with a subject mapped to the exact original task title and the request-capture subtask. Do not start implementation while the task plan is incomplete.
+- Commit the task-record update first for planned work, with a subject mapped to the exact original task title and request-capture subtask.
+- If an omission is discovered after implementation has begun, continue safe work and repair it with a new ordinary commit; never rewrite existing commits for routine task bookkeeping. The PR-range checker accepts the repair when the current PR-head task history contains exactly one task with the exact original title, exact subtask label and non-empty original request.
+- Late repairs emit a warning. Duplicate/ambiguous ownership, mismatched labels and missing current task records remain blocking at PR readiness.
+- Use SHA-specific Historical commit mappings only when task identity changed or cannot be represented by one exact current task entry. Routine late capture does not need a per-commit SHA row.
 
 ## Task ownership gate
 
@@ -60,8 +63,9 @@ Assign exactly one severity to each general original task. Severity describes th
 - Treat the H1 original task title as stable identity. Do not silently rewrite it after commits reference it.
 - Treat every subtask label used by a commit as immutable history. Do not rename or delete it when wording or scope changes; mark it complete when appropriate and add a new subtask with the corrected wording.
 - Preserve task records and exact labels when moving folders or archiving. Archive completed tasks without deleting their original requests, subtasks or supporting evidence.
-- If a historical commit used a task/subtask label that was missing from its own task tree, do not rewrite user-authored history or add a broad exemption. Add a `Historical commit mappings` table to the owning task record with the exact full commit SHA, exact original task title, exact subtask label and a concise evidence-based reason. Keep the contemporaneous task text intact; this table is an explicit later reconciliation, not a claim that the mapping existed at the earlier commit.
-- The PR-range validator may accept a mapping absent from the commit's own task tree only when the current PR-head task record contains an exact SHA-specific row, and the same task record still contains the exact original task title and subtask label. Unmapped, ambiguous or mismatched history remains blocking.
+- If a task/subtask reference is absent from an earlier commit's own tree, first check whether the current PR-head task record contains one exact matching task title and subtask label with a non-empty original request. If so, accept it as a late append-only repair and emit a warning; no per-SHA row or history rewrite is required.
+- Keep Historical commit mappings for genuine historical identity changes or cases where the exact task/subtask cannot be represented by one current task record. Such rows must contain the exact full commit SHA, exact original task title, exact subtask label and a concise evidence-based reason.
+- The PR-range validator must reject duplicate/ambiguous task ownership, malformed mappings, mismatched labels and commits with no exact current or historical task resolution. At PR readiness, all authored commits must resolve; a warning about a late repair is informational, not an ownership exemption.
 - When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove both the priority and subpriority prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
 
