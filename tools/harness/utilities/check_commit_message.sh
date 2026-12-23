@@ -93,6 +93,7 @@ Test an explicit historical task mapping.
 | 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Preserve an existing commit's original task reference. |
 TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a valid SHA-specific historical mapping'
+  bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA task repair for a commit with no task subject'
   late_history="$tmp/late-task-reconciliation"
   cp -a "$historical" "$late_history"
   awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$late_history/.ai/tasks/01-history/README.md" > "$late_history/task.tmp"
@@ -178,8 +179,41 @@ if [[ -n "$HISTORY_ROOT" ]]; then
 elif [[ -n "$COMMIT_SHA" ]]; then
   fail '--commit requires --history-root'
 fi
-if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
-  fail 'Subject must be: [Original task] actual backlog label: concise detail'
+if [[ ! "$SUBJECT" =~ ^\\[([^]]+)\\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
+  # A later task-file commit can repair a commit whose subject omitted task metadata.
+  [[ -n "$HISTORY_ROOT" ]] || fail 'Subject must be: [Original task] actual backlog label: concise detail'
+  SHA_MAPPING_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        if (item != "") items[item]=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
+        if (sha == wanted_sha && mapped_task == task && mapped_item in items && reason != "" && original_found) matches++
+      }
+      END { if (matches == 1) exit 0; exit matches > 1 ? 2 : 1 }
+    ' "$task_file"; then
+      SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  if (( SHA_MAPPING_MATCHES == 1 )); then
+    printf 'WARNING: commit subject omitted task metadata; accepted through one exact SHA-specific task record. No history rewrite required.\\n'
+    exit 0
+  fi
+  (( SHA_MAPPING_MATCHES == 0 )) || fail "Ambiguous SHA-specific task mapping for commit $COMMIT_SHA"
+  fail 'Subject must be task-linked, or the exact commit SHA must be recorded in the current task history'
 fi
 TASK="${BASH_REMATCH[1]}"
 ITEM="${BASH_REMATCH[2]}"
