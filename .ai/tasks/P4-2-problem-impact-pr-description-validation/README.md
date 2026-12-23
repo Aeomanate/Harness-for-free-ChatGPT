@@ -52,6 +52,8 @@ P4 — a process-quality improvement that should land after the active higher-pr
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 5f8275efd8e0555dbe6256b3b14bfb510d91559f | Require explicit PR problem and impact sections | Complete open-PR readiness review | The request and plan were recorded in this commit, but the matching subtask row was omitted from its task tree. Preserve the commit and add this exact-SHA mapping rather than rewriting history. |
+| 0402b89f9173b1e5925fafe4b0a1ba0b7ed4676a | Require explicit PR problem and impact sections | Restore PR #56 release tooling after stale merge-tree loss | The assistant-authored commit used a nine-word task label before the eight-word limit was enforced. Exact-SHA mapping preserves its history without rewriting the commit. |
+| 5d3d01817de3d68704624723461df49cbc615272 | Require explicit PR problem and impact sections | Restore PR #56 release tooling after stale merge-tree loss | The assistant-authored commit used a nine-word task label before the eight-word limit was enforced. Exact-SHA mapping preserves its history without rewriting the commit. |
 
 ## Pull-request allocation
 
