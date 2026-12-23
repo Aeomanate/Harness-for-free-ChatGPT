@@ -90,7 +90,10 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
   const { owner, repo } = context.repo;
   const isDevPush = context.eventName === 'push' && context.ref === 'refs/heads/dev';
   const eventPr = context.payload.pull_request;
-  const isReadyPromotion = context.eventName === 'pull_request' && context.payload.action === 'ready_for_review' &&
+  const isPromotionBodyEdit = context.eventName === 'pull_request' && context.payload.action === 'edited' &&
+    Object.prototype.hasOwnProperty.call(context.payload.changes || {}, 'body');
+  const isReadyPromotion = context.eventName === 'pull_request' &&
+    (context.payload.action === 'ready_for_review' || isPromotionBodyEdit) &&
     eventPr && eventPr.base.ref === 'main' && eventPr.head.ref === 'dev';
 
   if (!isDevPush && !isReadyPromotion) {
