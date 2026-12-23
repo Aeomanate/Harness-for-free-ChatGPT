@@ -58,10 +58,10 @@ TASK
   bash "$0" --root "$tmp" --range "$base..$merge_head" >/dev/null || fail 'Self-test rejected a range containing a generated merge commit'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate second commit: Second range fixture'
-  if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted a duplicate subject inside the PR range'; fi
+  bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null || fail 'Self-test rejected a repeated subject inside the PR range despite valid task ownership'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate first commit: Base baseline'
-  if bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted a subject duplicated from base history'; fi
+  bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null || fail 'Self-test rejected a subject repeated from base history despite valid task ownership'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
   invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
