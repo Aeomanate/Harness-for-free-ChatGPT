@@ -203,13 +203,13 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Do not change version numbering/publication behavior or consumer repository policy.
 
 **Ordered subtasks:**
-- [ ] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
-- [ ] Verify synchronization PR identity | Exempt only the exact current main head, not a fork or stale branch merely named main.
+- [x] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
+- [x] Verify synchronization PR identity | Exempt only the exact current main head, not a fork or stale branch merely named main.
 - [x] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
 - [x] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
 - [x] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
 - [x] Document the release-window merge order | Require synchronization before the next dev feature merge.
-- [ ] Run fast/full CI and version lifecycle checks | Validate the exact PR head and inspect snapshot/report.
+- [x] Run fast/full CI and version lifecycle checks | Validate the exact PR head and inspect snapshot/report.
 - [ ] Review and merge to dev | Merge only after all checks and review pass.
 
 **Failure prevention:** A stable promotion advances main before the corresponding synchronization PR is merged. Feature PRs must be held during this interval; the synchronization PR itself must remain mergeable so it can restore the invariant.
@@ -222,4 +222,5 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Wired the gate into the existing PR CI entrypoint and included its outcome in the final validation result.
 - Added deterministic self-tests for synchronized, unsynchronized, exempt synchronization/promotion, and post-sync states.
 - Added workflow-contract assertions and documented the merge-order invariant.
-- Hosted exact-head validation remains pending; do not merge until all CI and review gates pass.
+- Exact-head push CI [51403826570](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51403826570) passed fast checks, synchronization gate, workflow contract/self-tests, patch-applier contract, repetition review and source snapshot upload.
+- Exact-head ready-for-review CI [51404121301](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121301) passed commit/body gates, workflow definitions, full adapter checks, patch-applier contract and final validation aggregation. Version lifecycle validation [51404121316](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121316) passed.
