@@ -39,29 +39,31 @@ const originalTaskWithHeader = promotion.body
   .split('\n\n### Problem')[0];
 const modernPromotion = {
   ...promotion,
-  body: `## Problem
-
-The current release promotion description needs to explain the integration issue.
-
-## Impact
-
-Without a traceable release table, reviewers cannot verify the complete development batch.
-
-\${originalTaskWithHeader}
-
-| Severity | Original tasks |
-|---|---|
-| **Substantial** | Promote the validated development history. |
-| **Additive** | — |
-| **Fixes** | — |
-
-## Execution / implementation
-
-- Promote the validated development history.
-
-## Handoff
-
-- User reviews and merges.`
+  body: [
+    '## Problem',
+    '',
+    'The current release promotion description needs to explain the integration issue.',
+    '',
+    '## Impact',
+    '',
+    'Without a traceable release table, reviewers cannot verify the complete development batch.',
+    '',
+    originalTaskWithHeader,
+    '',
+    '| Severity | Original tasks |',
+    '|---|---|',
+    '| **Substantial** | Promote the validated development history. |',
+    '| **Additive** | — |',
+    '| **Fixes** | — |',
+    '',
+    '## Execution / implementation',
+    '',
+    '- Promote the validated development history.',
+    '',
+    '## Handoff',
+    '',
+    '- User reviews and merges.'
+  ].join('\n')
 };
 
 
