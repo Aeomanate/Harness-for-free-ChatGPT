@@ -26,6 +26,7 @@ After a substantial work session, repeated validation failures, avoidable mistak
 - Suggest specific changes to rules, workflow order, CI gates or reusable scripts that would prevent the same issue or shorten the next run.
 - Check whether an existing script or connector action already covers the repetitive step before proposing another tool. Prefer extending a tested helper over creating a parallel path.
 - Automate deterministic repeated work when the script can provide clear short logs, fail safely and include regression tests.
+- Batch related implementation-file edits for one task/subtask into one commit where practical; keep task capture as its own first commit, then avoid one-file commits that each retrigger full CI. When using GitHub APIs, prefer one Git tree/commit/ref update for a related file set.
 - Record accepted improvements as subtasks in the owning task before implementation. Keep unrelated improvements in the backlog and do not silently expand the active PR.
 - Include the most useful improvement suggestions in the handoff/status report; omit this section when no meaningful friction occurred.
 
