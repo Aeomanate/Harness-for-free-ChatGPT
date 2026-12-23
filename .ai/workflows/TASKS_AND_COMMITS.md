@@ -17,6 +17,17 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - Late repairs emit a warning. Duplicate/ambiguous ownership, mismatched labels and missing current task records remain blocking at PR readiness.
 - Use SHA-specific Historical commit mappings when a commit subject omitted task metadata, when task identity changed, or when the exact task/subtask cannot otherwise be represented by one current task entry. A single exact SHA row is sufficient to repair a forgotten task reference; do not amend or rewrite the commit.
 
+## Workflow improvement retrospective
+
+After a substantial work session, repeated validation failures, avoidable mistakes, or a blocker that required multiple attempts:
+
+- Briefly identify the concrete source of friction and the time/steps it caused; do not make speculative process changes.
+- Suggest specific changes to rules, workflow order, CI gates or reusable scripts that would prevent the same issue or shorten the next run.
+- Check whether an existing script or connector action already covers the repetitive step before proposing another tool. Prefer extending a tested helper over creating a parallel path.
+- Automate deterministic repeated work when the script can provide clear short logs, fail safely and include regression tests.
+- Record accepted improvements as subtasks in the owning task before implementation. Keep unrelated improvements in the backlog and do not silently expand the active PR.
+- Include the most useful improvement suggestions in the handoff/status report; omit this section when no meaningful friction occurred.
+
 ## Task ownership gate
 
 Before creating a task:
