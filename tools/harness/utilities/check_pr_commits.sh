@@ -167,21 +167,21 @@ JSON
   if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit at the integration timestamp'; fi
   merge_only="$tmp/merge-only"
   mkdir -p "$merge_only/.ai/tasks"
-  printf '# Merge-only fixture tasks\\n' > "$merge_only/.ai/tasks/README.md"
+  printf '# Merge-only fixture tasks\n' > "$merge_only/.ai/tasks/README.md"
   git -C "$merge_only" init -q
   git -C "$merge_only" config user.name 'Harness Test'
   git -C "$merge_only" config user.email 'harness-test@example.invalid'
-  printf 'base\\n' > "$merge_only/seed"
+  printf 'base\n' > "$merge_only/seed"
   git -C "$merge_only" add seed
   git -C "$merge_only" commit -q -m 'Merge-only range ancestor'
   git -C "$merge_only" commit --allow-empty -q -m 'Merge-only range base'
   sync_base="$(git -C "$merge_only" rev-parse HEAD)"
   sync_ancestor="$(git -C "$merge_only" rev-parse "$sync_base^")"
   sync_tree="$(git -C "$merge_only" rev-parse "$sync_base^{tree}")"
-  sync_head="$(printf 'Merge-only synchronization fixture\\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
+  sync_head="$(printf 'Merge-only synchronization fixture\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
   bash "$0" --root "$merge_only" --range "$sync_base..$sync_head" >/dev/null || fail 'Self-test rejected a merge-only synchronization range'
   if bash "$0" --root "$merge_only" --range "$sync_base..$sync_base" >/dev/null 2>&1; then fail 'Self-test accepted a genuinely empty commit range'; fi
-  printf '[commit-check] self-test passed (11 range and integration-date scenarios).\\n'
+  printf '[commit-check] self-test passed (11 range and integration-date scenarios).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
@@ -232,7 +232,7 @@ fi
 [[ -n "$ALL_COMMITS" ]] || fail "No commits found in $BASE..$HEAD"
 if ((MERGE_ONLY)); then
   MERGE_COUNT="$(wc -w <<< "$ALL_COMMITS" | tr -d ' ')"
-  printf '[commit-check] passed: PR range contains %s merge commit(s) and no authored commits; subject validation not applicable\\n' "$MERGE_COUNT"
+  printf '[commit-check] passed: PR range contains %s merge commit(s) and no authored commits; subject validation not applicable\n' "$MERGE_COUNT"
   exit 0
 fi
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
