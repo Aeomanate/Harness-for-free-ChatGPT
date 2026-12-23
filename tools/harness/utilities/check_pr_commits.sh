@@ -181,6 +181,13 @@ if ((MERGE_ONLY)); then
 fi
 COUNT="$(wc -w <<< "$COMMITS" | tr -d ' ')"
 TASK_ROOT="$(mktemp -d)"
+HEAD_TASK_ROOT="$TASK_ROOT/head-history"
+mkdir -p "$HEAD_TASK_ROOT"
+printf '[commit-check] load current PR-head task history for explicit SHA mappings\n'
+if ! git -C "$ROOT" archive "$HEAD" .ai/tasks | tar -x -C "$HEAD_TASK_ROOT"; then
+  fail "Unable to extract task history from PR head $HEAD"
+fi
+[[ -d "$HEAD_TASK_ROOT/.ai/tasks" ]] || fail "PR head $HEAD has no task records"
 SEEN_SUBJECTS="$(mktemp)"
 trap 'rm -rf -- "$TASK_ROOT"; rm -f -- "$SEEN_SUBJECTS"' EXIT
 printf '[commit-check] validating %s authored commits in %s..%s (merge commits excluded)\n' "$COUNT" "$(cut -c1-12 <<< "$BASE")" "$(cut -c1-12 <<< "$HEAD")"
@@ -226,7 +233,7 @@ while IFS= read -r commit; do
     fail "Unable to extract task records from commit $commit"
   fi
   [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
-  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" 2>&1)"; then
+  if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" --history-root "$HEAD_TASK_ROOT" --commit "$commit" 2>&1)"; then
     printf '%s\n' "$checker_output" >&2
     if (( warning_only )); then
       WARNED=$((WARNED+1))
