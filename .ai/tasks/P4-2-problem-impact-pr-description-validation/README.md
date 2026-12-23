@@ -179,6 +179,7 @@ The overlapping paths are:
 - [ ] Resolve merge parent using current base ref | Detect the target-side parent regardless of merge-parent order.
 - [ ] Add workflow-improvement retrospective rule | Suggest automation and policy changes after repeated work, mistakes or blockers.
 - [ ] Accept late task rows for subjectless commits | Infer ownership only when one exact task item was appended after the commit.
+- [ ] Align agent and review guidance with late repair | Remove conflicting per-SHA-only wording.
 - [x] Allow exact-SHA mappings for legacy long task labels | Preserve existing overlength labels without rewriting their commits.
 - [x] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
 - [ ] Run exact-head CI and review | Require all checks and the snapshot to pass.
