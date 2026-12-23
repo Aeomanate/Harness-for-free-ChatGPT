@@ -165,17 +165,18 @@ TASK
 
 Preserve an existing commit whose task label exceeds the current word limit.
 
-## Subtasks
-
-- [x] Restore historical task label beyond the eight word limit | Keep the original commit subject intact.
-
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 1111111111111111111111111111111111111111 | Legacy long label | Restore historical task label beyond the eight word limit | Preserve the legacy label without rewriting its commit. |
+
+## Subtasks
+
+- [x] Restore historical task label beyond the eight word limit | Keep the original commit subject intact.
 TASK
   bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength task label with an exact SHA mapping'
+  bash "$0" --root "$legacy_long" --subject 'Forgot task metadata in this commit' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected a late exact-SHA mapping placed before its task item'
   if bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit 2222222222222222222222222222222222222222 >/dev/null 2>&1; then fail 'Self-test accepted an overlength task label without an exact SHA mapping'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
@@ -183,7 +184,7 @@ TASK
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (26 cases).\n'
+  printf 'Commit-message checker self-test passed (27 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
