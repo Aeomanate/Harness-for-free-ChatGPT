@@ -157,7 +157,7 @@ test('rejects source PR bodies with empty or duplicate severity rows', () => {
   assert.throws(() => validateDescriptionAgainstSource(
     { number: 60, description: 'Require strict source task content' }, empty
   ), /no substantive original task/);
-  const duplicate = { ...valid, body: valid.body.replace('| **Fixes** | — |', '| **Fixes** | — |\n| **Fixes** | — |') };
+  const duplicate = { ...valid, body: valid.body.replace('| **Fixes** | — |', '| **Fixes** | — |\n\n| **Fixes** | — |') };
   const missingHeader = { ...valid, body: valid.body.replace('| Severity | Original tasks |', '| Severity | Task summary |') };
   assert.throws(() => validateDescriptionAgainstSource(
     { number: 60, description: 'Require strict source task content' }, missingHeader
