@@ -47,8 +47,8 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Record hosted push evidence | Record the successful fast CI and version lifecycle run results.
 - [x] Update the current development promotion PR | Add the complete header table to the open `dev` → `main` PR.
 - [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
-- [ ] Support five-section promotion body parsing | Keep release-table validation compatible with the Problem/Impact PR-body contract.
-- [ ] Integrate body-edit validation events | Preserve ready-only review triggers while validating PR body edits cheaply.
+- [x] Support five-section promotion body parsing | Keep release-table validation compatible with the Problem/Impact PR-body contract.
+- [x] Integrate body-edit validation events | Preserve ready-only review triggers while validating PR body edits cheaply.
 
 ## Pull-request allocation
 
@@ -68,3 +68,12 @@ P1 — Release completeness and traceability are required before a development b
 
 - No release PR is merged by this task.
 - PR #56 is ready for review. Its ready-event gates passed on the earlier head, and the stricter traceability implementation plus regression test passed the follow-up push gates.
+
+
+## Follow-up review result (2026-12-23)
+
+- PR #55 introduced the canonical five-section PR body contract. The release-table parser now accepts both the legacy three-section form and the canonical `Problem` / `Impact` / `Original task` form, and source-task extraction is covered for the canonical form.
+- Main CI triggers on `ready_for_review` and `edited` only. Body-only edits run commit/body format gates and the promotion-table check where applicable, while skipping full repository checks; title/base edits retain full validation. The version-check workflow remains ready-event-only.
+- Exact-head CI [run 51335146995](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51335146995) passed: commit and PR-body gates, workflow definitions, 14 release-table tests, 10 merge-deleter tests, all 12 fast checks, all 12 full checks, repetition review, patch-applier contract, and source snapshot upload.
+- Exact-head release lifecycle validation [run 51335147006](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51335147006) passed.
+- The remaining integration step is to merge PR #56 before or alongside PR #55; both now carry the same ready/edited event contract and body-only full-check behavior. PR #55 itself remains blocked by the current dev commit checker until PR #89 is integrated.
