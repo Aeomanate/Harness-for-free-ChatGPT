@@ -90,7 +90,7 @@ grep -Fq 'DEV_RELEASE_TABLE_OUTCOME' "$ci_workflow" || fail 'Ready dev promotion
 grep -Fq "github.event.action == 'ready_for_review' || (github.event.action == 'edited' && github.event.changes.body)" "$ci_workflow" || fail 'Dev promotion table validation must run on ready and body-edited events'
 grep -Fq "row.description !== expected" "$dev_release_table_script" || fail 'Dev promotion Change cells must exactly match normalized source PR titles'
 printf '[workflow-check] PR format gates run on associated pushes, ready events and edits; full checks skip body-only edits\n'
-printf '[workflow-check] PR commit and body format gates are mandatory on every PR event\n'
+printf '[workflow-check] PR commit and body format gates run on associated pushes and ready/edited events\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
 grep -Fq "      - '**'" "$ci_workflow" || fail 'Harness push validation must cover short-lived branches'
 grep -Fq "      - '!main'" "$ci_workflow" || fail 'Harness validation must exclude main pushes after merge'
