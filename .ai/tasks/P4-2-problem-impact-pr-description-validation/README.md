@@ -147,10 +147,10 @@ The overlapping paths are:
 
 ### Ordered subtasks
 
-- [ ] Enable body-only PR edit validation | Restore `ready_for_review` and `edited` triggers.
-- [ ] Run the development release-table checker on body edits | Validate PR #54's release inventory after table changes.
-- [ ] Skip full repository checks only for body-only edits | Preserve full checks for title/base changes and ready events.
-- [ ] Strengthen workflow contract tests | Assert the exact trigger and condition behavior.
+- [x] Enable body-only PR edit validation | Restore `ready_for_review` and `edited` triggers.
+- [x] Run the development release-table checker on body edits | Validate PR #54's release inventory after table changes.
+- [x] Skip full repository checks only for body-only edits | Preserve full checks for title/base changes and ready events.
+- [x] Strengthen workflow contract tests | Assert the exact trigger and condition behavior.
 - [ ] Validate PR #54 with the corrected workflow | Obtain a fresh hosted body and release-table pass.
 - [ ] Review and merge the workflow fix | Merge to `dev` only after exact-head checks pass.
 
@@ -170,9 +170,9 @@ The overlapping paths are:
 
 ### Ordered subtasks
 
-- [ ] Restore PR #56 release tooling after stale merge-tree loss | Restore the verified PR #56 file set and current-base changes.
-- [ ] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
-- [ ] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
+- [x] Restore PR #56 release tooling after stale merge-tree loss | Restore the verified PR #56 file set and current-base changes.
+- [x] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
+- [x] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
 - [ ] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
 - [ ] Run exact-head CI and review | Require all checks and the snapshot to pass.
 - [ ] Merge the restoration PR to `dev` | Merge only after exact-head validation.
@@ -180,3 +180,9 @@ The overlapping paths are:
 ### Separate workflow improvement backlog
 
 - [ ] Add a safe PR-branch integration helper that fetches the current target ref, performs a normal no-ff merge, resolves conflicts in a working tree, and verifies the resulting tree still contains the current base tree. It must reject a stale base tree instead of allowing an API-created merge commit to silently drop unrelated files.
+
+### Restoration implementation evidence
+
+- Restored `.github/workflows/ci.yml` and `.github/scripts/check-workflows.sh` from verified PR #56 head `801347f87d93856b4cabb1be944d81d037448771`, retaining PR #55's Problem/Impact validator and task record.
+- Re-enabled `ready_for_review` and `edited` PR triggers, body-only full-check skipping, current-base commit filtering and development release-table validation on promotion-body edits.
+- Added `check_merge_tree_preserves_base.sh`: it rejects merge commits that delete paths from their first parent unless the feature side explicitly deleted those paths. Its self-test covers valid base-first merges, stale-tree data loss and intentional feature deletions.
