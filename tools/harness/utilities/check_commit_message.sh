@@ -141,13 +141,19 @@ TASK
   cp -a "$historical" "$placeholder_history"
   sed -i 's/Test an explicit historical task mapping./<Paste original request>/' "$placeholder_history/.ai/tasks/01-history/README.md"
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$placeholder_history" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with placeholder-only request content'; fi
+  duplicate_history="$tmp/duplicate-historical-task"
+  cp -a "$historical" "$duplicate_history"
+  sed -i '$d' "$duplicate_history/.ai/tasks/01-history/README.md"
+  mkdir -p "$duplicate_history/.ai/tasks/02-duplicate-history"
+  cp "$duplicate_history/.ai/tasks/01-history/README.md" "$duplicate_history/.ai/tasks/02-duplicate-history/README.md"
+  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$duplicate_history" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted ambiguous historical task ownership'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (19 cases).\n'
+  printf 'Commit-message checker self-test passed (20 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -201,6 +207,7 @@ if (( BACKLOG_MATCHES == 1 && REQUEST_MATCHES != 1 )); then
 fi
 if (( BACKLOG_MATCHES == 0 )); then
   [[ -n "$HISTORY_ROOT" ]] || fail "No exact backlog item '$ITEM' under original task '$TASK'"
+  HISTORY_TASK_MATCHES=0
   HISTORY_MATCHES=0
   while IFS= read -r -d '' task_file; do
     if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
@@ -222,12 +229,20 @@ if (( BACKLOG_MATCHES == 0 )); then
         sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
         if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "") mapping_count++
       }
-      END { exit !(task == wanted_task && original_found && item_found && mapping_count == 1) }
+      END {
+        if (task != wanted_task || !original_found || !item_found) exit 1
+        if (mapping_count == 1) exit 0
+        exit 2
+      }
     ' "$task_file"; then
+      HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1))
       HISTORY_MATCHES=$((HISTORY_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1)); fi
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
-  (( HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: '$TASK' / '$ITEM'"
+  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: '$TASK' / '$ITEM' (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
   printf 'OK: exact task mapping accepted through SHA-specific historical record (%s).\n' "$COMMIT_SHA"
 fi
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
