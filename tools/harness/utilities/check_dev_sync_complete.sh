@@ -53,7 +53,8 @@ check_gate() {
     log "PASS: main $main_sha is synchronized into dev $dev_sha"
     return 0
   fi
-  fail "development merges are paused: main $main_sha is not reachable from dev $dev_sha; merge the main-to-dev synchronization PR first"
+  printf '[dev-sync-gate] ERROR: development merges are paused: main %s is not reachable from dev %s; merge the main-to-dev synchronization PR first\n' "$main_sha" "$dev_sha" >&2
+  return 1
 }
 
 self_test() {
