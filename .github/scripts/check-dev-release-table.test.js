@@ -135,6 +135,18 @@ test('requires exact source title after removing only current or historical prio
   ));
 });
 
+test('rejects source PR bodies with empty or duplicate severity rows', () => {
+  const valid = source(60, 'Require strict source task content', '2026-12-20T11:00:00Z', 'merge-60');
+  const empty = { ...valid, body: valid.body.replace('| **Additive** | — |', '| **Additive** | — |').replace('| **Substantial** | Require strict source task content |', '| **Substantial** | — |') };
+  assert.throws(() => validateDescriptionAgainstSource(
+    { number: 60, description: 'Require strict source task content' }, empty
+  ), /no substantive original task/);
+  const duplicate = { ...valid, body: valid.body.replace('| **Fixes** | — |', '| **Fixes** | — |\n| **Fixes** | — |') };
+  assert.throws(() => validateDescriptionAgainstSource(
+    { number: 60, description: 'Require strict source task content' }, duplicate
+  ), /duplicate Fixes rows/);
+});
+
 test('extracts source Original task content from the canonical five-section PR body', () => {
   assert.doesNotThrow(() => validateDescriptionAgainstSource(
     { number: 55, description: 'Require explicit PR problem and impact sections' },
