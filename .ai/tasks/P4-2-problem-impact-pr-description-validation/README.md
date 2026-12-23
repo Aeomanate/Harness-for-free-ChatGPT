@@ -176,6 +176,8 @@ The overlapping paths are:
 - [x] Restore PR #56 integration content | Restore the complete release/version workflow set from the verified merged PR tree.
 - [x] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
 - [x] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
+- [ ] Resolve merge parent using current base ref | Detect the target-side parent regardless of merge-parent order.
+- [ ] Add workflow-improvement retrospective rule | Suggest automation and policy changes after repeated work, mistakes or blockers.
 - [x] Allow exact-SHA mappings for legacy long task labels | Preserve existing overlength labels without rewriting their commits.
 - [x] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
 - [ ] Run exact-head CI and review | Require all checks and the snapshot to pass.
