@@ -4,11 +4,12 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)}"
 COMMIT_CHECKER="$SCRIPT_DIR/check_commit_message.sh"
 RANGE=""
+BASE_REF=""
 MODE="auto"
 SELF_TEST=0
 usage(){ cat <<'USAGE'
 Usage:
-  check_pr_commits.sh --range BASE..HEAD [--root REPO] [--mode auto|enforce|warn|ignore]
+  check_pr_commits.sh --range BASE..HEAD [--base-ref CURRENT_BASE_REF] [--root REPO] [--mode auto|enforce|warn|ignore]
   check_pr_commits.sh --self-test
 USAGE
 }
@@ -17,6 +18,7 @@ while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
     --range) (($# >= 2)) || fail '--range requires BASE..HEAD'; RANGE="$2"; shift 2 ;;
+    --base-ref) (($# >= 2)) || fail '--base-ref requires the current target branch ref'; BASE_REF="$2"; shift 2 ;;
     --mode) (($# >= 2)) || fail '--mode requires auto, enforce, warn or ignore'; MODE="$2"; shift 2 ;;
     --self-test) SELF_TEST=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -56,6 +58,34 @@ TASK
   git -C "$tmp" -c core.editor=true merge --no-ff -q --no-edit merge-side
   merge_head="$(git -C "$tmp" rev-parse HEAD)"
   bash "$0" --root "$tmp" --range "$base..$merge_head" >/dev/null || fail 'Self-test rejected a range containing a generated merge commit'
+  base_ref_test="$tmp/current-base-ref"
+  mkdir -p "$base_ref_test/.ai/tasks/01-current-base-exclusion"
+  cat > "$base_ref_test/.ai/tasks/01-current-base-exclusion/README.md" <<'TASK'
+# Current base exclusion
+
+## Original request
+
+Test exclusion of commits already reachable from the current target branch.
+
+## Subtasks
+
+- [ ] Validate feature-only commit | Validate the feature commit.
+TASK
+  git -C "$base_ref_test" init -q
+  git -C "$base_ref_test" config user.name 'Harness Test'
+  git -C "$base_ref_test" config user.email 'harness-test@example.invalid'
+  git -C "$base_ref_test" add .ai/tasks/01-current-base-exclusion/README.md
+  git -C "$base_ref_test" commit -q -m 'Initial base record'
+  original_base="$(git -C "$base_ref_test" rev-parse HEAD)"
+  primary_branch="$(git -C "$base_ref_test" branch --show-current)"
+  git -C "$base_ref_test" checkout -q -b feature "$original_base"
+  git -C "$base_ref_test" commit --allow-empty -q -m '[Current base exclusion] Validate feature-only commit: Keep task ownership'
+  git -C "$base_ref_test" checkout -q "$primary_branch"
+  git -C "$base_ref_test" commit --allow-empty -q -m 'Unformatted base-only commit'
+  git -C "$base_ref_test" checkout -q feature
+  git -C "$base_ref_test" -c core.editor=true merge --no-ff -q --no-edit "$primary_branch"
+  current_head="$(git -C "$base_ref_test" rev-parse HEAD)"
+  bash "$0" --root "$base_ref_test" --range "$original_base..$current_head" --base-ref "$primary_branch" >/dev/null || fail 'Self-test revalidated an unformatted commit already reachable from the current base'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Validate second commit: Second range fixture'
   bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null || fail 'Self-test rejected a repeated subject inside the PR range despite valid task ownership'
@@ -200,8 +230,16 @@ HEAD="$(sed 's/^[^.]*\.\.//' <<< "$RANGE")"
 [[ -n "$BASE" && -n "$HEAD" && "$HEAD" != *..* ]] || fail 'Range must contain exactly one BASE..HEAD separator'
 BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base is not a commit'
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
-ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
-COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate authored commits: $BASE..$HEAD"
+if [[ -n "$BASE_REF" ]]; then
+  BASE_REF_COMMIT="$(git -C "$ROOT" rev-parse --verify "$BASE_REF^{commit}")" || fail "Current base ref is not a commit: $BASE_REF"
+  printf '[commit-check] exclude commits already reachable from current base %s (%s)\\n' "$BASE_REF" "$(cut -c1-12 <<< "$BASE_REF_COMMIT")"
+  ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$HEAD" --not "$BASE_REF_COMMIT")" || fail "Unable to enumerate commits unique to $HEAD against $BASE_REF"
+  COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$HEAD" --not "$BASE_REF_COMMIT")" || fail "Unable to enumerate authored commits unique to $HEAD against $BASE_REF"
+else
+  BASE_REF_COMMIT="$BASE"
+  ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$BASE..$HEAD")" || fail "Unable to enumerate commit range: $BASE..$HEAD"
+  COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$BASE..$HEAD")" || fail "Unable to enumerate authored commits: $BASE..$HEAD"
+fi
 MERGE_ONLY=0
 [[ -n "$COMMITS" ]] || MERGE_ONLY=1
 INTEGRATION_DATE=""
@@ -250,7 +288,7 @@ printf '[commit-check] validating %s authored commits in %s..%s (merge commits e
 ENFORCED=0
 WARNED=0
 BASE_SUBJECTS="$(mktemp)"
-git -C "$ROOT" log "$BASE" --format=%s > "$BASE_SUBJECTS" || fail 'Unable to inspect base commit subjects'
+git -C "$ROOT" log "$BASE_REF_COMMIT" --format=%s > "$BASE_SUBJECTS" || fail 'Unable to inspect base commit subjects'
 while IFS= read -r commit; do
   subject="$(git -C "$ROOT" show -s --format=%s "$commit")"
   author_date="$(git -C "$ROOT" show -s --format=%aI "$commit")"
