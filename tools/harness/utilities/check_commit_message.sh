@@ -105,7 +105,7 @@ TASK
   cat >> "$historical/.ai/tasks/01-history/README.md" <<'TASK'
 | 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Duplicate mapping must be rejected. |
 TASK
-  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted duplicate historical mapping rows'; fi
+  if bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted duplicate historical mapping rows'; fi
   duplicate_root="$tmp/duplicate-task-root"
   mkdir -p "$duplicate_root/.ai/tasks/01-first" "$duplicate_root/.ai/tasks/02-second"
   cat > "$duplicate_root/.ai/tasks/01-first/README.md" <<'TASK'
