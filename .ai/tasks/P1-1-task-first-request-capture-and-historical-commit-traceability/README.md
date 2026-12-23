@@ -27,7 +27,7 @@ P1 — foundational governance gate; it must be established before further imple
 - Every user request that authorizes repository work is recorded in the owning repository's canonical task file before implementation changes or additional repository actions.
 - Existing active and archived task records are searched first; matching work is added to the correct parent task without losing its original request.
 - The task plan contains dependencies, acceptance criteria and ordered actionable subtasks before implementation begins.
-- Every authored commit is validated against an exact original task title and exact subtask label.
+- Every non-merge authored commit is validated against an exact original task title and exact subtask label; generated merge commits inherit task ownership from their source PR.
 - Historical task-label changes remain auditable; commits that used an earlier label continue to resolve without silently rewriting or erasing history.
 - CI rejects missing task records, unknown task titles, unknown subtask labels, ambiguous ownership and unrecorded historical aliases.
 - PR review checks task ownership and commit-to-subtask mapping, not only commit subject syntax.
@@ -47,6 +47,7 @@ P1 — foundational governance gate; it must be established before further imple
 - [ ] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.
 - [x] Assign PR allocation | Record the Harness implementation and consumer history-fix PRs.
 - [ ] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
+- [ ] Clarify merge commit identity | Define how generated merge commits inherit source-PR task ownership.
 
 ## Pull-request allocation
 
