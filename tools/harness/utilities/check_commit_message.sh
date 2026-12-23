@@ -166,14 +166,21 @@ trap 'rm -f "$BACKLOG_ROWS"' EXIT
 while IFS= read -r -d '' task_file; do
   awk '
     FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+    /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+    in_request && /^##[[:space:]]+/ { in_request=0 }
+    in_request && $0 !~ /^[[:space:]]*$/ { original_found=1 }
     /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
       item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
-      if (task != "" && item != "") print task "\t" item
+      if (task != "" && item != "") print task "\t" item "\t" (original_found ? "1" : "0")
     }
   ' "$task_file" >> "$BACKLOG_ROWS"
 done < <(find "$ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
 BACKLOG_MATCHES="$(awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item { count++ } END { print count+0 }' "$BACKLOG_ROWS")"
+REQUEST_MATCHES="$(awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item && $3=="1" { count++ } END { print count+0 }' "$BACKLOG_ROWS")"
 (( BACKLOG_MATCHES <= 1 )) || fail "Ambiguous task ownership: '$ITEM' appears under '$TASK' in $BACKLOG_MATCHES task records"
+if (( BACKLOG_MATCHES == 1 && REQUEST_MATCHES != 1 )); then
+  fail "Task '$TASK' must preserve non-empty content under an Original request, Original task or legacy Request heading"
+fi
 if (( BACKLOG_MATCHES == 0 )); then
   [[ -n "$HISTORY_ROOT" ]] || fail "No exact backlog item '$ITEM' under original task '$TASK'"
   HISTORY_MATCHES=0
@@ -181,6 +188,9 @@ if (( BACKLOG_MATCHES == 0 )); then
     if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
       function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
       FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ { original_found=1 }
       /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
         label=$0
         sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label)
@@ -194,7 +204,7 @@ if (( BACKLOG_MATCHES == 0 )); then
         sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
         if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "") mapping_count++
       }
-      END { exit !(task == wanted_task && item_found && mapping_count == 1) }
+      END { exit !(task == wanted_task && original_found && item_found && mapping_count == 1) }
     ' "$task_file"; then
       HISTORY_MATCHES=$((HISTORY_MATCHES+1))
     fi
