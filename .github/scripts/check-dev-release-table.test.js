@@ -67,7 +67,7 @@ const modernPromotion = {
 };
 
 
-function fixture({ eventName = 'pull_request', action = 'ready_for_review', pullRequest = promotion, openPromotions = [promotion], merged = prs } = {}) {
+function fixture({ eventName = 'pull_request', action = 'ready_for_review', pullRequest = promotion, openPromotions = [promotion], merged = prs, changes = action === 'edited' ? { body: { from: 'old body' } } : {} } = {}) {
   const logs = [];
   const github = {
     rest: { pulls: { list: async () => ({ data: [] }) } },
@@ -76,7 +76,7 @@ function fixture({ eventName = 'pull_request', action = 'ready_for_review', pull
   const context = {
     eventName, ref: eventName === 'push' ? 'refs/heads/dev' : undefined,
     sha: 'dev-head', repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' },
-    payload: { action, pull_request: pullRequest, changes: action === 'edited' ? { body: { from: 'old body' } } : {} }
+    payload: { action, pull_request: pullRequest, changes }
   };
   const core = { info: (message) => logs.push(message) };
   const isAncestor = (ancestor, descendant) => descendant === 'dev-head' &&
@@ -133,6 +133,10 @@ test('requires exact source title after removing only current or historical prio
   assert.doesNotThrow(() => validateDescriptionAgainstSource(
     { number: 51, description: 'Protect consumer CI from target-controlled runner access' }, sourcePr
   ));
+  assert.doesNotThrow(() => validateDescriptionAgainstSource(
+    { number: 51, description: 'Protect consumer CI from target-controlled runner access' },
+    { ...sourcePr, title: 'P1 - Protect consumer CI from target-controlled runner access' }
+  ));
 });
 
 test('rejects source PR bodies with empty or duplicate severity rows', () => {
@@ -181,6 +185,12 @@ test('revalidates the exact release inventory when the dev promotion body is edi
   const result = await fixture({ action: 'edited' }).run();
   assert.equal(result.checked, true);
   assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
+});
+
+test('ignores promotion title-only edits because the release inventory is unchanged', async () => {
+  const result = await fixture({ action: 'edited', changes: { title: { from: 'old title' } } }).run();
+  assert.equal(result.checked, false);
+  assert.equal(result.reason, 'not-applicable');
 });
 
 test('ignores unrelated PR-ready events', async () => {
