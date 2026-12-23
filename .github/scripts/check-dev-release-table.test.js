@@ -121,7 +121,7 @@ test('rejects malformed links and placeholder descriptions', () => {
 });
 
 test('rejects a paraphrase even when it shares meaningful words with the source PR', async () => {
-  const body = promotion.body.replace('Standalone patch-applier distribution', 'Standalone patch-applier package');
+  const body = promotion.body.replace('Document standalone patch-applier distribution', 'Document standalone patch-applier package');
   await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /must exactly match its source PR title/);
 });
 
