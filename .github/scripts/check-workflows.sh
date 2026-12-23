@@ -70,6 +70,10 @@ grep -Fq "pull-requests: write" "$release_workflow" || fail "Stable publisher mu
 grep -Fq "Pause dev feature PRs until stable synchronization" "$release_workflow" || fail "Main promotion pushes must pause ready dev feature PRs"
 grep -Fq "id: checkout" "$release_workflow" || fail "Stable-promotion pause step must be guarded by the checkout outcome"
 grep -Fq "pauseDevFeaturePullRequests" "$release_workflow" || fail "Release publisher must invoke the dev feature PR pause helper"
+grep -Fq "github.ref == 'refs/heads/main'" "$release_workflow" || fail "Only stable main pushes may pause dev feature PRs"
+publisher_step_line="$(grep -nF 'run: bash tools/harness/utilities/publish_version.sh' "$release_workflow" | cut -d: -f1)"
+pause_step_line="$(grep -nF 'Pause dev feature PRs until stable synchronization' "$release_workflow" | cut -d: -f1)"
+[[ -n "$publisher_step_line" && -n "$pause_step_line" && "$pause_step_line" -gt "$publisher_step_line" ]] || fail "Dev PR pause must run after stable release publication"
 grep -Fq 'branches: [main, dev]' "$release_workflow" || fail 'Harness release publisher must run only on main and dev'
 grep -Fq 'publish_version.sh' "$release_workflow" || fail 'Harness release publisher must invoke the canonical version tool'
 grep -Fq 'GH_TOKEN: ${{ github.token }}' "$release_workflow" || fail 'Harness release publisher must authenticate GitHub Release creation'
