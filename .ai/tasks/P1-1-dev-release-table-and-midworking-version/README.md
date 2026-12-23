@@ -47,6 +47,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Publish every dev pre-release immediately | Create the `1.M.D-dev` GitHub Release on the same dev push as its immutable tag.
 - [x] Document the agentic release contract | Define table ownership, merge window and mid-working version behavior.
 - [x] Validate hosted workflow behavior | Confirm push-to-dev and ready-event gates on real runner events.
+- [x] Skip internal merge scan for main-to-dev sync | Keep synthetic merge-tree validation while avoiding ambiguous parents in the promoted main merge commit.
 - [x] Record hosted push evidence | Record the successful fast CI and version lifecycle run results.
 - [x] Update the current development promotion PR | Add the complete header table to the open `dev` → `main` PR.
 - [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
@@ -178,3 +179,9 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Exact validation head: `293bcac55b0b0d07aa644ffe767571cfecc50424`.
 - CI run [51380502135](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51380502135) passed commit-message validation, PR-body validation, workflow-definition validation, fast checks, full checks, repetition review, patch-applier contract, report uploads and exact-head snapshot upload.
 - Snapshot manifest confirms repository `Aeomanate/Harness-for-free-ChatGPT`, branch `task/dev-release-table-and-midworking-version-20261223`, and commit `293bcac55b0b0d07aa644ffe767571cfecc50424`.
+
+### Main-to-dev sync validation
+
+- PR #94 skips the internal branch-head merge scan only for the two cross-branch release operations: dev-to-main promotion and main-to-dev synchronization. The synthetic GitHub proposed-merge tree check remains mandatory.
+- Workflow contract assertions cover both directions; ordinary feature PRs retain the internal merge check.
+- Exact-head full CI and patch-applier contract passed in [run 51399573046](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51399573046). The release lifecycle and immutable VERSION check passed in [run 51399573327](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51399573327).

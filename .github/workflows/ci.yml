@@ -89,8 +89,8 @@ jobs:
           mkdir -p snapshot
           printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
           bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
-          if [[ "$PR_HEAD_REF" == "dev" && "$PR_BASE_REF" == "main" ]]; then
-            printf '[merge-tree-check] skip internal dev merges for dev-to-main promotion; each source PR validates its own merge tree\n'
+          if [[ "$PR_HEAD_REF" == "dev" && "$PR_BASE_REF" == "main" ]] || [[ "$PR_HEAD_REF" == "main" && "$PR_BASE_REF" == "dev" ]]; then
+            printf '[merge-tree-check] skip internal branch merges for cross-branch promotion/synchronization; the synthetic proposed merge tree is still validated\n'
           else
             bash tools/harness/utilities/check_merge_tree_preserves_base.sh --root "$GITHUB_WORKSPACE" --merge-commit "$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" 2>&1 | tee snapshot/merge-tree-branch-check.log
           fi
