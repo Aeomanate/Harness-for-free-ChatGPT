@@ -137,13 +137,17 @@ TASK
 - [ ] Record request | Capture the user's original request.
 TASK
   if bash "$0" --root "$placeholder_request" --subject '[Placeholder original request] Record request: Reject unfilled task template text' >/dev/null 2>&1; then fail 'Self-test accepted a placeholder-only original request'; fi
+  placeholder_history="$tmp/placeholder-historical-task"
+  cp -a "$historical" "$placeholder_history"
+  sed -i 's/Test an explicit historical task mapping./<Paste original request>/' "$placeholder_history/.ai/tasks/01-history/README.md"
+  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$placeholder_history" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with placeholder-only request content'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (18 cases).\n'
+  printf 'Commit-message checker self-test passed (19 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -204,7 +208,7 @@ if (( BACKLOG_MATCHES == 0 )); then
       FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
       /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
       in_request && /^##[[:space:]]+/ { in_request=0 }
-      in_request && $0 !~ /^[[:space:]]*$/ { original_found=1 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
       /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
         label=$0
         sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label)
