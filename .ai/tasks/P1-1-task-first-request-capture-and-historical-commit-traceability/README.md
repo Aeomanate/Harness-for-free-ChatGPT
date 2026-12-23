@@ -139,3 +139,5 @@ Original request (2026-12-23):
 - [x] Record test corrections | Preserve the validation fixes and their exact task ownership.
 
 - [ ] Automate exact SHA task mapping | Add a tested helper that validates and appends one mapping row safely.
+- [x] Test task mapping recorder | Add the helper self-test to fast and full adapter validation.
+- [x] Document task mapping helper | Explain the append-only SHA repair command in utility guidance.
