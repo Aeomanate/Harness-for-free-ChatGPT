@@ -104,9 +104,20 @@ P4 — a process-quality improvement that should land after the active higher-pr
 ### Ordered subtasks
 
 - [ ] Record PR #55 integration plan | Capture the stale-base issue and repair sequence.
-- [ ] Identify overlapping files and exact conflict cause | Compare PR #55 with current `dev` from the merge base.
+- [x] Identify overlapping files and exact conflict cause | Compare PR #55 with current `dev` from the merge base.
 - [ ] Integrate current `dev` into PR #55 | Use a merge commit; do not rewrite history.
 - [ ] Resolve overlapping workflow and documentation changes | Preserve PR #55 body checks and current dev task rules.
 - [ ] Validate late task repair and current-base filtering | Confirm the 5f8275 task entry resolves without a SHA rewrite.
 - [ ] Run exact-head CI and review | Require all gates and snapshot to pass.
 - [ ] Merge PR #55 into `dev` | Merge only after validation and review pass.
+
+### Integration overlap inventory
+
+The merge base is `85670eea8bdb89288a003b57093fe8d2127a9081`. Current `dev` is `d770bb1f0755392ba1bd5bb01f0cf47b21f2b3cd`; PR #55 is `2f4df8af81d9d8e50f288c1444f786a98e718d69`.
+
+The overlapping paths are:
+
+- `.ai/workflows/TASKS_AND_COMMITS.md`: PR #55 adds Problem/Impact sections and content requirements. Current `dev` already includes task-first recovery and release-table policy. Merge the new body rules into the current file without dropping either policy.
+- `.github/scripts/check-workflows.sh`: current `dev` already includes the edited-event/body-only assertions introduced by PR #55 and integrated through PR #56. Keep the current `dev` version.
+- `.github/workflows/ci.yml`: current `dev` already includes the ready/edited triggers and body-only full-check skip behavior. Keep the current `dev` version.
+- `.github/scripts/check-pr-body.sh` and the P4-2 task record are PR-only paths and must be carried forward unchanged.
