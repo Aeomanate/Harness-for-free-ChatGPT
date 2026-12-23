@@ -209,6 +209,32 @@ if (( BACKLOG_MATCHES == 1 && REQUEST_MATCHES != 1 )); then
 fi
 if (( BACKLOG_MATCHES == 0 )); then
   [[ -n "$HISTORY_ROOT" ]] || fail "No exact backlog item '$ITEM' under original task '$TASK'"
+  # A task item added in a later ordinary commit is a valid append-only repair.
+  # Require one exact owner in current PR-head history; do not require rewriting
+  # the earlier commit or adding a per-SHA alias row for a routine omission.
+  LATE_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\\[[ xX]\\][[:space:]]+[^|]+\\|/ {
+        item=$0; sub(/^-[[:space:]]\\[[ xX]\\][[:space:]]+/, "", item); sub(/[[:space:]]*\\|.*/, "", item)
+        if (item == wanted_item) item_found=1
+      }
+      END { exit !(task == wanted_task && original_found && item_found) }
+    ' "$task_file"; then
+      LATE_MATCHES=$((LATE_MATCHES+1))
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  if (( LATE_MATCHES == 1 )); then
+    printf 'WARNING: task reference was added after this commit; accepted through one exact append-only task record in current PR-head history. No history rewrite required.\\n'
+  elif (( LATE_MATCHES > 1 )); then
+    fail "Ambiguous late task reconciliation: '$TASK' / '$ITEM' appears in $LATE_MATCHES current task records"
+  else
+    fail "No exact backlog item '$ITEM' under original task '$TASK' and no append-only repair exists in current PR-head history"
+  fi
   HISTORY_TASK_MATCHES=0
   HISTORY_MATCHES=0
   while IFS= read -r -d '' task_file; do
