@@ -205,7 +205,7 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Do not change version numbering/publication behavior or consumer repository policy.
 
 **Ordered subtasks:**
-- [ ] Treat non-dev sync gate skips as success | Do not fail promotion PR validation when the feature-only gate is correctly skipped.
+- [x] Treat non-dev sync gate skips as success | Do not fail promotion PR validation when the feature-only gate is correctly skipped.
 - [x] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
 - [x] Verify synchronization PR identity | Exempt only the exact current main head, not a fork or stale branch merely named main.
 - [x] Pause ready feature PRs on stable promotion | Return existing dev-targeted feature PRs to draft until main-to-dev sync.
@@ -220,6 +220,9 @@ Additional acceptance: When the base branch advances and is merged into a featur
 
 
 ### Implementation review — synchronization gate
+
+- Promotion validation exposed that a correctly skipped dev-only gate was treated as a failure on a dev-to-main PR. Scoped the final outcome to associated PRs whose base is `dev`; non-dev PRs and pushes now treat the skipped gate as neutral.
+- Added a workflow contract assertion for the scoped outcome. Exact-head full CI [51406898931](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51406898931) and version lifecycle validation [51406898900](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51406898900) passed.
 
 - Added `check_dev_sync_complete.sh`: feature PRs targeting `dev` require the current `main` head to be reachable from current `dev`; unresolved refs fail closed.
 - Explicitly exempted `main` → `dev` synchronization and `dev` → `main` promotion PRs.
