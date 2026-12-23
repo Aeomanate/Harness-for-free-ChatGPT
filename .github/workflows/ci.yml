@@ -89,7 +89,7 @@ jobs:
           printf '[commit-check] validating PR range %s..%s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
           bash tools/harness/utilities/check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" 2>&1 | tee snapshot/commit-message-check.log
           bash tools/harness/utilities/check_merge_tree_preserves_base.sh --root "$GITHUB_WORKSPACE" --merge-commit "$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" 2>&1 | tee snapshot/merge-tree-branch-check.log
-          git fetch --no-tags origin "refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge"
+          git fetch --no-tags origin "+refs/heads/$PR_BASE_REF:refs/remotes/origin/$PR_BASE_REF" "refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge"
           bash tools/harness/utilities/check_merge_tree_preserves_base.sh --root "$GITHUB_WORKSPACE" --merge-commit "refs/remotes/pull/$PR_NUMBER/merge" --base-ref "refs/remotes/origin/$PR_BASE_REF" 2>&1 | tee snapshot/merge-tree-proposed-check.log
 
       - name: "Fast gate 2: PR body format validation"
