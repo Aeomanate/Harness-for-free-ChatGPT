@@ -203,6 +203,7 @@ Additional acceptance: When the base branch advances and is merged into a featur
 
 **Ordered subtasks:**
 - [ ] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
+- [ ] Verify synchronization PR identity | Exempt only the exact current main head, not a fork or stale branch merely named main.
 - [x] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
 - [x] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
 - [x] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
