@@ -110,6 +110,7 @@ TASK
   if bash "$0" --root "$task_present_commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA without a late task entry'; fi
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with a different subtask label'; fi
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000 >/dev/null 2>&1; then fail 'Self-test accepted a malformed historical commit SHA'; fi
+  printf '\n- [ ] Another late task item | Force SHA mapping validation for duplicate rows.\n' >> "$historical/.ai/tasks/01-history/README.md"
   cat >> "$historical/.ai/tasks/01-history/README.md" <<'TASK'
 | 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Duplicate mapping must be rejected. |
 TASK
