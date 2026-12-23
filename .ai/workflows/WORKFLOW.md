@@ -53,6 +53,10 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - When self-review or CI finds a defect, record its evidence, impact, smallest correction and acceptance condition; fix it when it is in scope and authorized. Do not stop at reporting an issue that can be safely corrected.
 - After each fix, inspect the updated full diff, rerun relevant checks and repeat review. Continue until no actionable in-scope defect remains.
 - Stop only for a genuine decision boundary: user intent/approval, external repository or owner action, missing permission/infrastructure, or a risk that cannot be resolved safely. Explain the issue, evidence, recommended solution and why it needs that decision; continue independent work.
+- After a substantial work block, repeated mistakes, two or more failed validation/fix cycles, a prolonged stall or an unexpected manual recovery, perform a short workflow-improvement retrospective before handoff.
+- Identify the recurring friction and its evidence; propose the smallest useful change to a rule, workflow, template or deterministic helper script. Prefer a tested script for repetitive mechanical work over adding more prose or manual checklist steps.
+- State the proposed change, expected time/error reduction, risks and validation needed. Add accepted improvements to the owning task/backlog; do not silently expand the current PR with unrelated tooling.
+- If no useful improvement is justified, record that conclusion briefly. Do not manufacture a process change.
 - Present the user with issues found and the correction/decision path, not merely a claim that work is complete.
 - Do not hide dirty fixes or present them as clean solutions. Follow the canonical comparison and disclosure procedure in [PR_REVIEW.md](PR_REVIEW.md#dirty-fixes-and-solution-selection).
 - Move a PR to Ready for review only after scope completion, the fix-and-recheck loop and required validation. The user owns review, approval and merge; never infer permission to merge.
