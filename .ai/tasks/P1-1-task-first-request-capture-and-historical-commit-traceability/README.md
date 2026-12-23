@@ -62,7 +62,7 @@ P1 — foundational governance gate; it must be established before further imple
 
 ## Verification
 
-- Exact-head Harness fast validation [run 51307263168](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51307263168) passed commit-subject and PR-body gates, workflow validation, all 12 fast checks, 22 commit-message checker cases, 11 PR-range scenarios, repetition review, patch-applier contract and exact-head snapshot upload. The PR range contained 24 authored commits; generated merge commits were excluded and inherit ownership from their source PR.
+- Exact-head Harness fast validation [run 51307570293](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51307570293) passed commit-subject and PR-body gates, workflow validation, all 12 fast checks, 22 commit-message checker cases, 11 PR-range scenarios, repetition review, patch-applier contract and exact-head snapshot upload. All authored commits in the PR range passed; generated merge commits were excluded and inherit ownership from their source PR.
 - Consumer historical correction PR #41 is ready for review; its exact-head ready-event validation [run 51304222860](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/51304222860) passed pin freshness, full target repetition inventory, target validation and Windows build/package inspection.
 - Full Harness validation is reserved for the ready-for-review transition and remains pending.
 
