@@ -47,6 +47,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Publish every dev pre-release immediately | Create the `1.M.D-dev` GitHub Release on the same dev push as its immutable tag.
 - [x] Document the agentic release contract | Define table ownership, merge window and mid-working version behavior.
 - [x] Validate hosted workflow behavior | Confirm push-to-dev and ready-event gates on real runner events.
+- [ ] Skip internal merge scan for main-to-dev sync | Keep synthetic merge-tree validation while avoiding ambiguous parents in the promoted main merge commit.
 - [x] Record hosted push evidence | Record the successful fast CI and version lifecycle run results.
 - [x] Update the current development promotion PR | Add the complete header table to the open `dev` → `main` PR.
 - [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
