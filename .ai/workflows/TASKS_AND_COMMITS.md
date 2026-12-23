@@ -9,6 +9,9 @@ This file owns task decomposition, task records, commit identity and cumulative 
 - Preserve the user's wording when available. If unavailable, write a task-specific reconstruction grounded in surviving evidence and label it as a reconstruction. Never invent a quotation.
 - Use one short, stable task title for its task folder, commits and pull-request description.
 - Do not promote an assistant proposal into a user requirement.
+- Every user request that authorizes repository work must be captured in the owning repository's canonical task file before implementation, cleanup, branch/PR mutation or other additional repository changes. Read-only discovery needed to identify the correct owner is allowed.
+- Preserve the user's original request verbatim when available. Add scope, constraints, dependencies, acceptance criteria and the complete actionable subtask plan before implementation begins.
+- Commit the task-record update first, with a subject mapped to the exact original task title and the request-capture subtask. Do not start implementation while the task plan is incomplete.
 
 ## Task ownership gate
 
@@ -19,6 +22,9 @@ Before creating a task:
 3. Compare the requested outcome against existing owners; identify duplicates, overlapping scope and dependencies.
 4. Add implementation as a subtask under the best existing task whenever it fits. Split cross-cutting work among existing tasks rather than creating duplicate parents.
 5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
+6. Before implementation, write the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan into the owning task record.
+7. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the new task record.
+8. Do not perform implementation or other additional repository changes until the task record and plan are committed. Read-only owner discovery and task-record planning are the only permitted preparatory actions.
 
 ## Out-of-scope task capture
 
@@ -50,6 +56,11 @@ Assign exactly one severity to each general original task. Severity describes th
 - Each active task folder contains README.md with the original request, exactly one severity, one priority with rationale, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; `artefacts/` holds supporting research, evidence, drafts and handoff material.
 - Keep acceptance criteria focused on the completed outcome; subtasks track implementation progress and next actions.
 - Keep subtasks short and actionable. Check an item only when its stated result is complete.
+- Treat the H1 original task title as stable identity. Do not silently rewrite it after commits reference it.
+- Treat every subtask label used by a commit as immutable history. Do not rename or delete it when wording or scope changes; mark it complete when appropriate and add a new subtask with the corrected wording.
+- Preserve task records and exact labels when moving folders or archiving. Archive completed tasks without deleting their original requests, subtasks or supporting evidence.
+- If a historical commit used a task/subtask label that was missing from its own task tree, do not rewrite user-authored history or add a broad exemption. Add a `Historical commit mappings` table to the owning task record with the exact full commit SHA, exact original task title, exact subtask label and a concise evidence-based reason. Keep the contemporaneous task text intact; this table is an explicit later reconciliation, not a claim that the mapping existed at the earlier commit.
+- The PR-range validator may accept a mapping absent from the commit's own task tree only when the current PR-head task record contains an exact SHA-specific row, and the same task record still contains the exact original task title and subtask label. Unmapped, ambiguous or mismatched history remains blocking.
 - When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove both the priority and subpriority prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
 
@@ -88,4 +99,4 @@ The PR body is the concise review surface; the task artefact preserves detailed 
 - Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.
 - Run `check_pr_body.sh --file <body>`.
-- Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair, and the body preserves earlier scope and outcomes.
+- Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair in its own tree or an explicit SHA-specific historical mapping, and the body preserves earlier scope and outcomes.

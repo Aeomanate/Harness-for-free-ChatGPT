@@ -38,7 +38,7 @@ P1 — foundational governance gate; it must be established before further imple
 
 - [x] Record original request and plan | Capture this user request, constraints and acceptance criteria before implementation.
 - [ ] Define task history contract | Specify immutable original-task identity, exact subtask labels and auditable rename/completion history.
-- [ ] Enforce task-first session gate | Require task ownership and complete subtask planning before implementation.
+- [x] Enforce task-first session gate | Require task ownership and complete subtask planning before implementation.
 - [ ] Enforce commit task mapping | Validate exact original task and subtask against current or explicitly preserved historical task records.
 - [ ] Preserve historical labels | Keep renamed, completed and archived subtask labels resolvable without silently changing prior history.
 - [ ] Add traceability regression tests | Cover valid mappings, missing tasks, unknown labels, renames, archival and historical reconciliation.
