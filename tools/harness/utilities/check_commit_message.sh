@@ -107,7 +107,7 @@ TASK
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (17 cases).\n'
+  printf 'Commit-message checker self-test passed (16 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
