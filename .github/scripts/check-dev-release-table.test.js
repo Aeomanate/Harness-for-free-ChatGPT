@@ -135,6 +135,13 @@ test('requires at least two meaningful source terms and at least half of the des
   ));
 });
 
+test('extracts source Original task content from the canonical five-section PR body', () => {
+  assert.doesNotThrow(() => validateDescriptionAgainstSource(
+    { number: 55, description: 'development release table' },
+    { number: 55, title: 'Require explicit PR problem and impact sections', body: modernPromotion.body }
+  ));
+});
+
 test('uses the latest reachable main-to-dev synchronization as the release window boundary', async () => {
   const newerSync = { ...sync, number: 60, merged_at: '2026-12-20T10:35:00Z', merge_commit_sha: 'sync-new' };
   const merged = [...prs, newerSync];
