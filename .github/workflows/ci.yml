@@ -6,7 +6,7 @@ on:
       - '**'
       - '!main'
   pull_request:
-    types: [ready_for_review]
+    types: [ready_for_review, edited]
 
 permissions:
   contents: read
@@ -139,7 +139,7 @@ jobs:
 
       - name: Full repository checks
         id: full_checks
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && github.event.action != 'edited'
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && (github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)
         shell: bash
         run: |
           mkdir -p snapshot
@@ -237,7 +237,7 @@ jobs:
         env:
           WORKFLOW_OUTCOME: ${{ steps.workflow_validation.outcome }}
           REPETITION_OUTCOME: ${{ steps.fast_repetition.outcome }}
-          FULL_CHECKS_OUTCOME: ${{ steps.full_checks.outcome }}
+          FULL_CHECKS_OUTCOME: ${{ github.event.action == 'edited' && github.event.changes.body && !github.event.changes.title && !github.event.changes.base && 'success' || steps.full_checks.outcome }}
           COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}
           PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}
           DEV_RELEASE_TABLE_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev' && steps.dev_release_table.outcome || 'success' }}
