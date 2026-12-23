@@ -25,6 +25,13 @@
 
 - [ ] <Short label, at most eight words> | <Observable result and completion condition>
 
+## Historical commit mappings
+
+Add rows only for explicit later reconciliation of an existing commit whose task label was absent from its own task tree. Preserve the original task text and exact historical label; identify the full commit SHA and reason.
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+
 ## Pull-request allocation
 
 - <PR number or Unassigned>

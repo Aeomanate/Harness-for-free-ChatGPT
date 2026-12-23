@@ -7,8 +7,9 @@ This workflow is portable across Harness and consuming repositories. It defines 
 1. Read the repository's mandatory instructions, standards and workflows in their canonical order. In a consumer, read both the target and Harness sets as required by the target index.
 2. Load the PR reviewer role. Load additional specialist roles only when the task needs them.
 3. Resolve the PR, intended base, exact head and complete change range from repository state. Record the PR number, base/head refs and a stable link that identifies the exact reviewed revision. Do not paste raw commit identifiers into narrative review text.
-4. Read the original user request, task acceptance criteria, PR description, prior review reports and relevant canonical design/contract owners.
-5. Inventory every changed path. Identify relevant callers, consumers, tests, workflows and documentation that may be affected.
+4. Read the original user request, owning task record and complete subtask plan, PR description, prior review reports and relevant canonical design/contract owners.
+5. Verify that every authored commit maps to one exact original task title and subtask label in that commit's task tree. If a label was missing at the historical commit, require one exact full-SHA entry in that task's `Historical commit mappings` table; reject broad aliases, ambiguous matches and undocumented exceptions.
+6. Inventory every changed path. Identify relevant callers, consumers, tests, workflows and documentation that may be affected.
 
 Do not proceed as a complete review when the base/head, change range or mandatory reading set is unknown.
 
@@ -62,6 +63,6 @@ Tailor the rows to real alternatives; do not invent a sophisticated option just 
 
 ## Final review conclusion
 
-Report exact PR head/base, CI run/mode, checks executed/skipped, remaining findings, unresolved risks and consumer-validation status.
+Report exact PR head/base, CI run/mode, checks executed/skipped, remaining findings, unresolved risks and consumer-validation status. Confirm request capture, task-plan completeness and exact commit-to-subtask traceability before recommending Ready.
 
 Recommend **Ready** when required behavior and validation are supported with no actionable defect; **Ready with documented minor disposition** when each minor finding has an evidence-based disposition; otherwise **Not ready**. The recommendation does not approve or merge the PR. Follow the pre-merge validation gate; do not require redundant post-merge CI.
