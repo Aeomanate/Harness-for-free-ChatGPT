@@ -137,3 +137,5 @@ Original request (2026-12-23):
 - [x] Test untagged historical commit | Verify PR-range validation rejects incorrect SHA mappings.
 
 - [x] Record test corrections | Preserve the validation fixes and their exact task ownership.
+
+- [ ] Automate exact SHA task mapping | Add a tested helper that validates and appends one mapping row safely.
