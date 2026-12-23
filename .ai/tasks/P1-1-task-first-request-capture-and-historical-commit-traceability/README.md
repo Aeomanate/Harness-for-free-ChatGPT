@@ -25,7 +25,7 @@ P1 — foundational governance gate; it must be established before further imple
 ## Acceptance criteria
 
 - Every user request that authorizes repository work is recorded in the owning repository's canonical task file before implementation changes or additional repository actions.
-- The task record contains a non-empty original-request section, not only a task title and checklist; legacy `Original task` headings remain accepted.
+- The task record contains non-empty original-request text, not only a task title and checklist; legacy `Original task` and `Request` headings remain accepted.
 - Existing active and archived task records are searched first; matching work is added to the correct parent task without losing its original request.
 - The task plan contains dependencies, acceptance criteria and ordered actionable subtasks before implementation begins.
 - Every non-merge authored commit is validated against an exact original task title and exact subtask label; generated merge commits inherit task ownership from their source PR.
