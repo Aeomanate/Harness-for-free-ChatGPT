@@ -131,3 +131,7 @@ Original request (2026-12-23):
 - [x] Document forgotten task repair | Prefer exact SHA mapping over history rewriting.
 - [x] Clarify recovery rule | Describe SHA mapping for forgotten commit task metadata.
 - [x] Update PR review policy | Review current task history and exact-SHA repair records.
+
+- [x] Reconcile late task commits | Add exact missing subtask labels in one follow-up commit.
+- [x] Fix SHA repair test | Verify untagged subjects require a matching full commit SHA.
+- [x] Test untagged historical commit | Verify PR-range validation rejects incorrect SHA mappings.
