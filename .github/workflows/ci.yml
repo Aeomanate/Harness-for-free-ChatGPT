@@ -70,6 +70,7 @@ jobs:
         shell: bash
         env:
           PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}
+          PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}
           PR_BASE_REF: ${{ steps.pr_context.outputs.base_ref }}
         run: |
           set -o pipefail
@@ -78,7 +79,8 @@ jobs:
           bash tools/harness/utilities/check_dev_sync_complete.sh \
             --root "$GITHUB_WORKSPACE" \
             --head-ref "$PR_HEAD_REF" \
-            --base-ref "$PR_BASE_REF" 2>&1 | tee snapshot/dev-sync-gate.log
+            --base-ref "$PR_BASE_REF" \
+            --head-sha "$PR_HEAD_SHA" 2>&1 | tee snapshot/dev-sync-gate.log
       - name: Validate development release PR header table
         id: dev_release_table
         if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev') || (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || (github.event.action == 'edited' && github.event.changes.body)) && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev'))
