@@ -176,7 +176,7 @@ The overlapping paths are:
 - [x] Restore PR #56 integration content | Restore the complete release/version workflow set from the verified merged PR tree.
 - [x] Restore PR body edit triggers | Validate body and release-table changes without running full checks for body-only edits.
 - [x] Add stale merge-tree protection | Detect unintended deletion of paths from the current base tree.
-- [ ] Allow exact-SHA mappings for legacy long task labels | Preserve existing overlength labels without rewriting their commits.
+- [x] Allow exact-SHA mappings for legacy long task labels | Preserve existing overlength labels without rewriting their commits.
 - [ ] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
 - [ ] Run exact-head CI and review | Require all checks and the snapshot to pass.
 - [ ] Merge the restoration PR to `dev` | Merge only after exact-head validation.
@@ -190,3 +190,6 @@ The overlapping paths are:
 - Restored `.github/workflows/ci.yml` and `.github/scripts/check-workflows.sh` from verified PR #56 head `801347f87d93856b4cabb1be944d81d037448771`, retaining PR #55's Problem/Impact validator and task record.
 - Re-enabled `ready_for_review` and `edited` PR triggers, body-only full-check skipping, current-base commit filtering and development release-table validation on promotion-body edits.
 - Added `check_merge_tree_preserves_base.sh`: it rejects merge commits that delete paths from their first parent unless the feature side explicitly deleted those paths. Its self-test covers valid base-first merges, stale-tree data loss and intentional feature deletions.
+
+- Used `record_task_mapping.sh` to append exact-SHA mappings for commits `0402b89f9173b1e5925fafe4b0a1ba0b7ed4676a` and `5d3d01817de3d68704624723461df49cbc615272`. The checker now permits their legacy nine-word label only when exactly one matching mapping exists.
+- Added commit-checker self-tests for a mapped overlength legacy label and rejection of the same label without its exact SHA mapping.
