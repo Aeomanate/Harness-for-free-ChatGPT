@@ -185,3 +185,47 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - PR #94 skips the internal branch-head merge scan only for the two cross-branch release operations: dev-to-main promotion and main-to-dev synchronization. The synthetic GitHub proposed-merge tree check remains mandatory.
 - Workflow contract assertions cover both directions; ordinary feature PRs retain the internal merge check.
 - Exact-head full CI and patch-applier contract passed in [run 51399573046](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51399573046). The release lifecycle and immutable VERSION check passed in [run 51399573327](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51399573327).
+
+
+## Follow-up — block development merges until stable synchronization
+
+**Original request:** After a stable dev-to-main promotion, prevent additional feature PRs from merging into dev until the corresponding main-to-dev synchronization has completed. This avoids publishing a transient development version from the prior release window.
+
+**Acceptance criteria:**
+- When stable promotion advances `main`, already-ready feature PRs targeting `dev` are automatically returned to draft until main-to-dev synchronization completes; the exact current-main synchronization PR remains ready.
+- The main-to-dev exemption is granted only when the PR head SHA equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt.
+- Feature PRs targeting `dev` fail a dedicated CI gate while the current `main` head is not an ancestor of the current `dev` head.
+- The gate explicitly exempts the main-to-dev synchronization PR (`head=main`, `base=dev`) and dev-to-main promotion PRs.
+- The check uses the current remote branch refs, not stale PR base metadata, and fails closed when refs cannot be resolved.
+- GitHub's synthetic proposed merge-tree validation remains enabled; this gate does not replace it.
+- Add a reusable shell checker with self-tests for synchronized, unsynchronized, sync-PR-exempt and promotion-PR-exempt cases.
+- Run the gate in CI for PRs targeting dev, report it in the final validation result, and cover its wiring in workflow contract checks.
+- Document the operational rule and recovery sequence: merge main-to-dev sync first, then allow feature merges.
+- Do not change version numbering/publication behavior or consumer repository policy.
+
+**Ordered subtasks:**
+- [x] Block feature merges until main-to-dev sync | Prevent feature PR merges during the stable-promotion synchronization window.
+- [x] Verify synchronization PR identity | Exempt only the exact current main head, not a fork or stale branch merely named main.
+- [x] Pause ready feature PRs on stable promotion | Return existing dev-targeted feature PRs to draft until main-to-dev sync.
+- [x] Record and validate the release-window synchronization invariant | Add shell checker and deterministic self-tests.
+- [x] Wire the gate into Harness PR CI | Run for feature PRs targeting dev and preserve cross-branch exceptions.
+- [x] Add workflow contract coverage | Assert the gate and exceptions are wired in the CI entrypoint.
+- [x] Document the release-window merge order | Require synchronization before the next dev feature merge.
+- [x] Run fast/full CI and version lifecycle checks | Validate the exact PR head and inspect snapshot/report.
+- [ ] Review and merge to dev | Merge only after all checks and review pass.
+
+**Failure prevention:** A stable promotion advances main before the corresponding synchronization PR is merged. Feature PRs must be held during this interval; the synchronization PR itself must remain mergeable so it can restore the invariant.
+
+
+### Implementation review — synchronization gate
+
+- Added `check_dev_sync_complete.sh`: feature PRs targeting `dev` require the current `main` head to be reachable from current `dev`; unresolved refs fail closed.
+- Explicitly exempted `main` → `dev` synchronization and `dev` → `main` promotion PRs.
+- Wired the gate into the existing PR CI entrypoint and included its outcome in the final validation result.
+- Added deterministic self-tests for synchronized, unsynchronized, exempt synchronization/promotion, and post-sync states.
+- Added workflow-contract assertions and documented the merge-order invariant.
+- Added `pause-dev-feature-prs.js` to the stable publisher: main pushes compare current main/dev ancestry and return all ready feature PRs targeting dev to draft, while preserving only the exact current-main sync PR. The stable promotion publisher runs this even if release publication fails.
+- Added helper tests for synchronized, behind, diverged, exact-sync exemption, fork/stale main-named PR, existing draft and unknown comparison status.
+- Exact-head CI [51405271798](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51405271798) and version lifecycle validation [51405271752](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51405271752) passed after adding the stable-promotion auto-draft safeguard.
+- Exact-head push CI [51403826570](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51403826570) passed fast checks, synchronization gate, workflow contract/self-tests, patch-applier contract, repetition review and source snapshot upload.
+- Exact-head ready-for-review CI [51404121301](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121301) passed commit/body gates, workflow definitions, full adapter checks, patch-applier contract and final validation aggregation. Version lifecycle validation [51404121316](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121316) passed.
