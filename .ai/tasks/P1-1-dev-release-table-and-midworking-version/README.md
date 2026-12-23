@@ -55,7 +55,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Enforce exact merged-feature descriptions | Require every dev promotion row to match its source PR title exactly.
 - [x] Reject hidden or malformed inventory tables | Reject duplicate release-table headings, extra PR-link rows and malformed source severity-table headers.
 - [x] Document promotion table merge sequencing | Explain pre-merge table preparation, dev-push enforcement and first-release bootstrap.
-- [ ] Preserve current promotion-body validator compatibility | Keep the first release PR in the active legacy format until the canonical body validator reaches `dev`.
+- [x] Preserve current promotion-body validator compatibility | Keep the first release PR in the active legacy format until the canonical body validator reaches `dev`.
 
 ## Pull-request allocation
 
@@ -122,3 +122,6 @@ P1 — Release completeness and traceability are required before a development b
 
 - PR #56's `dev`-base CI uses the currently active three-section PR-body validator. On the first `dev` push after #56 merges, that validator also reads the open promotion PR #54 body. Therefore PR #54 must remain in the active legacy three-section format for this first release; the release-table parser accepts that format and still strictly checks its inventory.
 - Do not change PR #56's shared PR-body validator, which is owned by PR #55. Once PR #55's canonical five-section validator reaches `dev`, later promotion PRs must use the canonical format.
+
+
+- PR #54's body was restored to the active legacy three-section shape (`Original task`, `Execution / implementation`, `Handoff`) so the first `dev` push after PR #56 lands passes the currently deployed body checker. The release-table parser independently enforces the exact merged-feature inventory inside that legacy body.
