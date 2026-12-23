@@ -155,13 +155,35 @@ TASK
   mkdir -p "$duplicate_history/.ai/tasks/02-duplicate-history"
   cp "$duplicate_history/.ai/tasks/01-history/README.md" "$duplicate_history/.ai/tasks/02-duplicate-history/README.md"
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$duplicate_history" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted ambiguous historical task ownership'; fi
+  legacy_long="$tmp/legacy-long-task-label"
+  legacy_sha=1111111111111111111111111111111111111111
+  mkdir -p "$legacy_long/.ai/tasks/01-legacy-long"
+  cat > "$legacy_long/.ai/tasks/01-legacy-long/README.md" <<'TASK'
+# Legacy long label
+
+## Original request
+
+Preserve an existing commit whose task label exceeds the current word limit.
+
+## Subtasks
+
+- [x] Restore historical task label beyond the eight word limit | Keep the original commit subject intact.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 1111111111111111111111111111111111111111 | Legacy long label | Restore historical task label beyond the eight word limit | Preserve the legacy label without rewriting its commit. |
+TASK
+  bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength task label with an exact SHA mapping'
+  if bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit 2222222222222222222222222222222222222222 >/dev/null 2>&1; then fail 'Self-test accepted an overlength task label without an exact SHA mapping'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (24 cases).\n'
+  printf 'Commit-message checker self-test passed (26 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
