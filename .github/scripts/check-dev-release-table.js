@@ -64,7 +64,7 @@ function parseHeaderTable(body, repository) {
 }
 
 function normalizeSourceTitle(title) {
-  return String(title || '').replace(/^P[0-4]\s*-\s*/, '').replace(/\s+/g, ' ').trim();
+  return String(title || '').replace(/^(?:P[0-4]\s*-\s*|\[[0-4]\]\s+)/, '').replace(/\s+/g, ' ').trim();
 }
 
 function validateDescriptionAgainstSource(row, sourcePr) {
