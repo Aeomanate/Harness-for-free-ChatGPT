@@ -38,8 +38,15 @@ function extractOriginalTask(body, number) {
     if (severityRows.has(row[1])) throw new Error('Merged PR #' + number + ' has duplicate ' + row[1] + ' rows in its Original task table');
     severityRows.set(row[1], row[2].trim());
   }
-  const allSeverityRows = lines.filter((line) => /^\|\s*\*\*(Substantial|Additive|Fixes)\*\*/.test(line));
-  if (allSeverityRows.length !== 3) {
+  const allSeverityLabels = lines
+    .map((line) => line.match(/^\|\s*\*\*(Substantial|Additive|Fixes)\*\*/))
+    .filter(Boolean)
+    .map((row) => row[1]);
+  const duplicateSeverities = allSeverityLabels.filter((severity, index) => allSeverityLabels.indexOf(severity) !== index);
+  if (duplicateSeverities.length) {
+    throw new Error('Merged PR #' + number + ' has duplicate ' + [...new Set(duplicateSeverities)].join(', ') + ' rows in its Original task table');
+  }
+  if (allSeverityLabels.length !== 3) {
     throw new Error('Merged PR #' + number + ' must contain exactly three severity rows in its Original task table');
   }
   for (const severity of ['Substantial', 'Additive', 'Fixes']) {
