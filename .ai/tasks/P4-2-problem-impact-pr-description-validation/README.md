@@ -45,6 +45,13 @@ P4 — a process-quality improvement that should land after the active higher-pr
 - [x] Validate hosted Harness CI | Confirm exact-head push CI and PR body gate pass.
 - [x] Harden edited-event validation | Skip full checks only for body-only edits; retain full validation for title/base edits.
 - [ ] Complete top-level body rollout | Convert legacy-compatible Problem/Impact subsections to top-level headings after PR #55 is merged into `dev`.
+- [ ] Complete open-PR readiness review | Review every open Harness and consumer PR, correct actionable readiness defects, and preserve integration boundaries.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 5f8275efd8e0555dbe6256b3b14bfb510d91559f | Require explicit PR problem and impact sections | Complete open-PR readiness review | The request and plan were recorded in this commit, but the matching subtask row was omitted from its task tree. Preserve the commit and add this exact-SHA mapping rather than rewriting history. |
 
 ## Pull-request allocation
 
