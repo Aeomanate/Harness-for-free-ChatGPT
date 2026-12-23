@@ -1,15 +1,5 @@
 'use strict';
 
-const STOP_WORDS = new Set([
-  'the', 'and', 'for', 'from', 'into', 'with', 'that', 'this', 'these', 'those',
-  'its', 'their', 'our', 'your', 'was', 'were', 'are', 'is', 'be', 'been',
-  'add', 'added', 'additive', 'fix', 'fixes', 'fixed', 'make', 'made', 'use',
-  'used', 'using', 'require', 'requires', 'required', 'ensure', 'ensures',
-  'update', 'updated', 'change', 'changes', 'work', 'works', 'task', 'tasks',
-  'pull', 'request', 'requests', 'pr', 'mr', 'all', 'every', 'each', 'into',
-  'after', 'before', 'under', 'over', 'only', 'keep', 'keeps', 'keep', 'new'
-]);
-
 function tokenize(value) {
   return String(value || '').toLowerCase().match(/[a-z0-9]+/g) || [];
 }
@@ -55,7 +45,7 @@ function extractOriginalTask(body, number) {
     }
   }
   const taskValues = [...severityRows.values()].filter((value) => value && !/^[-—–]+$/.test(value));
-  if (taskValues.length === 0 || taskValues.some((value) => /\b(?:TODO|TBD|PLACEHOLDER)\b/i.test(value))) {
+  if (taskValues.length === 0 || taskValues.some((value) => /\b(?:TODO|TBD|PLACEHOLDER|N\/A|NONE|UNKNOWN)\b/i.test(value))) {
     throw new Error('Merged PR #' + number + ' has no substantive original task in its severity table');
   }
   return match[1];
