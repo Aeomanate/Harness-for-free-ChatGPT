@@ -99,6 +99,11 @@ TASK
   awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$late_history/.ai/tasks/01-history/README.md" > "$late_history/task.tmp"
   mv "$late_history/task.tmp" "$late_history/.ai/tasks/01-history/README.md"
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$late_history" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a task item appended later without a per-SHA alias row'
+  bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$late_history" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a uniquely appended task entry for a subjectless commit'
+  ambiguous_late="$tmp/ambiguous-late-task-reconciliation"
+  cp -a "$late_history" "$ambiguous_late"
+  printf '\n- [ ] Another late task item | This makes subjectless ownership ambiguous.\n' >> "$ambiguous_late/.ai/tasks/01-history/README.md"
+  if bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted ambiguous late task ownership without an exact SHA mapping'; fi
   if bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA'; fi
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with a different subtask label'; fi
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000 >/dev/null 2>&1; then fail 'Self-test accepted a malformed historical commit SHA'; fi
@@ -178,13 +183,29 @@ TASK
   bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength task label with an exact SHA mapping'
   bash "$0" --root "$legacy_long" --subject 'Forgot task metadata in this commit' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected a late exact-SHA mapping placed before its task item'
   if bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit 2222222222222222222222222222222222222222 >/dev/null 2>&1; then fail 'Self-test accepted an overlength task label without an exact SHA mapping'; fi
+  legacy_long_commit="$tmp/legacy-long-commit-tree"
+  mkdir -p "$legacy_long_commit/.ai/tasks/01-legacy-long"
+  cat > "$legacy_long_commit/.ai/tasks/01-legacy-long/README.md" <<'TASK'
+# Legacy long label
+
+## Original request
+
+Preserve an existing commit whose task label exceeds the current word limit.
+
+## Subtasks
+TASK
+  legacy_long_late="$tmp/legacy-long-late-history"
+  cp -a "$legacy_long" "$legacy_long_late"
+  awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$legacy_long_late/.ai/tasks/01-legacy-long/README.md" > "$legacy_long_late/task.tmp"
+  mv "$legacy_long_late/task.tmp" "$legacy_long_late/.ai/tasks/01-legacy-long/README.md"
+  bash "$0" --root "$legacy_long_commit" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long_late" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength label repaired by one late task entry without an SHA mapping'
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (27 cases).\n'
+  printf 'Commit-message checker self-test passed (30 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
