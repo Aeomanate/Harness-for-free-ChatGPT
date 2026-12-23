@@ -66,6 +66,7 @@ Assign exactly one severity to each general original task. Severity describes th
 - If a task/subtask reference is absent from an earlier commit's own tree, first check whether the current PR-head task record contains one exact matching task title and subtask label with a non-empty original request. If so, accept it as a late append-only repair and emit a warning; no per-SHA row or history rewrite is required.
 - Keep Historical commit mappings for commits whose subject omitted task metadata, genuine historical identity changes or cases where the exact task/subtask cannot be represented by one current task record. Such rows must contain the exact full commit SHA, exact original task title, exact subtask label and a concise evidence-based reason. One exact row repairs the omission; routine history rewriting is prohibited.
 - The PR-range validator must reject duplicate/ambiguous task ownership, malformed mappings, mismatched labels and commits with no exact current or historical task resolution. At PR readiness, all authored commits must resolve; a warning about a late repair is informational, not an ownership exemption.
+- When the target branch advances while a PR is open, validate only commits reachable from the PR head but not from the current target-branch ref. Do not revalidate commits already present in the updated base, even when the PR's original base SHA predates that integration.
 - When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove both the priority and subpriority prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
 
@@ -106,3 +107,13 @@ The PR body is the concise review surface; the task artefact preserves detailed 
 - Never discard completed work or rewrite the original scope from memory.
 - Run `check_pr_body.sh --file <body>`.
 - Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair in its own tree, current PR-head task history, or an exact SHA-specific historical mapping, and the body preserves earlier scope and outcomes.
+
+## Development promotion PR header table
+
+A PR promoting Harness `dev` to `main` must place a `### Changes included in this development release` subsection at the start of `## Original task`, before the severity table. Use the exact `PR` and `Change` columns.
+
+- Include every PR merged directly into `dev` after the latest reachable `main` → `dev` synchronization. Exclude the synchronization PR itself, PRs merged into other bases (including stacked task branches), closed unmerged PRs and PRs from earlier release windows.
+- Include each source PR's exact number as a link and a 2–12-word `Change` value equal to the source PR title after removing only its leading current `P<0-4> - ` priority prefix or historical `[0-4] ` marker and normalizing whitespace. Do not paraphrase, abbreviate, reorder title terms or substitute wording from the `Original task` section. Preserve merge order; do not duplicate or add unrelated PRs.
+- While a promotion PR is open, update its table immediately before merging the next feature PR into `dev`; do not allow another `dev` push between the body update and that merge. The resulting `dev` push compares the prepared table against the GitHub merged-PR list, exact dev ancestry and each source PR body. If the merge is cancelled or reordered, restore the table to the current merged set before any later `dev` push. Each description must exactly match the normalized source PR title.
+- The check runs on pushes to `dev` when a promotion PR exists, on body edits to the `dev` → `main` PR and on `ready_for_review`. Initial PR opening does not allocate a validation run. Bootstrap note: the first promotion PR that introduces this checker is based on the pre-checker `main`; its first enforcement is the `dev` push after the checker lands. Prepare that promotion body's table before the checker PR merges. Once the workflow reaches `main`, later promotion PR body edits and ready transitions are checked directly.
+- Canonical implementation: `.github/scripts/check-dev-release-table.js`; CI owns invocation and enforcement.
