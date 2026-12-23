@@ -146,10 +146,10 @@ P1 — Release completeness and traceability are required before a development b
 ### Ordered subtasks
 
 - [x] Identify overlapping files and exact conflict cause | Compare PR #56 and updated `dev` from their merge base.
-- [ ] Record a task-first integration plan | Preserve both feature sets and avoid rewriting history.
-- [ ] Integrate updated `dev` into the PR branch | Use a merge commit with both parent histories.
-- [ ] Resolve only genuine content conflicts | Retain the task-first rules and PR #56 release behavior.
-- [ ] Validate exact integration head | Run all required CI and release lifecycle checks.
+- [x] Record a task-first integration plan | Preserve both feature sets and avoid rewriting history.
+- [x] Integrate updated `dev` into the PR branch | Use a merge commit with both parent histories.
+- [x] Resolve only genuine content conflicts | Retain the task-first rules and PR #56 release behavior.
+- [x] Validate exact integration head | Run all required CI and release lifecycle checks.
 - [ ] Review and merge PR #56 | Confirm no regressions and merge to `dev`.
 
 ### Integration overlap inventory
@@ -164,10 +164,17 @@ The three overlapping paths are:
 
 All other PR #56 changed files are non-overlapping with the updated `dev` tree and can be carried into the merge tree unchanged.
 
-- [ ] Exclude base-reachable commits from PR validation | Resolve the current base ref and validate only commits unique to the feature branch.
+- [x] Exclude base-reachable commits from PR validation | Resolve the current base ref and validate only commits unique to the feature branch.
 
 Additional acceptance: When the base branch advances and is merged into a feature branch, commits already reachable from the current base must not be revalidated as authored commits in that feature PR. Keep feature-only commits fully validated; do not rewrite either branch's history.
 
-- [ ] Pass current base ref in reusable consumer CI | Keep consumer PR validation consistent with Harness PR validation.
+- [x] Pass current base ref in reusable consumer CI | Keep consumer PR validation consistent with Harness PR validation.
 
 - [x] Integrate updated development branch | Merge current dev as the first parent and preserve the PR branch as second parent.
+
+### Integration validation
+
+- Merge commit: `8be01ba722abae7af945510d044f5449cc209ac4` (first parent updated `dev`, second parent original PR branch).
+- Exact validation head: `293bcac55b0b0d07aa644ffe767571cfecc50424`.
+- CI run [51380502135](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51380502135) passed commit-message validation, PR-body validation, workflow-definition validation, fast checks, full checks, repetition review, patch-applier contract, report uploads and exact-head snapshot upload.
+- Snapshot manifest confirms repository `Aeomanate/Harness-for-free-ChatGPT`, branch `task/dev-release-table-and-midworking-version-20261223`, and commit `293bcac55b0b0d07aa644ffe767571cfecc50424`.
