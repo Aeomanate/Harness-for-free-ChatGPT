@@ -30,7 +30,7 @@ P1 — Release completeness and traceability are required before a development b
 - Each row links the exact PR number and provides a short description traceable to the source PR title and `Original task` body.
 - The `Change` cell must exactly equal the source PR title after removing only a recognized leading priority marker (`P<0-4> - ` or the historical `[0-4] ` form) and normalizing whitespace. No fuzzy token threshold or paraphrased substitute is accepted; the dev promotion body is the authoritative inventory.
 - Missing, extra, duplicate, malformed, stale, untraceable or unreachable PR rows fail validation.
-- A push to `dev` validates the open promotion PR when one exists; a `ready_for_review` event validates the promotion PR again.
+- A push to `dev` validates the open promotion PR when one exists; a body edit and `ready_for_review` event validate the promotion PR again. Title-only edits do not rerun the release inventory check.
 - Initial PR-open events do not trigger the main CI or version-check workflows; branch pushes and ready events do.
 - Main CI also validates PR-body edits without restoring initial `opened`, `synchronize` or `reopened` checks: body-only edits run format gates and skip full repository checks, while title/base edits retain full validation. The version-check workflow remains ready-event-only.
 - The version publisher remains triggered by pushes to `dev` and creates a new `1.M.D-dev` tag and GitHub pre-release for each counted feature merge.
@@ -88,3 +88,12 @@ P1 — Release completeness and traceability are required before a development b
 **Scope:** Strengthen the existing development release-table checker; do not add a parallel checker or change version publication. Compare the complete direct-merge PR set, exact PR links, merge order and each `Change` cell against the corresponding source PR title. Permit only removal of the current `P<0-4> - ` prefix or historical `[0-4] ` marker and whitespace normalization. Keep source `Original task` validation as an independent completeness gate.
 
 **Acceptance:** A title mismatch, paraphrase, omitted/extra/duplicate PR, wrong link, wrong order, malformed source task record or source merge unreachable from the exact `dev` head fails the check. Run the check on every `dev` push when the promotion PR exists and whenever the promotion PR body is edited or becomes ready for review.
+
+
+## Strict promotion inventory review (2026-12-23)
+
+- The latest reachable synchronization is PR #42, merged 2026-12-20.
+- GitHub's merged-PR list for base `dev` after #42 contains exactly #51, #45, #47, #49 and #52, in that merge order. No other merged direct-to-`dev` PR is present in the release window.
+- PR #54's release table was updated to exact normalized source titles: `Protect consumer CI from target-controlled runner access`; `Document standalone patch-applier distribution`; `Add portable PR reviewer role and review workflow`; `Normalize completed task records and active numbering`; `Granular task priorities and folder migration`.
+- Each source PR has one row for each of Substantial, Additive and Fixes, and at least one substantive original task. The checker now rejects missing/duplicate severity rows and empty/placeholder task content.
+- The exact-title contract strips only current `P<0-4> - ` or historical `[0-4] ` prefixes, then normalizes whitespace. All other title text must match exactly.
