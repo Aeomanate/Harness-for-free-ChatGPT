@@ -65,7 +65,7 @@ jobs:
 
       - name: Validate development release PR header table
         id: dev_release_table
-        if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev') || (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || github.event.action == 'edited') && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev'))
+        if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev') || (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || (github.event.action == 'edited' && github.event.changes.body)) && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev'))
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
