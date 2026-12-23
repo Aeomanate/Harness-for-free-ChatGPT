@@ -34,6 +34,9 @@ grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$consumer_workflow" || fail 'Reusab
 grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
 grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
 grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$ci_workflow" || fail 'CI must exclude commits already reachable from the current target branch'
+grep -Fq 'PR_NUMBER: ${{ steps.pr_context.outputs.number }}' "$ci_workflow" || fail 'CI must resolve the associated PR number for merge-tree validation'
+grep -Fq 'refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge' "$ci_workflow" || fail 'CI must fetch GitHub's proposed PR merge tree'
+grep -Fq 'merge-tree-proposed-check.log' "$ci_workflow" || fail 'CI must validate the proposed merge tree against the current target branch'
 task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
 commit_subject_checker="$HARNESS_ROOT/tools/harness/utilities/check_commit_message.sh"
 task_commit_workflow="$HARNESS_ROOT/.ai/workflows/TASKS_AND_COMMITS.md"
