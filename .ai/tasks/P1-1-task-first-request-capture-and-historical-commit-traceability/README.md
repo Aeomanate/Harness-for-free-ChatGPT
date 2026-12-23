@@ -135,3 +135,5 @@ Original request (2026-12-23):
 - [x] Reconcile late task commits | Add exact missing subtask labels in one follow-up commit.
 - [x] Fix SHA repair test | Verify untagged subjects require a matching full commit SHA.
 - [x] Test untagged historical commit | Verify PR-range validation rejects incorrect SHA mappings.
+
+- [x] Record test corrections | Preserve the validation fixes and their exact task ownership.
