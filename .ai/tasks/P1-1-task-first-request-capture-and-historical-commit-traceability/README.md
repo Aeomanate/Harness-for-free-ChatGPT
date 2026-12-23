@@ -53,9 +53,9 @@ P1 — foundational governance gate; it must be established before further imple
 - [x] Add traceability regression tests | Cover valid mappings, missing tasks, unknown labels, renames, archival and historical reconciliation.
 - [x] Update Harness indexes and guidance | Keep AGENTS, session workflow, task/commit workflow and checker contract consistent.
 - [x] Reconcile consumer historical mismatch | Correct PR #39's recorded task history without rewriting its user-authored commit.
-- [ ] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.
+- [x] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.
 - [x] Assign PR allocation | Record the Harness implementation and consumer history-fix PRs.
-- [ ] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
+- [x] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
 - [x] Require original request content | Reject empty or placeholder-only task request sections.
 - [x] Clarify merge commit identity | Define how generated merge commits inherit source-PR task ownership.
 - [x] Record task-state corrections | Preserve an audit trail for premature completion markers.
@@ -64,7 +64,7 @@ P1 — foundational governance gate; it must be established before further imple
 
 - Exact-head Harness fast validation [run 51307570293](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51307570293) passed commit-subject and PR-body gates, workflow validation, all 12 fast checks, 22 commit-message checker cases, 11 PR-range scenarios, repetition review, patch-applier contract and exact-head snapshot upload. All authored commits in the PR range passed; generated merge commits were excluded and inherit ownership from their source PR.
 - Consumer historical correction PR #41 is ready for review; its exact-head ready-event validation [run 51304222860](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/51304222860) passed pin freshness, full target repetition inventory, target validation and Windows build/package inspection.
-- Full Harness validation is reserved for the ready-for-review transition and remains pending.
+- Ready-event full validation [run 51308027131](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51308027131) passed full repository checks, commit and PR-body gates, workflow validation, repetition review and the patch-applier contract. Release lifecycle validation [run 51308027264](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51308027264) passed.
 
 ## Task-state correction log
 
