@@ -28,6 +28,7 @@ P1 — Release completeness and traceability are required before a development b
 - The table parser accepts both the current legacy three-section body and the canonical five-section body (`Problem`, `Impact`, `Original task`, `Execution / implementation`, `Handoff`) while keeping the release table first within `Original task`.
 - The table contains every PR merged directly into `dev` after the latest reachable main-to-dev synchronization, in merge order.
 - Each row links the exact PR number and provides a short description traceable to the source PR title and `Original task` body.
+- The `Change` cell must exactly equal the source PR title after removing only its leading `P<0-4> - ` priority prefix and normalizing whitespace. No fuzzy token threshold or paraphrased substitute is accepted; the dev promotion body is the authoritative inventory.
 - Missing, extra, duplicate, malformed, stale, untraceable or unreachable PR rows fail validation.
 - A push to `dev` validates the open promotion PR when one exists; a `ready_for_review` event validates the promotion PR again.
 - Initial PR-open events do not trigger the main CI or version-check workflows; branch pushes and ready events do.
@@ -49,6 +50,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Review branch cleanup | Remove only inactive branches through the existing close-event merge-deleter workflow.
 - [x] Support five-section promotion body parsing | Keep release-table validation compatible with the Problem/Impact PR-body contract.
 - [x] Integrate body-edit validation events | Preserve ready-only review triggers while validating PR body edits cheaply.
+- [ ] Enforce exact merged-feature descriptions | Require every dev promotion row to match its source PR title exactly.
 
 ## Pull-request allocation
 
@@ -77,3 +79,12 @@ P1 — Release completeness and traceability are required before a development b
 - Exact-head CI [run 51335146995](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51335146995) passed: commit and PR-body gates, workflow definitions, 14 release-table tests, 10 merge-deleter tests, all 12 fast checks, all 12 full checks, repetition review, patch-applier contract, and source snapshot upload.
 - Exact-head release lifecycle validation [run 51335147006](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51335147006) passed.
 - The remaining integration step is to merge PR #56 before or alongside PR #55; both now carry the same ready/edited event contract and body-only full-check behavior. PR #55 itself remains blocked by the current dev commit checker until PR #89 is integrated.
+
+
+## Follow-up request (2026-12-23)
+
+**Original request:** Ensure the `dev` branch has a proper check for merged features and that the merged-feature inventory is strictly checked in the `dev` promotion PR body.
+
+**Scope:** Strengthen the existing development release-table checker; do not add a parallel checker or change version publication. Compare the complete direct-merge PR set, exact PR links, merge order and each `Change` cell against the corresponding source PR title. Permit only removal of the leading priority prefix and whitespace normalization. Keep source `Original task` validation as an independent completeness gate.
+
+**Acceptance:** A title mismatch, paraphrase, omitted/extra/duplicate PR, wrong link, wrong order, malformed source task record or source merge unreachable from the exact `dev` head fails the check. Run the check on every `dev` push when the promotion PR exists and whenever the promotion PR body is edited or becomes ready for review.
