@@ -76,7 +76,7 @@ function fixture({ eventName = 'pull_request', action = 'ready_for_review', pull
   const context = {
     eventName, ref: eventName === 'push' ? 'refs/heads/dev' : undefined,
     sha: 'dev-head', repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' },
-    payload: { action, pull_request: pullRequest }
+    payload: { action, pull_request: pullRequest, changes: action === 'edited' ? { body: { from: 'old body' } } : {} }
   };
   const core = { info: (message) => logs.push(message) };
   const isAncestor = (ancestor, descendant) => descendant === 'dev-head' &&
@@ -163,6 +163,12 @@ test('skips a dev push when no promotion PR exists yet', async () => {
 test('checks the open dev promotion PR on a dev push', async () => {
   const result = await fixture({ eventName: 'push' }).run();
   assert.equal(result.checked, true);
+});
+
+test('revalidates the exact release inventory when the dev promotion body is edited', async () => {
+  const result = await fixture({ action: 'edited' }).run();
+  assert.equal(result.checked, true);
+  assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
 });
 
 test('ignores unrelated PR-ready events', async () => {
