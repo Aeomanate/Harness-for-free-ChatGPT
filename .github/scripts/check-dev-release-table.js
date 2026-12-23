@@ -63,13 +63,16 @@ function parseHeaderTable(body, repository) {
   return rows;
 }
 
+function normalizeSourceTitle(title) {
+  return String(title || '').replace(/^P[0-4]\\s*-\\s*/, '').replace(/\\s+/g, ' ').trim();
+}
+
 function validateDescriptionAgainstSource(row, sourcePr) {
-  const originalTask = extractOriginalTask(sourcePr.body, sourcePr.number);
-  const sourceTokens = new Set(tokenize(`${sourcePr.title}\n${originalTask}`).filter((token) => token.length > 2 && !STOP_WORDS.has(token)));
-  const descriptionTokens = tokenize(row.description).filter((token) => token.length > 2 && !STOP_WORDS.has(token));
-  const matching = descriptionTokens.filter((token) => sourceTokens.has(token));
-  if (matching.length < 2 || matching.length / descriptionTokens.length < 0.5) {
-    throw new Error(`PR #${row.number} description must share at least two meaningful terms and half its terms with the merged PR title or Original task section`);
+  extractOriginalTask(sourcePr.body, sourcePr.number);
+  const expected = normalizeSourceTitle(sourcePr.title);
+  if (!expected) throw new Error(`Merged PR #${row.number} has no usable source title`);
+  if (row.description !== expected) {
+    throw new Error(`PR #${row.number} Change must exactly match its source PR title after removing only the leading priority prefix; expected "${expected}", got "${row.description}"`);
   }
 }
 
@@ -157,4 +160,4 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
   return { checked: true, promotionPr: promotionPr.number, syncPr: latestSync.number, mergedPrNumbers: expectedNumbers };
 }
 
-module.exports = { checkDevReleaseTable, parseHeaderTable, validateDescriptionAgainstSource };
+module.exports = { checkDevReleaseTable, normalizeSourceTitle, parseHeaderTable, validateDescriptionAgainstSource };
