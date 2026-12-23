@@ -45,8 +45,10 @@ P1 — foundational governance gate; it must be established before further imple
 - [x] Update Harness indexes and guidance | Keep AGENTS, session workflow, task/commit workflow and checker contract consistent.
 - [ ] Reconcile consumer historical mismatch | Correct PR #39's recorded task history without rewriting its user-authored commit.
 - [ ] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.
+- [x] Assign PR allocation | Record the Harness implementation and consumer history-fix PRs.
 - [ ] Complete PR review | Inspect full diff, resolve all actionable findings and leave the focused PR ready for review.
 
 ## Pull-request allocation
 
-- Focused Harness PR targeting `dev`; implementation and consumer-history correction remain separately scoped where repository boundaries require it.
+- Harness PR #89 targets `dev` and owns the reusable task-first and historical traceability rules, validators and tests.
+- Consumer PR #41 targets `dev` and owns the SHA-specific mapping for PR #39's user-authored commit; it remains a separate target-repository change.
