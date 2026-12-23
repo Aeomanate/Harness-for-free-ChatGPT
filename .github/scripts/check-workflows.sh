@@ -36,7 +36,7 @@ grep -Fq '<[^>]+>' "$commit_subject_checker" || fail 'Commit validation must rej
 grep -Fq 'before implementation' "$task_commit_workflow" || fail 'Task/commit workflow must require task capture and planning before implementation'
 grep -Fq 'append-only task entry' "$task_commit_workflow" || fail 'Task/commit workflow must allow late append-only task repair without rewriting history'
 grep -Fq 'current PR-head task history' "$task_commit_workflow" || fail 'Task/commit workflow must validate late task ownership against current PR-head history'
-grep -Fq 'append-only task commit' "$task_commit_workflow" || fail 'Task/commit workflow must define append-only repair for forgotten commit metadata'
+grep -Fq 'repair it append-only' "$task_commit_workflow" || fail 'Task/commit workflow must define append-only repair for forgotten commit metadata'
 grep -Fq 'Historical commit mappings' "$task_commit_workflow" || fail 'Task/commit workflow must preserve explicit historical mappings'
 grep -Fq 'task-first gate' "$HARNESS_ROOT/.ai/workflows/WORKFLOW.md" || fail 'Session workflow must enforce task-first capture before additional changes'
 grep -Fq 'Historical commit mappings' "$HARNESS_ROOT/.ai/workflows/PR_REVIEW.md" || fail 'PR review must verify exact task/subtask mapping and historical reconciliation'
