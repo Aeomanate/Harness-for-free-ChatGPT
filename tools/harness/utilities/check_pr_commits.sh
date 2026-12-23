@@ -92,7 +92,7 @@ TASK
 - [ ] Archive task history | Preserve task title and subtask labels after archival.
 TASK
   git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
-  git -C "$history" commit -q -m '[PR commit range validation] Archive task history: Preserve original task identity'
+  git -C "$history" commit -q -m '[PR commit range validation] Archive task history: Keep task identity after archival'
   mkdir -p "$history/.ai/tasks/archive"
   git -C "$history" mv .ai/tasks/01-pr-commit-range-validation .ai/tasks/archive/pr-commit-range-validation
   git -C "$history" commit -q -m '[PR commit range validation] Archive task history: Move completed task record'
