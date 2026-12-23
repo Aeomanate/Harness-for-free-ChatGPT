@@ -211,7 +211,7 @@ JSON
   sync_head="$(printf 'Merge-only synchronization fixture\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
   bash "$0" --root "$merge_only" --range "$sync_base..$sync_head" >/dev/null || fail 'Self-test rejected a merge-only synchronization range'
   if bash "$0" --root "$merge_only" --range "$sync_base..$sync_base" >/dev/null 2>&1; then fail 'Self-test accepted a genuinely empty commit range'; fi
-  printf '[commit-check] self-test passed (11 range and integration-date scenarios).\n'
+  printf '[commit-check] self-test passed (12 range and integration-date scenarios).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
@@ -232,7 +232,7 @@ BASE="$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" || fail 'Range base
 HEAD="$(git -C "$ROOT" rev-parse --verify "$HEAD^{commit}")" || fail 'Range head is not a commit'
 if [[ -n "$BASE_REF" ]]; then
   BASE_REF_COMMIT="$(git -C "$ROOT" rev-parse --verify "$BASE_REF^{commit}")" || fail "Current base ref is not a commit: $BASE_REF"
-  printf '[commit-check] exclude commits already reachable from current base %s (%s)\\n' "$BASE_REF" "$(cut -c1-12 <<< "$BASE_REF_COMMIT")"
+  printf '[commit-check] exclude commits already reachable from current base %s (%s)\n' "$BASE_REF" "$(cut -c1-12 <<< "$BASE_REF_COMMIT")"
   ALL_COMMITS="$(git -C "$ROOT" rev-list --reverse "$HEAD" --not "$BASE_REF_COMMIT")" || fail "Unable to enumerate commits unique to $HEAD against $BASE_REF"
   COMMITS="$(git -C "$ROOT" rev-list --no-merges --reverse "$HEAD" --not "$BASE_REF_COMMIT")" || fail "Unable to enumerate authored commits unique to $HEAD against $BASE_REF"
 else
