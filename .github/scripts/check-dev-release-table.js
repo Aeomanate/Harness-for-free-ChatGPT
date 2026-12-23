@@ -62,7 +62,7 @@ function parseHeaderTable(body, repository) {
   const legacyBody = topHeadings.join('\n') === legacyHeadings.join('\n');
   const canonicalBody = topHeadings.join('\n') === canonicalHeadings.join('\n');
   if (!legacyBody && !canonicalBody) {
-    throw new Error('Development promotion PR must use exactly the legacy three-section or canonical five-section heading order');
+    throw new Error('Development promotion PR must begin with the legacy Original task section or canonical Problem/Impact sections and use exactly the required heading order');
   }
   const originalTaskIndex = lines.indexOf('## Original task');
   if (originalTaskIndex < 0 || lines.filter((line) => line === '## Original task').length !== 1) {
