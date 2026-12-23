@@ -107,14 +107,14 @@ Original request (2026-12-23):
 
 ### Ordered subtasks
 
-- [ ] Review commit-subject and PR-range validators; classify hard failures versus recoverable bookkeeping omissions.
-- [ ] Design append-only task reconciliation format and command/API, preserving exact-SHA evidence.
-- [ ] Update commit and PR-range validators to warn on recoverable omissions while keeping ambiguity blocking at final gates.
-- [ ] Add focused regression tests for omitted task records, later reconciliation, duplicate/ambiguous ownership and invalid mappings.
-- [ ] Update task-first, continuation and PR-readiness workflows with the relaxed policy and explicit repair procedure.
-- [ ] Add a workflow-improvement retrospective rule and reusable-script evaluation checklist.
-- [ ] Review repeated manual operations in this task and implement a helper only where deterministic repetition justifies it.
-- [ ] Run focused tests, Harness fast checks and exact-head CI; inspect the full diff and record outcomes.
+- [x] Review commit-subject and PR-range validators; classify hard failures versus recoverable bookkeeping omissions.
+- [x] Design append-only task reconciliation format and command/API, preserving exact-SHA evidence.
+- [x] Update commit and PR-range validators to warn on recoverable omissions while keeping ambiguity blocking at final gates.
+- [x] Add focused regression tests for omitted task records, later reconciliation, duplicate/ambiguous ownership and invalid mappings.
+- [x] Update task-first, continuation and PR-readiness workflows with the relaxed policy and explicit repair procedure.
+- [x] Add a workflow-improvement retrospective rule and reusable-script evaluation checklist.
+- [x] Review repeated manual operations in this task and implement a helper only where deterministic repetition justifies it.
+- [x] Run focused tests, Harness fast checks and exact-head CI; inspect the full diff and record outcomes.
 
 ### Append-only repair entries for this follow-up
 
@@ -131,6 +131,7 @@ Original request (2026-12-23):
 - [x] Document forgotten task repair | Prefer exact SHA mapping over history rewriting.
 - [x] Clarify recovery rule | Describe SHA mapping for forgotten commit task metadata.
 - [x] Update PR review policy | Review current task history and exact-SHA repair records.
+- [x] Review final diff | Verify checker behavior, regression tests, documentation consistency and exact-head CI.
 
 - [x] Reconcile late task commits | Add exact missing subtask labels in one follow-up commit.
 - [x] Fix SHA repair test | Verify untagged subjects require a matching full commit SHA.
@@ -138,7 +139,7 @@ Original request (2026-12-23):
 
 - [x] Record test corrections | Preserve the validation fixes and their exact task ownership.
 
-- [ ] Automate exact SHA task mapping | Add a tested helper that validates and appends one mapping row safely.
+- [x] Automate exact SHA task mapping | Add a tested helper that validates and appends one mapping row safely.
 - [x] Test task mapping recorder | Add the helper self-test to fast and full adapter validation.
 - [x] Document task mapping helper | Explain the append-only SHA repair command in utility guidance.
 
@@ -148,3 +149,7 @@ Original request (2026-12-23):
 - [x] Relax PR duplicate subject gate | Continue task validation after warning about repeated subjects.
 
 - [x] Relax PR duplicate subject tests | Confirm repeated subjects warn while exact task validation still runs.
+
+### Final validation
+
+- Exact PR head `0a09de864511cc171cf55eb0a8140cb5f5fbbb9b` passed commit-message validation, PR body validation, workflow-definition validation, fast and full repository checks, repetition review, patch-applier contract, report uploads and exact-head snapshot build in CI run [51377975981](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51377975981).
