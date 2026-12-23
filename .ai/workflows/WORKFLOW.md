@@ -78,6 +78,7 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - After updating the branch, verify the branch head and fetch representative files to confirm no unrelated paths disappeared.
 - Never merge, force-push or rewrite history unless explicitly authorized. The user reviews and merges.
 - Before handoff, state the exact branch/head, completed work, checks and results, skipped checks, unresolved blockers and review action.
+- PR commit validation must exclude commits already reachable from the current target branch ref; a branch update that merges the target into a feature PR must not make target-owned commits appear as new authored work.
 
 ## Harness development release lifecycle
 
