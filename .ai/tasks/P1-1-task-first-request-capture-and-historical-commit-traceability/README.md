@@ -40,8 +40,8 @@ P1 — foundational governance gate; it must be established before further imple
 - [ ] Define task history contract | Specify immutable original-task identity, exact subtask labels and auditable rename/completion history.
 - [x] Enforce task-first session gate | Require task ownership and complete subtask planning before implementation.
 - [x] Enforce commit task mapping | Validate exact original task and subtask against current or explicitly preserved historical task records.
-- [ ] Preserve historical labels | Keep renamed, completed and archived subtask labels resolvable without silently changing prior history.
-- [ ] Add traceability regression tests | Cover valid mappings, missing tasks, unknown labels, renames, archival and historical reconciliation.
+- [x] Preserve historical labels | Keep renamed, completed and archived subtask labels resolvable without silently changing prior history.
+- [x] Add traceability regression tests | Cover valid mappings, missing tasks, unknown labels, renames, archival and historical reconciliation.
 - [ ] Update Harness indexes and guidance | Keep AGENTS, session workflow, task/commit workflow and checker contract consistent.
 - [ ] Reconcile consumer historical mismatch | Correct PR #39's recorded task history without rewriting its user-authored commit.
 - [ ] Validate exact-head CI | Run task/commit checker tests, Harness fast/full checks and PR-format validation.

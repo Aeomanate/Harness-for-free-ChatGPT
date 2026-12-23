@@ -4,11 +4,14 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="${HARNESS_WORKSPACE_ROOT:-$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)}"
 SUBJECT=""
 MESSAGE_FILE=""
+HISTORY_ROOT=""
+COMMIT_SHA=""
 SELF_TEST=0
 usage(){ cat <<'USAGE'
 Usage:
   check_commit_message.sh --subject SUBJECT [--root REPO]
   check_commit_message.sh --message-file FILE [--root REPO]
+  check_commit_message.sh --subject SUBJECT --root COMMIT_TASK_TREE --history-root HEAD_TASK_TREE --commit FULL_SHA
   check_commit_message.sh --self-test
 USAGE
 }
@@ -19,6 +22,8 @@ while (($#)); do
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
     --subject) (($# >= 2)) || fail '--subject requires text'; SUBJECT="$2"; shift 2 ;;
     --message-file) (($# >= 2)) || fail '--message-file requires a path'; MESSAGE_FILE="$2"; shift 2 ;;
+    --history-root) (($# >= 2)) || fail '--history-root requires a path'; HISTORY_ROOT="$2"; shift 2 ;;
+    --commit) (($# >= 2)) || fail '--commit requires a full commit SHA'; COMMIT_SHA="$2"; shift 2 ;;
     --self-test) SELF_TEST=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) fail "Unknown option: $1" ;;
@@ -53,13 +58,40 @@ BACKLOG
   run_bad '[Commit message validation] Commit subject checker: TODO replace this placeholder' || fail 'Self-test accepted a TODO placeholder'
   run_bad '[Commit message validation] Commit subject checker: This detail contains sixteen words and must fail the commit subject validation check every time today' || fail 'Self-test accepted an overlong detail'
   run_bad '[Commit message validation] Optional commit hook label with several additional words included: Add hook' || fail 'Self-test accepted an overlong backlog label'
+  historical="$tmp/historical"
+  commit_tree="$tmp/historical-commit"
+  mkdir -p "$historical/.ai/tasks/01-history" "$commit_tree/.ai/tasks/01-history"
+  cat > "$commit_tree/.ai/tasks/01-history/README.md" <<'TASK'
+# Historical mapping validation
+
+## Subtasks
+
+- [ ] Record current task | Keep the current subtask label.
+TASK
+  cat > "$historical/.ai/tasks/01-history/README.md" <<'TASK'
+# Historical mapping validation
+
+## Subtasks
+
+- [ ] Record current task | Keep the current subtask label.
+- [x] Restore historical mapping | Reconcile an existing commit without rewriting history.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Preserve an existing commit's original task reference. |
+TASK
+  bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a valid SHA-specific historical mapping'
+  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA'; fi
+  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with a different subtask label'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (10 cases).\n'
+  printf 'Commit-message checker self-test passed (13 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -70,6 +102,13 @@ if [[ -n "$MESSAGE_FILE" ]]; then
 fi
 ROOT="$(cd -- "$ROOT" && pwd -P)"
 [[ -d "$ROOT/.ai/tasks" ]] || fail "Missing backlog task directories: $ROOT/.ai/tasks"
+if [[ -n "$HISTORY_ROOT" ]]; then
+  HISTORY_ROOT="$(cd -- "$HISTORY_ROOT" && pwd -P)" || fail "Historical task root is unavailable: $HISTORY_ROOT"
+  [[ -d "$HISTORY_ROOT/.ai/tasks" ]] || fail "Missing historical task records: $HISTORY_ROOT/.ai/tasks"
+  [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || fail '--history-root requires --commit with a full 40-character SHA'
+elif [[ -n "$COMMIT_SHA" ]]; then
+  fail '--commit requires --history-root'
+fi
 if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
   fail 'Subject must be: [Original task] actual backlog label: concise detail'
 fi
@@ -95,8 +134,36 @@ while IFS= read -r -d '' task_file; do
     }
   ' "$task_file" >> "$BACKLOG_ROWS"
 done < <(find "$ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
-awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item { found=1 } END { exit !found }' "$BACKLOG_ROWS" ||
-  fail "No exact backlog item '$ITEM' under original task '$TASK'"
+BACKLOG_MATCHES="$(awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item { count++ } END { print count+0 }' "$BACKLOG_ROWS")"
+(( BACKLOG_MATCHES <= 1 )) || fail "Ambiguous task ownership: '$ITEM' appears under '$TASK' in $BACKLOG_MATCHES task records"
+if (( BACKLOG_MATCHES == 0 )); then
+  [[ -n "$HISTORY_ROOT" ]] || fail "No exact backlog item '$ITEM' under original task '$TASK'"
+  HISTORY_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        label=$0
+        sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label)
+        sub(/[[:space:]]*\|.*/, "", label)
+        if (label == wanted_item) item_found=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        split($0, fields, "|")
+        sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
+        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "") mapping_count++
+      }
+      END { exit !(task == wanted_task && item_found && mapping_count == 1) }
+    ' "$task_file"; then
+      HISTORY_MATCHES=$((HISTORY_MATCHES+1))
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  (( HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: '$TASK' / '$ITEM'"
+  printf 'OK: exact task mapping accepted through SHA-specific historical record (%s).\n' "$COMMIT_SHA"
+fi
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   if git -C "$ROOT" log --format=%s | grep -Fqx -- "$SUBJECT"; then
     fail 'Commit subject already exists in repository history'

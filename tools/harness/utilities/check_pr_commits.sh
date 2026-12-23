@@ -87,6 +87,54 @@ TASK
   git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
   git -C "$history" commit -q -m '[PR commit range validation] Renamed first commit: Use updated task label'
   bash "$0" --root "$history" --range "$history_base..HEAD" >/dev/null || fail 'Self-test rejected commits whose task labels were valid in their own revisions'
+  cat >> "$history/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
+
+- [ ] Archive task history | Preserve task title and subtask labels after archival.
+TASK
+  git -C "$history" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$history" commit -q -m '[PR commit range validation] Archive task history: Preserve original task identity'
+  mkdir -p "$history/.ai/tasks/archive"
+  git -C "$history" mv .ai/tasks/01-pr-commit-range-validation .ai/tasks/archive/pr-commit-range-validation
+  git -C "$history" commit -q -m '[PR commit range validation] Archive task history: Move completed task record'
+  bash "$0" --root "$history" --range "$history_base..HEAD" >/dev/null || fail 'Self-test rejected a task record preserved under archive'
+  historical="$tmp/historical-reconciliation"
+  mkdir -p "$historical/.ai/tasks/01-pr-commit-range-validation"
+  cat > "$historical/.ai/tasks/01-pr-commit-range-validation/README.md" <<'TASK'
+# PR commit range validation
+
+## Subtasks
+
+- [ ] Record task baseline | Preserve original task identity.
+TASK
+  git -C "$historical" init -q
+  git -C "$historical" config user.name 'Harness Test'
+  git -C "$historical" config user.email 'harness-test@example.invalid'
+  git -C "$historical" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$historical" commit -q -m 'Historical task baseline'
+  historical_base="$(git -C "$historical" rev-parse HEAD)"
+  git -C "$historical" commit --allow-empty -q -m '[PR commit range validation] Reconcile historical mapping: Preserve existing commit ownership'
+  historical_commit="$(git -C "$historical" rev-parse HEAD)"
+  cat >> "$historical/.ai/tasks/01-pr-commit-range-validation/README.md" <<TASK
+
+- [x] Reconcile historical mapping | Preserve an earlier commit's original task reference.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| $historical_commit | PR commit range validation | Reconcile historical mapping | Preserve the existing subject without rewriting user-authored history. |
+TASK
+  git -C "$historical" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$historical" commit -q -m '[PR commit range validation] Reconcile historical mapping: Record exact SHA and original subtask'
+  bash "$0" --root "$historical" --range "$historical_base..HEAD" >/dev/null || fail 'Self-test rejected a valid explicit historical commit mapping'
+  bad_history="$tmp/bad-historical-reconciliation"
+  git clone -q "$historical" "$bad_history"
+  git -C "$bad_history" config user.name 'Harness Test'
+  git -C "$bad_history" config user.email 'harness-test@example.invalid'
+  sed -i "s/$historical_commit/1111111111111111111111111111111111111111/" "$bad_history/.ai/tasks/01-pr-commit-range-validation/README.md"
+  git -C "$bad_history" add .ai/tasks/01-pr-commit-range-validation/README.md
+  git -C "$bad_history" commit -q -m '[PR commit range validation] Reconcile historical mapping: Replace source SHA with invalid value'
+  if bash "$0" --root "$bad_history" --range "$historical_base..HEAD" >/dev/null 2>&1; then fail 'Self-test accepted an incorrect historical commit SHA'; fi
   legacy="$tmp/legacy-policy"
   mkdir -p "$legacy/.ai/tasks/01-pr-commit-range-validation" "$legacy/.github/harness"
   cp "$tmp/.ai/tasks/01-pr-commit-range-validation/README.md" "$legacy/.ai/tasks/01-pr-commit-range-validation/README.md"
