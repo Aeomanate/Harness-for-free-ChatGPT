@@ -68,6 +68,7 @@ if grep -Fq 'Consumer must call the reusable workflow from @main' "$consumer_wor
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
 grep -Fq "pull-requests: write" "$release_workflow" || fail "Stable publisher must be able to pause dev-targeted feature PRs"
 grep -Fq "Pause dev feature PRs until stable synchronization" "$release_workflow" || fail "Main promotion pushes must pause ready dev feature PRs"
+grep -Fq "id: checkout" "$release_workflow" || fail "Stable-promotion pause step must be guarded by the checkout outcome"
 grep -Fq "pauseDevFeaturePullRequests" "$release_workflow" || fail "Release publisher must invoke the dev feature PR pause helper"
 grep -Fq 'branches: [main, dev]' "$release_workflow" || fail 'Harness release publisher must run only on main and dev'
 grep -Fq 'publish_version.sh' "$release_workflow" || fail 'Harness release publisher must invoke the canonical version tool'
