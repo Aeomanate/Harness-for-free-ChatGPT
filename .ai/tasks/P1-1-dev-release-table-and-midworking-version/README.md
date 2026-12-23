@@ -31,6 +31,7 @@ P1 — Release completeness and traceability are required before a development b
 - The `Change` cell must exactly equal the source PR title after removing only a recognized leading priority marker (`P<0-4> - ` or the historical `[0-4] ` form) and normalizing whitespace. No fuzzy token threshold or paraphrased substitute is accepted; the dev promotion body is the authoritative inventory.
 - Missing, extra, duplicate, malformed, stale, untraceable or unreachable PR rows fail validation.
 - The promotion body contains exactly one release-table heading and one contiguous PR inventory; additional PR-link rows elsewhere in the body are rejected. Each source `Original task` section contains exactly one severity-table header and exactly one row for each severity.
+- While a promotion PR is open, update its inventory immediately before merging the next feature PR into `dev`; the resulting `dev` push validates the prepared table. Do not allow another `dev` push between that body update and its matching feature merge.
 - A push to `dev` validates the open promotion PR when one exists; a body edit and `ready_for_review` event validate the promotion PR again. Title-only edits do not rerun the release inventory check.
 - Initial PR-open events do not trigger the main CI or version-check workflows; branch pushes and ready events do.
 - Main CI also validates PR-body edits without restoring initial `opened`, `synchronize` or `reopened` checks: body-only edits run format gates and skip full repository checks, while title/base edits retain full validation. The version-check workflow remains ready-event-only.
@@ -53,6 +54,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Integrate body-edit validation events | Preserve ready-only review triggers while validating PR body edits cheaply.
 - [ ] Enforce exact merged-feature descriptions | Require every dev promotion row to match its source PR title exactly.
 - [ ] Reject hidden or malformed inventory tables | Reject duplicate release-table headings, extra PR-link rows and malformed source severity-table headers.
+- [ ] Document promotion table merge sequencing | Explain pre-merge table preparation, dev-push enforcement and first-release bootstrap.
 
 ## Pull-request allocation
 
