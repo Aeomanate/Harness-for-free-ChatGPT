@@ -46,7 +46,7 @@ check_gate() {
       log "PASS: exact current main head $main_sha is the synchronization PR source"
       return 0
     fi
-    printf '[dev-sync-gate] ERROR: main-to-dev exemption requires the exact current main head (%s); PR head is %s\\n' "$main_sha" "${head_sha:-missing}" >&2
+    printf '[dev-sync-gate] ERROR: main-to-dev exemption requires the exact current main head (%s); PR head is %s\n' "$main_sha" "${head_sha:-missing}" >&2
     return 1
   fi
   if [[ "$head_ref" == dev && "$base_ref" == main ]]; then
@@ -55,7 +55,7 @@ check_gate() {
       log "PASS: exact current dev head $dev_sha is the promotion PR source"
       return 0
     fi
-    printf '[dev-sync-gate] ERROR: dev-to-main exemption requires the exact current dev head (%s); PR head is %s\\n' "$dev_sha" "${head_sha:-missing}" >&2
+    printf '[dev-sync-gate] ERROR: dev-to-main exemption requires the exact current dev head (%s); PR head is %s\n' "$dev_sha" "${head_sha:-missing}" >&2
     return 1
   fi
   [[ "$base_ref" == dev ]] || { log "PASS: PR base '$base_ref' is outside the dev release window"; return 0; }
@@ -65,7 +65,7 @@ check_gate() {
     log "PASS: main $main_sha is synchronized into dev $dev_sha"
     return 0
   fi
-  printf '[dev-sync-gate] ERROR: development merges are paused: main %s is not reachable from dev %s; merge the main-to-dev synchronization PR first\\n' "$main_sha" "$dev_sha" >&2
+  printf '[dev-sync-gate] ERROR: development merges are paused: main %s is not reachable from dev %s; merge the main-to-dev synchronization PR first\n' "$main_sha" "$dev_sha" >&2
   return 1
 }
 
@@ -100,7 +100,7 @@ self_test() {
   fi
   log 'self-test: stale main-named branch is not exempt'
   log 'self-test: synchronization and promotion PRs exempt'
-  if "$0" --root "$root" --head-ref feature --base-ref dev --main-ref refs/heads/missing-main --dev-ref refs/heads/dev >/dev/null 2>&1; then
+  if "$0" --root "$root" --head-ref feature --base-ref dev --head-sha "$base" --main-ref refs/heads/missing-main --dev-ref refs/heads/dev >/dev/null 2>&1; then
     fail 'missing main ref did not fail closed'
   fi
   log 'self-test: missing remote ref fails closed'
