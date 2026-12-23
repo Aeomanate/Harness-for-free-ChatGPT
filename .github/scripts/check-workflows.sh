@@ -150,6 +150,12 @@ merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_prese
 grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against the current target tree'
 grep -Fq -- '--base-ref "refs/remotes/origin/$PR_BASE_REF"' "$ci_workflow" || fail 'Merge-tree validation must identify the target-side parent using the current target ref'
 bash "$merge_tree_checker" --self-test
+dev_sync_checker="$HARNESS_ROOT/tools/harness/utilities/check_dev_sync_complete.sh"
+[[ -f "$dev_sync_checker" ]] || fail 'Development synchronization gate is missing'
+grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the development synchronization gate'
+grep -Fq 'steps.pr_context.outputs.base_ref == \'dev\'' "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting dev'
+grep -Fq 'DEV_SYNC_GATE_OUTCOME' "$ci_workflow" || fail 'Development synchronization gate must contribute to the final CI result'
+bash "$dev_sync_checker" --self-test
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
