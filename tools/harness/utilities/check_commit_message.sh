@@ -123,13 +123,27 @@ TASK
 - [ ] Record request | Capture the user's original request.
 TASK
   if bash "$0" --root "$missing_request" --subject '[Missing original request] Record request: Reject task records without request content' >/dev/null 2>&1; then fail 'Self-test accepted a task record without original request content'; fi
+  placeholder_request="$tmp/placeholder-original-request"
+  mkdir -p "$placeholder_request/.ai/tasks/01-placeholder-request"
+  cat > "$placeholder_request/.ai/tasks/01-placeholder-request/README.md" <<'TASK'
+# Placeholder original request
+
+## Original request
+
+<Preserve the user's request verbatim when available.>
+
+## Subtasks
+
+- [ ] Record request | Capture the user's original request.
+TASK
+  if bash "$0" --root "$placeholder_request" --subject '[Placeholder original request] Record request: Reject unfilled task template text' >/dev/null 2>&1; then fail 'Self-test accepted a placeholder-only original request'; fi
   git -C "$tmp" init -q
   git -C "$tmp" config user.name 'Harness Test'
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
-  printf 'Commit-message checker self-test passed (17 cases).\n'
+  printf 'Commit-message checker self-test passed (18 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -168,7 +182,7 @@ while IFS= read -r -d '' task_file; do
     FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
     /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
     in_request && /^##[[:space:]]+/ { in_request=0 }
-    in_request && $0 !~ /^[[:space:]]*$/ { original_found=1 }
+    in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
     /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
       item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
       if (task != "" && item != "") print task "\t" item "\t" (original_found ? "1" : "0")
