@@ -245,11 +245,39 @@ task_pair_exists() {
 }
 
 find_unique_late_task_pair() {
-  local history_root="$1" commit_root="$2" task_file task_item task_title
+  local history_root="$1" commit_root="$2" task_file task_title task_item
+  local -a files=() candidates=()
   LATE_TASK_MATCHES=0
   LATE_TASK_TITLE=""
   LATE_TASK_ITEM=""
-  while IFS=  # A later task-file commit can repair a commit whose subject omitted task metadata.
+  mapfile -d '' -t files < <(find "$history_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
+  for task_file in "${files[@]}"; do
+    while IFS=$'\t' read -r task_title task_item; do
+      [[ -n "$task_title" && -n "$task_item" ]] || continue
+      if ! task_pair_exists "$commit_root" "$task_title" "$task_item"; then
+        candidates+=("$task_title"$'\t'"$task_item")
+      fi
+    done < <(
+      awk '
+        FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+        /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+        in_request && /^##[[:space:]]+/ { in_request=0 }
+        in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { request=1 }
+        /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+          item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+          if (item != "") items[++count]=item
+        }
+        END { if (task != "" && request) for (i=1; i<=count; i++) printf "%s\t%s\n", task, items[i] }
+      ' "$task_file"
+    )
+  done
+  LATE_TASK_MATCHES="${#candidates[@]}"
+  if (( LATE_TASK_MATCHES == 1 )); then
+    IFS=$'\t' read -r LATE_TASK_TITLE LATE_TASK_ITEM <<< "${candidates[0]}"
+  fi
+}
+
+if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
   [[ -n "$HISTORY_ROOT" ]] || fail 'Subject must be: [Original task] actual backlog label: concise detail'
   find_unique_late_task_pair "$HISTORY_ROOT" "$ROOT"
   if (( LATE_TASK_MATCHES == 1 )); then
@@ -288,13 +316,13 @@ find_unique_late_task_pair() {
       status=$?
       if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
     fi
-  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path "*/artefacts/*" -print0)
   if (( SHA_MAPPING_MATCHES == 1 )); then
     printf 'WARNING: commit subject omitted task metadata; accepted through one exact SHA-specific task record. No history rewrite required.\n'
     exit 0
   fi
   (( SHA_MAPPING_MATCHES == 0 )) || fail "Ambiguous SHA-specific task mapping for commit $COMMIT_SHA"
-  fail 'Subject must be task-linked, or the exact commit SHA must be recorded in the current task history'
+  fail 'Subject must be task-linked, or one unique late task entry or exact commit SHA must be recorded in current task history'
 fi
 TASK="${BASH_REMATCH[1]}"
 ITEM="${BASH_REMATCH[2]}"
