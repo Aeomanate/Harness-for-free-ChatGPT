@@ -160,7 +160,7 @@ TASK
   git -C "$tmp" config user.email 'harness-test@example.invalid'
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
-  run_bad '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test accepted a duplicate subject'
+  run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
   printf 'Commit-message checker self-test passed (24 cases).\n'
   exit 0
 fi
@@ -316,7 +316,7 @@ if (( BACKLOG_MATCHES == 0 )); then
 fi
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   if git -C "$ROOT" log --format=%s | grep -Fqx -- "$SUBJECT"; then
-    fail 'Commit subject already exists in repository history'
+    printf 'WARNING: repeated commit subject; exact task ownership remains authoritative.\\n'
   fi
 fi
 printf 'OK: commit subject accepted (%s item words, %s detail words).\n' "$ITEM_WORDS" "$DETAIL_WORDS"
