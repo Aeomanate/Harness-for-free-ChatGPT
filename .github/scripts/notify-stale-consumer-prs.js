@@ -13,7 +13,10 @@ function targetHarnessPath(path) {
 
 async function isTargetHarnessPath(github, owner, repo, path, from, to) {
   if (targetHarnessPath(path)) return true;
-  if (!path.startsWith('.github/workflows/')) return false;
+  if (!path.startsWith('.github/')) return false;
+  if (!path.startsWith('.github/workflows/')) {
+    return !/^\.github\/(?:ISSUE_TEMPLATE\/|PULL_REQUEST_TEMPLATE\/|CODEOWNERS$|FUNDING\.yml$|dependabot\.yml$)/i.test(path);
+  }
   for (const ref of [from, to]) {
     try {
       const file = await github.rest.repos.getContent({ owner, repo, path, ref });
