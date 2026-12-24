@@ -193,6 +193,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Include consumer agent templates in freshness scope | Treat changed agent templates as Harness-owned instructions in both CI gates.
 - [x] Include consumer agent templates in stale-PR notifications | Keep the scheduled scanner's path ownership aligned with the local gate.
 
+- [x] Document freshness and stable channel utilities | Describe the canonical tools for scoped freshness and stable release publication.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
