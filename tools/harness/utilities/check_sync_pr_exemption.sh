@@ -53,9 +53,10 @@ classify(){
   printf 'true\n'
 }
 self_test(){
-  local tmp root old main_sha dev_sha result
-  tmp="$(mktemp -d)"; trap 'rm -rf -- "$tmp"' EXIT
-  root="$tmp/repo"
+  local root old main_sha dev_sha result
+  TEST_TMP="$(mktemp -d)"
+  trap 'rm -rf -- "$TEST_TMP"' EXIT
+  root="$TEST_TMP/repo"
   git init -q --initial-branch=main "$root"
   git -C "$root" config user.name 'Harness Sync PR Test'
   git -C "$root" config user.email 'harness-sync-pr@example.invalid'
