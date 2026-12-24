@@ -29,6 +29,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
   );
   const callerUpdates = [];
   let callerFound = false;
+  let scheduledCallerFound = false;
   const callerPaths = [];
   for (const entry of workflowEntries) {
     const file = await github.rest.repos.getContent({ owner, repo, path: entry.path, ref: baseSha });
@@ -39,6 +40,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     callerFound = true;
     callerPaths.push(entry.path);
     if (!/^\s*workflow_dispatch:\s*$/m.test(source)) throw new Error('Consumer caller ' + entry.path + ' must include workflow_dispatch so generated pin PRs receive validation');
+    if (/^\s*schedule:\s*$/m.test(source)) scheduledCallerFound = true;
 
     const permissionBlock = source.match(/^permissions:\s*\n((?:^[ \t].*\n?)*)/m);
     const requiredPermissions = ['contents', 'pull-requests', 'checks', 'issues', 'actions'];
@@ -55,6 +57,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     }
   }
   if (!callerFound) throw new Error('No consumer reusable-workflow caller was found under .github/workflows');
+  if (!scheduledCallerFound) throw new Error('At least one consumer reusable-workflow caller must include a schedule trigger for automatic stable refresh and stale-PR scans');
 
   if (current.sha === stableSha && callerUpdates.length === 0) {
     core.info('[harness-pin] consumer gitlink and caller already use the latest stable Harness revision');
