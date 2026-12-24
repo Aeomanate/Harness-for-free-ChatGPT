@@ -34,11 +34,11 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     const file = await github.rest.repos.getContent({ owner, repo, path: entry.path, ref: baseSha });
     if (file.data.type !== 'file' || file.data.encoding !== 'base64') continue;
     let source = Buffer.from(file.data.content, 'base64').toString('utf8');
-    const callerPattern = /uses:\s*Aeomanate\/Harness-for-free-ChatGPT\/\.github\/workflows\/consumer-ci\.yml@[^\s#]+/g;
+    const callerPattern = /uses:\s*Aeomanate\/Harness-for-free-ChatGPT\/\.github\/workflows\/consumer-ci\.yml@[^\s#]+/;
     if (!callerPattern.test(source)) continue;
     callerFound = true;
     callerPath = entry.path;
-    if (!/^\\s*workflow_dispatch:\\s*$/m.test(source)) throw new Error('Consumer caller ' + entry.path + ' must include workflow_dispatch so generated pin PRs receive validation');
+    if (!/^\s*workflow_dispatch:\s*$/m.test(source)) throw new Error('Consumer caller ' + entry.path + ' must include workflow_dispatch so generated pin PRs receive validation');
 
     const permissionBlock = source.match(/^permissions:\s*\n((?:^[ \t].*\n?)*)/m);
     const requiredPermissions = ['contents', 'pull-requests', 'checks', 'issues', 'actions'];
@@ -48,7 +48,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
       throw new Error('Consumer caller ' + entry.path + ' must grant contents, pull-requests, checks, issues and actions write permissions before automated Harness pin updates can run');
     }
 
-    const updated = source.replace(/uses:\\s*Aeomanate\\/Harness-for-free-ChatGPT\\/\\.github\\/workflows\\/consumer-ci\\.yml@[^\\s#]+/g, (match) => match.slice(0, match.lastIndexOf('@')) + '@stable');
+    const updated = source.replace(/uses:\s*Aeomanate\/Harness-for-free-ChatGPT\/\.github\/workflows\/consumer-ci\.yml@[^\s#]+/g, (match) => match.slice(0, match.lastIndexOf('@')) + '@stable');
     if (updated !== source) {
       const blob = await github.rest.git.createBlob({ owner, repo, content: updated, encoding: 'utf-8' });
       callerUpdates.push({ path: entry.path, mode: entry.mode || '100644', type: 'blob', sha: blob.data.sha });
