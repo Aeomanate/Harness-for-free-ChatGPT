@@ -18,7 +18,7 @@ The user agreed to prevent validation-evidence updates from creating commits tha
 
 ## Problem
 
-Appending a CI run result to a task README after validation creates a new commit and triggers CI again. If that evidence-only commit uses a generic maintenance subject or mismatched task label, the new validation fails; the evidence update also makes the previously recorded validation stale.
+Appending a CI run result to a task README after validation creates a new commit and triggers CI again. The two failing Docs commits used a subject with a task title and label but omitted the required colon and detail (`[Task and CI evidence] Record final exact-head validation`); the commit checker therefore rejected the subject before task-history reconciliation. The new commit also made the previously recorded validation stale.
 
 ## Scope and constraints
 
