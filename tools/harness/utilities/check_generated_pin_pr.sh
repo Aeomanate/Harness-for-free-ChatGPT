@@ -42,7 +42,7 @@ self_test(){
   git -C "$repo" add .github/workflows/ci.yml
   git -C "$repo" commit -qm '[Harness pin update] Advance shared Harness to latest stable release'
   head="$(git -C "$repo" rev-parse HEAD)"
-  "$0" --root "$repo" --range "$base..$head" --harness-dir .harness
+  bash "$0" --root "$repo" --range "$base..$head" --harness-dir .harness
   log 'self-test: valid gitlink and stable caller update passes'
 
   git -C "$repo" checkout -qb invalid "$base"
@@ -53,7 +53,7 @@ self_test(){
   git -C "$repo" add .github/workflows/ci.yml app.txt
   git -C "$repo" commit -qm 'invalid generated pin'
   bad_head="$(git -C "$repo" rev-parse HEAD)"
-  if "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness; then fail 'generated pin with an application file passed'; fi
+  if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness; then fail 'generated pin with an application file passed'; fi
   log 'self-test: unrelated generated application change blocks'
   log 'PASS'
 }
