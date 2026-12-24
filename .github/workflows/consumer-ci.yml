@@ -250,7 +250,7 @@ jobs:
 
       - name: Create or update the consumer Harness pin PR
         id: pin_update
-        if: steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
