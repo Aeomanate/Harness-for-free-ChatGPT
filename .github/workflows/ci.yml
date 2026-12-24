@@ -81,6 +81,21 @@ jobs:
             --head-ref "$PR_HEAD_REF" \
             --base-ref "$PR_BASE_REF" \
             --head-sha "$PR_HEAD_SHA" 2>&1 | tee snapshot/dev-sync-gate.log
+      - name: Enforce Harness-owned dev freshness for feature PRs
+        id: harness_freshness
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.pr_context.outputs.head_ref != 'main'
+        shell: bash
+        env:
+          PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}
+        run: |
+          set -Eeuo pipefail
+          git fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev
+          current_dev_sha="$(git rev-parse --verify refs/remotes/origin/dev^{commit})"
+          echo "[harness-freshness] compare PR head $PR_HEAD_SHA with current dev $current_dev_sha"
+          bash tools/harness/utilities/check_harness_freshness.sh \
+            --self-repository --target-root "$GITHUB_WORKSPACE" \
+            --target-head "$PR_HEAD_SHA" --current-base "$current_dev_sha"
+
       - name: Validate development release PR header table
         id: dev_release_table
         if: always() && steps.checkout.outcome == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev') || (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || (github.event.action == 'edited' && github.event.changes.body)) && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev'))
