@@ -2,6 +2,7 @@
 
 const CHECK_NAME = 'Harness freshness';
 function isHarnessPath(path) {
+  if (path.startsWith('.ai/tasks/') || path.startsWith('.ai/artefacts/')) return false;
   return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/|\.github\/|tools\/harness\/)/.test(path)
 }
 async function changedHarnessPaths(github, owner, repo, prHead, devSha) {
