@@ -20,9 +20,9 @@
 
 - Implement the current user-requested behavior and maintain one current implementation and one documented path.
 - Do not preserve or introduce support for prior behavior, interfaces, data formats, configuration, platforms, workflows, aliases, fallbacks, adapters, shims, migrations or parallel paths unless the current request explicitly requires it.
-- When a requested change encounters existing behavior or code whose retention materially affects the result, ask the user whether it must remain before carrying it forward, extending it or adding support around it. Do not assume backward compatibility or silently expand the codebase.
+- Whenever a requested change encounters existing behavior or code outside the current request and the task does not explicitly specify whether it should remain, be extended, replaced or removed, ask the user before deciding. Do not silently carry it forward, add support around it or expand the codebase. Ask before adding any additional supporting code, even when it appears small or low-risk.
 - If the user has not approved additional support, do not add it. Keep the implementation limited to the current requested contract and the code needed for it.
-- Do not remove unrelated existing code or make a destructive migration decision solely because the code appears old; ask the user when that removal or behavior change is material or ambiguous.
+- Reuse existing code only when it serves the current requested contract; do not copy it forward merely because it already exists. Do not remove unrelated existing code or perform a destructive migration without explicit user direction.
 - Do not add duplicate historical paths, lifecycle labels or archival copies to active repository content. Preserve historical rationale in Git history, not parallel implementations or active documentation.
 - Reconsider compatibility overhead only when the user explicitly requests it or real users demonstrably depend on it.
 
