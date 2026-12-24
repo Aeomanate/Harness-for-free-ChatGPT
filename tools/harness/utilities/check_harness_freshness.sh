@@ -53,6 +53,10 @@ is_target_harness_path(){
         fi
       done
       return 1 ;;
+    .github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE/*|.github/CODEOWNERS|.github/FUNDING.yml|.github/dependabot.yml)
+      return 1 ;;
+    .github/*)
+      return 0 ;;
     *) return 1 ;;
   esac
 }
