@@ -1,0 +1,49 @@
+# Unify consumer and Harness instruction loading
+
+## Original request
+
+"Ensure you'll read all harness's required docs before starting the work. Ensure te harness integration instructions are obvious and agent instructions from consumer repos are appropriately mixed with harness at the first place. Make prs to harness if you see any instructions issues"
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 — Mandatory instruction composition governs every consumer session and must be unambiguous before further integrations.
+
+## Context and constraints
+
+- Harness owns reusable standards, workflows, tooling and the integration contract.
+- Each consuming repository owns its domain standards, project workflows, task history and tool-specific instructions.
+- Both instruction roots must be loaded before task-specific work; neither root may silently replace the other.
+- Preserve consumer instructions and existing reading-order semantics. Do not copy consumer rules into Harness or duplicate shared rules in consumers.
+- The generated work-context index is the first operational guide for agents receiving a packaged target plus Harness snapshot.
+- Keep Harness branch and release policy separate from consumer branch policy.
+- Follow the complete mandatory Harness reading set and task-first commit policy.
+
+## Acceptance criteria
+
+- The generated work-context index makes the combined Harness + target instruction load obvious before task analysis or implementation.
+- Consumer root entry points and indexes are read at the beginning alongside Harness entry points; each index retains authority over its own mandatory reading order.
+- Nested consumer agent/tool instructions are discovered and loaded before acting in their documented scope.
+- Harness and consumer authority, precedence and conflict handling are explicit and consistent across root index, integration guide, session workflow and generated package index.
+- A regression test verifies the generated reading order and ensures neither instruction root is omitted or deferred until after task work.
+- Integration guidance has one canonical owner; dependent documents link to it instead of paraphrasing.
+- Focused integration tests, link validation, workflow checks and Harness fast validation pass.
+
+## Subtasks
+
+- [x] Capture request and plan | Record this request, constraints, acceptance criteria and ordered plan before implementation.
+- [ ] Audit instruction entrypoints | Trace root indexes, agent files, integration guide, work-context generator and tests.
+- [ ] Define combined reading order | Require both repository entrypoint sets before task-specific work without weakening either index.
+- [ ] Update canonical integration contract | Clarify consumer/Harness instruction loading, nesting and authority.
+- [ ] Update generated package index | Put target and Harness instruction entrypoints at the start of the same mandatory load.
+- [ ] Add reading-order regression tests | Assert both roots, nested agent files and canonical authority are covered.
+- [ ] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
+- [ ] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
+- [ ] Prepare PR for review | Record evidence and leave the focused PR ready for review.
+
+## Pull-request allocation
+
+- Harness PR: Unassigned
