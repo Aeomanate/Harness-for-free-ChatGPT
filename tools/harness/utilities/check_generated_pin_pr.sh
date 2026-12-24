@@ -38,8 +38,9 @@ self_test(){
   harness_sha="$(git -C "$harness" rev-parse HEAD)"
   mkdir -p "$repo/.github/workflows"
   printf 'name: CI\non:\n  workflow_dispatch:\npermissions:\n  contents: write\n  pull-requests: write\n  checks: write\n  issues: write\n  actions: write\njobs:\n  harness:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n  harness-secondary:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n' > "$repo/.github/workflows/ci.yml"
+  printf 'name: Secondary\njobs:\n  harness:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n' > "$repo/.github/workflows/secondary.yml"
   git -C "$repo" update-index --add --cacheinfo "160000,$old_harness_sha,.harness"
-  git -C "$repo" add .github/workflows/ci.yml
+  git -C "$repo" add .github/workflows/ci.yml .github/workflows/secondary.yml
   git -C "$repo" commit -qm 'consumer baseline'
   base="$(git -C "$repo" rev-parse HEAD)"
   git -C "$repo" update-index --cacheinfo "160000,$harness_sha,.harness"
@@ -82,6 +83,15 @@ self_test(){
   bad_head="$(git -C "$repo" rev-parse HEAD)"
   if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness --expected-harness-sha "$harness_sha"; then fail 'generated pin with a non-stable Harness SHA passed'; fi
   log 'self-test: incorrect stable gitlink blocks'
+  git -C "$repo" checkout -qb incomplete-callers "$base"
+  git -C "$repo" update-index --add --cacheinfo "160000,$harness_sha,.harness"
+  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
+  mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
+  git -C "$repo" add .github/workflows/ci.yml
+  git -C "$repo" commit -qm 'incomplete caller migration'
+  bad_head="$(git -C "$repo" rev-parse HEAD)"
+  if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness --expected-harness-sha "$harness_sha"; then fail 'generated pin PR with a remaining old caller passed'; fi
+  log 'self-test: incomplete caller migration blocks'
   log 'PASS'
 }
 if ((SELF_TEST)); then self_test; exit 0; fi
@@ -127,7 +137,7 @@ while IFS= read -r path; do
   fi
 done <<< "$paths"
 ((gitlink_found == 1 && caller_count > 0)) || fail 'generated pin PR is missing its gitlink or stable caller update'
-remaining_callers="$(git -C "$ROOT" grep -nE 'uses: Aeomanate/Harness-for-free-ChatGPT/\\.github/workflows/consumer-ci\\.yml@[^[:space:]#]+' "$HEAD" -- .github/workflows | grep -vE '@stable([[:space:]]|$)' || true)"
+remaining_callers="$(git -C "$ROOT" grep -nE 'uses: Aeomanate/Harness-for-free-ChatGPT/[.]github/workflows/consumer-ci[.]yml@[^[:space:]#]+' "$HEAD" -- .github/workflows | grep -vE '@stable([[:space:]]|$)' || true)"
 [[ -z "$remaining_callers" ]] || fail "generated pin PR leaves non-stable consumer workflow references: $remaining_callers"
 log "PASS: one generated commit changes only the Harness gitlink and $caller_count stable caller workflow file(s)"
 
