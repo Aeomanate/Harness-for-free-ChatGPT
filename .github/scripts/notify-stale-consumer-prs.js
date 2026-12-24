@@ -6,7 +6,7 @@ const CHECK_NAME = 'Harness freshness';
 const MARKER = 'HARNESS_FRESHNESS_V1';
 
 function targetHarnessPath(path) {
-  return /^(\.harness(?:\/|$)|\.github\/harness(?:\/|$)|\.github\/copilot-instructions\.md$|(?:AGENTS|CLAUDE|GEMINI)\.md$|INDEX\.md$|\.ai\/(?:README\.md|standards\/|workflows\/|roles\/|templates\/)|tools\/harness\/)/.test(path)
+  return /^(\.harness(?:\/|$)|\.github\/harness(?:\/|$)|\.github\/scripts\/|\.github\/instructions\/|\.github\/copilot-instructions\.md$|(?:AGENTS|CLAUDE|GEMINI)\.md$|INDEX\.md$|\.ai\/|tools\/harness\/)/.test(path)
     || /\/(?:AGENTS|CLAUDE|GEMINI)\.md$/.test(path)
     || /\/\.github\/copilot-instructions\.md$/.test(path);
 }
@@ -29,7 +29,7 @@ async function isTargetHarnessPath(github, owner, repo, path, from, to) {
 }
 
 function harnessPath(path) {
-  return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/(?:README\.md|standards\/|workflows\/|roles\/|templates\/)|tools\/harness\/|\.github\/workflows\/|\.github\/scripts\/)/.test(path);
+  return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/|\.github\/|tools\/harness\/)/.test(path)
 }
 function parseMarker(summary) {
   const lines = String(summary || '').split(/\r?\n/);
@@ -51,7 +51,7 @@ async function comparePaths(github, owner, repo, base, head, predicate) {
   if (result.data.files === undefined || result.data.files.length >= 300) {
     throw new Error('Comparison file list is unavailable or truncated');
   }
-  return result.data.files.map((file) => file.filename).filter(predicate);
+  return result.data.files.flatMap((file) => [file.filename, file.previous_filename].filter(Boolean)).filter(predicate);
 }
 async function writeCheck({ github, owner, repo, pr, conclusion, summary, previous }) {
   const output = { title: conclusion === 'success' ? 'Harness context is current' : 'Harness context must be refreshed', summary };
