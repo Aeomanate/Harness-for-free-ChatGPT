@@ -11,6 +11,8 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  checks: write
+  issues: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
@@ -25,6 +27,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      checks: write
+      issues: write
     steps:
       - name: Checkout selected commit
         id: checkout
@@ -91,10 +95,40 @@ jobs:
           set -Eeuo pipefail
           git fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev
           current_dev_sha="$(git rev-parse --verify refs/remotes/origin/dev^{commit})"
+          echo "current_dev_sha=$current_dev_sha" >> "$GITHUB_OUTPUT"
           echo "[harness-freshness] compare PR head $PR_HEAD_SHA with current dev $current_dev_sha"
           bash tools/harness/utilities/check_harness_freshness.sh \
             --self-repository --target-root "$GITHUB_WORKSPACE" \
             --target-head "$PR_HEAD_SHA" --current-base "$current_dev_sha"
+
+      - name: Publish Harness freshness check for the current PR
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.pr_context.outputs.head_ref != 'main'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          FRESHNESS_OUTCOME: ${{ steps.harness_freshness.outcome }}
+          CURRENT_DEV_SHA: ${{ steps.harness_freshness.outputs.current_dev_sha }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { publishCurrentHarnessPrCheck } = require('./.github/scripts/notify-stale-harness-prs.js');
+            await publishCurrentHarnessPrCheck({
+              github, context, core,
+              pr: context.payload.pull_request || {
+                number: Number('${{ steps.pr_context.outputs.number }}'),
+                head: { sha: '${{ steps.pr_context.outputs.head_sha }}' },
+              },
+              outcome: process.env.FRESHNESS_OUTCOME,
+              currentDevSha: process.env.CURRENT_DEV_SHA,
+            });
+
+      - name: Notify older Harness PRs after dev advances
+        if: steps.checkout.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { notifyStaleHarnessPrs } = require('./.github/scripts/notify-stale-harness-prs.js');
+            await notifyStaleHarnessPrs({ github, context, core });
 
       - name: Validate development release PR header table
         id: dev_release_table
