@@ -173,7 +173,7 @@ jobs:
             [[ "$base_parent" == "$PR_BASE_SHA" ]] || fail "PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA"
             [[ "$head_parent" == "$PR_HEAD_SHA" ]] || fail "PR merge candidate head parent mismatch: $head_parent != PR head $PR_HEAD_SHA"
             bash "$HARNESS_ABS/tools/harness/utilities/check_harness_freshness.sh" \
-              --target-root "$root" --target-base "$PR_BASE_SHA" --current-base "$current_base_sha" \
+              --target-root "$root" --target-head "$PR_HEAD_SHA" --current-base "$current_base_sha" \
               --harness-root "$HARNESS_ABS" --harness-tested "$HARNESS_WORKFLOW_SHA" --harness-current "$harness_current_sha"
             printf '[harness-ci] freshness verified against target base %s and Harness stable %s\n' "$current_base_sha" "$harness_current_sha"
           fi
