@@ -48,5 +48,5 @@ P1 — Shared default behavior affects every consumer change and can silently ex
 
 ## Validation evidence
 
-- Exact-head CI [run 51609459204](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51609459204) passed full repository checks, PR commit/body validation, workflow validation, repetition review and the patch-applier contract.
-- Harness version validation [run 51609459128](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51609459128) passed.
+- Initial exact-head CI [run 51609459204](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51609459204) and Harness version validation [run 51609459128](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51609459128) passed.
+- Latest exact-head full CI [run 51609672469](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51609672469), PR event checks [run 51609691008](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51609691008), and Harness version validation [run 51609672536](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51609672536) passed. PR #106 remains ready for review and unmerged.
