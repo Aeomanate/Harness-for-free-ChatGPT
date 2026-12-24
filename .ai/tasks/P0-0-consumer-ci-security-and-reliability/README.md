@@ -114,7 +114,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Create reviewable Harness pin PRs | Generate a draft consumer PR for a newer stable gitlink.
 - [x] Scope generated pin branches | Keep pin-update branches distinct by target base.
 - [x] Avoid recursive pin PRs | Do not create another update PR from the generated update branch.
-- [x] Validate generated pin PRs narrowly | Exempt only a single-file gitlink-only generated commit from task-subject validation.
+- [x] Validate generated pin PRs narrowly | Exempt only one generated commit changing the gitlink and stable caller references.
 - [x] Update consumer template to stable channel | Add stable caller reference, write permissions and scheduled refresh.
 - [x] Document release-driven consumer refresh | Define migration, generated PR and Harness-scoped freshness behavior.
 - [ ] Migrate existing consumers and older PRs | Update current consumer callers to stable and refresh affected PRs after Harness release.
