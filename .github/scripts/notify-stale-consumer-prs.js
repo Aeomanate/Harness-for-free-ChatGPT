@@ -76,6 +76,17 @@ async function notifyOnce(github, owner, repo, pr, message, marker) {
     body: message + '\n\n' + marker,
   });
 }
+
+async function restoreDraftWhenStale(github, owner, repo, pr) {
+  if (pr.draft) return;
+  const current = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
+  if (current.data.draft) return;
+  await github.graphql(
+    'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { number isDraft } } }',
+    { id: current.data.node_id }
+  );
+}
+
 async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) {
   const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
   const previous = checks.data.check_runs
@@ -112,6 +123,7 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
   }
   await writeCheck({ github, owner, repo, pr, conclusion, summary, previous });
   if (conclusion === 'failure') {
+    await restoreDraftWhenStale(github, owner, repo, pr);
     const markerComment = '<!-- harness-freshness:' + pr.number + ':' + pr.head.sha + ':' + (currentHarnessSha || 'unknown') + ' -->';
     await notifyOnce(github, owner, repo, pr,
       'Harness freshness check failed. ' + summary,
