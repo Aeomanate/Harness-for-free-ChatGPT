@@ -241,6 +241,16 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Test stable channel publication in adapter | Run the stable-tag publisher regression suite in fast and full CI.
 
+
+### Task-history path ownership
+
+- [x] Exempt task records from Harness freshness | Keep task backlog/history changes outside the shared-instruction ownership scope.
+- [x] Exempt consumer task records before shared instruction matching | Apply the consumer-side exclusion before the broad AI-instruction matcher.
+- [x] Exempt consumer task records from scheduled freshness scans | Keep scheduled path ownership aligned with the local gate.
+- [x] Exempt Harness task records from stale-PR scans | Keep Harness backlog edits from staling unrelated feature PRs.
+- [x] Test task-history exemptions | Verify both consumer and Harness task-file edits remain non-blocking.
+- [x] Record task-history freshness exceptions | Preserve the exact ownership refinement in the active task.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
