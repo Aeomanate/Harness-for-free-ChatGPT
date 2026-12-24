@@ -42,8 +42,8 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 - [x] Record PR allocation | Add PR #111 and record current validation evidence.
 - [x] Retire superseded PR branch | Merge the confirmed redundant PR #109 head into a disposable sink.
 - [x] Remove cleanup sink | Close the sink PR unmerged and verify its automatic removal.
-- [ ] Retire redundant consumer branch | Merge the fully integrated Vacancy Progress branch into a disposable sink.
-- [ ] Remove consumer cleanup sink | Close the sink PR unmerged and verify target merge-deleter.
+- [x] Retire redundant consumer branch | Merge the fully integrated Vacancy Progress branch into a disposable sink.
+- [x] Remove consumer cleanup sink | Close the sink PR unmerged and verify target merge-deleter.
 
 ## Historical commit mappings
 
@@ -57,7 +57,10 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 ## Verification
 
-- Consumer cleanup candidate: `Aeomanate/Vacancy-Progress` branch `docs/project-charter-and-learning-path` points to `22fc3d49b3416a8e3d3229fc3310f6c9c9cd91b9`, is 57 commits behind and 0 ahead of `dev`, has no open PR reference, and is not protected. Repository delete-after-merge is enabled; PR #1 is closed.
+- Consumer cleanup candidate: `Aeomanate/Vacancy-Progress` branch `docs/project-charter-and-learning-path` pointed to `22fc3d49b3416a8e3d3229fc3310f6c9c9cd91b9`, was 57 commits behind and 0 ahead of `dev`, had no open PR reference and was not protected. Repository delete-after-merge was enabled; PR #1 was closed.
+- [Vacancy Progress PR #9](https://github.com/Aeomanate/Vacancy-Progress/pull/9) merged into the disposable sink. GitHub automatically removed `docs/project-charter-and-learning-path`; the branch lookup returned 404.
+- [Vacancy Progress PR #10](https://github.com/Aeomanate/Vacancy-Progress/pull/10) was closed unmerged. Pinned Harness merge-deleter [run 51648544984](https://github.com/Aeomanate/Vacancy-Progress/actions/runs/51648544984) passed and removed `cleanup/sink-docs-project-charter-20261224`; the branch lookup returned 404.
+- Vacancy Progress `main` remained `617393f3a7bb71884e4d97a933cc430b251a6a30`; `dev` remained `3691c2191005e1670443037d5dfe03269740d347`. The existing PR #8 was untouched.
 
 - Cleanup candidate: PR #109 was explicitly closed as superseded by PR #110. Its source branch pointed to the exact closed-PR head and had no open PR; the owner comment confirms its implementation is preserved by PR #110.
 - [PR #112](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/112) merged into the disposable sink (merge commit `0d844027bda9d911dfcc7801821812f969b38743`). GitHub automatically removed `feature/release-driven-consumer-pin-refresh`; the branch lookup returned 404.
@@ -68,9 +71,11 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 - Harness version validation [run 51644907206](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51644907206) passed.
 - Local Markdown link validation passed: 63 Markdown files, 109 local targets, 0 missing and 0 undefined references. English-script, PR-body, commit-subject and relevant self-tests passed.
 - Full repetition inventory completed; the new cleanup section introduced no repeated phrase cluster. The local workflow-validator attempt could not install actionlint because DNS resolution was unavailable; hosted workflow-definition validation passed.
-- Latest ready-event full CI [run 51646734082](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646734082) passed the full standard adapter: 13 executed, 0 skipped, 0 failed. It scanned 64 Markdown files and 109 local targets with 0 missing and 0 undefined references; workflow definitions, PR commit/body gates, changed-file repetition review and patch-applier contract passed.
+- Latest ready-event full CI [run 51646970610](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646970610) passed the full standard adapter: 13 executed, 0 skipped, 0 failed. It scanned 64 Markdown files and 109 local targets with 0 missing and 0 undefined references; workflow definitions, PR commit/body gates, changed-file repetition review and patch-applier contract passed.
 - Cleanup PR full CI [run 51646085852](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646085852) passed the same 13 checks with 0 skipped and 0 failed; Harness version validation [run 51646085992](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646085992) passed.
 - Latest PR #111 push CI [run 51646563207](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646563207) passed after the append-only task mapping repair. The late task entry was accepted; no commit history was rewritten.
 - An earlier push check caught a missing task item for commit `700b6620d26c`; the exact subtask was appended in a later commit, and the checker accepted the repair without rewriting history.
-- Harness version validation [run 51646733946](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646733946) passed.
+- Vacancy Progress PR #9 full CI [run 51648280947](https://github.com/Aeomanate/Vacancy-Progress/actions/runs/51648280947) passed. Commit validation accepted the one authored task-record commit; workflow definitions, Harness baseline checks, repetition inventory and isolated target checks passed. Optional build artifacts were skipped because no application build is configured.
+- All source and sink branches are confirmed absent; neither repository's `main` or `dev` changed.
+- Harness version validation [run 51646970566](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646970566) passed.
 - The local workflow-validator attempt could not install actionlint because DNS resolution was unavailable; hosted workflow-definition validation passed on the exact PR head.
