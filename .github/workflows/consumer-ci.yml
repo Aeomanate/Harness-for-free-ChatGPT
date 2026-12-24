@@ -292,21 +292,13 @@ jobs:
           log="$RUNNER_TEMP/harness-ci/commit-check.log"
           printf '[harness-ci] commit check mode=%s range=%s..%s\n' "$COMMIT_CHECK_MODE" "$PR_BASE_SHA" "$PR_HEAD_SHA"
           if [[ "$PR_HEAD_REF" == automation/harness-pin-update-* ]]; then
-            mapfile -t changed_paths < <(git -C "$GITHUB_WORKSPACE" diff --name-only "$PR_BASE_SHA..$PR_HEAD_SHA")
-            (( "${#changed_paths[@]}" >= 2 )) || { echo "[harness-ci] ERROR: generated pin PR must update the gitlink and stable caller reference" >&2; exit 2; }
-            git -C "$GITHUB_WORKSPACE" rev-list --count "$PR_BASE_SHA..$PR_HEAD_SHA" | grep -qx '1' || { echo "[harness-ci] ERROR: generated pin PR must contain exactly one generated commit" >&2; exit 2; }
-            gitlink_found=0
-            caller_count=0
-            for path in "${changed_paths[@]}"; do
-              if [[ "$path" == "$HARNESS_DIR" ]]; then
-                raw="$(git -C "$GITHUB_WORKSPACE" diff --raw "$PR_BASE_SHA..$PR_HEAD_SHA" -- "$HARNESS_DIR")"
-                grep -Eq '^:160000 160000 ' <<< "$raw" || { echo "[harness-ci] ERROR: generated Harness path is not a gitlink update" >&2; exit 2; }
-                gitlink_found=1
-              elif [[ "$path" == .github/workflows/*.yml || "$path" == .github/workflows/*.yaml ]]; then
-                diff="$(git -C "$GITHUB_WORKSPACE" diff --unified=0 "$PR_BASE_SHA..$PR_HEAD_SHA" -- "$path")"
-                mapfile -t changed_lines < <(grep -E '^[+-]' <<< "$diff" | grep -Ev '^(---|\\+\\+\\+)')
-                (( "${#changed_lines[@]}" == 2 )) || { echo "[harness-ci] ERROR: generated caller update contains unrelated edits: $path" >&2; exit 2; }
-                grep -Eq '^-.*uses: Aeomanate/Harness-for-free-ChatGPT/\\.github/workflows/consumer-ci\\.yml@[^ ]+          set +e
+            bash "$HARNESS_DIR/tools/harness/utilities/check_generated_pin_pr.sh" \
+              --root "$GITHUB_WORKSPACE" --range "$PR_BASE_SHA..$PR_HEAD_SHA" --harness-dir "$HARNESS_DIR" \
+              2>&1 | tee "$log"
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set +e
           HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
             bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
               --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" --mode "$COMMIT_CHECK_MODE" 2>&1 | tee "$log"
