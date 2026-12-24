@@ -1,5 +1,22 @@
 'use strict';
 
+function hasDevPushTrigger(source) {
+  const push = source.match(/^ {2}push:[ \t]*\n((?:^ {4,}.*\n?)*)/m);
+  if (!push) return false;
+  const config = push[1];
+  const ignoredInline = config.match(/^ {4}branches-ignore:[ \t]*(.*)$/m);
+  const ignoredBlock = config.match(/^ {4}branches-ignore:[ \t]*\n((?:^ {6}.*\n?)*)/m);
+  const ignored = [ignoredInline ? ignoredInline[1] : '', ignoredBlock ? ignoredBlock[1] : ''].join('\n');
+  if (/\bdev\b/.test(ignored)) return false;
+  const branchesInline = config.match(/^ {4}branches:[ \t]*(.*)$/m);
+  if (!branchesInline) return true;
+  const branchesBlock = config.match(/^ {4}branches:[ \t]*\n((?:^ {6}.*\n?)*)/m);
+  const branchSpec = [branchesInline[1], branchesBlock ? branchesBlock[1] : ''].join('\n');
+  return /\bdev\b/.test(branchSpec)
+    || /^\s*-\s*['"]?\*\*?['"]?\s*$/m.test(branchSpec)
+    || /\[\s*['"]?\*\*?['"]?\s*(?:,|\])/.test(branchSpec);
+}
+
 async function createHarnessPinUpdatePr({ github, context, core, harnessDir, stableSha, configuredBase }) {
   const { owner, repo } = context.repo;
   if (!/^[0-9a-f]{40}$/.test(stableSha || '')) throw new Error('Stable Harness revision must be a full commit SHA');
@@ -44,6 +61,9 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     if (hasConsumerCaller) {
       callerFound = true;
       callerPaths.push(entry.path);
+      if (!hasDevPushTrigger(source)) {
+        throw new Error('Consumer caller ' + entry.path + ' must include a push trigger that includes dev so Harness pin updates immediately notify older PRs');
+      }
       if (!/^\s*workflow_dispatch:\s*$/m.test(source)) {
         throw new Error('Consumer caller ' + entry.path + ' must include workflow_dispatch so generated pin PRs receive validation');
       }

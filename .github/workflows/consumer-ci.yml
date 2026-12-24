@@ -69,6 +69,11 @@ jobs:
               return;
             }
             const branch = context.ref.replace(/^refs\/heads\//, '');
+            if (branch === 'dev') {
+              core.setOutput('run', 'true');
+              core.info('[harness-ci] dev pushes always run so older consumer PRs are checked even while a dev-to-main promotion PR is open');
+              return;
+            }
             const owner = context.repo.owner;
             const repository = owner + '/' + context.repo.repo;
             const { data: pullRequests } = await github.rest.pulls.list({
@@ -265,8 +270,8 @@ jobs:
               configuredBase: '${{ inputs.pin-update-base }}',
             });
 
-      - name: Notify stale consumer PRs after scheduled Harness refresh
-        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && github.event_name == 'schedule' && steps.refresh.outputs.harness_current_sha != '' }}
+      - name: Notify stale consumer PRs after scheduled refresh and dev push
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}

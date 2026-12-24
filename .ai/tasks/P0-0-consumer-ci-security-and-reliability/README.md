@@ -307,9 +307,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Track nested Harness agent entrypoints | Include nested AGENTS.md, CLAUDE.md and GEMINI.md files in local and dev-push freshness checks.
 
-- [ ] Scan consumer PRs on dev pushes | Run stale-PR checks immediately after a Harness pin update is pushed or merged to dev, as well as on schedule.
+- [x] Scan consumer PRs on dev pushes | Run stale-PR checks immediately after a Harness pin update is pushed or merged to dev, as well as on schedule.
 
-- [ ] Preserve dev push scans with promotion PR | Do not suppress dev pushes when an open dev-to-main promotion PR exists.
+- [x] Preserve dev push scans with promotion PR | Do not suppress dev pushes when an open dev-to-main promotion PR exists.
 
 ## Verification note
 
