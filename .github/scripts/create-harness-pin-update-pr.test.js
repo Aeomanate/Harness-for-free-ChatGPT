@@ -24,7 +24,12 @@ function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null, s
     '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
     '',
   ].join('\n');
-  const secondary = secondarySource || 'name: Secondary\\njobs:\\n  harness:\\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@main\\n';
+  const secondary = secondarySource || [
+    'name: Secondary',
+    'jobs:',
+    '  harness:',
+    '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@main',
+  ].join('\\n');
   const calls = { tree: null, createdRef: false, updatedRef: null, pull: null, updatedPull: null, graphql: null, dispatches: [], updatedCallers: [] };
   const github = {
     rest: {
@@ -84,7 +89,9 @@ test('accepts documented write permissions and creates a stable pin PR', async (
   assert.equal(f.calls.pull.draft, true);
   assert.equal(f.calls.pull.base, 'main');
   assert.equal(f.calls.tree.tree.some((entry) => entry.path === '.harness' && entry.sha === f.stableSha), true);
-  assert.match(f.calls.updatedCaller, /consumer-ci\.yml@stable/);
+  assert.equal(f.calls.updatedCallers.length, 2);
+  assert.equal(f.calls.updatedCallers.some((content) => content.includes('merge-deleter-reusable.yml@stable')), true);
+  assert.equal(f.calls.tree.tree.some((entry) => entry.path === '.github/workflows/secondary.yml'), true);
   assert.equal(f.calls.dispatches.length, 1);
 });
 
@@ -110,7 +117,10 @@ test('does not create a PR when the gitlink and all callers already use stable',
     'jobs:', '  harness:',
     '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable',
   ].join('\n');
-  const secondarySource = 'name: Secondary\\njobs:\\n  harness:\\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable\\n';
+  const secondarySource = [
+    'name: Secondary', 'jobs:', '  harness:',
+    '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable',
+  ].join('\\n');
   const f = fixture({ currentPin: sha('3'), source, secondarySource });
   await createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha });
   assert.equal(f.calls.createdRef, false);
