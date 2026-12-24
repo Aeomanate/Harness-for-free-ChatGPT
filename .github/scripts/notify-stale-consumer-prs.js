@@ -110,11 +110,18 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
       }
       const harnessChanges = await comparePaths(github, HARNESS_OWNER, HARNESS_REPO, marker.CURRENT_HARNESS_SHA, currentHarnessSha, harnessPath);
       changed = [...targetChanges.map((path) => 'consumer: ' + path), ...harnessChanges.map((path) => 'Harness: ' + path)];
+      const preservedEvidence = [
+        MARKER,
+        'TARGET_BASE_SHA=' + marker.CURRENT_BASE_SHA,
+        'HARNESS_TESTED_SHA=' + marker.HARNESS_TESTED_SHA,
+        'CURRENT_BASE_SHA=' + marker.CURRENT_BASE_SHA,
+        'CURRENT_HARNESS_SHA=' + marker.CURRENT_HARNESS_SHA,
+      ].join('\n');
       if (changed.length) {
         conclusion = 'failure';
-        summary = 'Harness-owned instructions, scripts or integration changed after this PR was last validated. Update the PR branch from its current base, rerun CI to rebuild the work context, and reread both instruction sets before continuing.\n\nChanged paths:\n' + changed.map((path) => '- ' + path).join('\n');
+        summary = preservedEvidence + '\n\nHarness-owned instructions, scripts or integration changed after this PR was last validated. Update the PR branch from its current base, rerun CI to rebuild the work context, and reread both instruction sets before continuing.\n\nChanged paths:\n' + changed.map((path) => '- ' + path).join('\n');
       } else {
-        summary = 'No Harness-owned changes occurred since the last validated context. Unrelated application changes do not stale this PR.';
+        summary = preservedEvidence + '\n\nNo Harness-owned changes occurred since the last validated context. Unrelated application changes do not stale this PR.';
       }
     } catch (error) {
       conclusion = 'failure';
