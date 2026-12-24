@@ -72,7 +72,7 @@ is_harness_repo_path(){
 }
 changed_paths(){
   local repo="$1" from="$2" to="$3"
-  git -C "$repo" diff --name-only --diff-filter=ACDMRTUXB "$from" "$to"
+  git -C "$repo" diff --no-renames --name-only --diff-filter=ACDMRTUXB "$from" "$to"
 }
 check_gate(){
   local target_paths harness_paths path found=0 merge_base
