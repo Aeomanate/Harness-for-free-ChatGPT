@@ -37,6 +37,7 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Capture request and plan | Record this request, constraints, acceptance criteria and ordered plan before implementation.
 - [x] Audit instruction entrypoints | Trace root indexes, agent files, integration guide, work-context generator and tests.
 - [x] Define combined reading order | Require both repository entrypoint sets before task-specific work without weakening either index.
+- [x] Update canonical instruction loading | Combine target and Harness entrypoints before task work.
 - [x] Update canonical integration contract | Clarify consumer/Harness instruction loading, nesting and authority.
 - [x] Update generated package index | Put target and Harness instruction entrypoints at the start of the same mandatory load.
 - [x] Add reading-order regression tests | Assert both roots, nested agent files and canonical authority are covered.
