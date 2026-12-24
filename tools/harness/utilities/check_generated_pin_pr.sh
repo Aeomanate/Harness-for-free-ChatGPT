@@ -4,6 +4,7 @@ set -Eeuo pipefail
 ROOT="$PWD"
 RANGE=""
 HARNESS_DIR=".harness"
+SELF_TEST=0
 fail(){ printf '[generated-pin-pr] ERROR: %s\n' "$*" >&2; exit 2; }
 log(){ printf '[generated-pin-pr] %s\n' "$*"; }
 while (($#)); do
@@ -11,6 +12,7 @@ while (($#)); do
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
     --range) (($# >= 2)) || fail '--range requires BASE..HEAD'; RANGE="$2"; shift 2 ;;
     --harness-dir) (($# >= 2)) || fail '--harness-dir requires a path'; HARNESS_DIR="$2"; shift 2 ;;
+    --self-test) SELF_TEST=1; shift ;;
     *) fail "unknown argument: $1" ;;
   esac
 done
@@ -48,3 +50,46 @@ while IFS= read -r path; do
 done <<< "$paths"
 ((gitlink_found == 1 && caller_count > 0)) || fail 'generated pin PR is missing its gitlink or stable caller update'
 log "PASS: one generated commit changes only the Harness gitlink and $caller_count stable caller reference(s)"
+
+self_test(){
+  local tmp repo harness base harness_sha head bad_head
+  tmp="$(mktemp -d)"
+  trap 'rm -rf -- "$tmp"' RETURN
+  repo="$tmp/consumer"; harness="$tmp/harness"
+  git init -q --initial-branch=main "$repo"
+  git init -q --initial-branch=main "$harness"
+  for path in "$repo" "$harness"; do
+    git -C "$path" config user.name 'Generated Pin Test'
+    git -C "$path" config user.email 'generated-pin@example.invalid'
+  done
+  printf 'submodule target\n' > "$harness/file"
+  git -C "$harness" add file
+  git -C "$harness" commit -qm 'Harness baseline'
+  harness_sha="$(git -C "$harness" rev-parse HEAD)"
+  mkdir -p "$repo/.github/workflows"
+  printf 'name: CI\non:\n  workflow_dispatch:\npermissions:\n  contents: write\n  pull-requests: write\n  checks: write\n  issues: write\n  actions: write\njobs:\n  harness:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n' > "$repo/.github/workflows/ci.yml"
+  git -C "$repo" add .github/workflows/ci.yml
+  git -C "$repo" commit -qm 'consumer baseline'
+  base="$(git -C "$repo" rev-parse HEAD)"
+  git -C "$repo" update-index --add --cacheinfo "160000,$harness_sha,.harness"
+  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
+  mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
+  git -C "$repo" add .github/workflows/ci.yml
+  git -C "$repo" commit -qm '[Harness pin update] Advance shared Harness to latest stable release'
+  head="$(git -C "$repo" rev-parse HEAD)"
+  "$0" --root "$repo" --range "$base..$head" --harness-dir .harness
+  log 'self-test: valid gitlink and stable caller update passes'
+
+  git -C "$repo" checkout -qb invalid "$base"
+  git -C "$repo" update-index --add --cacheinfo "160000,$harness_sha,.harness"
+  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
+  mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
+  printf 'unexpected\n' > "$repo/app.txt"
+  git -C "$repo" add .github/workflows/ci.yml app.txt
+  git -C "$repo" commit -qm 'invalid generated pin'
+  bad_head="$(git -C "$repo" rev-parse HEAD)"
+  if "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness; then fail 'generated pin with an application file passed'; fi
+  log 'self-test: unrelated generated application change blocks'
+  log 'PASS'
+}
+if ((SELF_TEST)); then self_test; exit 0; fi
