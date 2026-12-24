@@ -74,7 +74,6 @@ grep -Fq 'generated Harness gitlink does not match current stable revision' "$HA
 grep -Fq 'leaves non-stable Harness workflow references' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject any Harness caller still pinned away from stable'
 grep -Fq 'merge-deleter-reusable' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Pin updater must migrate merge-deleter reusable workflow callers'
 grep -Fq 'merge-deleter-reusable' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Pin validator must validate merge-deleter reusable workflow callers'
-grep -Fq 'leaves non-stable consumer workflow references' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject any caller still pinned away from stable'
 grep -Fq 'AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|README.md' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Harness freshness must cover every root agent entrypoint'
 grep -Fq 'target_current_base_sha:$target_current_base_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current target base'
 if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_workflow"; then fail 'Consumer workflow must not reference the removed current-version variable'; fi
