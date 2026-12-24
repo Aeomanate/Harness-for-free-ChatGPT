@@ -147,7 +147,7 @@ unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'does not restate or overrid
 unzip -p "$TMP/work-context.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
 unzip -p "$TMP/work-context.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'nested `AGENTS.md`'
-unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'Always inspect nested target `AGENTS.md`, `CLAUDE.md`, editor/agent and tool-specific instruction files'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'Always inspect root and nested `AGENTS.md`, `CLAUDE.md`, editor/agent and tool-specific instruction files in the target'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `INDEX.md` files'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `AGENTS.md` entrypoints (when present) as one paired preflight'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'Only after both mandatory instruction sets are loaded'
