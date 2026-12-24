@@ -50,7 +50,7 @@ git -C "$TMP/target" init -q -b main
 git -C "$TMP/target" remote add origin "https://fixture:secret@example.invalid/acme/target.git"
 printf 'Target fixture\n' > "$TMP/target/README.md"
 printf 'Target-specific instructions\n' > "$TMP/target/AGENTS.md"
-printf '# Target repository index\n\nRead the target instructions.\n' > "$TMP/target/INDEX.md"
+printf '# Target repository index\n\nRead the target instructions. Shared instructions: [Harness index](.harness/INDEX.md).\n' > "$TMP/target/INDEX.md"
 mkdir -p "$TMP/target/.ai/standards" "$TMP/target/.ai/workflows" "$TMP/target/src"
 printf '# Target standards\n' > "$TMP/target/.ai/standards/README.md"
 printf '# Target workflows\n' > "$TMP/target/.ai/workflows/README.md"
@@ -147,8 +147,24 @@ unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'does not restate or overrid
 unzip -p "$TMP/work-context.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
 unzip -p "$TMP/work-context.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'nested `AGENTS.md`'
-unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'always inspect target root/nested `AGENTS.md` and tool-specific instruction files'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'Always inspect root and nested `AGENTS.md`, `CLAUDE.md`, editor/agent and tool-specific instruction files in the target'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `INDEX.md` files'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `AGENTS.md` entrypoints (when present) as one paired preflight'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'Only after both mandatory instruction sets and the integration guide are loaded'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'load each before acting in its documented scope'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'mandatory for every consumer work-context task'
+INDEX_TEXT="$(unzip -p "$TMP/work-context.zip" INDEX.md)"
+PAIR_LINE="$(grep -nF 'both root `INDEX.md` files' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+HARNESS_SET_LINE="$(grep -nF 'Follow the complete Harness root-index order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+GUIDE_LINE="$(grep -nF 'Read the canonical Harness consumer [integration guide]' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+TARGET_SET_LINE="$(grep -nF 'Follow the target `INDEX.md` mandatory reading order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+TASK_LINE="$(grep -nF 'Only after both mandatory instruction sets and the integration guide are loaded' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+[[ -n "$PAIR_LINE" && -n "$HARNESS_SET_LINE" && -n "$GUIDE_LINE" && -n "$TARGET_SET_LINE" && -n "$TASK_LINE" ]] || { echo 'generated index omits a required instruction-loading stage' >&2; exit 1; }
+(( PAIR_LINE < HARNESS_SET_LINE && HARNESS_SET_LINE < GUIDE_LINE && GUIDE_LINE < TARGET_SET_LINE && TARGET_SET_LINE < TASK_LINE )) || { echo 'generated index reading order does not load both instruction sets and the integration contract before task work' >&2; exit 1; }
 unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -qx '# Target repository index'
+unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -Fq '.harness/INDEX.md'
+unzip -p "$TMP/work-context.zip" harness/INDEX.md | grep -qx '# Harness index'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'target `.harness/...` links refer to the sibling `harness/...` root'
 unzip -p "$TMP/work-context.zip" target/src/AGENTS.md | grep -qx 'Nested source instructions'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^target/\.harness/'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^harness/vendor/nested/'
@@ -176,7 +192,7 @@ jq -e '.target.repository=="ssh://example.invalid/acme/target.git" and .harness.
 ! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/ssh-manifest.json"
 unzip -tq "$TMP/work-context-no-index.zip"
 ! unzip -Z1 "$TMP/work-context-no-index.zip" | grep -qx 'target/INDEX.md'
-unzip -p "$TMP/work-context-no-index.zip" INDEX.md | grep -Fq 'If target `INDEX.md` is absent, read every file under `.ai/standards/` and `.ai/workflows/`.'
+unzip -p "$TMP/work-context-no-index.zip" INDEX.md | grep -Fq 'If target `INDEX.md` is absent, read every file under target `.ai/standards/` and `.ai/workflows/`.'
 unzip -p "$TMP/work-context-no-index.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
 unzip -p "$TMP/work-context-no-index.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
 git -C "$TMP/target" remote set-url origin "git+ssh://target-user:target-secret@example.invalid/acme/target.git"

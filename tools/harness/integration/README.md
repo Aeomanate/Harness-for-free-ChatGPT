@@ -4,6 +4,14 @@ This is the single canonical procedure for installing Harness in a target reposi
 
 Harness owns reusable tools, shared standards and workflows, the baseline adapter and reusable CI. The target owns project rules, project workflows, domain documentation, tests and its optional CI overlay.
 
+## Load both instruction roots before task work
+
+This guide is mandatory for every consumer work-context package, not only for Harness installation or CI changes. For a generated work-context package, read its `INDEX.md` and `manifest.json` first. The generated index is the operational entrypoint for that exact pair of revisions. It requires a paired preflight of the target and Harness root `INDEX.md` files and root agent entrypoints before task-specific analysis; do not treat the two instruction trees as alternatives or finish one and begin work before loading the other.
+
+Then follow both repository indexes completely. The Harness index requires the full shared standards and workflow set; the target index requires the target's own mandatory specifications, standards, workflows and task conventions. Inside the generated ZIP, consumer paths beginning `.harness/` resolve to the sibling `harness/` root: the target submodule directory is intentionally excluded so the selected Harness snapshot is included only once. In a checked-out consumer repository, `.harness/` remains the real submodule path. The target index controls the order of target-owned material, while the Harness index controls the shared set. Read the target root `AGENTS.md` and all nested agent/tool instruction files discovered in the package; load nested instructions before acting in their documented subtree or tool scope. If a target index is absent, the generated index requires reading every file under target `.ai/standards/` and `.ai/workflows/` and still inspecting all target agent/tool instruction files.
+
+The authority table below governs scope and conflicts, not reading order. Reading one instruction tree later does not make it less authoritative. If two applicable mandatory requirements cannot both be met, stop and report the exact owners and conflict; do not silently discard either requirement.
+
 ## Inspect the target Git and agentic workflow
 
 Do this preflight before creating branches, changing CI triggers, retargeting PRs, or adding consumer workflow files. The goal is to integrate Harness into the repository's actual operating model, not to impose the Harness repository's own model.
