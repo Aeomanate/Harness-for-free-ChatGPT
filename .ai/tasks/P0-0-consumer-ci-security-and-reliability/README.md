@@ -177,6 +177,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Repair generated pin validation block | Delegate workflow validation to the standalone tested helper.
 - [x] Run generated pin self-test portably | Invoke the helper through Bash in CI and fixtures.
 
+- [x] Implement stable pin refresh and stale-PR enforcement | Deliver the complete release-driven update and freshness lifecycle.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
