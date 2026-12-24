@@ -23,7 +23,7 @@ USAGE
 while (($#)); do
   case "$1" in
     --target-root) (($# >= 2)) || fail '--target-root requires a path'; ROOT="$2"; shift 2 ;;
-    --target-head) (($# >= 2)) || fail '--target-base requires a SHA'; TARGET_HEAD_SHA="$2"; shift 2 ;;
+    --target-head) (($# >= 2)) || fail '--target-head requires a SHA'; TARGET_HEAD_SHA="$2"; shift 2 ;;
     --current-base) (($# >= 2)) || fail '--current-base requires a SHA'; CURRENT_BASE_SHA="$2"; shift 2 ;;
     --harness-root) (($# >= 2)) || fail '--harness-root requires a path'; HARNESS_ROOT="$2"; shift 2 ;;
     --harness-tested) (($# >= 2)) || fail '--harness-tested requires a SHA'; HARNESS_TESTED_SHA="$2"; shift 2 ;;
@@ -118,11 +118,11 @@ self_test(){
   target_harness="$(git -C "$harness" rev-parse HEAD)"
   printf 'two\n' >> "$target/app/code.txt"
   git -C "$target" commit -qam 'unrelated target change'
-  check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"
+  check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$target_harness"
   log 'self-test: unrelated target change passes'
   printf 'new rule\n' >> "$target/.ai/workflows/WORKFLOW.md"
   git -C "$target" commit -qam 'consumer Harness rule change'
-  if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule change passed'; fi
+  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule change passed'; fi
   log 'self-test: consumer Harness rule change blocks'
   git -C "$target" checkout -q -- .ai/workflows/WORKFLOW.md
   printf 'new tool\n' >> "$harness/tools/harness/tool.sh"
