@@ -311,9 +311,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Preserve dev push scans with promotion PR | Do not suppress dev pushes when an open dev-to-main promotion PR exists.
 
-- [ ] Require consumer PR validation trigger | Require pull_request and synchronize events so refreshed older PRs rerun their freshness checks.
+- [x] Require consumer PR validation trigger | Require pull_request and synchronize events so refreshed older PRs rerun their freshness checks.
 
-- [ ] Normalize consumer workflow line endings | Accept CRLF YAML when validating required caller triggers.
+- [x] Normalize consumer workflow line endings | Accept CRLF YAML when validating required caller triggers.
 
 ## Verification note
 
