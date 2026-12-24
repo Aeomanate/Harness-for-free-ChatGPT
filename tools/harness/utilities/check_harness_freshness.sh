@@ -158,10 +158,13 @@ self_test(){
     git -C "$repo" config user.email 'harness-freshness@example.invalid'
   done
   mkdir -p "$target/app" "$target/.ai/workflows" "$target/.github/workflows" "$harness/tools/harness"
+  mkdir -p "$target/.ai/tasks" "$harness/.ai/tasks"
   printf 'one\n' > "$target/app/code.txt"
   printf 'rule one\n' > "$target/.ai/workflows/WORKFLOW.md"
+  printf 'task one\n' > "$target/.ai/tasks/task.md"
   printf 'name: App CI\n' > "$target/.github/workflows/app-ci.yml"
   printf 'tool one\n' > "$harness/tools/harness/tool.sh"
+  printf 'task one\n' > "$harness/.ai/tasks/task.md"
   git -C "$target" add .; git -C "$target" commit -qm 'target baseline'
   git -C "$harness" add .; git -C "$harness" commit -qm 'Harness baseline'
   base="$(git -C "$target" rev-parse HEAD)"
@@ -173,6 +176,11 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: unrelated Harness dev change passes'
+  printf 'task two\n' >> "$harness/.ai/tasks/task.md"
+  git -C "$harness" commit -qam 'Harness task history change'
+  CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+  check_self_repository
+  log 'self-test: Harness task history change passes'
   printf 'new Harness tool\n' >> "$harness/tools/harness/tool.sh"
   git -C "$harness" commit -qam 'Harness dev tool change'
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
@@ -190,6 +198,10 @@ self_test(){
   git -C "$target" commit -qam 'unrelated target change'
   check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"
   log 'self-test: unrelated target change passes'
+  printf 'task two\n' >> "$target/.ai/tasks/task.md"
+  git -C "$target" commit -qam 'consumer task history change'
+  check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"
+  log 'self-test: consumer task history change passes'
   printf 'name: Updated App CI\n' > "$target/.github/workflows/app-ci.yml"
   git -C "$target" commit -qam 'unrelated workflow change'
   check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"
