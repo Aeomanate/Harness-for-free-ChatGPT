@@ -305,7 +305,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Track merge-deleter freshness changes | Treat consumer merge-deleter caller refs as Harness-owned paths in both freshness gates.
 
-- [ ] Track nested Harness agent entrypoints | Include nested AGENTS.md, CLAUDE.md and GEMINI.md files in local and dev-push freshness checks.
+- [x] Track nested Harness agent entrypoints | Include nested AGENTS.md, CLAUDE.md and GEMINI.md files in local and dev-push freshness checks.
 
 ## Verification note
 

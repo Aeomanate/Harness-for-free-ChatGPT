@@ -69,7 +69,7 @@ is_harness_repo_path(){
   case "$1" in
     .ai/tasks/*|.ai/artefacts/*)
       return 1 ;;
-    AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|README.md|.ai/*|.github/*|tools/harness|tools/harness/*)
+    AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|README.md|*/AGENTS.md|*/CLAUDE.md|*/GEMINI.md|.ai/*|.github/*|tools/harness|tools/harness/*)
       return 0 ;;
     *) return 1 ;;
   esac
@@ -188,6 +188,17 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: Harness task history change passes'
+  mkdir -p "$harness/docs/agent"
+  printf 'nested agent rules\n' > "$harness/docs/agent/AGENTS.md"
+  git -C "$harness" add docs/agent/AGENTS.md
+  git -C "$harness" commit -qm 'nested Harness agent entrypoint change'
+  CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+  if check_self_repository; then fail 'nested Harness agent entrypoint change passed'; fi
+  log 'self-test: nested Harness agent entrypoint blocks'
+  git -C "$harness" rm -q docs/agent/AGENTS.md
+  git -C "$harness" commit -qm 'restore nested agent fixture'
+  CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+  check_self_repository
   for root_file in AGENTS.md CLAUDE.md GEMINI.md INDEX.md README.md; do
     printf 'updated root entrypoint\n' >> "$harness/$root_file"
     git -C "$harness" add "$root_file"
