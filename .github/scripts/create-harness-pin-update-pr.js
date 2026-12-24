@@ -48,7 +48,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
       throw new Error('Consumer caller ' + entry.path + ' must grant contents, pull-requests, checks, issues and actions write permissions before automated Harness pin updates can run');
     }
 
-    const updated = source.replace(callerPattern, (match) => match.slice(0, match.lastIndexOf('@')) + '@stable');
+    const updated = source.replace(/uses:\\s*Aeomanate\\/Harness-for-free-ChatGPT\\/\\.github\\/workflows\\/consumer-ci\\.yml@[^\\s#]+/g, (match) => match.slice(0, match.lastIndexOf('@')) + '@stable');
     if (updated !== source) {
       const blob = await github.rest.git.createBlob({ owner, repo, content: updated, encoding: 'utf-8' });
       callerUpdates.push({ path: entry.path, mode: entry.mode || '100644', type: 'blob', sha: blob.data.sha });
