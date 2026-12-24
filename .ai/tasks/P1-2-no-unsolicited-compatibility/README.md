@@ -38,9 +38,15 @@ P1 — Shared default behavior affects every consumer change and can silently ex
 - [x] Define explicit decision gate | Require user approval before retaining or adding unrequested old-behavior support.
 - [x] Set current-only default | Prohibit silent compatibility paths and unnecessary parallel implementations.
 - [x] Validate policy consistency | Check wording, links, duplication and consumer ownership boundaries.
-- [ ] Validate Harness change | Run focused assertions and applicable fast checks on the exact PR head.
-- [ ] Prepare Harness PR | Provide concise problem, impact, implementation and validation evidence.
+- [x] Validate Harness change | Run focused assertions and applicable fast checks on the exact PR head.
+- [x] Prepare Harness PR | Provide concise problem, impact, implementation and validation evidence.
 
 ## Pull-request allocation
 
-- Harness PR: #106 (draft; fast validation passed)
+- Harness PR: #106 (ready for review)
+
+## Validation evidence
+
+- Exact-head CI [run 51607884636](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51607884636) passed full repository checks, PR commit/body validation, workflow validation, repetition review and the patch-applier contract.
+- Harness version validation [run 51607884646](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51607884646) passed.
+- Full validation used the exact PR head before this task-status commit; the current head must receive its own final CI result.
