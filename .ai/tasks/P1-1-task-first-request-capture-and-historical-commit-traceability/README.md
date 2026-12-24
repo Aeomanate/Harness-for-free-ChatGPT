@@ -79,6 +79,7 @@ P1 — foundational governance gate; it must be established before further imple
 
 - Harness PR #89 targets `dev` and owns the reusable task-first and historical traceability rules, validators and tests.
 - Consumer PR #41 targets `dev` and owns the SHA-specific mapping for PR #39's user-authored commit; it remains a separate target-repository change.
+- Harness PR #102 targets `dev` and fixes pre-integration commits whose trees predate `.ai/tasks`, preserving the configured warning and append-only repair policy.
 
 
 ## Follow-up request — flexible task traceability and workflow improvement
