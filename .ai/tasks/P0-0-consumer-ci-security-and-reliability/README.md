@@ -292,7 +292,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Clarify generated pin validator log | Report caller workflow file count accurately.
 
-- [ ] Fix workflow assertion quoting | Keep the GitHub expression literal in the shell grep assertion.
+- [x] Fix workflow assertion quoting | Keep the GitHub expression literal in the shell grep assertion.
 
 ## Verification note
 
