@@ -35,7 +35,7 @@ self_test(){
   git -C "$harness" commit -qam 'Harness stable revision'
   harness_sha="$(git -C "$harness" rev-parse HEAD)"
   mkdir -p "$repo/.github/workflows"
-  printf 'name: CI\non:\n  workflow_dispatch:\npermissions:\n  contents: write\n  pull-requests: write\n  checks: write\n  issues: write\n  actions: write\njobs:\n  harness:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n' > "$repo/.github/workflows/ci.yml"
+  printf 'name: CI\non:\n  workflow_dispatch:\npermissions:\n  contents: write\n  pull-requests: write\n  checks: write\n  issues: write\n  actions: write\njobs:\n  harness:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n  harness-secondary:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n' > "$repo/.github/workflows/ci.yml"
   git -C "$repo" update-index --add --cacheinfo "160000,$old_harness_sha,.harness"
   git -C "$repo" add .github/workflows/ci.yml
   git -C "$repo" commit -qm 'consumer baseline'
@@ -84,12 +84,17 @@ while IFS= read -r path; do
   elif [[ "$path" == .github/workflows/*.yml || "$path" == .github/workflows/*.yaml ]]; then
     diff="$(git -C "$ROOT" diff --unified=0 "$RANGE" -- "$path")"
     changed_lines="$(grep -E '^[+-]' <<< "$diff" | grep -Ev '^(---|\+\+\+)')"
-    line_count="$(grep -c . <<< "$changed_lines" || true)"
-    [[ "$line_count" == 2 ]] || fail "caller workflow contains unrelated edits: $path"
-    old_line="$(sed -n '1p' <<< "$changed_lines")"
-    new_line="$(sed -n '2p' <<< "$changed_lines")"
-    grep -Eq '^-.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@[^[:space:]#]+' <<< "$old_line" || fail "caller did not replace exactly one Harness workflow ref: $path"
-    grep -Eq '^\+.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@stable([[:space:]]|$)' <<< "$new_line" || fail "caller does not select @stable: $path"
+    removed_lines="$(grep '^-' <<< "$changed_lines" || true)"
+    added_lines="$(grep '^\+' <<< "$changed_lines" || true)"
+    old_count="$(grep -Ec '^-.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@[^[:space:]#]+' <<< "$removed_lines" || true)"
+    new_count="$(grep -Ec '^\+.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@stable([[:space:]]|$)' <<< "$added_lines" || true)"
+    [[ "$old_count" -gt 0 && "$old_count" == "$new_count" ]] || fail "caller must replace every prior Harness workflow ref with @stable: $path"
+    if grep -Ev '^-.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@[^[:space:]#]+' <<< "$removed_lines" | grep -q .; then
+      fail "caller contains unrelated removed lines: $path"
+    fi
+    if grep -Ev '^\+.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@stable([[:space:]]|$)' <<< "$added_lines" | grep -q .; then
+      fail "caller contains unrelated added lines: $path"
+    fi
     caller_count=$((caller_count + 1))
   else
     fail "unexpected generated pin PR path: $path"
