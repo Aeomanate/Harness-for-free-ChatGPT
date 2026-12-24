@@ -6,6 +6,7 @@ const CHECK_NAME = 'Harness freshness';
 const MARKER = 'HARNESS_FRESHNESS_V1';
 
 function targetHarnessPath(path) {
+  if (path.startsWith('.ai/tasks/') || path.startsWith('.ai/artefacts/')) return false;
   return /^(\.harness(?:\/|$)|\.github\/harness(?:\/|$)|\.github\/scripts\/|\.github\/instructions\/|\.github\/copilot-instructions\.md$|(?:AGENTS|CLAUDE|GEMINI)\.md$|INDEX\.md$|\.ai\/|tools\/harness\/)/.test(path)
     || /\/(?:AGENTS|CLAUDE|GEMINI)\.md$/.test(path)
     || /\/\.github\/copilot-instructions\.md$/.test(path);
@@ -34,6 +35,7 @@ async function isTargetHarnessPath(github, owner, repo, path, from, to) {
 }
 
 function harnessPath(path) {
+  if (path.startsWith('.ai/tasks/') || path.startsWith('.ai/artefacts/')) return false;
   return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/|\.github\/|tools\/harness\/)/.test(path)
 }
 function parseMarker(summary) {
