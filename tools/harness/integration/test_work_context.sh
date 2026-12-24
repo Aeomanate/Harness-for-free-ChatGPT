@@ -187,7 +187,7 @@ jq -e '.target.repository=="ssh://example.invalid/acme/target.git" and .harness.
 ! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/ssh-manifest.json"
 unzip -tq "$TMP/work-context-no-index.zip"
 ! unzip -Z1 "$TMP/work-context-no-index.zip" | grep -qx 'target/INDEX.md'
-unzip -p "$TMP/work-context-no-index.zip" INDEX.md | grep -Fq 'If target `INDEX.md` is absent, read every file under `.ai/standards/` and `.ai/workflows/`.'
+unzip -p "$TMP/work-context-no-index.zip" INDEX.md | grep -Fq 'If target `INDEX.md` is absent, read every file under target `.ai/standards/` and `.ai/workflows/`.'
 unzip -p "$TMP/work-context-no-index.zip" target/.ai/standards/README.md | grep -qx '# Target standards'
 unzip -p "$TMP/work-context-no-index.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
 git -C "$TMP/target" remote set-url origin "git+ssh://target-user:target-secret@example.invalid/acme/target.git"

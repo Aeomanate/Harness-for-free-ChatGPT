@@ -44,6 +44,7 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Fix paired entrypoint test | Handle targets that omit a root agent entrypoint.
 - [x] Preserve executable generator mode | Keep the work-context builder executable after the source update.
 - [x] Fix generated index regression phrase | Preserve the existing nested-agent discovery assertion.
+- [x] Fix no-index fallback assertion | Match the clarified target-index fallback wording.
 - [ ] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
 - [ ] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [ ] Prepare PR for review | Record evidence and leave the focused PR ready for review.
