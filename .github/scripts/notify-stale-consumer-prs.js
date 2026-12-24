@@ -10,6 +10,24 @@ function targetHarnessPath(path) {
     || /\/(?:AGENTS|CLAUDE|GEMINI)\.md$/.test(path)
     || /\/\.github\/copilot-instructions\.md$/.test(path);
 }
+
+async function isTargetHarnessPath(github, owner, repo, path, from, to) {
+  if (targetHarnessPath(path)) return true;
+  if (!path.startsWith('.github/workflows/')) return false;
+  for (const ref of [from, to]) {
+    try {
+      const file = await github.rest.repos.getContent({ owner, repo, path, ref });
+      if (file.data.type === 'file' && file.data.encoding === 'base64') {
+        const content = Buffer.from(file.data.content, 'base64').toString('utf8');
+        if (content.includes('Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml')) return true;
+      }
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+  }
+  return false;
+}
+
 function harnessPath(path) {
   return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/(?:README\.md|standards\/|workflows\/|roles\/|templates\/)|tools\/harness\/|\.github\/workflows\/|\.github\/scripts\/)/.test(path);
 }
@@ -74,7 +92,11 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
     try {
       const baseRef = await github.rest.git.getRef({ owner, repo, ref: 'heads/' + pr.base.ref });
       const currentBaseSha = baseRef.data.object.sha;
-      const targetChanges = await comparePaths(github, owner, repo, marker.CURRENT_BASE_SHA, currentBaseSha, targetHarnessPath);
+      const targetFiles = await comparePaths(github, owner, repo, marker.CURRENT_BASE_SHA, currentBaseSha, () => true);
+      const targetChanges = [];
+      for (const path of targetFiles) {
+        if (await isTargetHarnessPath(github, owner, repo, path, marker.CURRENT_BASE_SHA, currentBaseSha)) targetChanges.push(path);
+      }
       const harnessChanges = await comparePaths(github, HARNESS_OWNER, HARNESS_REPO, marker.CURRENT_HARNESS_SHA, currentHarnessSha, harnessPath);
       changed = [...targetChanges.map((path) => 'consumer: ' + path), ...harnessChanges.map((path) => 'Harness: ' + path)];
       if (changed.length) {
