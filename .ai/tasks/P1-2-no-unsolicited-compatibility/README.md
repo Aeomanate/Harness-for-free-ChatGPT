@@ -36,7 +36,7 @@ P1 — Shared default behavior affects every consumer change and can silently ex
 - [x] Capture request and plan | Record the exact request, boundaries, acceptance criteria and ordered plan before implementation.
 - [x] Inspect policy ownership | Confirm the canonical shared standard and check existing compatibility rules.
 - [x] Define explicit decision gate | Require user approval before retaining or adding unrequested old-behavior support.
-- [ ] Ask before any old-code decision | Require explicit user direction whenever existing behavior/code outside the request needs a keep, extend, replace or remove decision.
+- [x] Ask before any old-code decision | Require explicit user direction whenever existing behavior/code outside the request needs a keep, extend, replace or remove decision.
 - [x] Set current-only default | Prohibit silent compatibility paths and unnecessary parallel implementations.
 - [x] Validate policy consistency | Check wording, links, duplication and consumer ownership boundaries.
 - [x] Validate Harness change | Run focused assertions and applicable fast checks on the exact PR head.
