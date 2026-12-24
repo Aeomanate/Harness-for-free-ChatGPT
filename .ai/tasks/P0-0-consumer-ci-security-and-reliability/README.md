@@ -313,6 +313,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [ ] Require consumer PR validation trigger | Require pull_request and synchronize events so refreshed older PRs rerun their freshness checks.
 
+- [ ] Normalize consumer workflow line endings | Accept CRLF YAML when validating required caller triggers.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
