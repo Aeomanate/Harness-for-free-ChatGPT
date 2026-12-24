@@ -199,6 +199,15 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Fetch stable channel safely | Force-refresh only the mutable stable tag while preserving immutable version tags.
 
+
+### Path ownership and rename coverage
+
+- [x] Detect Harness renames and deletions | Preserve old paths during local Git comparisons.
+- [x] Detect consumer Harness renames | Include previous filenames in scheduled comparison results.
+- [x] Test path ownership edge cases | Exempt unrelated consumer workflows and block Harness callers, renames and deletions.
+- [x] Keep rename fixture intact | Avoid restoring a moved instruction file during the self-test.
+- [x] Fail closed on unclassified GitHub integration paths | Treat unknown consumer GitHub configuration as Harness-owned except known non-Harness metadata.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
