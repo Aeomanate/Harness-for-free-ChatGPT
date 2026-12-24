@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT="${TARGET_ROOT:-${GITHUB_WORKSPACE:-$PWD}}"
 HARNESS_ROOT="${HARNESS_ROOT:-}"
-TARGET_BASE_SHA="${TARGET_BASE_SHA:-}"
+TARGET_HEAD_SHA="${TARGET_HEAD_SHA:-}"
 CURRENT_BASE_SHA="${CURRENT_BASE_SHA:-}"
 HARNESS_TESTED_SHA="${HARNESS_TESTED_SHA:-}"
 HARNESS_CURRENT_SHA="${HARNESS_CURRENT_SHA:-}"
@@ -14,7 +14,7 @@ log(){ printf '[harness-freshness] %s\n' "$*"; }
 usage(){
   cat <<'USAGE'
 Usage:
-  check_harness_freshness.sh --target-base SHA --current-base SHA
+  check_harness_freshness.sh --target-head SHA --current-base SHA
     --harness-root PATH --harness-tested SHA --harness-current SHA
     [--target-root PATH]
   check_harness_freshness.sh --self-test
@@ -23,7 +23,7 @@ USAGE
 while (($#)); do
   case "$1" in
     --target-root) (($# >= 2)) || fail '--target-root requires a path'; ROOT="$2"; shift 2 ;;
-    --target-base) (($# >= 2)) || fail '--target-base requires a SHA'; TARGET_BASE_SHA="$2"; shift 2 ;;
+    --target-head) (($# >= 2)) || fail '--target-base requires a SHA'; TARGET_HEAD_SHA="$2"; shift 2 ;;
     --current-base) (($# >= 2)) || fail '--current-base requires a SHA'; CURRENT_BASE_SHA="$2"; shift 2 ;;
     --harness-root) (($# >= 2)) || fail '--harness-root requires a path'; HARNESS_ROOT="$2"; shift 2 ;;
     --harness-tested) (($# >= 2)) || fail '--harness-tested requires a SHA'; HARNESS_TESTED_SHA="$2"; shift 2 ;;
@@ -56,19 +56,19 @@ changed_paths(){
   git -C "$repo" diff --name-only --diff-filter=ACDMRTUXB "$from" "$to"
 }
 check_gate(){
-  local target_paths harness_paths path found=0
+  local target_paths harness_paths path found=0 merge_base
   git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "target root is not a Git repository: $ROOT"
   git -C "$HARNESS_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Harness root is not a Git repository: $HARNESS_ROOT"
-  is_sha "$TARGET_BASE_SHA" && is_sha "$CURRENT_BASE_SHA" || fail 'target base revisions must be full lowercase commit SHAs'
+  is_sha "$TARGET_HEAD_SHA" && is_sha "$CURRENT_BASE_SHA" || fail 'target head and current base revisions must be full lowercase commit SHAs'
   is_sha "$HARNESS_TESTED_SHA" && is_sha "$HARNESS_CURRENT_SHA" || fail 'Harness revisions must be full lowercase commit SHAs'
-  git -C "$ROOT" cat-file -e "$TARGET_BASE_SHA^{commit}" 2>/dev/null || fail "tested target base is unavailable: $TARGET_BASE_SHA"
+  git -C "$ROOT" cat-file -e "$TARGET_HEAD_SHA^{commit}" 2>/dev/null || fail "tested target head is unavailable: $TARGET_HEAD_SHA"
   git -C "$ROOT" cat-file -e "$CURRENT_BASE_SHA^{commit}" 2>/dev/null || fail "current target base is unavailable: $CURRENT_BASE_SHA"
   git -C "$HARNESS_ROOT" cat-file -e "$HARNESS_TESTED_SHA^{commit}" 2>/dev/null || fail "tested Harness revision is unavailable: $HARNESS_TESTED_SHA"
   git -C "$HARNESS_ROOT" cat-file -e "$HARNESS_CURRENT_SHA^{commit}" 2>/dev/null || fail "current Harness revision is unavailable: $HARNESS_CURRENT_SHA"
 
-  if [[ "$TARGET_BASE_SHA" != "$CURRENT_BASE_SHA" ]]; then
-    git -C "$ROOT" merge-base --is-ancestor "$TARGET_BASE_SHA" "$CURRENT_BASE_SHA" || fail 'target base was rewritten or diverged; refresh the PR branch before validation'
-    target_paths="$(changed_paths "$ROOT" "$TARGET_BASE_SHA" "$CURRENT_BASE_SHA")" || fail 'cannot compare target base revisions'
+  merge_base="$(git -C "$ROOT" merge-base "$TARGET_HEAD_SHA" "$CURRENT_BASE_SHA")" || fail 'cannot find the PR/base merge base; refresh the PR branch before validation'
+  if [[ "$merge_base" != "$CURRENT_BASE_SHA" ]]; then
+    target_paths="$(changed_paths "$ROOT" "$merge_base" "$CURRENT_BASE_SHA")" || fail 'cannot compare PR/base revisions'
     while IFS= read -r path; do
       [[ -n "$path" ]] || continue
       if is_target_harness_path "$path"; then
@@ -132,11 +132,11 @@ self_test(){
   log 'PASS'
 }
 check_gate_with(){
-  local saved_root="$ROOT" saved_harness="$HARNESS_ROOT" saved_tb="$TARGET_BASE_SHA" saved_cb="$CURRENT_BASE_SHA" saved_ht="$HARNESS_TESTED_SHA" saved_hc="$HARNESS_CURRENT_SHA"
-  ROOT="$1"; TARGET_BASE_SHA="$2"; CURRENT_BASE_SHA="$3"; HARNESS_ROOT="$4"; HARNESS_TESTED_SHA="$5"; HARNESS_CURRENT_SHA="$6"
+  local saved_root="$ROOT" saved_harness="$HARNESS_ROOT" saved_tb="$TARGET_HEAD_SHA" saved_cb="$CURRENT_BASE_SHA" saved_ht="$HARNESS_TESTED_SHA" saved_hc="$HARNESS_CURRENT_SHA"
+  ROOT="$1"; TARGET_HEAD_SHA="$2"; CURRENT_BASE_SHA="$3"; HARNESS_ROOT="$4"; HARNESS_TESTED_SHA="$5"; HARNESS_CURRENT_SHA="$6"
   check_gate
   local status=$?
-  ROOT="$saved_root"; HARNESS_ROOT="$saved_harness"; TARGET_BASE_SHA="$saved_tb"; CURRENT_BASE_SHA="$saved_cb"; HARNESS_TESTED_SHA="$saved_ht"; HARNESS_CURRENT_SHA="$saved_hc"
+  ROOT="$saved_root"; HARNESS_ROOT="$saved_harness"; TARGET_HEAD_SHA="$saved_tb"; CURRENT_BASE_SHA="$saved_cb"; HARNESS_TESTED_SHA="$saved_ht"; HARNESS_CURRENT_SHA="$saved_hc"
   return "$status"
 }
 
