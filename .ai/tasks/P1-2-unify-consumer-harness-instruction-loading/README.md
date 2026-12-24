@@ -46,6 +46,7 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Fix generated index regression phrase | Preserve the existing nested-agent discovery assertion.
 - [x] Fix no-index fallback assertion | Match the clarified target-index fallback wording.
 - [x] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/...` root.
+- [ ] Require integration guide in every package | Load the canonical authority and path-mapping contract before every consumer task.
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
 - [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
