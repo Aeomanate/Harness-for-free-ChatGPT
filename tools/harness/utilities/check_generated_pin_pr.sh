@@ -17,7 +17,7 @@ while (($#)); do
   esac
 done
 self_test(){
-  local tmp repo harness base harness_sha head bad_head
+  local tmp repo harness base old_harness_sha harness_sha head bad_head
   tmp="$(mktemp -d)"
   trap 'rm -rf -- "$tmp"' RETURN
   repo="$tmp/consumer"; harness="$tmp/harness"
@@ -30,13 +30,17 @@ self_test(){
   printf 'submodule target\n' > "$harness/file"
   git -C "$harness" add file
   git -C "$harness" commit -qm 'Harness baseline'
+  old_harness_sha="$(git -C "$harness" rev-parse HEAD)"
+  printf 'stable revision\\n' >> "$harness/file"
+  git -C "$harness" commit -qam 'Harness stable revision'
   harness_sha="$(git -C "$harness" rev-parse HEAD)"
   mkdir -p "$repo/.github/workflows"
   printf 'name: CI\non:\n  workflow_dispatch:\npermissions:\n  contents: write\n  pull-requests: write\n  checks: write\n  issues: write\n  actions: write\njobs:\n  harness:\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main\n' > "$repo/.github/workflows/ci.yml"
+  git -C "$repo" update-index --add --cacheinfo "160000,$old_harness_sha,.harness"
   git -C "$repo" add .github/workflows/ci.yml
   git -C "$repo" commit -qm 'consumer baseline'
   base="$(git -C "$repo" rev-parse HEAD)"
-  git -C "$repo" update-index --add --cacheinfo "160000,$harness_sha,.harness"
+  git -C "$repo" update-index --cacheinfo "160000,$harness_sha,.harness"
   sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
   mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
   git -C "$repo" add .github/workflows/ci.yml
