@@ -101,5 +101,5 @@ while IFS= read -r path; do
   fi
 done <<< "$paths"
 ((gitlink_found == 1 && caller_count > 0)) || fail 'generated pin PR is missing its gitlink or stable caller update'
-log "PASS: one generated commit changes only the Harness gitlink and $caller_count stable caller reference(s)"
+log "PASS: one generated commit changes only the Harness gitlink and $caller_count stable caller workflow file(s)"
 
