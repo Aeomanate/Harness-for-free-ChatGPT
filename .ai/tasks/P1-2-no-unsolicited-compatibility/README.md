@@ -37,10 +37,10 @@ P1 — Shared default behavior affects every consumer change and can silently ex
 - [x] Inspect policy ownership | Confirm the canonical shared standard and check existing compatibility rules.
 - [x] Define explicit decision gate | Require user approval before retaining or adding unrequested old-behavior support.
 - [x] Set current-only default | Prohibit silent compatibility paths and unnecessary parallel implementations.
-- [ ] Validate policy consistency | Check wording, links, duplication and consumer ownership boundaries.
+- [x] Validate policy consistency | Check wording, links, duplication and consumer ownership boundaries.
 - [ ] Validate Harness change | Run focused assertions and applicable fast checks on the exact PR head.
 - [ ] Prepare Harness PR | Provide concise problem, impact, implementation and validation evidence.
 
 ## Pull-request allocation
 
-- Harness PR: Unassigned
+- Harness PR: #106 (draft; fast validation passed)
