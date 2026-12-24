@@ -5,9 +5,11 @@ on:
     branches: ["**"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 concurrency:
@@ -16,8 +18,10 @@ concurrency:
 
 jobs:
   harness:
-    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main
-    # Optional inputs can be added only when needed:
+    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable
+    # Optional inputs:
     # with:
     #   harness-dir: .harness
     #   commit-check-mode: auto
+    #   auto-update-pin: true
+    #   pin-update-base: dev
