@@ -220,6 +220,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Correct freshness fixtures | Isolate caller and rename cases so each regression test proves its intended ownership path.
 
+- [x] Isolate freshness fixtures | Reset unrelated test changes between caller, instruction and rename scenarios.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
