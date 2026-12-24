@@ -294,6 +294,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Fix workflow assertion quoting | Keep the GitHub expression literal in the shell grep assertion.
 
+- [ ] Track all root agent entrypoints | Include root AGENTS.md, CLAUDE.md, GEMINI.md, INDEX.md and README.md in freshness checks.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
