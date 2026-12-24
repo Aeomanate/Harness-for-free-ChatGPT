@@ -42,6 +42,8 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 - [x] Record PR allocation | Add PR #111 and record current validation evidence.
 - [x] Retire superseded PR branch | Merge the confirmed redundant PR #109 head into a disposable sink.
 - [x] Remove cleanup sink | Close the sink PR unmerged and verify its automatic removal.
+- [ ] Retire redundant consumer branch | Merge the fully integrated Vacancy Progress branch into a disposable sink.
+- [ ] Remove consumer cleanup sink | Close the sink PR unmerged and verify target merge-deleter.
 
 ## Historical commit mappings
 
@@ -54,6 +56,8 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 
 ## Verification
+
+- Consumer cleanup candidate: `Aeomanate/Vacancy-Progress` branch `docs/project-charter-and-learning-path` points to `22fc3d49b3416a8e3d3229fc3310f6c9c9cd91b9`, is 57 commits behind and 0 ahead of `dev`, has no open PR reference, and is not protected. Repository delete-after-merge is enabled; PR #1 is closed.
 
 - Cleanup candidate: PR #109 was explicitly closed as superseded by PR #110. Its source branch pointed to the exact closed-PR head and had no open PR; the owner comment confirms its implementation is preserved by PR #110.
 - [PR #112](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/112) merged into the disposable sink (merge commit `0d844027bda9d911dfcc7801821812f969b38743`). GitHub automatically removed `feature/release-driven-consumer-pin-refresh`; the branch lookup returned 404.
