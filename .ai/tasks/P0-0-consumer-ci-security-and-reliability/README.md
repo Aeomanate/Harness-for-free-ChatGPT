@@ -163,6 +163,20 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Repair generated pin PR implementation | Replace the malformed intermediate script with a complete implementation.
 - [x] Restrict stale workflow detection | Avoid blocking unrelated consumer workflow changes.
 
+
+### Generated pin validation and stale-PR enforcement
+
+- [x] Validate stable pin PRs narrowly | Enforce one generated commit containing only the gitlink and caller-ref changes.
+- [x] Test generated pin PR contract | Verify valid updates pass and application-file changes fail.
+- [x] Document generated pin validator | Publish the exact scope of the automation exception.
+- [x] Block stale consumer PR merges | Restore affected consumer PRs to draft after a Harness freshness failure.
+- [x] Block stale Harness PR merges | Restore affected Harness PRs to draft after relevant dev changes.
+- [x] Fix generated pin self-test entrypoint | Run the validator fixtures before normal range parsing.
+- [x] Use portable caller-ref matching | Validate the old caller reference with POSIX shell expressions.
+- [x] Fix generated pin fixture | Compare two real Harness gitlink revisions instead of adding a new gitlink.
+- [x] Repair generated pin validation block | Delegate workflow validation to the standalone tested helper.
+- [x] Run generated pin self-test portably | Invoke the helper through Bash in CI and fixtures.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
