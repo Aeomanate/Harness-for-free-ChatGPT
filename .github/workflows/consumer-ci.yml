@@ -292,11 +292,768 @@ jobs:
           log="$RUNNER_TEMP/harness-ci/commit-check.log"
           printf '[harness-ci] commit check mode=%s range=%s..%s\n' "$COMMIT_CHECK_MODE" "$PR_BASE_SHA" "$PR_HEAD_SHA"
           if [[ "$PR_HEAD_REF" == automation/harness-pin-update-* ]]; then
-            changed="$(git -C "$GITHUB_WORKSPACE" diff --name-only "$PR_BASE_SHA..$PR_HEAD_SHA")"
-            [[ "$changed" == "$HARNESS_DIR" ]] || { echo "[harness-ci] ERROR: generated pin PR changed unexpected paths: $changed" >&2; exit 2; }
-            raw="$(git -C "$GITHUB_WORKSPACE" diff --raw "$PR_BASE_SHA..$PR_HEAD_SHA" -- "$HARNESS_DIR")"
-            grep -Eq '^:160000 160000 ' <<< "$raw" || { echo "[harness-ci] ERROR: generated pin PR is not a gitlink-only update" >&2; exit 2; }
-            printf '[harness-ci] generated pin PR contains only the Harness gitlink; task-subject validation is not applicable\n' | tee "$log"
+            mapfile -t changed_paths < <(git -C "$GITHUB_WORKSPACE" diff --name-only "$PR_BASE_SHA..$PR_HEAD_SHA")
+            (( "${#changed_paths[@]}" >= 2 )) || { echo "[harness-ci] ERROR: generated pin PR must update the gitlink and stable caller reference" >&2; exit 2; }
+            git -C "$GITHUB_WORKSPACE" rev-list --count "$PR_BASE_SHA..$PR_HEAD_SHA" | grep -qx '1' || { echo "[harness-ci] ERROR: generated pin PR must contain exactly one generated commit" >&2; exit 2; }
+            gitlink_found=0
+            caller_count=0
+            for path in "${changed_paths[@]}"; do
+              if [[ "$path" == "$HARNESS_DIR" ]]; then
+                raw="$(git -C "$GITHUB_WORKSPACE" diff --raw "$PR_BASE_SHA..$PR_HEAD_SHA" -- "$HARNESS_DIR")"
+                grep -Eq '^:160000 160000 ' <<< "$raw" || { echo "[harness-ci] ERROR: generated Harness path is not a gitlink update" >&2; exit 2; }
+                gitlink_found=1
+              elif [[ "$path" == .github/workflows/*.yml || "$path" == .github/workflows/*.yaml ]]; then
+                diff="$(git -C "$GITHUB_WORKSPACE" diff --unified=0 "$PR_BASE_SHA..$PR_HEAD_SHA" -- "$path")"
+                mapfile -t changed_lines < <(grep -E '^[+-]' <<< "$diff" | grep -Ev '^(---|\\+\\+\\+)')
+                (( "${#changed_lines[@]}" == 2 )) || { echo "[harness-ci] ERROR: generated caller update contains unrelated edits: $path" >&2; exit 2; }
+                grep -Eq '^-.*uses: Aeomanate/Harness-for-free-ChatGPT/\\.github/workflows/consumer-ci\\.yml@[^ ]+          set +e
+          HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
+            bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
+              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" --mode "$COMMIT_CHECK_MODE" 2>&1 | tee "$log"
+          pipeline_status=( "${PIPESTATUS[@]}" )
+          set -e
+          status="${pipeline_status[0]}"
+          tee_status="${pipeline_status[1]}"
+          if (( tee_status != 0 )); then
+            echo "result=error" >> "$GITHUB_OUTPUT"
+            echo "[harness-ci] ERROR: unable to preserve commit-check output" >&2
+            exit "$tee_status"
+          fi
+          if (( status == 0 )); then
+            if grep -Fq 'WARNING:' "$log"; then
+              echo "result=warning" >> "$GITHUB_OUTPUT"
+              echo "::warning title=Pre-integration Harness commit validation::Legacy commit subjects are warning-only; post-integration commits remain enforced."
+              echo "[harness-ci] WARNING: pre-integration violations recorded; newer commits remain enforced"
+            else
+              echo "result=passed" >> "$GITHUB_OUTPUT"
+              echo "[harness-ci] commit subject policy passed"
+            fi
+          elif [[ "$COMMIT_CHECK_MODE" == warn ]]; then
+            echo "result=warning" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Legacy Harness commit validation::Commit subject checks reported violations; warning mode does not block this PR."
+            echo "[harness-ci] WARNING: commit subject violations recorded; other Harness and target checks remain enforced"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+            echo "[harness-ci] ERROR: commit subject policy failed in enforce mode" >&2
+            exit "$status"
+          fi
+
+      - name: Validate Harness and target workflow definitions
+        id: workflow_definitions
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          bash "$HARNESS_DIR/.github/scripts/check-workflows.sh" 2>&1 | tee "$RUNNER_TEMP/harness-ci/workflow-definitions.log"
+
+      - name: Run Harness baseline checks
+        id: baseline
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          CHECK_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && 'full' || 'fast' }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          HARNESS_WORKSPACE_ROOT="$HARNESS_DIR" \
+            bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" \
+              "$CHECK_MODE" tools/harness/adapters/standard/ci.json \
+              2>&1 | tee "$RUNNER_TEMP/harness-ci/harness-checks.log"
+
+      - name: Fast repetition review for the triggering commit
+        id: fast_repetition
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          CHANGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          COMMIT_WORKTREE="$RUNNER_TEMP/harness-ci/commit"
+          if BASE_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse --verify "${CHANGE_SHA}^" 2>/dev/null)"; then
+            echo "[harness-ci] repetition review ${BASE_SHA}..${CHANGE_SHA}"
+            git -C "$GITHUB_WORKSPACE" worktree add --detach "$COMMIT_WORKTREE" "$CHANGE_SHA"
+            python3 "$HARNESS_DIR/tools/harness/utilities/repeated_phrases.py" \
+              "$COMMIT_WORKTREE" --changed-from "$BASE_SHA" --head "$CHANGE_SHA" \
+              --view clusters --top 30 \
+              --output "$RUNNER_TEMP/harness-ci/fast-repetition-report.md"
+            git -C "$GITHUB_WORKSPACE" worktree remove --force "$COMMIT_WORKTREE"
+          else
+            echo "[harness-ci] triggering commit has no parent; changed-file analysis skipped"
+            printf '# Fast Repetition Review\n\nThe triggering commit has no parent; changed-file analysis was skipped.\n' \
+              > "$RUNNER_TEMP/harness-ci/fast-repetition-report.md"
+          fi
+
+      - name: Full target repetition inventory
+        id: full_repetition
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          python3 "$HARNESS_DIR/tools/harness/utilities/repeated_phrases.py" \
+            "$GITHUB_WORKSPACE" --view both --top 30 \
+            --output "$RUNNER_TEMP/harness-ci/target-repetition-report.md"
+
+      - name: Build target and Harness work context
+        id: work_context
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          HARNESS_WORKSPACE_ROOT: ${{ github.workspace }}
+          HARNESS_SHA: ${{ steps.refresh.outputs.harness_sha }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          bash "$HARNESS_DIR/tools/harness/core/create_work_context.sh" \
+            --harness-dir "$HARNESS_DIR" --harness-commit "$HARNESS_SHA" --output "$RUNNER_TEMP/harness-ci/work-context.zip"
+          unzip -p "$RUNNER_TEMP/harness-ci/work-context.zip" manifest.json > "$RUNNER_TEMP/harness-ci/work-context-manifest.json"
+          tested_target_sha="$(jq -er '.tested_target_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          context_target_sha="$(jq -er '.target.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
+          context_harness_sha="$(jq -er '.harness.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
+          tested_harness_sha="$(jq -er '.harness_workflow_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          context_harness_version="$(unzip -p "$RUNNER_TEMP/harness-ci/work-context.zip" harness/VERSION | tr -d '\r\n')"
+          tested_harness_baseline="$(jq -er '.harness_baseline' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          context_pinned_sha="$(jq -er '.harness.pinned_commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
+          tested_pinned_sha="$(jq -er '.harness_pinned_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          [[ "$context_target_sha" == "$tested_target_sha" ]] || { echo "[harness-ci] work-context target revision mismatch" >&2; exit 2; }
+          [[ "$context_harness_sha" == "$tested_harness_sha" ]] || { echo "[harness-ci] work-context Harness main revision mismatch: $context_harness_sha != $tested_harness_sha" >&2; exit 2; }
+          [[ "$context_harness_version" == "$tested_harness_baseline" ]] || { echo "[harness-ci] work-context Harness baseline mismatch: $context_harness_version != $tested_harness_baseline" >&2; exit 2; }
+          [[ "$context_pinned_sha" == "$tested_pinned_sha" ]] || { echo "[harness-ci] work-context submodule pin mismatch" >&2; exit 2; }
+          jq --arg target "$context_target_sha" --arg harness "$context_harness_sha" --arg pin "$context_pinned_sha" \
+            '. + {work_context:{target_commit:$target,harness_workflow_commit:$harness,harness_pinned_commit:$pin}}' \
+            "$RUNNER_TEMP/harness-ci/revisions.json" > "$RUNNER_TEMP/harness-ci/revisions.updated.json"
+          mv "$RUNNER_TEMP/harness-ci/revisions.updated.json" "$RUNNER_TEMP/harness-ci/revisions.json"
+
+      - name: Stage snapshot report in private evidence workspace
+        id: evidence_stage
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          set -Eeuo pipefail
+          snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
+          if [[ -e "$snapshot_report" || -L "$snapshot_report" ]]; then
+            [[ -f "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] snapshot repetition report is not a regular file" >&2; exit 2; }
+            mkdir -p "$RUNNER_TEMP/harness-ci"
+            cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"
+            [[ -f "$RUNNER_TEMP/harness-ci/harness-repetition-report.md" && ! -L "$RUNNER_TEMP/harness-ci/harness-repetition-report.md" ]] || { echo "[harness-ci] failed to stage snapshot repetition report" >&2; exit 2; }
+            echo "[harness-ci] staged snapshot repetition report in private evidence workspace"
+          else
+            echo "[harness-ci] no snapshot repetition report was produced"
+          fi
+
+      - name: Preserve Harness-owned evidence before target commands
+        id: evidence
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: harness-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/harness-ci/revisions.json
+            ${{ runner.temp }}/harness-ci/workflow-definitions.log
+            ${{ runner.temp }}/harness-ci/commit-check.log
+            ${{ runner.temp }}/harness-ci/harness-checks.log
+            ${{ runner.temp }}/harness-ci/fast-repetition-report.md
+            ${{ runner.temp }}/harness-ci/target-repetition-report.md
+            ${{ runner.temp }}/harness-ci/work-context.zip
+            ${{ runner.temp }}/harness-ci/work-context-manifest.json
+            ${{ runner.temp }}/harness-ci/harness-repetition-report.md
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
+
+      - name: Remove Harness evidence workspace before target commands
+        id: evidence_cleanup
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_stage.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          set -Eeuo pipefail
+          snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
+          if [[ -e "$snapshot_report" || -L "$snapshot_report" ]]; then
+            [[ -f "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] snapshot repetition report is not a regular file" >&2; exit 2; }
+            rm -- "$snapshot_report"
+            [[ ! -e "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] failed to remove snapshot repetition report before target commands" >&2; exit 2; }
+            echo "[harness-ci] removed target-visible snapshot repetition report after upload"
+          fi
+          rm -rf -- "$RUNNER_TEMP/harness-ci"
+          [[ ! -e "$RUNNER_TEMP/harness-ci" ]] || { echo "[harness-ci] failed to remove local Harness evidence" >&2; exit 2; }
+
+      - name: Run optional target checks in an isolated container
+        id: overlay
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.work_context.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          CHECK_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && 'full' || 'fast' }}
+          TARGET_CONTAINER_IMAGE: ${{ inputs.target-container-image }}
+          TARGET_CONTAINER_NETWORK: ${{ inputs.target-container-network }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -Eeuo pipefail
+          fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
+          overlay="$GITHUB_WORKSPACE/.github/harness/ci.json"
+          if [[ -L "$overlay" ]]; then
+            fail "target overlay must not be a symlink: $overlay"
+          elif [[ -e "$overlay" ]]; then
+            [[ -f "$overlay" ]] || fail "target overlay is not a regular file: $overlay"
+            command -v docker >/dev/null 2>&1 || fail 'Docker is required to isolate target-controlled checks'
+            case "$TARGET_CONTAINER_NETWORK" in none|bridge) ;; *) fail 'target-container-network must be none or bridge' ;; esac
+            if [[ -n "$TARGET_CONTAINER_IMAGE" ]]; then
+              [[ "$TARGET_CONTAINER_IMAGE" != -* && "$TARGET_CONTAINER_IMAGE" != *[$' \t\n\r']* ]] || fail 'target-container-image must be a single image reference'
+              image="$TARGET_CONTAINER_IMAGE"
+              echo "[harness-ci] pull consumer-selected target image: $image"
+              docker pull "$image"
+            else
+              image="harness-target-overlay:${GITHUB_RUN_ID:-local}"
+              echo "[harness-ci] build Harness-owned isolated target image"
+              docker build --pull \
+                -f "$HARNESS_DIR/.github/docker/target-overlay.Dockerfile" \
+                -t "$image" "$HARNESS_DIR"
+            fi
+            echo "[harness-ci] execute target checks with only the target workspace mounted"
+            docker run --rm --network "$TARGET_CONTAINER_NETWORK" \
+              --cap-drop ALL --security-opt no-new-privileges --read-only \
+              --volume "$GITHUB_WORKSPACE:/workspace" \
+              --tmpfs /tmp:rw,nosuid,size=512m \
+              --workdir /workspace \
+              --user "$(id -u):$(id -g)" \
+              --env GITHUB_WORKSPACE=/workspace \
+              --env HARNESS_WORKSPACE_ROOT=/workspace \
+              --env HARNESS_DIR="$HARNESS_DIR" \
+              --env CHECK_MODE="$CHECK_MODE" \
+              --env RUNNER_TEMP=/tmp \
+              --env HOME=/tmp/harness-target-home \
+              --env GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" \
+              --env GITHUB_SHA="$GITHUB_SHA" \
+              --env GITHUB_REF="$GITHUB_REF" \
+              --env GITHUB_BASE_REF="$GITHUB_BASE_REF" \
+              --env GITHUB_HEAD_REF="$GITHUB_HEAD_REF" \
+              --env GITHUB_TOKEN= \
+              --env GH_TOKEN= \
+              --env ACTIONS_RUNTIME_TOKEN= \
+              --env ACTIONS_RUNTIME_URL= \
+              --env ACTIONS_RESULTS_URL= \
+              --env ACTIONS_ID_TOKEN_REQUEST_URL= \
+              --env ACTIONS_ID_TOKEN_REQUEST_TOKEN= \
+              --env GITHUB_ENV= \
+              --env GITHUB_OUTPUT= \
+              --env GITHUB_PATH= \
+              --env GITHUB_STATE= \
+              --env GITHUB_STEP_SUMMARY= \
+              --env CI=true \
+              --env GITHUB_ACTIONS=true \
+              "$image" bash -Eeuo pipefail -c '
+                mkdir -p "$HOME"
+                bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" \
+                  "$CHECK_MODE" .github/harness/ci.json
+              '
+          else
+            echo "[harness-ci] no target overlay at .github/harness/ci.json; Harness baseline only"
+          fi
+
+      - name: Preserve target build artifacts
+        id: target_artifacts
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && inputs.target-artifact-paths != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: target-build-${{ github.sha }}
+          path: ${{ inputs.target-artifact-paths }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Enforce combined check result
+        id: validation_result
+        if: always()
+        shell: bash
+        env:
+          ROUTE_OUTCOME: ${{ steps.route.outcome }}
+          RUN_VALIDATION: ${{ steps.route.outputs.run }}
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
+          WORKFLOW_OUTCOME: ${{ steps.workflow_definitions.outcome }}
+          BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
+          FAST_REPETITION_OUTCOME: ${{ steps.fast_repetition.outcome }}
+          FULL_REPETITION_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && steps.full_repetition.outcome || 'success' }}
+          WORK_CONTEXT_OUTCOME: ${{ steps.work_context.outcome }}
+          EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
+          EVIDENCE_CLEANUP_OUTCOME: ${{ steps.evidence_cleanup.outcome }}
+          OVERLAY_OUTCOME: ${{ steps.overlay.outcome }}
+          TARGET_ARTIFACTS_OUTCOME: ${{ steps.target_artifacts.outcome == 'skipped' && 'success' || steps.target_artifacts.outcome }}
+          COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
+          COMMIT_CHECK_OUTCOME: ${{ steps.commit_messages.outcome }}
+          COMMIT_CHECK_RESULT: ${{ steps.commit_messages.outputs.result }}
+        run: |
+          set -Eeuo pipefail
+          if [[ "$ROUTE_OUTCOME" != success ]]; then
+            echo "[harness-ci] event routing failed: $ROUTE_OUTCOME" >&2
+            exit 1
+          fi
+          if [[ "$RUN_VALIDATION" != true ]]; then
+            echo "[harness-ci] duplicate push checks skipped; pull-request event owns validation"
+            exit 0
+          fi
+          if [[ "$CHECKOUT_OUTCOME" != success ]]; then
+            echo "[harness-ci] target checkout failed: $CHECKOUT_OUTCOME" >&2
+            exit 1
+          fi
+          failed=0
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            case "$COMMIT_CHECK_MODE" in
+              ignore) echo "[harness-ci] commit subject policy explicitly ignored" ;;
+              auto)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
+                  echo "[harness-ci] WARNING: pre-integration commit subject violations; post-integration commits remain enforced"
+                elif [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == passed ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: commit-check execution/evidence ($COMMIT_CHECK_OUTCOME, $COMMIT_CHECK_RESULT)" >&2
+                  failed=1
+                fi
+                ;;
+              warn)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
+                  echo "[harness-ci] WARNING: legacy commit subject policy violations; all other checks remain enforced"
+                elif [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == passed ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: commit-check execution/evidence ($COMMIT_CHECK_OUTCOME, $COMMIT_CHECK_RESULT)" >&2
+                  failed=1
+                fi
+                ;;
+              enforce)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: PR commit subjects ($COMMIT_CHECK_OUTCOME)" >&2
+                  failed=1
+                fi
+                ;;
+            esac
+          fi
+          for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Evidence cleanup:$EVIDENCE_CLEANUP_OUTCOME" "Target overlay:$OVERLAY_OUTCOME" "Target artifacts:$TARGET_ARTIFACTS_OUTCOME"; do
+            label="${result%%:*}"
+            outcome="${result#*:}"
+            if [[ "$outcome" == success ]]; then
+              echo "[harness-ci] passed: $label"
+            else
+              echo "[harness-ci] failed or unavailable: $label ($outcome)" >&2
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Restore draft after failed full validation
+        if: always() && steps.validation_result.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const number = context.payload.pull_request.number;
+            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
+            if (current.data.draft) {
+              core.info('[harness-ci] PR #' + number + ' is already draft');
+            } else {
+              const result = await github.graphql(
+                'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }',
+                { id: current.data.node_id }
+              );
+              core.info('[harness-ci] full validation failed; PR #' + result.convertPullRequestToDraft.pullRequest.number + ' restored to draft');
+            }
+ <<< "${changed_lines[0]}" || { echo "[harness-ci] ERROR: generated caller update does not replace one Harness ref: $path" >&2; exit 2; }
+                grep -Eq '^\\+.*uses: Aeomanate/Harness-for-free-ChatGPT/\\.github/workflows/consumer-ci\\.yml@stable          set +e
+          HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
+            bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
+              --range "$PR_BASE_SHA..$PR_HEAD_SHA" --base-ref "refs/remotes/origin/$PR_BASE_REF" --root "$GITHUB_WORKSPACE" --mode "$COMMIT_CHECK_MODE" 2>&1 | tee "$log"
+          pipeline_status=( "${PIPESTATUS[@]}" )
+          set -e
+          status="${pipeline_status[0]}"
+          tee_status="${pipeline_status[1]}"
+          if (( tee_status != 0 )); then
+            echo "result=error" >> "$GITHUB_OUTPUT"
+            echo "[harness-ci] ERROR: unable to preserve commit-check output" >&2
+            exit "$tee_status"
+          fi
+          if (( status == 0 )); then
+            if grep -Fq 'WARNING:' "$log"; then
+              echo "result=warning" >> "$GITHUB_OUTPUT"
+              echo "::warning title=Pre-integration Harness commit validation::Legacy commit subjects are warning-only; post-integration commits remain enforced."
+              echo "[harness-ci] WARNING: pre-integration violations recorded; newer commits remain enforced"
+            else
+              echo "result=passed" >> "$GITHUB_OUTPUT"
+              echo "[harness-ci] commit subject policy passed"
+            fi
+          elif [[ "$COMMIT_CHECK_MODE" == warn ]]; then
+            echo "result=warning" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Legacy Harness commit validation::Commit subject checks reported violations; warning mode does not block this PR."
+            echo "[harness-ci] WARNING: commit subject violations recorded; other Harness and target checks remain enforced"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+            echo "[harness-ci] ERROR: commit subject policy failed in enforce mode" >&2
+            exit "$status"
+          fi
+
+      - name: Validate Harness and target workflow definitions
+        id: workflow_definitions
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          bash "$HARNESS_DIR/.github/scripts/check-workflows.sh" 2>&1 | tee "$RUNNER_TEMP/harness-ci/workflow-definitions.log"
+
+      - name: Run Harness baseline checks
+        id: baseline
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          CHECK_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && 'full' || 'fast' }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          HARNESS_WORKSPACE_ROOT="$HARNESS_DIR" \
+            bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" \
+              "$CHECK_MODE" tools/harness/adapters/standard/ci.json \
+              2>&1 | tee "$RUNNER_TEMP/harness-ci/harness-checks.log"
+
+      - name: Fast repetition review for the triggering commit
+        id: fast_repetition
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          CHANGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          COMMIT_WORKTREE="$RUNNER_TEMP/harness-ci/commit"
+          if BASE_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse --verify "${CHANGE_SHA}^" 2>/dev/null)"; then
+            echo "[harness-ci] repetition review ${BASE_SHA}..${CHANGE_SHA}"
+            git -C "$GITHUB_WORKSPACE" worktree add --detach "$COMMIT_WORKTREE" "$CHANGE_SHA"
+            python3 "$HARNESS_DIR/tools/harness/utilities/repeated_phrases.py" \
+              "$COMMIT_WORKTREE" --changed-from "$BASE_SHA" --head "$CHANGE_SHA" \
+              --view clusters --top 30 \
+              --output "$RUNNER_TEMP/harness-ci/fast-repetition-report.md"
+            git -C "$GITHUB_WORKSPACE" worktree remove --force "$COMMIT_WORKTREE"
+          else
+            echo "[harness-ci] triggering commit has no parent; changed-file analysis skipped"
+            printf '# Fast Repetition Review\n\nThe triggering commit has no parent; changed-file analysis was skipped.\n' \
+              > "$RUNNER_TEMP/harness-ci/fast-repetition-report.md"
+          fi
+
+      - name: Full target repetition inventory
+        id: full_repetition
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          python3 "$HARNESS_DIR/tools/harness/utilities/repeated_phrases.py" \
+            "$GITHUB_WORKSPACE" --view both --top 30 \
+            --output "$RUNNER_TEMP/harness-ci/target-repetition-report.md"
+
+      - name: Build target and Harness work context
+        id: work_context
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          HARNESS_WORKSPACE_ROOT: ${{ github.workspace }}
+          HARNESS_SHA: ${{ steps.refresh.outputs.harness_sha }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/harness-ci"
+          bash "$HARNESS_DIR/tools/harness/core/create_work_context.sh" \
+            --harness-dir "$HARNESS_DIR" --harness-commit "$HARNESS_SHA" --output "$RUNNER_TEMP/harness-ci/work-context.zip"
+          unzip -p "$RUNNER_TEMP/harness-ci/work-context.zip" manifest.json > "$RUNNER_TEMP/harness-ci/work-context-manifest.json"
+          tested_target_sha="$(jq -er '.tested_target_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          context_target_sha="$(jq -er '.target.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
+          context_harness_sha="$(jq -er '.harness.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
+          tested_harness_sha="$(jq -er '.harness_workflow_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          context_harness_version="$(unzip -p "$RUNNER_TEMP/harness-ci/work-context.zip" harness/VERSION | tr -d '\r\n')"
+          tested_harness_baseline="$(jq -er '.harness_baseline' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          context_pinned_sha="$(jq -er '.harness.pinned_commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"
+          tested_pinned_sha="$(jq -er '.harness_pinned_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
+          [[ "$context_target_sha" == "$tested_target_sha" ]] || { echo "[harness-ci] work-context target revision mismatch" >&2; exit 2; }
+          [[ "$context_harness_sha" == "$tested_harness_sha" ]] || { echo "[harness-ci] work-context Harness main revision mismatch: $context_harness_sha != $tested_harness_sha" >&2; exit 2; }
+          [[ "$context_harness_version" == "$tested_harness_baseline" ]] || { echo "[harness-ci] work-context Harness baseline mismatch: $context_harness_version != $tested_harness_baseline" >&2; exit 2; }
+          [[ "$context_pinned_sha" == "$tested_pinned_sha" ]] || { echo "[harness-ci] work-context submodule pin mismatch" >&2; exit 2; }
+          jq --arg target "$context_target_sha" --arg harness "$context_harness_sha" --arg pin "$context_pinned_sha" \
+            '. + {work_context:{target_commit:$target,harness_workflow_commit:$harness,harness_pinned_commit:$pin}}' \
+            "$RUNNER_TEMP/harness-ci/revisions.json" > "$RUNNER_TEMP/harness-ci/revisions.updated.json"
+          mv "$RUNNER_TEMP/harness-ci/revisions.updated.json" "$RUNNER_TEMP/harness-ci/revisions.json"
+
+      - name: Stage snapshot report in private evidence workspace
+        id: evidence_stage
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          set -Eeuo pipefail
+          snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
+          if [[ -e "$snapshot_report" || -L "$snapshot_report" ]]; then
+            [[ -f "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] snapshot repetition report is not a regular file" >&2; exit 2; }
+            mkdir -p "$RUNNER_TEMP/harness-ci"
+            cp -- "$snapshot_report" "$RUNNER_TEMP/harness-ci/harness-repetition-report.md"
+            [[ -f "$RUNNER_TEMP/harness-ci/harness-repetition-report.md" && ! -L "$RUNNER_TEMP/harness-ci/harness-repetition-report.md" ]] || { echo "[harness-ci] failed to stage snapshot repetition report" >&2; exit 2; }
+            echo "[harness-ci] staged snapshot repetition report in private evidence workspace"
+          else
+            echo "[harness-ci] no snapshot repetition report was produced"
+          fi
+
+      - name: Preserve Harness-owned evidence before target commands
+        id: evidence
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: harness-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/harness-ci/revisions.json
+            ${{ runner.temp }}/harness-ci/workflow-definitions.log
+            ${{ runner.temp }}/harness-ci/commit-check.log
+            ${{ runner.temp }}/harness-ci/harness-checks.log
+            ${{ runner.temp }}/harness-ci/fast-repetition-report.md
+            ${{ runner.temp }}/harness-ci/target-repetition-report.md
+            ${{ runner.temp }}/harness-ci/work-context.zip
+            ${{ runner.temp }}/harness-ci/work-context-manifest.json
+            ${{ runner.temp }}/harness-ci/harness-repetition-report.md
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
+
+      - name: Remove Harness evidence workspace before target commands
+        id: evidence_cleanup
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_stage.outcome == 'success'
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+        run: |
+          set -Eeuo pipefail
+          snapshot_report="$GITHUB_WORKSPACE/$HARNESS_DIR/snapshot/repetition-report.md"
+          if [[ -e "$snapshot_report" || -L "$snapshot_report" ]]; then
+            [[ -f "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] snapshot repetition report is not a regular file" >&2; exit 2; }
+            rm -- "$snapshot_report"
+            [[ ! -e "$snapshot_report" && ! -L "$snapshot_report" ]] || { echo "[harness-ci] failed to remove snapshot repetition report before target commands" >&2; exit 2; }
+            echo "[harness-ci] removed target-visible snapshot repetition report after upload"
+          fi
+          rm -rf -- "$RUNNER_TEMP/harness-ci"
+          [[ ! -e "$RUNNER_TEMP/harness-ci" ]] || { echo "[harness-ci] failed to remove local Harness evidence" >&2; exit 2; }
+
+      - name: Run optional target checks in an isolated container
+        id: overlay
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.work_context.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          CHECK_MODE: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && 'full' || 'fast' }}
+          TARGET_CONTAINER_IMAGE: ${{ inputs.target-container-image }}
+          TARGET_CONTAINER_NETWORK: ${{ inputs.target-container-network }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -Eeuo pipefail
+          fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
+          overlay="$GITHUB_WORKSPACE/.github/harness/ci.json"
+          if [[ -L "$overlay" ]]; then
+            fail "target overlay must not be a symlink: $overlay"
+          elif [[ -e "$overlay" ]]; then
+            [[ -f "$overlay" ]] || fail "target overlay is not a regular file: $overlay"
+            command -v docker >/dev/null 2>&1 || fail 'Docker is required to isolate target-controlled checks'
+            case "$TARGET_CONTAINER_NETWORK" in none|bridge) ;; *) fail 'target-container-network must be none or bridge' ;; esac
+            if [[ -n "$TARGET_CONTAINER_IMAGE" ]]; then
+              [[ "$TARGET_CONTAINER_IMAGE" != -* && "$TARGET_CONTAINER_IMAGE" != *[$' \t\n\r']* ]] || fail 'target-container-image must be a single image reference'
+              image="$TARGET_CONTAINER_IMAGE"
+              echo "[harness-ci] pull consumer-selected target image: $image"
+              docker pull "$image"
+            else
+              image="harness-target-overlay:${GITHUB_RUN_ID:-local}"
+              echo "[harness-ci] build Harness-owned isolated target image"
+              docker build --pull \
+                -f "$HARNESS_DIR/.github/docker/target-overlay.Dockerfile" \
+                -t "$image" "$HARNESS_DIR"
+            fi
+            echo "[harness-ci] execute target checks with only the target workspace mounted"
+            docker run --rm --network "$TARGET_CONTAINER_NETWORK" \
+              --cap-drop ALL --security-opt no-new-privileges --read-only \
+              --volume "$GITHUB_WORKSPACE:/workspace" \
+              --tmpfs /tmp:rw,nosuid,size=512m \
+              --workdir /workspace \
+              --user "$(id -u):$(id -g)" \
+              --env GITHUB_WORKSPACE=/workspace \
+              --env HARNESS_WORKSPACE_ROOT=/workspace \
+              --env HARNESS_DIR="$HARNESS_DIR" \
+              --env CHECK_MODE="$CHECK_MODE" \
+              --env RUNNER_TEMP=/tmp \
+              --env HOME=/tmp/harness-target-home \
+              --env GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" \
+              --env GITHUB_SHA="$GITHUB_SHA" \
+              --env GITHUB_REF="$GITHUB_REF" \
+              --env GITHUB_BASE_REF="$GITHUB_BASE_REF" \
+              --env GITHUB_HEAD_REF="$GITHUB_HEAD_REF" \
+              --env GITHUB_TOKEN= \
+              --env GH_TOKEN= \
+              --env ACTIONS_RUNTIME_TOKEN= \
+              --env ACTIONS_RUNTIME_URL= \
+              --env ACTIONS_RESULTS_URL= \
+              --env ACTIONS_ID_TOKEN_REQUEST_URL= \
+              --env ACTIONS_ID_TOKEN_REQUEST_TOKEN= \
+              --env GITHUB_ENV= \
+              --env GITHUB_OUTPUT= \
+              --env GITHUB_PATH= \
+              --env GITHUB_STATE= \
+              --env GITHUB_STEP_SUMMARY= \
+              --env CI=true \
+              --env GITHUB_ACTIONS=true \
+              "$image" bash -Eeuo pipefail -c '
+                mkdir -p "$HOME"
+                bash "$HARNESS_DIR/tools/harness/core/run-adapter-checks.sh" \
+                  "$CHECK_MODE" .github/harness/ci.json
+              '
+          else
+            echo "[harness-ci] no target overlay at .github/harness/ci.json; Harness baseline only"
+          fi
+
+      - name: Preserve target build artifacts
+        id: target_artifacts
+        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && inputs.target-artifact-paths != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: target-build-${{ github.sha }}
+          path: ${{ inputs.target-artifact-paths }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Enforce combined check result
+        id: validation_result
+        if: always()
+        shell: bash
+        env:
+          ROUTE_OUTCOME: ${{ steps.route.outcome }}
+          RUN_VALIDATION: ${{ steps.route.outputs.run }}
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
+          WORKFLOW_OUTCOME: ${{ steps.workflow_definitions.outcome }}
+          BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
+          FAST_REPETITION_OUTCOME: ${{ steps.fast_repetition.outcome }}
+          FULL_REPETITION_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && steps.full_repetition.outcome || 'success' }}
+          WORK_CONTEXT_OUTCOME: ${{ steps.work_context.outcome }}
+          EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
+          EVIDENCE_CLEANUP_OUTCOME: ${{ steps.evidence_cleanup.outcome }}
+          OVERLAY_OUTCOME: ${{ steps.overlay.outcome }}
+          TARGET_ARTIFACTS_OUTCOME: ${{ steps.target_artifacts.outcome == 'skipped' && 'success' || steps.target_artifacts.outcome }}
+          COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
+          COMMIT_CHECK_OUTCOME: ${{ steps.commit_messages.outcome }}
+          COMMIT_CHECK_RESULT: ${{ steps.commit_messages.outputs.result }}
+        run: |
+          set -Eeuo pipefail
+          if [[ "$ROUTE_OUTCOME" != success ]]; then
+            echo "[harness-ci] event routing failed: $ROUTE_OUTCOME" >&2
+            exit 1
+          fi
+          if [[ "$RUN_VALIDATION" != true ]]; then
+            echo "[harness-ci] duplicate push checks skipped; pull-request event owns validation"
+            exit 0
+          fi
+          if [[ "$CHECKOUT_OUTCOME" != success ]]; then
+            echo "[harness-ci] target checkout failed: $CHECKOUT_OUTCOME" >&2
+            exit 1
+          fi
+          failed=0
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            case "$COMMIT_CHECK_MODE" in
+              ignore) echo "[harness-ci] commit subject policy explicitly ignored" ;;
+              auto)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
+                  echo "[harness-ci] WARNING: pre-integration commit subject violations; post-integration commits remain enforced"
+                elif [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == passed ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: commit-check execution/evidence ($COMMIT_CHECK_OUTCOME, $COMMIT_CHECK_RESULT)" >&2
+                  failed=1
+                fi
+                ;;
+              warn)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == warning ]]; then
+                  echo "[harness-ci] WARNING: legacy commit subject policy violations; all other checks remain enforced"
+                elif [[ "$COMMIT_CHECK_OUTCOME" == success && "$COMMIT_CHECK_RESULT" == passed ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: commit-check execution/evidence ($COMMIT_CHECK_OUTCOME, $COMMIT_CHECK_RESULT)" >&2
+                  failed=1
+                fi
+                ;;
+              enforce)
+                if [[ "$COMMIT_CHECK_OUTCOME" == success ]]; then
+                  echo "[harness-ci] passed: PR commit subjects"
+                else
+                  echo "[harness-ci] failed or unavailable: PR commit subjects ($COMMIT_CHECK_OUTCOME)" >&2
+                  failed=1
+                fi
+                ;;
+            esac
+          fi
+          for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Evidence cleanup:$EVIDENCE_CLEANUP_OUTCOME" "Target overlay:$OVERLAY_OUTCOME" "Target artifacts:$TARGET_ARTIFACTS_OUTCOME"; do
+            label="${result%%:*}"
+            outcome="${result#*:}"
+            if [[ "$outcome" == success ]]; then
+              echo "[harness-ci] passed: $label"
+            else
+              echo "[harness-ci] failed or unavailable: $label ($outcome)" >&2
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Restore draft after failed full validation
+        if: always() && steps.validation_result.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const number = context.payload.pull_request.number;
+            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
+            if (current.data.draft) {
+              core.info('[harness-ci] PR #' + number + ' is already draft');
+            } else {
+              const result = await github.graphql(
+                'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }',
+                { id: current.data.node_id }
+              );
+              core.info('[harness-ci] full validation failed; PR #' + result.convertPullRequestToDraft.pullRequest.number + ' restored to draft');
+            }
+ <<< "${changed_lines[1]}" || { echo "[harness-ci] ERROR: generated caller update does not select @stable: $path" >&2; exit 2; }
+                caller_count=$((caller_count + 1))
+              else
+                echo "[harness-ci] ERROR: generated pin PR changed unexpected path: $path" >&2
+                exit 2
+              fi
+            done
+            (( gitlink_found == 1 && caller_count > 0 )) || { echo "[harness-ci] ERROR: generated pin PR is missing its gitlink or caller ref" >&2; exit 2; }
+            printf '[harness-ci] generated pin PR contains only the Harness gitlink and stable caller ref updates; task-subject validation is not applicable\n' | tee "$log"
             echo "result=passed" >> "$GITHUB_OUTPUT"
             exit 0
           fi
