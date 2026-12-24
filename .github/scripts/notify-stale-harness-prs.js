@@ -2,7 +2,7 @@
 
 const CHECK_NAME = 'Harness freshness';
 function isHarnessPath(path) {
-  return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/(?:README\.md|standards\/|workflows\/|roles\/|templates\/)|tools\/harness\/|\.github\/workflows\/|\.github\/scripts\/)/.test(path);
+  return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/|\.github\/|tools\/harness\/)/.test(path)
 }
 async function changedHarnessPaths(github, owner, repo, prHead, devSha) {
   if (prHead === devSha) return [];
@@ -12,7 +12,7 @@ async function changedHarnessPaths(github, owner, repo, prHead, devSha) {
   const diff = await github.rest.repos.compareCommits({ owner, repo, base: mergeBase, head: devSha });
   if (diff.data.status !== 'ahead' && diff.data.status !== 'identical') throw new Error('Cannot compare PR divergence with dev: ' + diff.data.status);
   if (!diff.data.files || diff.data.files.length >= 300) throw new Error('Harness dev comparison is unavailable or truncated');
-  return diff.data.files.map((file) => file.filename).filter(isHarnessPath);
+  return diff.data.files.flatMap((file) => [file.filename, file.previous_filename].filter(Boolean)).filter(isHarnessPath);
 }
 async function writeFreshnessCheck(github, owner, repo, pr, conclusion, summary) {
   const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
