@@ -139,6 +139,16 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [ ] Path renames/deletions and unclassifiable ownership are detected conservatively.
 - [ ] A no-op Harness release that does not alter consumer contract does not create unnecessary stale-PR failures.
 
+
+### Additional implementation subtasks
+
+- [x] Gate Harness PR freshness | Block stale Harness-owned changes on Harness dev.
+- [x] Enforce Harness dev freshness | Run the self-repository gate on PRs targeting dev.
+- [x] Notify stale Harness PRs | Publish failing checks and actionable comments after dev advances.
+- [x] Test Harness repository freshness | Cover unrelated and Harness-owned development changes.
+- [x] Grant scoped freshness permissions | Enable only the API permissions required for pin PRs and notifications.
+- [x] Document per-PR freshness notifications | Explain scheduled checks and caller permissions.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
