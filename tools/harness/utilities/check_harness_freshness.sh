@@ -47,11 +47,14 @@ is_target_harness_path(){
     */AGENTS.md|*/CLAUDE.md|*/GEMINI.md|*/.github/copilot-instructions.md)
       return 0 ;;
     .github/workflows/*)
+      local readable=0
       for ref in "$PATH_FROM" "$PATH_TO"; do
-        if git -C "$ROOT" show "$ref:$1" 2>/dev/null | grep -Fq 'Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml'; then
-          return 0
+        if git -C "$ROOT" show "$ref:$1" >/dev/null 2>&1; then
+          readable=1
+          if git -C "$ROOT" show "$ref:$1" 2>/dev/null | grep -Fq 'Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml'; then return 0; fi
         fi
       done
+      ((readable)) || return 0
       return 1 ;;
     .github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE/*|.github/CODEOWNERS|.github/FUNDING.yml|.github/dependabot.yml)
       return 1 ;;
