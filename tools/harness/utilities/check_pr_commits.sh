@@ -17,8 +17,8 @@ fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructio
 task_repair_hint(){
   local commit="$1" subject="$2" task_title='' subtask_label=''
   if [[ "$subject" =~ ^\[([^]]+)\][[:space:]]+([^:]+): ]]; then
-    task_title="\${BASH_REMATCH[1]}"
-    subtask_label="\${BASH_REMATCH[2]}"
+    task_title="${BASH_REMATCH[1]}"
+    subtask_label="${BASH_REMATCH[2]}"
   fi
   printf '::error title=Missing task mapping::Commit %s has unresolved task metadata; see the task-repair hint in the CI log.\n' "$commit" >&2
   printf '[task-repair] HINT: preserve commit %s; do not amend or rewrite it.\n' "$commit" >&2
@@ -26,8 +26,8 @@ task_repair_hint(){
   printf '[task-repair] If ownership is ambiguous or the commit subject has no task prefix, append an exact SHA mapping with:\n' >&2
   printf '  bash %q --task %q --subtask %q --commit %q --reason %q --root %q\n' \
     "$SCRIPT_DIR/record_task_mapping.sh" \
-    "\${task_title:-<exact task title>}" \
-    "\${subtask_label:-<exact subtask label>}" \
+    "${task_title:-<exact task title>}" \
+    "${subtask_label:-<exact subtask label>}" \
     "$commit" \
     '<why this commit belongs to the selected task>' \
     "$ROOT" >&2

@@ -180,7 +180,7 @@ Original request (2026-12-24):
 
 ### Ordered subtasks
 
-- [ ] Record CI repair-hint request | Capture this request and its acceptance criteria before implementation.
+- [x] Record CI repair-hint request | Capture this request and its acceptance criteria before implementation.
 - [x] Inspect helper and checker contracts | Confirm existing helper behavior, CI call path and failure classifications.
 - [x] Add actionable missing-mapping diagnostics | Print exact SHA and copyable append-only repair command.
 - [x] Add focused checker tests | Verify missing metadata, ambiguity, unrelated failures and command formatting.
@@ -188,6 +188,7 @@ Original request (2026-12-24):
 - [ ] Run exact-head CI and review | Validate full diff, workflow and both CI paths.
 
 - [x] Fix repair-hint self-test setup | Initialize the failing fixture SHA before checking the CI hint.
+- [x] Add CI task-mapping repair hint | Preserve the exact task label used by the initial task-record commit and implementation.
 
 ### Local validation
 
@@ -200,3 +201,8 @@ Original request (2026-12-24):
 
 - Initial push CI [run 51529876313](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51529876313) exposed a self-test fixture defect: `invalid_sha` was referenced before assignment. The production diagnostic path and other checks completed; the PR-range checker contract failed at that fixture.
 - Added explicit SHA capture before validating the missing-metadata error output. The focused local self-test passes after the correction.
+
+### CI correction
+
+- CI run [51530348521](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51530348521) exposed two issues: the first task-record commit used a subtask label that had not yet been added to its task file, and the generated helper command escaped shell parameter expansions literally.
+- Added the exact task label append-only and corrected the command template to expand the parsed task title/subtask. No existing commit was amended or rewritten.
