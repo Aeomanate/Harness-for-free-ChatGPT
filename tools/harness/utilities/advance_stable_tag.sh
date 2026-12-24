@@ -12,7 +12,10 @@ log(){ printf '[stable-channel] %s\n' "$*"; }
 [[ -d "$ROOT/.git" || -f "$ROOT/.git" ]] || fail "not a Git worktree: $ROOT"
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "GITHUB_SHA must be a full commit SHA: $SHA"
 git -C "$ROOT" cat-file -e "$SHA^{commit}" 2>/dev/null || fail "release commit is unavailable: $SHA"
-git -C "$ROOT" fetch --quiet --tags "$REMOTE" || fail "cannot fetch release tags from $REMOTE"
+remote_stable="$(git -C "$ROOT" ls-remote "$REMOTE" refs/tags/stable | awk 'NR==1 {print $1}')"
+if [[ -n "$remote_stable" ]]; then
+  git -C "$ROOT" fetch --quiet --no-tags "$REMOTE" "+refs/tags/stable:refs/tags/stable" || fail "cannot refresh mutable stable channel tag from $REMOTE"
+fi
 
 mapfile -t stable_tags < <(git -C "$ROOT" tag --points-at "$SHA" --list '1.*.0' | grep -E '^1\.[0-9]+\.0$' || true)
 (("${#stable_tags[@]}" > 0)) || { log "no stable release tag points at $SHA; channel pointer unchanged"; exit 0; }
