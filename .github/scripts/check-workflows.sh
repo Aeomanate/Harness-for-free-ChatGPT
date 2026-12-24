@@ -63,6 +63,8 @@ grep -Fq '::warning title=Legacy Harness commit validation::' "$consumer_workflo
 grep -Fq 'commit_check_mode:$commit_check_mode' "$consumer_workflow" || fail 'Revision evidence must record the selected commit-check mode'
 grep -Fq -- '--arg harness_baseline "$harness_baseline"' "$consumer_workflow" || fail 'Consumer revision evidence must record the immutable Harness baseline marker'
 grep -Fq 'harness_baseline:$harness_baseline' "$consumer_workflow" || fail 'Consumer revision manifest must name the baseline explicitly'
+grep -Fq 'harness_current_sha:$harness_current_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current stable Harness release'
+grep -Fq 'target_current_base_sha:$target_current_base_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current target base'
 if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_workflow"; then fail 'Consumer workflow must not reference the removed current-version variable'; fi
 grep -Fq 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must use the stable consumer workflow channel'
 grep -Fq '# with:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must keep optional inputs optional'
