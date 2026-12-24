@@ -1,7 +1,8 @@
 'use strict';
 
-function hasDevPushTrigger(normalizedSource) {
-  const push = source.match(/^ {2}push:[ \t]*\n((?:^ {4,}.*\n?)*)/m);
+function hasDevPushTrigger(source) {
+  const normalizedSource = source.replace(/\r\n/g, '\n');
+  const push = normalizedSource.match(/^ {2}push:[ \t]*\n((?:^ {4,}.*\n?)*)/m);
   if (!push) return false;
   const config = push[1];
   const ignoredInline = config.match(/^ {4}branches-ignore:[ \t]*(.*)$/m);
