@@ -103,7 +103,7 @@ async function notifyStaleConsumerPrs({ github, context, core, currentHarnessSha
   if (!/^[0-9a-f]{40}$/.test(currentHarnessSha || '')) throw new Error('Current stable Harness SHA is required');
   const { owner, repo } = context.repo;
   const prs = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
-  const eligible = prs.filter((pr) => pr.head.repo && pr.head.repo.full_name === owner + '/' + repo && pr.head.ref !== 'automation/harness-pin-update-' + pr.base.ref);
+  const eligible = prs.filter((pr) => pr.head.repo && pr.head.repo.full_name === owner + '/' + repo && !pr.head.ref.startsWith('automation/harness-pin-update-'));
   core.info('[harness-freshness] inspect ' + eligible.length + ' open consumer PRs');
   for (const pr of eligible) {
     await refreshOne({ github, core, owner, repo, pr, currentHarnessSha });
