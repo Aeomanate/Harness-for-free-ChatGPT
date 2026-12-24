@@ -243,5 +243,8 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 
 - [x] Record missing legacy task-tree case | Capture the CI failure, scope and compatibility criteria before implementation.
 - [ ] Resolve task ownership without a commit task tree | Check current PR-head task history before applying legacy warning behavior.
-- [ ] Add missing-task-tree regression cases | Cover warning, enforce and exact-SHA late repair.
+- [x] Add missing-task-tree regression cases | Cover warning, enforce and exact-SHA late repair.
 - [ ] Validate Harness checks and exact-head CI | Confirm no post-integration or ambiguity checks were weakened.
+
+- [x] Record missing legacy task-tree handling | Preserve the exact request-capture label used by the first task commit.
+- [x] Add late task label | Keep the initial request-capture commit mapped without rewriting its subject.
