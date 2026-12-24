@@ -60,4 +60,4 @@ P1 — Mandatory instruction composition governs every consumer session and must
 
 - Implementation head `97f147ec5465e8c49aae13d1a92d1273b286a51c`: CI run #1425 passed full repository checks, paired instruction loading, mandatory integration-guide ordering, package path-mapping/fallback tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
 - Harness version validation run #557 passed.
-- Final exact-head full CI passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970). Harness version validation passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970) is not a separate version-validation run; the previously recorded version validation run #557 passed. PR #105 remains ready for review and unmerged.
+- Final exact-head full CI passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970). Harness version validation [run #557] passed. PR #105 remains ready for review and unmerged.
