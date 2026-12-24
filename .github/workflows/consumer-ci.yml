@@ -167,7 +167,7 @@ jobs:
           if grep -Eq '^[+-U]' <<< "$nested_status"; then fail "Nested submodules do not match recorded gitlinks:\n$nested_status"; fi
           harness_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
           git -C "$HARNESS_ABS" fetch --no-tags origin +refs/tags/stable:refs/tags/stable || fail 'Harness stable release tag is unavailable'
-          harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify refs/tags/stable^{commit})" || fail 'Cannot resolve current Harness stable release'
+          harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify "refs/tags/stable^{commit}")" || fail 'Cannot resolve current Harness stable release'
           echo "harness_current_sha=$harness_current_sha" >> "$GITHUB_OUTPUT"
           tested_sha="$(git -C "$root" rev-parse HEAD)"
           current_base_sha="$tested_sha"
