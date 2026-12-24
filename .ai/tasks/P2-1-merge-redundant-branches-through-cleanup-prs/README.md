@@ -40,6 +40,8 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 - [x] Preserve sink cleanup boundary | Keep cleanup out of main/dev and reuse close-event cleanup.
 - [x] Validate and review | Check links, repetition, workflow contracts and the complete diff.
 - [x] Record PR allocation | Add PR #111 and record current validation evidence.
+- [ ] Retire superseded PR branch | Merge the confirmed redundant PR #109 head into a disposable sink.
+- [ ] Remove cleanup sink | Close the sink PR unmerged and verify its automatic removal.
 
 ## Historical commit mappings
 
