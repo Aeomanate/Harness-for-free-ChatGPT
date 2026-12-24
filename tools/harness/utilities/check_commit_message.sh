@@ -46,8 +46,8 @@ Test task-folder parsing.
 - [x] Optional commit hook | Install only by explicit local configuration.
 - [ ] Eight word item label has exactly eight words | Boundary fixture.
 BACKLOG
-  run_ok(){ bash "$0" --root "$tmp" --subject "$1" >/dev/null; }
-  run_bad(){ if bash "$0" --root "$tmp" --subject "$1" >/dev/null 2>&1; then return 1; else return 0; fi; }
+  run_ok(){ local root="$tmp"; if [[ "${2:-}" == "--root" ]]; then root="$3"; fi; bash "$0" --root "$root" --subject "$1" >/dev/null; }
+  run_bad(){ local root="$tmp"; if [[ "${2:-}" == "--root" ]]; then root="$3"; fi; if bash "$0" --root "$root" --subject "$1" >/dev/null 2>&1; then return 1; else return 0; fi; }
   run_ok '[Commit message validation] Commit subject checker: Reject raw placeholders and enforce word limits' || fail 'Self-test rejected a valid subject'
   run_ok '[Commit message validation] Optional commit hook: Add opt-in local hook' || fail 'Self-test rejected a valid alternate label'
   run_ok '[Commit message validation] Eight word item label has exactly eight words: one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen' || fail 'Self-test rejected valid word-limit boundaries'
@@ -57,6 +57,21 @@ BACKLOG
   run_ok '[Commit message validation] Commit subject checker: Reject placeholder-only request text' || fail 'Self-test rejected a descriptive hyphenated placeholder compound'
   run_bad '[Commit message validation] Commit subject checker: placeholder' || fail 'Self-test accepted a standalone placeholder token'
   run_bad '[Commit message validation] Unknown item: Add a checker' || fail 'Self-test accepted a missing backlog item'
+  evidence_fixture="$tmp/validation-evidence-task"
+  mkdir -p "$evidence_fixture/.ai/tasks/01-task-and-ci-evidence"
+  cat > "$evidence_fixture/.ai/tasks/01-task-and-ci-evidence/README.md" <<'TASK'
+# Task and CI evidence
+
+## Original request
+
+Keep validation evidence linked without weakening task ownership.
+
+## Subtasks
+
+- [ ] Refresh exact-head validation record | Link the immutable CI report from the PR.
+TASK
+  run_ok '[Task and CI evidence] Refresh exact-head validation record: Link immutable validation report' --root "$evidence_fixture" || fail 'Self-test rejected the exact task label for validation evidence'
+  run_bad '[Task and CI evidence] Record final exact-head validation: Record the latest CI result' --root "$evidence_fixture" || fail 'Self-test accepted the generic evidence label that caused the Docs PR failures'
   run_bad '[Commit message validation] Commit subject checker: TODO replace this placeholder' || fail 'Self-test accepted a TODO placeholder'
   run_bad '[Commit message validation] Commit subject checker: This detail contains sixteen words and must fail the commit subject validation check every time today' || fail 'Self-test accepted an overlong detail'
   run_bad '[Commit message validation] Optional commit hook label with several additional words included: Add hook' || fail 'Self-test accepted an overlong backlog label'
