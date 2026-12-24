@@ -166,6 +166,7 @@ jobs:
           harness_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
           git -C "$HARNESS_ABS" fetch --no-tags origin +refs/tags/stable:refs/tags/stable || fail 'Harness stable release tag is unavailable'
           harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify refs/tags/stable^{commit})" || fail 'Cannot resolve current Harness stable release'
+          echo "harness_current_sha=$harness_current_sha" >> "$GITHUB_OUTPUT"
           tested_sha="$(git -C "$root" rev-parse HEAD)"
           current_base_sha="$tested_sha"
           [[ "$tested_sha" == "$GITHUB_SHA" ]] || fail "Target checkout does not match event SHA: $tested_sha != $GITHUB_SHA"
@@ -225,7 +226,7 @@ jobs:
             const previous = checks.data.check_runs
               .filter((run) => run.name === 'Harness freshness')
               .sort((a, b) => new Date(b.completed_at || b.started_at) - new Date(a.completed_at || a.started_at))[0];
-            const marker = (previous && previous.output && previous.output.summary || '').split(/\\r?\\n/).filter((line) => /^(TARGET_BASE_SHA|HARNESS_TESTED_SHA|CURRENT_BASE_SHA|CURRENT_HARNESS_SHA)=/.test(line));
+            const marker = (previous && previous.output && previous.output.summary || '').split(/\\r?\\n/).filter((line) => line === 'HARNESS_FRESHNESS_V1' || /^(TARGET_BASE_SHA|HARNESS_TESTED_SHA|CURRENT_BASE_SHA|CURRENT_HARNESS_SHA)=/.test(line));
             const outcome = process.env.REFRESH_OUTCOME;
             const successful = outcome === 'success';
             const fields = successful ? [
@@ -260,6 +261,17 @@ jobs:
               stableSha: '${{ steps.refresh.outputs.harness_current_sha }}',
               configuredBase: '${{ inputs.pin-update-base }}',
             });
+
+      - name: Notify stale consumer PRs after scheduled Harness refresh
+        if: steps.route.outputs.run == 'true' && github.event_name == 'schedule' && steps.refresh.outcome == 'success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { notifyStaleConsumerPrs } = require('./${{ inputs.harness-dir }}/.github/scripts/notify-stale-consumer-prs.js');
+            await notifyStaleConsumerPrs({ github, context, core, currentHarnessSha: process.env.HARNESS_CURRENT_SHA });
 
       - name: Validate PR commit subjects
         id: commit_messages
