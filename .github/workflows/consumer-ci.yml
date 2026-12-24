@@ -160,8 +160,8 @@ jobs:
             head_parent="$(git -C "$root" rev-parse HEAD^2)"
             [[ "$base_parent" == "$PR_BASE_SHA" ]] || fail "PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA"
             [[ "$head_parent" == "$PR_HEAD_SHA" ]] || fail "PR merge candidate head parent mismatch: $head_parent != PR head $PR_HEAD_SHA"
-            git -C "$HARNESS_ABS" fetch --no-tags origin +refs/heads/stable:refs/remotes/origin/stable || fail 'Harness stable release ref is unavailable'
-            harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify refs/remotes/origin/stable^{commit})" || fail 'Cannot resolve current Harness stable release'
+            git -C "$HARNESS_ABS" fetch --no-tags origin +refs/tags/stable:refs/tags/stable || fail 'Harness stable release tag is unavailable'
+            harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify refs/tags/stable^{commit})" || fail 'Cannot resolve current Harness stable release'
             bash "$HARNESS_ABS/tools/harness/utilities/check_harness_freshness.sh" \
               --target-root "$root" --target-base "$PR_BASE_SHA" --current-base "$current_base_sha" \
               --harness-root "$HARNESS_ABS" --harness-tested "$HARNESS_WORKFLOW_SHA" --harness-current "$harness_current_sha"
