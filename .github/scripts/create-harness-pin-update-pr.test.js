@@ -6,7 +6,7 @@ const { createHarnessPinUpdatePr } = require('./create-harness-pin-update-pr');
 
 const sha = (digit) => digit.repeat(40);
 
-function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null } = {}) {
+function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null, existingBranch = false, existingPull = null } = {}) {
   const caller = source || [
     'name: Consumer CI',
     'on:',
@@ -24,7 +24,7 @@ function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null } 
     '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
     '',
   ].join('\n');
-  const calls = { tree: null, createdRef: false, pull: null, dispatches: [] };
+  const calls = { tree: null, createdRef: false, updatedRef: null, pull: null, updatedPull: null, graphql: null, dispatches: [] };
   const github = {
     rest: {
       repos: {
@@ -36,6 +36,7 @@ function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null } 
       git: {
         getRef: async ({ ref }) => {
           if (ref === 'heads/main') return { data: { object: { sha: sha('1') } } };
+          if (existingBranch) return { data: { object: { sha: sha('9') } } };
           const error = new Error('missing automation branch');
           error.status = 404;
           throw error;
@@ -55,15 +56,18 @@ function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null } 
         },
         createCommit: async () => ({ data: { sha: sha('8') } }),
         createRef: async () => { calls.createdRef = true; },
+        updateRef: async (args) => { calls.updatedRef = args; },
       },
       pulls: {
-        list: async () => ({ data: [] }),
+        list: async () => ({ data: existingPull ? [existingPull] : [] }),
         create: async (args) => { calls.pull = args; return { data: { number: 42 } }; },
+        update: async (args) => { calls.updatedPull = args; },
       },
       actions: {
         createWorkflowDispatch: async (args) => { calls.dispatches.push(args); },
       },
     },
+    graphql: async (query, variables) => { calls.graphql = { query, variables }; return {}; },
   };
   const context = { repo: { owner: 'consumer', repo: 'ledger' }, payload: {}, ref: 'refs/heads/main' };
   const core = { info() {}, warning() {} };
@@ -108,4 +112,18 @@ test('does not create a PR when the gitlink and all callers already use stable',
   assert.equal(f.calls.createdRef, false);
   assert.equal(f.calls.pull, null);
   assert.equal(f.calls.dispatches.length, 0);
+});
+
+test('refreshes an existing pin PR and returns it to draft after updating the branch', async () => {
+  const f = fixture({
+    existingBranch: true,
+    existingPull: { number: 42, node_id: 'PR_node_42', draft: false },
+  });
+  await createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha });
+  assert.equal(f.calls.updatedRef.force, true);
+  assert.equal(f.calls.updatedPull.pull_number, 42);
+  assert.match(f.calls.updatedPull.body, new RegExp(f.stableSha));
+  assert.equal(f.calls.graphql.variables.pullRequestId, 'PR_node_42');
+  assert.match(f.calls.graphql.query, /convertPullRequestToDraft/);
+  assert.equal(f.calls.dispatches.length, 1);
 });

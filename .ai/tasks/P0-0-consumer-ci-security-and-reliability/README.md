@@ -296,8 +296,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Track all root agent entrypoints | Include root AGENTS.md, CLAUDE.md, GEMINI.md, INDEX.md and README.md in freshness checks.
 
-- [ ] Refresh existing pin PR metadata | Update the existing draft PR body and restore draft state after its generated branch changes.
-- [ ] Validate every consumer workflow caller | Reject generated pin PRs that leave any non-stable reusable-workflow reference.
+- [x] Refresh existing pin PR metadata | Update the existing draft PR body and restore draft state after its generated branch changes.
+- [x] Validate every consumer workflow caller | Reject generated pin PRs that leave any non-stable reusable-workflow reference.
 
 ## Verification note
 

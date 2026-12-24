@@ -46,6 +46,9 @@ self_test(){
   sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
   mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
   git -C "$repo" add .github/workflows/ci.yml
+  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
+  mv "$repo/.github/workflows/secondary.updated.yml" "$repo/.github/workflows/secondary.yml"
+  git -C "$repo" add .github/workflows/secondary.yml
   git -C "$repo" commit -qm '[Harness pin update] Advance shared Harness to latest stable release'
   head="$(git -C "$repo" rev-parse HEAD)"
   bash "$0" --root "$repo" --range "$base..$head" --harness-dir .harness --expected-harness-sha "$harness_sha"
@@ -55,8 +58,11 @@ self_test(){
   git -C "$repo" update-index --add --cacheinfo "160000,$harness_sha,.harness"
   sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
   mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
+  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
+  mv "$repo/.github/workflows/secondary.updated.yml" "$repo/.github/workflows/secondary.yml"
+  git -C "$repo" add .github/workflows/secondary.yml
   printf 'unexpected\n' > "$repo/app.txt"
-  git -C "$repo" add .github/workflows/ci.yml app.txt
+  git -C "$repo" add .github/workflows/ci.yml .github/workflows/secondary.yml app.txt
   git -C "$repo" commit -qm 'invalid generated pin'
   bad_head="$(git -C "$repo" rev-parse HEAD)"
   if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness --expected-harness-sha "$harness_sha"; then fail 'generated pin with an application file passed'; fi
@@ -68,7 +74,10 @@ self_test(){
   git -C "$repo" update-index --add --cacheinfo "160000,$wrong_harness_sha,.harness"
   sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
   mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
-  git -C "$repo" add .github/workflows/ci.yml
+  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
+  mv "$repo/.github/workflows/secondary.updated.yml" "$repo/.github/workflows/secondary.yml"
+  git -C "$repo" add .github/workflows/secondary.yml
+  git -C "$repo" add .github/workflows/ci.yml .github/workflows/secondary.yml
   git -C "$repo" commit -qm 'wrong generated Harness pin'
   bad_head="$(git -C "$repo" rev-parse HEAD)"
   if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness --expected-harness-sha "$harness_sha"; then fail 'generated pin with a non-stable Harness SHA passed'; fi
@@ -118,5 +127,7 @@ while IFS= read -r path; do
   fi
 done <<< "$paths"
 ((gitlink_found == 1 && caller_count > 0)) || fail 'generated pin PR is missing its gitlink or stable caller update'
+remaining_callers="$(git -C "$ROOT" grep -nE 'uses: Aeomanate/Harness-for-free-ChatGPT/\\.github/workflows/consumer-ci\\.yml@[^[:space:]#]+' "$HEAD" -- .github/workflows | grep -vE '@stable([[:space:]]|$)' || true)"
+[[ -z "$remaining_callers" ]] || fail "generated pin PR leaves non-stable consumer workflow references: $remaining_callers"
 log "PASS: one generated commit changes only the Harness gitlink and $caller_count stable caller workflow file(s)"
 

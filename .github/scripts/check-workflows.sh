@@ -71,6 +71,7 @@ grep -Fq -- '--expected-harness-sha "$HARNESS_CURRENT_SHA"' "$consumer_workflow"
 grep -Fq "if: \${{ !cancelled() && steps.route.outputs.run == 'true' && github.event_name == 'schedule' && steps.refresh.outputs.harness_current_sha != '' }}" "$consumer_workflow" || fail 'Scheduled stale-PR scan must run after refresh failure when stable SHA is available'
 grep -Fq "if: always() && steps.checkout.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/dev'" "$ci_workflow" || fail 'Harness dev-push stale-PR notifications must run despite earlier CI failures'
 grep -Fq 'generated Harness gitlink does not match current stable revision' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject a gitlink that is not the stable release'
+grep -Fq 'leaves non-stable consumer workflow references' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject any caller still pinned away from stable'
 grep -Fq 'AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|README.md' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Harness freshness must cover every root agent entrypoint'
 grep -Fq 'target_current_base_sha:$target_current_base_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current target base'
 if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_workflow"; then fail 'Consumer workflow must not reference the removed current-version variable'; fi

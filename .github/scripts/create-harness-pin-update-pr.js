@@ -113,7 +113,20 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
   ].join('\n');
 
   if (existing.data.length) {
-    core.info('[harness-pin] updated existing pin PR #' + existing.data[0].number + ' on ' + baseRef);
+    const existingPull = existing.data[0];
+    await github.rest.pulls.update({
+      owner, repo, pull_number: existingPull.number,
+      title: 'P1 - Update shared Harness pin',
+      body,
+      maintainer_can_modify: true,
+    });
+    if (!existingPull.draft) {
+      await github.graphql(
+        'mutation($pullRequestId: ID!) { convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) { pullRequest { id isDraft } } }',
+        { pullRequestId: existingPull.node_id }
+      );
+    }
+    core.info('[harness-pin] refreshed existing draft pin PR #' + existingPull.number + ' on ' + baseRef);
     for (const callerPath of callerPaths) {
       await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: callerPath, ref: branch });
       core.info('[harness-pin] dispatched ' + callerPath + ' for the updated pin PR branch');
