@@ -22,7 +22,7 @@ self_test(){
   cat > "$fakebin/gh" <<'GH'
 #!/usr/bin/env bash
 if [[ "$1" == release && "$2" == view ]]; then
-  printf '%s\n' "\${GH_PRERELEASE:-false}"
+  printf '%s\n' "${GH_PRERELEASE:-false}"
 else
   exit 1
 fi
@@ -78,7 +78,7 @@ GH
   log 'self-test: divergent history cannot move stable'
   log 'PASS'
 }
-if [[ "\${1:-}" == --self-test ]]; then self_test; exit 0; fi
+if [[ "${1:-}" == --self-test ]]; then self_test; exit 0; fi
 
 
 [[ -d "$ROOT/.git" || -f "$ROOT/.git" ]] || fail "not a Git worktree: $ROOT"
