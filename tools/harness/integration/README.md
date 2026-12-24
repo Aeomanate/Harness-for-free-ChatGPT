@@ -311,6 +311,7 @@ An open PR does not become stale merely because application code changes on its 
 - Renames and deletions are checked using both old and new paths. Unclassifiable GitHub integration changes, missing comparison objects and rewritten/diverged refs fail closed.
 - Affected PRs receive a failing `Harness freshness` check, an actionable comment and are returned to draft. The notice identifies the changed paths and requires updating the branch before continuing.
 - The Harness repository scans open PRs immediately after a `dev` push. Consumer repositories scan open PRs on schedule and immediately after a push to `dev`; the check is also enforced on each PR validation event.
+- Scheduled and `dev`-push refreshes are scan-only: they resolve the stable revision, maintain pin PRs and notify stale PRs without running adapter checks, repetition reviews or work-context packaging.
 
 After a freshness failure, stop implementation work. Update the PR branch with the current integration base and the latest stable Harness pin, rebuild the exact work-context package, verify its manifest revisions, reread both repositories' changed instructions/scripts and reconcile the active task plan before continuing. Do not blindly merge unrelated application changes merely to satisfy the check. The agent's mandatory reread procedure is owned by [the session workflow](../../../.ai/workflows/WORKFLOW.md#harness-freshness-failure-and-context-refresh).
 
