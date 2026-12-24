@@ -42,7 +42,7 @@ done
 is_sha(){ [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
 is_target_harness_path(){
   case "$1" in
-    .harness|.harness/*|.github/harness|.github/harness/*|.github/copilot-instructions.md|AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|.ai/README.md|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|.ai/templates|.ai/templates/*|tools/harness|tools/harness/*)
+    .harness|.harness/*|.github/harness|.github/harness/*|.github/scripts/*|.github/instructions/*|.github/copilot-instructions.md|AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|.ai/*|tools/harness|tools/harness/*)
       return 0 ;;
     */AGENTS.md|*/CLAUDE.md|*/GEMINI.md|*/.github/copilot-instructions.md)
       return 0 ;;
@@ -58,7 +58,7 @@ is_target_harness_path(){
 }
 is_harness_repo_path(){
   case "$1" in
-    AGENTS.md|INDEX.md|README.md|.ai/README.md|.ai/templates|.ai/templates/*|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|tools/harness|tools/harness/*|.github/workflows/*|.github/scripts/*)
+    AGENTS.md|INDEX.md|README.md|.ai/*|.github/*|tools/harness|tools/harness/*|.github/workflows/*|.github/scripts/*)
       return 0 ;;
     *) return 1 ;;
   esac
