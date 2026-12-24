@@ -242,9 +242,18 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 ### Ordered subtasks
 
 - [x] Record missing legacy task-tree case | Capture the CI failure, scope and compatibility criteria before implementation.
-- [ ] Resolve task ownership without a commit task tree | Check current PR-head task history before applying legacy warning behavior.
+- [x] Resolve task ownership without a commit task tree | Check current PR-head task history before applying legacy warning behavior.
 - [x] Add missing-task-tree regression cases | Cover warning, enforce and exact-SHA late repair.
-- [ ] Validate Harness checks and exact-head CI | Confirm no post-integration or ambiguity checks were weakened.
+- [x] Validate Harness checks and exact-head CI | Confirm no post-integration or ambiguity checks were weakened.
 
 - [x] Record missing legacy task-tree handling | Preserve the exact request-capture label used by the first task commit.
 - [x] Add late task label | Keep the initial request-capture commit mapped without rewriting its subject.
+
+
+### Missing-task-tree validation
+
+- Local PR-range checker self-test passed 15 range/integration scenarios and 2 task-repair hint cases.
+- Local commit-message checker passed 30 cases; task-mapping helper passed 4 scenarios; all 13 standard Harness fast checks passed.
+- Ready-for-review CI [run 51595079549](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51595079549) passed PR commit validation, PR body validation, workflow checks, full repository checks and patch-applier contract.
+- Harness version validation [run 51595068532](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51595068532) passed.
+- The checker resolves missing-tree commits against current PR-head task history, warns on late resolution, accepts unresolved pre-integration commits only under warning policy, and keeps enforced unresolved ownership blocking with the full-SHA repair hint.
