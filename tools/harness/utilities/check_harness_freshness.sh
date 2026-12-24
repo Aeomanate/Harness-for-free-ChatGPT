@@ -8,6 +8,7 @@ CURRENT_BASE_SHA="${CURRENT_BASE_SHA:-}"
 HARNESS_TESTED_SHA="${HARNESS_TESTED_SHA:-}"
 HARNESS_CURRENT_SHA="${HARNESS_CURRENT_SHA:-}"
 SELF_TEST=0
+SELF_REPOSITORY=0
 
 fail(){ printf '[harness-freshness] ERROR: %s\n' "$*" >&2; exit 2; }
 log(){ printf '[harness-freshness] %s\n' "$*"; }
@@ -29,6 +30,7 @@ while (($#)); do
     --harness-tested) (($# >= 2)) || fail '--harness-tested requires a SHA'; HARNESS_TESTED_SHA="$2"; shift 2 ;;
     --harness-current) (($# >= 2)) || fail '--harness-current requires a SHA'; HARNESS_CURRENT_SHA="$2"; shift 2 ;;
     --self-test) SELF_TEST=1; shift ;;
+    --self-repository) SELF_REPOSITORY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown argument: $1" ;;
   esac
@@ -46,7 +48,7 @@ is_target_harness_path(){
 }
 is_harness_repo_path(){
   case "$1" in
-    AGENTS.md|INDEX.md|README.md|.ai/README.md|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|tools/harness|tools/harness/*|.github/workflows/consumer-ci.yml|.github/scripts/*)
+    AGENTS.md|INDEX.md|README.md|.ai/README.md|.ai/templates|.ai/templates/*|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|tools/harness|tools/harness/*|.github/workflows/*|.github/scripts/*)
       return 0 ;;
     *) return 1 ;;
   esac
@@ -97,6 +99,31 @@ check_gate(){
   log 'PASS: no intervening Harness-owned changes; unrelated target changes do not stale this PR'
 }
 
+
+check_self_repository(){
+  local merge_base path found=0 paths
+  git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Harness repository root is not a Git repository: $ROOT"
+  is_sha "$TARGET_HEAD_SHA" && is_sha "$CURRENT_BASE_SHA" || fail 'Harness PR head and current dev revisions must be full lowercase commit SHAs'
+  git -C "$ROOT" cat-file -e "$TARGET_HEAD_SHA^{commit}" 2>/dev/null || fail "Harness PR head is unavailable: $TARGET_HEAD_SHA"
+  git -C "$ROOT" cat-file -e "$CURRENT_BASE_SHA^{commit}" 2>/dev/null || fail "Current Harness dev revision is unavailable: $CURRENT_BASE_SHA"
+  merge_base="$(git -C "$ROOT" merge-base "$TARGET_HEAD_SHA" "$CURRENT_BASE_SHA")" || fail 'cannot find the Harness PR/dev merge base; refresh the PR branch'
+  if [[ "$merge_base" != "$CURRENT_BASE_SHA" ]]; then
+    paths="$(changed_paths "$ROOT" "$merge_base" "$CURRENT_BASE_SHA")" || fail 'cannot compare Harness PR/dev revisions'
+    while IFS= read -r path; do
+      [[ -n "$path" ]] || continue
+      if is_harness_repo_path "$path"; then
+        log "BLOCK: Harness-owned content changed on dev after this PR diverged: $path"
+        found=1
+      fi
+    done <<< "$paths"
+  fi
+  if ((found)); then
+    printf '[harness-freshness] FAIL: update this PR branch with current dev and reread changed Harness instructions before continuing\n' >&2
+    return 1
+  fi
+  log 'PASS: no intervening Harness-owned dev changes; unrelated development changes do not stale this PR'
+}
+
 self_test(){
   local tmp target harness base target_harness
   tmp="$(mktemp -d)"
@@ -141,5 +168,6 @@ check_gate_with(){
 }
 
 if ((SELF_TEST)); then self_test; exit 0; fi
+if ((SELF_REPOSITORY)); then check_self_repository; exit 0; fi
 [[ -n "$HARNESS_ROOT" ]] || fail '--harness-root is required'
 check_gate
