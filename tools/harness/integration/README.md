@@ -305,7 +305,7 @@ The updater validates that each caller already grants the required permissions a
 
 An open PR does not become stale merely because application code changes on its target branch. CI compares the PR head's actual merge base with the current consumer base and compares the tested Harness workflow revision with the current stable release.
 
-- Consumer-side Harness changes include the gitlink, Harness CI caller/configuration, Harness overlay, root/nested agent entrypoints, `.ai/` instructions/templates, GitHub integration configuration and consumer-local Harness scripts.
+- Consumer-side Harness changes include the gitlink, Harness CI caller/configuration, Harness overlay, root/nested agent entrypoints, `.ai/` instructions/templates, GitHub integration configuration and consumer-local Harness scripts. `.ai/tasks/` records and generated artefacts are excluded as task history, not shared agent rules.
 - Harness-repository changes include root agent/index instructions, shared standards/workflows/roles, portable Harness tools, reusable consumer workflow definitions and supporting CI scripts.
 - Unrelated application changes and unrelated consumer workflows do not block the PR.
 - Renames and deletions are checked using both old and new paths. Unclassifiable GitHub integration changes, missing comparison objects and rewritten/diverged refs fail closed.
