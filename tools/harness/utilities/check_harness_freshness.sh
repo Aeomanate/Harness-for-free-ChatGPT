@@ -9,6 +9,8 @@ HARNESS_TESTED_SHA="${HARNESS_TESTED_SHA:-}"
 HARNESS_CURRENT_SHA="${HARNESS_CURRENT_SHA:-}"
 SELF_TEST=0
 SELF_REPOSITORY=0
+PATH_FROM=""
+PATH_TO=""
 
 fail(){ printf '[harness-freshness] ERROR: %s\n' "$*" >&2; exit 2; }
 log(){ printf '[harness-freshness] %s\n' "$*"; }
@@ -40,10 +42,17 @@ done
 is_sha(){ [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
 is_target_harness_path(){
   case "$1" in
-    .harness|.harness/*|.github/workflows/*|.github/harness|.github/harness/*|.github/copilot-instructions.md|AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|.ai/README.md|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|tools/harness|tools/harness/*)
+    .harness|.harness/*|.github/harness|.github/harness/*|.github/copilot-instructions.md|AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|.ai/README.md|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|tools/harness|tools/harness/*)
       return 0 ;;
     */AGENTS.md|*/CLAUDE.md|*/GEMINI.md|*/.github/copilot-instructions.md)
       return 0 ;;
+    .github/workflows/*)
+      for ref in "$PATH_FROM" "$PATH_TO"; do
+        if git -C "$ROOT" show "$ref:$1" 2>/dev/null | grep -Fq 'Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml'; then
+          return 0
+        fi
+      done
+      return 1 ;;
     *) return 1 ;;
   esac
 }
@@ -71,6 +80,7 @@ check_gate(){
 
   merge_base="$(git -C "$ROOT" merge-base "$TARGET_HEAD_SHA" "$CURRENT_BASE_SHA")" || fail 'cannot find the PR/base merge base; refresh the PR branch before validation'
   if [[ "$merge_base" != "$CURRENT_BASE_SHA" ]]; then
+    PATH_FROM="$merge_base"; PATH_TO="$CURRENT_BASE_SHA"
     target_paths="$(changed_paths "$ROOT" "$merge_base" "$CURRENT_BASE_SHA")" || fail 'cannot compare PR/base revisions'
     while IFS= read -r path; do
       [[ -n "$path" ]] || continue
