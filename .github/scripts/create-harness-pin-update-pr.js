@@ -6,7 +6,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
   if (!harnessDir || harnessDir.startsWith('/') || harnessDir.split('/').some((part) => !part || part === '.' || part === '..')) {
     throw new Error('Harness submodule path is unsafe');
   }
-  if (context.payload.pull_request && context.payload.pull_request.head.ref.startsWith('automation/harness-pin-update-')) {
+  if ((context.payload.pull_request && context.payload.pull_request.head.ref.startsWith('automation/harness-pin-update-')) || context.ref.startsWith('refs/heads/automation/harness-pin-update-')) {
     core.info('[harness-pin] skip the generated pin-update PR itself');
     return;
   }
@@ -29,6 +29,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
   );
   const callerUpdates = [];
   let callerFound = false;
+  let callerPath = '';
   for (const entry of workflowEntries) {
     const file = await github.rest.repos.getContent({ owner, repo, path: entry.path, ref: baseSha });
     if (file.data.type !== 'file' || file.data.encoding !== 'base64') continue;
@@ -36,13 +37,15 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     const callerPattern = /uses:\s*Aeomanate\/Harness-for-free-ChatGPT\/\.github\/workflows\/consumer-ci\.yml@[^\s#]+/g;
     if (!callerPattern.test(source)) continue;
     callerFound = true;
+    callerPath = entry.path;
+    if (!/^\\s*workflow_dispatch:\\s*$/m.test(source)) throw new Error('Consumer caller ' + entry.path + ' must include workflow_dispatch so generated pin PRs receive validation');
 
     const permissionBlock = source.match(/^permissions:\s*\n((?:^[ \t].*\n?)*)/m);
-    const requiredPermissions = ['contents', 'pull-requests', 'checks', 'issues'];
+    const requiredPermissions = ['contents', 'pull-requests', 'checks', 'issues', 'actions'];
     if (!permissionBlock || requiredPermissions.some((permission) =>
       !new RegExp('^  ' + permission + ':\\s*write\\s*$', 'm').test(permissionBlock[0])
     )) {
-      throw new Error('Consumer caller ' + entry.path + ' must grant contents, pull-requests, checks and issues write permissions before automated Harness pin updates can run');
+      throw new Error('Consumer caller ' + entry.path + ' must grant contents, pull-requests, checks, issues and actions write permissions before automated Harness pin updates can run');
     }
 
     const updated = source.replace(callerPattern, (match) => match.slice(0, match.lastIndexOf('@')) + '@stable');
@@ -108,6 +111,8 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
 
   if (existing.data.length) {
     core.info('[harness-pin] updated existing pin PR #' + existing.data[0].number + ' on ' + baseRef);
+    await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: callerPath, ref: branch });
+    core.info('[harness-pin] dispatched consumer CI for the updated pin PR branch');
     return;
   }
   const pull = await github.rest.pulls.create({
@@ -115,6 +120,8 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     body, draft: true, maintainer_can_modify: true,
   });
   core.info('[harness-pin] created draft pin PR #' + pull.data.number + ' targeting ' + baseRef);
+  await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: callerPath, ref: branch });
+  core.info('[harness-pin] dispatched consumer CI for the generated pin PR branch');
 }
 
 module.exports = { createHarnessPinUpdatePr };
