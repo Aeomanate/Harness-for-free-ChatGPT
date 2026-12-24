@@ -211,3 +211,37 @@ Original request (2026-12-24):
 
 - CI [run 51531174217](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51531174217) passed the commit-message gate, PR-body gate, workflow validation, fast repository checks, repetition review, patch-applier contract and exact-head snapshot.
 - The run validates the repaired task label and expanded shell variables in the helper command. Full checks were skipped because the PR was still draft; run the ready-for-review gate before merge.
+
+
+## Follow-up — pre-integration commits without task trees
+
+**Trigger:** While preparing the consumer's preservation-only branch archive, exact-head CI rejected a pre-integration commit whose tree predates `.ai/tasks`, despite the consumer explicitly configuring pre-integration validation as warning-only.
+
+### Problem
+
+The PR-range validator computes the legacy warning policy but unconditionally runs `git archive <commit> .ai/tasks`. A historical commit created before task records existed therefore fails before the warning-only path can apply. This blocks safe preservation of complete branch history even when later task records and exact-SHA repair evidence are available.
+
+### Scope and constraints
+
+- Preserve the existing integration-date boundary and `pre_integration_mode` semantics.
+- For a commit without `.ai/tasks`, first attempt ownership resolution against the exact current PR-head task history; accept only one exact late task/subtask or valid full-SHA mapping.
+- If ownership remains unresolved and the commit is warning-only under the configured legacy policy, emit a concise warning and continue.
+- If the commit is enforced, unresolved task ownership remains blocking and must print the existing append-only repair hint.
+- Do not weaken validation for post-integration commits, ambiguous ownership, malformed mappings or invalid exact-SHA rows.
+- Do not rewrite or amend historical commits.
+
+### Acceptance criteria
+
+- A pre-integration commit with no task tree does not fail at archive extraction before the configured warning-only policy is applied.
+- Exact current-head late task entries and exact-SHA mappings can resolve a commit whose own tree has no task directory.
+- Unresolved pre-integration commits are warning-only only when the configured policy says `warn`.
+- The same unresolved commit fails when policy is `enforce`, with the full SHA and append-only repair guidance.
+- Regression tests cover missing task tree under warning and enforce modes, plus successful late SHA reconciliation.
+- Existing helper, commit-message, PR-range and full Harness checks remain green.
+
+### Ordered subtasks
+
+- [x] Record missing legacy task-tree case | Capture the CI failure, scope and compatibility criteria before implementation.
+- [ ] Resolve task ownership without a commit task tree | Check current PR-head task history before applying legacy warning behavior.
+- [ ] Add missing-task-tree regression cases | Cover warning, enforce and exact-SHA late repair.
+- [ ] Validate Harness checks and exact-head CI | Confirm no post-integration or ambiguity checks were weakened.
