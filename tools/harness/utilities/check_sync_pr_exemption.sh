@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$GITHUB_WORKSPACE"
+ROOT="$(printenv GITHUB_WORKSPACE 2>/dev/null || true)"
 [[ -n "$ROOT" ]] || ROOT="$PWD"
 HEAD_REF="" BASE_REF="" HEAD_SHA="" BASE_SHA="" HEAD_REPO="" REPOSITORY=""
 SYNC_HEAD_REF="" SYNC_BASE_REF="" SELF_TEST=0
@@ -88,7 +88,7 @@ self_test(){
   [[ "$result" == false ]] || fail 'unconfigured pair was exempt'
   log 'self-test: no configured pair means no exemption'
   git -C "$root" update-ref -d refs/remotes/origin/main
-  if classify "$root" main dev "$main_sha" "$dev_sha" owner/repo owner/repo main dev >/dev/null 2>&1; then fail 'missing source ref did not fail closed'; fi
+  if (classify "$root" main dev "$main_sha" "$dev_sha" owner/repo owner/repo main dev) >/dev/null 2>&1; then fail 'missing source ref did not fail closed'; fi
   log 'self-test: missing source ref fails closed'
   log 'PASS'
 }
