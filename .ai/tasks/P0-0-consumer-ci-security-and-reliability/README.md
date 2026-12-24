@@ -149,6 +149,20 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Grant scoped freshness permissions | Enable only the API permissions required for pin PRs and notifications.
 - [x] Document per-PR freshness notifications | Explain scheduled checks and caller permissions.
 
+
+### Final implementation mapping
+
+- [x] Gate Harness PR freshness | Add self-repository comparison against current dev.
+- [x] Narrow consumer workflow freshness | Ignore unrelated workflow files unless they call Harness CI.
+- [x] Validate generated pin PRs automatically | Dispatch consumer workflows for generated update branches.
+- [x] Fix consumer caller detection | Require a reusable-workflow caller and validate its permissions.
+- [x] Correct reusable caller matching | Move prior caller refs to the stable release channel.
+- [x] Enable generated pin PR validation | Add workflow_dispatch and scoped Actions permission.
+- [x] Document generated pin CI dispatch | State the migration requirements and token scope.
+- [x] Dispatch all consumer callers | Trigger each discovered caller after updating the pin branch.
+- [x] Repair generated pin PR implementation | Replace the malformed intermediate script with a complete implementation.
+- [x] Restrict stale workflow detection | Avoid blocking unrelated consumer workflow changes.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
