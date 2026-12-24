@@ -65,7 +65,9 @@ is_target_harness_path(){
 }
 is_harness_repo_path(){
   case "$1" in
-    AGENTS.md|INDEX.md|README.md|.ai/*|.github/*|tools/harness|tools/harness/*|.github/workflows/*|.github/scripts/*)
+    AGENTS.md|INDEX.md|README.md|.ai/tasks/*|.ai/artefacts/*)
+      return 1 ;;
+    .ai/*|.github/*|tools/harness|tools/harness/*|.github/workflows/*|.github/scripts/*)
       return 0 ;;
     *) return 1 ;;
   esac
