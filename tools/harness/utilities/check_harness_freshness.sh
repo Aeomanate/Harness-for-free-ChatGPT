@@ -53,7 +53,7 @@ is_target_harness_path(){
       for ref in "$PATH_FROM" "$PATH_TO"; do
         if git -C "$ROOT" show "$ref:$1" >/dev/null 2>&1; then
           readable=1
-          if git -C "$ROOT" show "$ref:$1" 2>/dev/null | grep -Fq 'Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml'; then return 0; fi
+          if git -C "$ROOT" show "$ref:$1" 2>/dev/null | grep -Eq 'Aeomanate/Harness-for-free-ChatGPT/.github/workflows/(consumer-ci.yml|merge-deleter-reusable.yml)'; then return 0; fi
         fi
       done
       ((readable)) || return 0
@@ -231,6 +231,15 @@ self_test(){
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness caller change passed'; fi
   log 'self-test: consumer Harness caller change blocks'
   git -C "$target" checkout "$base" -- .github/workflows/app-ci.yml
+  git -C "$target" add .github/workflows/app-ci.yml
+  git -C "$target" commit -qm 'restore consumer caller fixture'
+  printf 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable\n' > "$target/.github/workflows/merge-deleter.yml"
+  git -C "$target" add .github/workflows/merge-deleter.yml
+  git -C "$target" commit -qm 'consumer merge-deleter caller change'
+  if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer merge-deleter caller change passed'; fi
+  log 'self-test: consumer merge-deleter caller change blocks'
+  git -C "$target" rm -q .github/workflows/merge-deleter.yml
+  git -C "$target" commit -qm 'restore merge-deleter caller fixture'
   printf 'new rule\n' >> "$target/.ai/workflows/WORKFLOW.md"
   git -C "$target" commit -qam 'consumer Harness rule change'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule change passed'; fi

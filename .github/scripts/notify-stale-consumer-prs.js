@@ -25,7 +25,7 @@ async function isTargetHarnessPath(github, owner, repo, path, from, to) {
       if (file.data.type === 'file' && file.data.encoding === 'base64') {
         readable = true;
         const content = Buffer.from(file.data.content, 'base64').toString('utf8');
-        if (content.includes('Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml')) return true;
+        if (content.includes('Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml') || content.includes('Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml')) return true;
       }
     } catch (error) {
       if (error.status !== 404) throw error;

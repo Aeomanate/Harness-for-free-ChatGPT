@@ -293,7 +293,7 @@ This release policy applies only to Harness. Consumers independently choose thei
 
 Harness updates are automatic but remain reviewable. The mutable `stable` tag advances only after a stable release PR is merged to Harness `main` and its immutable `1.M.0` GitHub Release is published.
 
-1. Migrate the consumer caller once to `@stable`. A fixed SHA, numbered version tag or `@main` cannot receive future reusable-workflow updates. The migration caller must grant the permissions above and include the scheduled and `workflow_dispatch` events.
+1. Migrate the consumer caller once to `@stable`. A fixed SHA, numbered version tag or `@main` cannot receive future reusable-workflow updates. Consumer-ci callers must grant the permissions above and include `schedule` and `workflow_dispatch`; merge-deleter callers only need their reusable-workflow ref updated.
 2. Include the daily `schedule` trigger from the example. Each scheduled run resolves the current stable channel, compares it with the committed `.harness/` gitlink and inspects open PRs for stale Harness context.
 3. When either the gitlink or caller ref is behind, Harness CI creates or updates one draft PR per configured base branch. The generated commit updates the exact stable gitlink and changes the reusable-workflow caller reference to `@stable`; it changes no application files.
 4. Harness dispatches the caller workflow on the generated branch so the draft pin PR receives its own validation run. The generated PR remains under consumer-owner review and merge authority; CI never merges it.

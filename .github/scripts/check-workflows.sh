@@ -70,6 +70,8 @@ grep -Fq -- '--arg harness_current_sha "$harness_current_sha"' "$consumer_workfl
 grep -Fq -- '--expected-harness-sha "$HARNESS_CURRENT_SHA"' "$consumer_workflow" || fail 'Generated pin validation must compare the gitlink with the current stable SHA'
 grep -Fq "if: \${{ !cancelled() && steps.route.outputs.run == 'true' && github.event_name == 'schedule' && steps.refresh.outputs.harness_current_sha != '' }}" "$consumer_workflow" || fail 'Scheduled stale-PR scan must run after refresh failure when stable SHA is available'
 grep -Fq "if: always() && steps.checkout.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/dev'" "$ci_workflow" || fail 'Harness dev-push stale-PR notifications must run despite earlier CI failures'
+grep -Fq 'merge-deleter-reusable.yml' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Local freshness gate must recognize merge-deleter reusable callers'
+grep -Fq 'merge-deleter-reusable.yml' "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.js" || fail 'Scheduled freshness scanner must recognize merge-deleter reusable callers'
 grep -Fq 'generated Harness gitlink does not match current stable revision' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject a gitlink that is not the stable release'
 grep -Fq 'leaves non-stable Harness workflow references' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject any Harness caller still pinned away from stable'
 grep -Fq 'merge-deleter-reusable' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Pin updater must migrate merge-deleter reusable workflow callers'

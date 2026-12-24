@@ -30,6 +30,7 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
         compareCommits: async ({ owner }) => ({
           data: { status: 'ahead', files: owner === 'Aeomanate' ? harnessFiles : targetFiles },
         }),
+        getContent: async () => ({ data: { type: 'file', encoding: 'base64', content: Buffer.from('uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable').toString('base64') } }),
       },
       issues: {
         listComments: async () => ({ data: [] }),
@@ -61,5 +62,13 @@ test('preserves the old baseline when a Harness-owned change is found', async ()
   assert.equal(f.calls.updated.conclusion, 'failure');
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.testedHarness));
+  assert.equal(f.calls.comments, 1);
+});
+
+test('blocks a consumer merge-deleter caller change', async () => {
+  const f = fixture({ targetFiles: [{ filename: '.github/workflows/merge-deleter.yml' }] });
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.equal(f.calls.comments, 1);
 });
