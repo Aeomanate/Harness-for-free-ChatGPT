@@ -19,6 +19,7 @@ Usage:
     --harness-root PATH --harness-tested SHA --harness-current SHA
     [--target-root PATH]
   check_harness_freshness.sh --self-test
+  check_harness_freshness.sh --self-repository --target-head SHA --current-base SHA
 USAGE
 }
 while (($#)); do
@@ -143,13 +144,26 @@ self_test(){
   git -C "$harness" add .; git -C "$harness" commit -qm 'Harness baseline'
   base="$(git -C "$target" rev-parse HEAD)"
   target_harness="$(git -C "$harness" rev-parse HEAD)"
+  ROOT="$harness"; TARGET_HEAD_SHA="$target_harness"; CURRENT_BASE_SHA="$target_harness"
+  mkdir -p "$harness/app"
+  printf 'unrelated dev change\n' > "$harness/app/code.txt"
+  git -C "$harness" add .; git -C "$harness" commit -qm 'unrelated Harness dev change'
+  CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+  check_self_repository
+  log 'self-test: unrelated Harness dev change passes'
+  printf 'new Harness tool\n' >> "$harness/tools/harness/tool.sh"
+  git -C "$harness" commit -qam 'Harness dev tool change'
+  CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+  if check_self_repository; then fail 'Harness dev tool change passed self-repository gate'; fi
+  log 'self-test: Harness dev tool change blocks'
+  ROOT="$target"
   printf 'two\n' >> "$target/app/code.txt"
   git -C "$target" commit -qam 'unrelated target change'
-  check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$target_harness"
+  check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"
   log 'self-test: unrelated target change passes'
   printf 'new rule\n' >> "$target/.ai/workflows/WORKFLOW.md"
   git -C "$target" commit -qam 'consumer Harness rule change'
-  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule change passed'; fi
+  if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule change passed'; fi
   log 'self-test: consumer Harness rule change blocks'
   git -C "$target" checkout -q -- .ai/workflows/WORKFLOW.md
   printf 'new tool\n' >> "$harness/tools/harness/tool.sh"
