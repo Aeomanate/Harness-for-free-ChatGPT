@@ -14,6 +14,24 @@ Usage:
 USAGE
 }
 fail(){ printf '[commit-check] ERROR: %s\n' "$*" >&2; printf '%s\n' '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' >&2; exit 1; }
+task_repair_hint(){
+  local commit="$1" subject="$2" task_title='' subtask_label=''
+  if [[ "$subject" =~ ^\[([^]]+)\][[:space:]]+([^:]+): ]]; then
+    task_title="\${BASH_REMATCH[1]}"
+    subtask_label="\${BASH_REMATCH[2]}"
+  fi
+  printf '::error title=Missing task mapping::Commit %s has unresolved task metadata; see the task-repair hint in the CI log.\n' "$commit" >&2
+  printf '[task-repair] HINT: preserve commit %s; do not amend or rewrite it.\n' "$commit" >&2
+  printf '[task-repair] Add the exact missing task/subtask entry to its owning task README and commit that repair normally.\n' >&2
+  printf '[task-repair] If ownership is ambiguous or the commit subject has no task prefix, append an exact SHA mapping with:\n' >&2
+  printf '  bash %q --task %q --subtask %q --commit %q --reason %q --root %q\n' \
+    "$SCRIPT_DIR/record_task_mapping.sh" \
+    "\${task_title:-<exact task title>}" \
+    "\${subtask_label:-<exact subtask label>}" \
+    "$commit" \
+    '<why this commit belongs to the selected task>' \
+    "$ROOT" >&2
+}
 while (($#)); do
   case "$1" in
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
@@ -96,6 +114,16 @@ TASK
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
   invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
   grep -Fq '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
+  grep -Fq '::error title=Missing task mapping::' <<< "$invalid_output" || fail 'Self-test failure output omitted the GitHub Actions error annotation'
+  grep -Fq "[task-repair] HINT: preserve commit $invalid_sha" <<< "$invalid_output" || fail 'Self-test failure output omitted the exact missing-task commit SHA'
+  grep -Fq 'record_task_mapping.sh' <<< "$invalid_output" || fail 'Self-test failure output omitted the task-mapping helper command'
+  grep -Fq -- "--commit $invalid_sha" <<< "$invalid_output" || fail 'Self-test helper hint omitted the full commit SHA'
+  git -C "$tmp" reset --hard -q "$valid_head"
+  git -C "$tmp" commit --allow-empty -q -m '[PR commit range validation] Missing task item: Explain the exact helper arguments'
+  missing_item_sha="$(git -C "$tmp" rev-parse HEAD)"
+  missing_item_output="$(bash "$0" --root "$tmp" --range "$valid_head..HEAD" 2>&1)" && fail 'Self-test accepted a task-linked subject with a missing subtask'
+  grep -Fq -- '--task PR\ commit\ range\ validation --subtask Missing\ task\ item' <<< "$missing_item_output" || fail 'Self-test helper hint omitted the parsed task title and subtask label'
+  grep -Fq -- "--commit $missing_item_sha" <<< "$missing_item_output" || fail 'Self-test helper hint omitted the exact SHA for a missing subtask'
 
   history="$tmp/task-history"
   mkdir -p "$history/.ai/tasks/01-pr-commit-range-validation"
@@ -212,7 +240,7 @@ JSON
   sync_head="$(printf 'Merge-only synchronization fixture\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
   bash "$0" --root "$merge_only" --range "$sync_base..$sync_head" >/dev/null || fail 'Self-test rejected a merge-only synchronization range'
   if bash "$0" --root "$merge_only" --range "$sync_base..$sync_base" >/dev/null 2>&1; then fail 'Self-test accepted a genuinely empty commit range'; fi
-  printf '[commit-check] self-test passed (12 range and integration-date scenarios).\n'
+  printf '[commit-check] self-test passed (12 range/integration scenarios and 2 task-repair hint cases).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
@@ -320,6 +348,9 @@ while IFS= read -r commit; do
   [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
   if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" --history-root "$HEAD_TASK_ROOT" --commit "$commit" 2>&1)"; then
     printf '%s\n' "$checker_output" >&2
+    if grep -Eiq 'Subject must be task-linked|No exact backlog item|Ambiguous task ownership|Ambiguous late task reconciliation|No unique SHA-specific historical mapping|Ambiguous SHA-specific task mapping|Legacy overlength task label requires' <<< "$checker_output"; then
+      task_repair_hint "$commit" "$subject"
+    fi
     if (( warning_only )); then
       WARNED=$((WARNED+1))
       printf '[commit-check] WARNING: invalid commit subject accepted as warning-only %s\n' "$(cut -c1-12 <<< "$commit")"

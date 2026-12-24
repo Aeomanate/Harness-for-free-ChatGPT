@@ -181,8 +181,15 @@ Original request (2026-12-24):
 ### Ordered subtasks
 
 - [ ] Record CI repair-hint request | Capture this request and its acceptance criteria before implementation.
-- [ ] Inspect helper and checker contracts | Confirm existing helper behavior, CI call path and failure classifications.
-- [ ] Add actionable missing-mapping diagnostics | Print exact SHA and copyable append-only repair command.
-- [ ] Add focused checker tests | Verify missing metadata, ambiguity, unrelated failures and command formatting.
+- [x] Inspect helper and checker contracts | Confirm existing helper behavior, CI call path and failure classifications.
+- [x] Add actionable missing-mapping diagnostics | Print exact SHA and copyable append-only repair command.
+- [x] Add focused checker tests | Verify missing metadata, ambiguity, unrelated failures and command formatting.
 - [ ] Run helper self-test and Harness fast checks | Confirm existing helper behavior remains intact.
 - [ ] Run exact-head CI and review | Validate full diff, workflow and both CI paths.
+
+### Local validation
+
+- `bash tools/harness/utilities/check_pr_commits.sh --self-test` passed: 12 range/integration scenarios plus 2 task-repair hint cases.
+- `bash tools/harness/utilities/check_commit_message.sh --self-test` passed: 30 cases.
+- `bash tools/harness/utilities/record_task_mapping.sh --self-test` passed: 4 scenarios.
+- CI uses the existing standard adapter entries for the PR-range checker and mapping helper; no duplicate helper was added.
