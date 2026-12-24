@@ -102,6 +102,25 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [ ] Add regression coverage and migration docs | Verify release selection, permissions and stale-base behavior.
 - [ ] Validate and hand off release PR | Run exact-head fast checks and version validation.
 
+
+### Implementation subtasks
+
+- [x] Add Harness-scoped freshness gate | Detect Harness-owned path changes in both repositories.
+- [x] Enforce Harness-scoped PR freshness | Exempt unrelated application changes while blocking changed instructions and tooling.
+- [x] Publish stable channel tag | Advance a mutable consumer channel only after a stable release is published.
+- [x] Advance stable consumer channel | Wire the release publisher to update the channel after main releases.
+- [x] Resolve stable Harness channel | Compare the tested workflow revision with the current stable release.
+- [x] Test Harness-scoped freshness gate | Add fast/full regression fixtures for unrelated and Harness-owned changes.
+- [x] Create reviewable Harness pin PRs | Generate a draft consumer PR for a newer stable gitlink.
+- [x] Scope generated pin branches | Keep pin-update branches distinct by target base.
+- [x] Avoid recursive pin PRs | Do not create another update PR from the generated update branch.
+- [x] Validate generated pin PRs narrowly | Exempt only a single-file gitlink-only generated commit from task-subject validation.
+- [x] Update consumer template to stable channel | Add stable caller reference, write permissions and scheduled refresh.
+- [x] Document release-driven consumer refresh | Define migration, generated PR and Harness-scoped freshness behavior.
+- [ ] Migrate existing consumers and older PRs | Update current consumer callers to stable and refresh affected PRs after Harness release.
+- [ ] Validate hosted release lifecycle | Verify stable tag publication, consumer pin PR creation and stale-PR notification in a real consumer.
+- [ ] Record implementation progress and exact subtask mapping | Preserve commit ownership for the implementation sequence.
+
 ### Refinement — Harness-scoped freshness, not blanket dev freshness
 
 - A PR may remain based on an older `dev` when intervening changes are unrelated to Harness. Ordinary application/product changes alone must not invalidate it.
