@@ -45,11 +45,17 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Preserve executable generator mode | Keep the work-context builder executable after the source update.
 - [x] Fix generated index regression phrase | Preserve the existing nested-agent discovery assertion.
 - [x] Fix no-index fallback assertion | Match the clarified target-index fallback wording.
-- [ ] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/...` root.
-- [ ] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
-- [ ] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
-- [ ] Prepare PR for review | Record evidence and leave the focused PR ready for review.
+- [x] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/...` root.
+- [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
+- [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
+- [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
 
 ## Pull-request allocation
 
 - Harness PR: #105
+
+## Validation evidence
+
+- Implementation head `3eed8c9f5f95d80b0c143ba112d0e8c1f93247d6`: CI run #1415 passed full repository checks, work-context packaging and path-mapping regression tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
+- Harness version validation run #550 passed.
+- PR #105 is ready for review; no merge was performed.
