@@ -1,4 +1,4 @@
-- [x] Review workflow and checker integration |- [x] Add generic-label mismatch regression test |- [x] Define canonical validation-evidence lifecycle |# Prevent validation evidence from invalidating validated commits
+# Prevent validation evidence from invalidating validated commits
 
 ## Original request
 
@@ -34,7 +34,7 @@ Appending a CI run result to a task README after validation creates a new commit
 ## Subtasks
 
 - [x] Capture validation-evidence lifecycle task | Record scope, constraints, dependencies and acceptance criteria.
-- [ ] Define canonical validation-evidence lifecycle | Keep per-run evidence out of task-only commits and link immutable CI reports from PRs.
-- [ ] Add generic-label mismatch regression test | Reproduce the failed evidence-only commit and assert strict rejection.
-- [ ] Review workflow and checker integration | Confirm existing CI invokes the regression test without extra hosted runs.
+- [x] Define canonical validation-evidence lifecycle | Keep per-run evidence out of task-only commits and link immutable CI reports from PRs.
+- [x] Add generic-label mismatch regression test | Reproduce the failed evidence-only commit and assert strict rejection.
+- [x] Review workflow and checker integration | Confirm existing CI invokes the regression test without extra hosted runs.
 - [ ] Validate and hand off Harness PR | Run focused checks, exact-head fast CI and version validation.
