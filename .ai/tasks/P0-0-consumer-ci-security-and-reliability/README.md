@@ -208,6 +208,13 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Keep rename fixture intact | Avoid restoring a moved instruction file during the self-test.
 - [x] Fail closed on unclassified GitHub integration paths | Treat unknown consumer GitHub configuration as Harness-owned except known non-Harness metadata.
 
+
+### Agent handoff and canonical documentation
+
+- [x] Document stable consumer migration and generated pin PR contract | Define the stable caller, permission, dispatch, review and update behavior.
+- [x] Require agent context refresh after stale checks | Stop work, rebuild exact work context, reread changed rules and apply them before resuming.
+- [x] Explain stable consumer channel in repository overview | Link the stable tag lifecycle to reviewable consumer pin updates.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
