@@ -17,10 +17,12 @@ async function isTargetHarnessPath(github, owner, repo, path, from, to) {
   if (!path.startsWith('.github/workflows/')) {
     return !/^\.github\/(?:ISSUE_TEMPLATE\/|PULL_REQUEST_TEMPLATE\/|CODEOWNERS$|FUNDING\.yml$|dependabot\.yml$)/i.test(path);
   }
+  let readable = false;
   for (const ref of [from, to]) {
     try {
       const file = await github.rest.repos.getContent({ owner, repo, path, ref });
       if (file.data.type === 'file' && file.data.encoding === 'base64') {
+        readable = true;
         const content = Buffer.from(file.data.content, 'base64').toString('utf8');
         if (content.includes('Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml')) return true;
       }
@@ -28,7 +30,7 @@ async function isTargetHarnessPath(github, owner, repo, path, from, to) {
       if (error.status !== 404) throw error;
     }
   }
-  return false;
+  return !readable;
 }
 
 function harnessPath(path) {
