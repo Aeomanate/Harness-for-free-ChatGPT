@@ -42,7 +42,7 @@ done
 is_sha(){ [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
 is_target_harness_path(){
   case "$1" in
-    .harness|.harness/*|.github/harness|.github/harness/*|.github/copilot-instructions.md|AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|.ai/README.md|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|tools/harness|tools/harness/*)
+    .harness|.harness/*|.github/harness|.github/harness/*|.github/copilot-instructions.md|AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|.ai/README.md|.ai/standards|.ai/standards/*|.ai/workflows|.ai/workflows/*|.ai/roles|.ai/roles/*|.ai/templates|.ai/templates/*|tools/harness|tools/harness/*)
       return 0 ;;
     */AGENTS.md|*/CLAUDE.md|*/GEMINI.md|*/.github/copilot-instructions.md)
       return 0 ;;
