@@ -84,7 +84,7 @@ while IFS= read -r path; do
     [[ "$line_count" == 2 ]] || fail "caller workflow contains unrelated edits: $path"
     old_line="$(sed -n '1p' <<< "$changed_lines")"
     new_line="$(sed -n '2p' <<< "$changed_lines")"
-    grep -Eq '^-.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@[^\s#]+' <<< "$old_line" || fail "caller did not replace exactly one Harness workflow ref: $path"
+    grep -Eq '^-.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@[^[:space:]#]+' <<< "$old_line" || fail "caller did not replace exactly one Harness workflow ref: $path"
     grep -Eq '^\+.*uses: Aeomanate/Harness-for-free-ChatGPT/\.github/workflows/consumer-ci\.yml@stable([[:space:]]|$)' <<< "$new_line" || fail "caller does not select @stable: $path"
     caller_count=$((caller_count + 1))
   else
