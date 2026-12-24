@@ -303,6 +303,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Validate every stable workflow caller | Reject generated pin PRs that leave any Harness reusable workflow on another ref.
 - [x] Test multi-workflow consumer migration | Cover multiple caller files and dispatch only consumer-ci entrypoints.
 
+- [ ] Track merge-deleter freshness changes | Treat consumer merge-deleter caller refs as Harness-owned paths in both freshness gates.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
