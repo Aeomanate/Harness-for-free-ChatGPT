@@ -118,7 +118,7 @@ test('rejects a caller missing a required write permission', async () => {
 
 test('does not create a PR when the gitlink and all callers already use stable', async () => {
   const source = [
-    'on:', '  push:', '    branches: [dev]', '  workflow_dispatch:', '  schedule:', 'permissions:',
+    'on:', '  push:', '    branches: [dev]', '  pull_request:', '    types: [synchronize]', '  workflow_dispatch:', '  schedule:', 'permissions:',
     '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write', '  actions: write',
     'jobs:', '  harness:',
     '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable',
