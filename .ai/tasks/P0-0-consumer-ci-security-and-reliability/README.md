@@ -239,6 +239,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Test stable tag advancement | Exercise the mutable stable release tag publisher against a local remote.
 
+- [x] Test stable channel publication in adapter | Run the stable-tag publisher regression suite in fast and full CI.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
