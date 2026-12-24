@@ -92,14 +92,14 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Planned subtasks
 
-- [ ] Capture release-driven pin and base-freshness requirements | Record consumer update and stale-PR gates.
-- [ ] Define stable non-main workflow entrypoint | Ensure old consumers can receive updater improvements.
-- [ ] Discover latest stable Harness release | Resolve immutable tag and reject prereleases/untrusted refs.
-- [ ] Create or update consumer pin PR | Advance only the gitlink through a dedicated reviewable PR.
-- [ ] Enforce current dev ancestry in PR CI | Fail stale or unverifiable merge candidates.
-- [ ] Notify and fail stale open PRs on dev push | Publish per-PR check results and actionable notices.
-- [ ] Rebuild and reread updated work context | Require agents to apply changed instructions before further work.
-- [ ] Add regression coverage and migration docs | Verify release selection, permissions and stale-base behavior.
+- [x] Capture release-driven pin and base-freshness requirements | Record consumer update and stale-PR gates.
+- [x] Define stable non-main workflow entrypoint | Ensure old consumers can receive updater improvements.
+- [x] Discover latest stable Harness release | Resolve immutable tag and reject prereleases/untrusted refs.
+- [x] Create or update consumer pin PR | Advance the gitlink and stable caller ref through a dedicated reviewable PR.
+- [x] Enforce current dev ancestry in PR CI | Fail only when Harness-owned paths changed after the PR diverged.
+- [x] Notify and fail stale open PRs on dev push | Publish per-PR check results and actionable notices.
+- [x] Rebuild and reread updated work context | Require agents to apply changed instructions before further work.
+- [x] Add regression coverage and migration docs | Verify release selection, permissions and stale-base behavior.
 - [ ] Validate and hand off release PR | Run exact-head fast checks and version validation.
 
 
@@ -119,7 +119,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Document release-driven consumer refresh | Define migration, generated PR and Harness-scoped freshness behavior.
 - [ ] Migrate existing consumers and older PRs | Update current consumer callers to stable and refresh affected PRs after Harness release.
 - [ ] Validate hosted release lifecycle | Verify stable tag publication, consumer pin PR creation and stale-PR notification in a real consumer.
-- [ ] Record implementation progress and exact subtask mapping | Preserve commit ownership for the implementation sequence.
+- [x] Record implementation progress and exact subtask mapping | Preserve commit ownership for the implementation sequence.
 
 ### Refinement — Harness-scoped freshness, not blanket dev freshness
 
@@ -132,11 +132,11 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Additional regression cases
 
-- [ ] Intervening non-Harness dev-only changes do not block an older PR.
-- [ ] Harness-owned Harness-repository changes block older PRs.
-- [ ] Consumer-side Harness integration/instruction/script changes block older PRs.
-- [ ] Mixed Harness and non-Harness changes block only because of the Harness portion.
-- [ ] Path renames/deletions and unclassifiable ownership are detected conservatively.
+- [x] Intervening non-Harness dev-only changes do not block an older PR.
+- [x] Harness-owned Harness-repository changes block older PRs.
+- [x] Consumer-side Harness integration/instruction/script changes block older PRs.
+- [x] Mixed Harness and non-Harness changes block only because of the Harness portion.
+- [x] Path renames/deletions and unclassifiable ownership are detected conservatively.
 - [ ] A no-op Harness release that does not alter consumer contract does not create unnecessary stale-PR failures.
 
 
