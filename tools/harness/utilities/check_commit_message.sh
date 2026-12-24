@@ -72,6 +72,7 @@ Keep validation evidence linked without weakening task ownership.
 TASK
   run_ok '[Task and CI evidence] Refresh exact-head validation record: Link immutable validation report' --root "$evidence_fixture" || fail 'Self-test rejected the exact task label for validation evidence'
   run_bad '[Task and CI evidence] Record final exact-head validation: Record the latest CI result' --root "$evidence_fixture" || fail 'Self-test accepted the generic evidence label that caused the Docs PR failures'
+  run_bad '[Task and CI evidence] Record final exact-head validation' --root "$evidence_fixture" || fail 'Self-test accepted the malformed evidence subject missing the required colon and detail'
   run_bad '[Commit message validation] Commit subject checker: TODO replace this placeholder' || fail 'Self-test accepted a TODO placeholder'
   run_bad '[Commit message validation] Commit subject checker: This detail contains sixteen words and must fail the commit subject validation check every time today' || fail 'Self-test accepted an overlong detail'
   run_bad '[Commit message validation] Optional commit hook label with several additional words included: Add hook' || fail 'Self-test accepted an overlong backlog label'
@@ -229,7 +230,7 @@ TASK
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (32 cases).\n'
+  printf 'Commit-message checker self-test passed (33 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
