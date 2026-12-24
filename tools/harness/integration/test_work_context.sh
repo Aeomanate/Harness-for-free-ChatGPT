@@ -148,6 +148,17 @@ unzip -p "$TMP/work-context.zip" target/.ai/standards/README.md | grep -qx '# Ta
 unzip -p "$TMP/work-context.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -q 'nested `AGENTS.md`'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'always inspect target root/nested `AGENTS.md` and tool-specific instruction files'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `INDEX.md` files'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `AGENTS.md` entrypoints as one paired preflight'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'Only after both mandatory instruction sets are loaded'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'load each before acting in its documented scope'
+INDEX_TEXT="$(unzip -p "$TMP/work-context.zip" INDEX.md)"
+PAIR_LINE="$(grep -nF 'both root `INDEX.md` files' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+HARNESS_SET_LINE="$(grep -nF 'Follow the complete Harness root-index order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+TARGET_SET_LINE="$(grep -nF 'Follow the target `INDEX.md` mandatory reading order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+TASK_LINE="$(grep -nF 'Only after both mandatory instruction sets are loaded' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+[[ -n "$PAIR_LINE" && -n "$HARNESS_SET_LINE" && -n "$TARGET_SET_LINE" && -n "$TASK_LINE" ]] || { echo 'generated index omits a required instruction-loading stage' >&2; exit 1; }
+(( PAIR_LINE < HARNESS_SET_LINE && HARNESS_SET_LINE < TARGET_SET_LINE && TARGET_SET_LINE < TASK_LINE )) || { echo 'generated index reading order does not load both instruction sets before task work' >&2; exit 1; }
 unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -qx '# Target repository index'
 unzip -p "$TMP/work-context.zip" target/src/AGENTS.md | grep -qx 'Nested source instructions'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^target/\.harness/'

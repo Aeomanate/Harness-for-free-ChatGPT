@@ -54,4 +54,4 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 
 ## Consumer work-context package
 
-A generated ZIP has two ownership roots: `target/` and `harness/`. Its generated `INDEX.md` and `manifest.json` are mandatory first reads; they are revision-specific and take precedence over this static index for that package.
+A generated ZIP has two ownership roots: `target/` and `harness/`. Its generated `INDEX.md` and `manifest.json` are mandatory first reads; they are revision-specific and take precedence over this static index for that package. For consumer work, the generated index pairs the target and Harness root instruction entrypoints before either repository's task-specific work begins, then requires both complete mandatory reading sets.
