@@ -6,7 +6,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
   if (!harnessDir || harnessDir.startsWith('/') || harnessDir.split('/').some((part) => !part || part === '.' || part === '..')) {
     throw new Error('Harness submodule path is unsafe');
   }
-  if (context.payload.pull_request && context.payload.pull_request.head.ref === 'automation/harness-pin-update') {
+  if (context.payload.pull_request && context.payload.pull_request.head.ref.startsWith('automation/harness-pin-update-')) {
     core.info('[harness-pin] skip the generated pin-update PR itself');
     return;
   }
