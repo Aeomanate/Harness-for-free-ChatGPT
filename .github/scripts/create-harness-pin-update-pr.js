@@ -64,6 +64,16 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
       if (!hasDevPushTrigger(source)) {
         throw new Error('Consumer caller ' + entry.path + ' must include a push trigger that includes dev so Harness pin updates immediately notify older PRs');
       }
+      const pullRequest = source.match(/^ {2}pull_request:[ \t]*(?:\n((?:^ {4,}.*\n?)*)|$)/m);
+      if (!pullRequest) {
+        throw new Error('Consumer caller ' + entry.path + ' must include a pull_request trigger so older PRs rerun Harness freshness validation');
+      }
+      const pullConfig = pullRequest[1] || '';
+      const pullTypesInline = pullConfig.match(/^ {4}types:[ \t]*(.*)$/m);
+      const pullTypesBlock = pullConfig.match(/^ {4}types:[ \t]*\n((?:^ {6}.*\n?)*)/m);
+      if ((pullTypesInline || pullTypesBlock) && !/\bsynchronize\b/.test([pullTypesInline ? pullTypesInline[1] : '', pullTypesBlock ? pullTypesBlock[1] : ''].join('\n'))) {
+        throw new Error('Consumer caller ' + entry.path + ' must include synchronize in pull_request types so refreshed PR branches rerun Harness freshness validation');
+      }
       if (!/^\s*workflow_dispatch:\s*$/m.test(source)) {
         throw new Error('Consumer caller ' + entry.path + ' must include workflow_dispatch so generated pin PRs receive validation');
       }

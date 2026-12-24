@@ -14,6 +14,8 @@ function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null, s
     '    branches:',
     "      - '**'",
     "      - '!main'",
+    '  pull_request:',
+    '    types: [opened, synchronize, reopened, ready_for_review]',
     '  workflow_dispatch:',
     '  schedule:',
     "    - cron: '0 4 * * *'",
@@ -101,7 +103,7 @@ test('accepts documented write permissions and creates a stable pin PR', async (
 
 test('rejects a caller missing a required write permission', async () => {
   const f = fixture({ source: [
-    'on:', '  push:', '    branches: [dev]', '  workflow_dispatch:', '  schedule:', 'permissions:',
+    'on:', '  push:', '    branches: [dev]', '  pull_request:', '    types: [synchronize]', '  workflow_dispatch:', '  schedule:', 'permissions:',
     '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write',
     'jobs:', '  harness:',
     '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
@@ -149,6 +151,7 @@ test('refreshes an existing pin PR and returns it to draft after updating the br
 test('rejects a consumer caller whose push filter excludes dev', async () => {
   const source = [
     'on:', '  push:', '    branches: [main]',
+    '  pull_request:', '    types: [synchronize]',
     '  workflow_dispatch:', '  schedule:',
     'permissions:', '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write', '  actions: write',
     'jobs:', '  harness:',
@@ -161,4 +164,35 @@ test('rejects a consumer caller whose push filter excludes dev', async () => {
   );
   assert.equal(f.calls.createdRef, false);
   assert.equal(f.calls.pull, null);
+});
+
+test('rejects a consumer caller without pull_request validation', async () => {
+  const source = [
+    'on:', '  push:', '    branches: [dev]',
+    '  schedule:', '  workflow_dispatch:',
+    'permissions:', '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write', '  actions: write',
+    'jobs:', '  harness:',
+    '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
+  ].join('\n');
+  const f = fixture({ source });
+  await assert.rejects(
+    createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha }),
+    /must include a pull_request trigger/
+  );
+});
+
+test('rejects custom pull_request types without synchronize', async () => {
+  const source = [
+    'on:', '  push:', '    branches: [dev]',
+    '  pull_request:', '    types: [opened, reopened]',
+    '  schedule:', '  workflow_dispatch:',
+    'permissions:', '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write', '  actions: write',
+    'jobs:', '  harness:',
+    '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
+  ].join('\n');
+  const f = fixture({ source });
+  await assert.rejects(
+    createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha }),
+    /must include synchronize in pull_request types/
+  );
 });
