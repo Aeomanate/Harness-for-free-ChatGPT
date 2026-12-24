@@ -11,6 +11,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  checks: write
+  issues: write
 
 concurrency:
   group: repository-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
