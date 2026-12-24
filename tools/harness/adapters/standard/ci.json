@@ -129,6 +129,17 @@
       "required_paths": [
         "tools/harness/utilities/check_harness_freshness.sh"
       ]
+    },
+    {
+      "name": "Generated Harness pin PR contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_generated_pin_pr.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_generated_pin_pr.sh"
+      ]
     }
   ],
   "full": [
@@ -255,6 +266,17 @@
       ],
       "required_paths": [
         "tools/harness/utilities/check_harness_freshness.sh"
+      ]
+    },
+    {
+      "name": "Generated Harness pin PR contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_generated_pin_pr.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_generated_pin_pr.sh"
       ]
     }
   ],
