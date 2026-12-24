@@ -26,6 +26,11 @@ grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 
 grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
 grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'
 grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
+grep -Fq '      synchronization-head-ref:' "$consumer_workflow" || fail 'Reusable consumer CI must expose a synchronization source ref'
+grep -Fq '      synchronization-base-ref:' "$consumer_workflow" || fail 'Reusable consumer CI must expose a synchronization target ref'
+grep -Fq 'check_sync_pr_exemption.sh' "$consumer_workflow" || fail 'Reusable consumer CI must classify synchronization PRs against current refs'
+grep -Fq 'result=sync-exempt' "$consumer_workflow" || fail 'Synchronization exemption must be explicit in commit-check evidence'
+grep -Fq 'COMMIT_CHECK_RESULT" == sync-exempt' "$consumer_workflow" || fail 'Final validation must recognize only the explicit synchronization exemption'
 grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref }}' "$consumer_workflow" || fail 'Reusable consumer CI must resolve the current target branch name'
 grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref ||' "$consumer_workflow" || fail 'Reusable consumer refresh must resolve the current target branch name'
 grep -Fq 'current_base_sha' "$consumer_workflow" || fail 'Reusable consumer checkout must validate against the current base commit'
@@ -168,6 +173,9 @@ grep -Fq "steps.pr_context.outputs.base_ref == 'dev' && steps.dev_sync_gate.outc
 grep -Fq 'PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}' "$ci_workflow" || fail 'Synchronization exemptions must verify the exact PR head SHA'
 grep -Fq -- '--head-sha "$PR_HEAD_SHA"' "$ci_workflow" || fail 'Synchronization gate must receive the exact PR head SHA'
 bash "$dev_sync_checker" --self-test
+sync_pr_checker="$HARNESS_ROOT/tools/harness/utilities/check_sync_pr_exemption.sh"
+[[ -f "$sync_pr_checker" ]] || fail 'Synchronization PR exemption checker is missing'
+bash "$sync_pr_checker" --self-test
 command -v realpath >/dev/null 2>&1 || fail "Required utility missing: realpath"
 command -v go >/dev/null 2>&1 || fail 'Go is required to install the pinned actionlint validator'
 TMP="$(mktemp -d)"
