@@ -44,6 +44,7 @@ permissions:
   pull-requests: write
   checks: write
   issues: write
+  actions: write
 
 jobs:
   validate:
@@ -55,6 +56,7 @@ jobs:
       pull-requests: write
       checks: write
       issues: write
+      actions: write
     steps:
       - name: Route duplicate branch pushes
         id: route
