@@ -11,6 +11,7 @@ HARNESS_ROOT="$(cd "$HARNESS_ROOT" && pwd -P)" || fail "Cannot resolve Harness r
 TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root"
 [[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
+release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
 [[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
 consumer_workflow="$HARNESS_ROOT/.github/workflows/consumer-ci.yml"
 [[ -f "$consumer_workflow" ]] || fail "Reusable consumer CI workflow missing: $consumer_workflow"
@@ -29,7 +30,9 @@ grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer C
 grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref }}' "$consumer_workflow" || fail 'Reusable consumer CI must resolve the current target branch name'
 grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref ||' "$consumer_workflow" || fail 'Reusable consumer refresh must resolve the current target branch name'
 grep -Fq 'current_base_sha' "$consumer_workflow" || fail 'Reusable consumer checkout must validate against the current base commit'
-grep -Fq 'PR base parent mismatch: $base_parent != current $current_base_sha' "$consumer_workflow" || fail 'Reusable consumer must compare merge parent with the current base ref'
+grep -Fq 'PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA' "$consumer_workflow" || fail 'Reusable consumer must verify the merge candidate against the event base SHA'
+grep -Fq 'check_harness_freshness.sh' "$consumer_workflow" || fail 'Reusable consumer must enforce Harness-scoped freshness against current base and stable release'
+grep -Fq -- '--target-head "$PR_HEAD_SHA" --current-base "$current_base_sha"' "$consumer_workflow" || fail 'Reusable consumer freshness must compare PR head divergence with current base'
 grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$consumer_workflow" || fail 'Reusable consumer CI must exclude commits already reachable from the current target branch'
 grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
 grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
@@ -61,8 +64,22 @@ grep -Fq '::warning title=Legacy Harness commit validation::' "$consumer_workflo
 grep -Fq 'commit_check_mode:$commit_check_mode' "$consumer_workflow" || fail 'Revision evidence must record the selected commit-check mode'
 grep -Fq -- '--arg harness_baseline "$harness_baseline"' "$consumer_workflow" || fail 'Consumer revision evidence must record the immutable Harness baseline marker'
 grep -Fq 'harness_baseline:$harness_baseline' "$consumer_workflow" || fail 'Consumer revision manifest must name the baseline explicitly'
+grep -Fq 'harness_current_sha:$harness_current_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current stable Harness release'
+grep -Fq 'target_current_base_sha:$target_current_base_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current target base'
 if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_workflow"; then fail 'Consumer workflow must not reference the removed current-version variable'; fi
-grep -Fq 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@main' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must invoke the reusable consumer workflow'
+grep -Fq 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must use the stable consumer workflow channel'
+grep -Fq 'workflow_dispatch:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller must dispatch validation for generated pin PRs'
+grep -Fq 'schedule:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller must periodically refresh stable Harness pins and stale-PR checks'
+for permission in 'contents: write' 'pull-requests: write' 'checks: write' 'issues: write' 'actions: write'; do
+  grep -Fq "$permission" "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail "Canonical caller is missing required permission: $permission"
+done
+grep -Fq 'createHarnessPinUpdatePr' "$consumer_workflow" || fail 'Consumer workflow must create or update stable pin PRs'
+grep -Fq 'createWorkflowDispatch' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Generated pin PR branches must receive their own CI dispatch'
+grep -Fq 'check_generated_pin_pr.sh' "$consumer_workflow" || fail 'Generated pin PRs must be restricted to gitlink and stable caller changes'
+grep -Fq 'notifyStaleConsumerPrs' "$consumer_workflow" || fail 'Scheduled consumer CI must notify stale open PRs'
+grep -Fq 'notifyStaleHarnessPrs' "$ci_workflow" || fail 'Harness dev pushes must notify stale Harness PRs'
+grep -Fq 'advance_stable_tag.sh' "$release_workflow" || fail 'Stable publisher must advance the mutable stable channel after release publication'
+grep -Fq 'Harness freshness failure and context refresh' "$HARNESS_ROOT/.ai/workflows/WORKFLOW.md" || fail 'Agent workflow must require rereading and applying changed instructions after a stale check'
 grep -Fq '# with:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must keep optional inputs optional'
 if grep -Fq 'Consumer must call the reusable workflow from @main' "$consumer_workflow"; then fail 'Consumer CI must respect the caller-selected workflow ref'; fi
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
