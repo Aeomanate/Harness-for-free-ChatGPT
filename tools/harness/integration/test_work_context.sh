@@ -50,7 +50,7 @@ git -C "$TMP/target" init -q -b main
 git -C "$TMP/target" remote add origin "https://fixture:secret@example.invalid/acme/target.git"
 printf 'Target fixture\n' > "$TMP/target/README.md"
 printf 'Target-specific instructions\n' > "$TMP/target/AGENTS.md"
-printf '# Target repository index\n\nRead the target instructions.\n' > "$TMP/target/INDEX.md"
+printf '# Target repository index\n\nRead the target instructions. Shared instructions: [Harness index](.harness/INDEX.md).\n' > "$TMP/target/INDEX.md"
 mkdir -p "$TMP/target/.ai/standards" "$TMP/target/.ai/workflows" "$TMP/target/src"
 printf '# Target standards\n' > "$TMP/target/.ai/standards/README.md"
 printf '# Target workflows\n' > "$TMP/target/.ai/workflows/README.md"
@@ -160,6 +160,9 @@ TASK_LINE="$(grep -nF 'Only after both mandatory instruction sets are loaded' <<
 [[ -n "$PAIR_LINE" && -n "$HARNESS_SET_LINE" && -n "$TARGET_SET_LINE" && -n "$TASK_LINE" ]] || { echo 'generated index omits a required instruction-loading stage' >&2; exit 1; }
 (( PAIR_LINE < HARNESS_SET_LINE && HARNESS_SET_LINE < TARGET_SET_LINE && TARGET_SET_LINE < TASK_LINE )) || { echo 'generated index reading order does not load both instruction sets before task work' >&2; exit 1; }
 unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -qx '# Target repository index'
+unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -Fq '.harness/INDEX.md'
+unzip -p "$TMP/work-context.zip" harness/INDEX.md | grep -qx '# Harness index'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'target `.harness/...` links refer to the sibling `harness/...` root'
 unzip -p "$TMP/work-context.zip" target/src/AGENTS.md | grep -qx 'Nested source instructions'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^target/\.harness/'
 ! unzip -Z1 "$TMP/work-context.zip" | grep -q '^harness/vendor/nested/'
