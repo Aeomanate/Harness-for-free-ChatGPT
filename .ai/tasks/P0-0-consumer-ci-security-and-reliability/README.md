@@ -266,6 +266,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Run migration PR creation after stale refresh failure | Use an explicit always condition after the stable revision is resolved.
 - [x] Verify migration PR execution after refresh failure | Keep the workflow contract test aligned with the always-guarded step.
 
+- [x] Avoid pin updates on cancellation | Permit migration recovery after refresh failure without creating side effects after cancellation.
+- [x] Verify non-canceled migration execution | Guard the cancellation behavior in workflow contract checks.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
