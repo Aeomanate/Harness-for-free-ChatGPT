@@ -153,3 +153,36 @@ Original request (2026-12-23):
 ### Final validation
 
 - Exact PR head `0a09de864511cc171cf55eb0a8140cb5f5fbbb9b` passed commit-message validation, PR body validation, workflow-definition validation, fast and full repository checks, repetition review, patch-applier contract, report uploads and exact-head snapshot build in CI run [51377975981](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51377975981).
+
+
+## Follow-up request — CI task-mapping repair hint
+
+Original request (2026-12-24):
+
+> Make task mapping helper and include it as a hint error in ci if some commits missing in the description.
+
+### Scope and constraints
+
+- Reuse the existing `tools/harness/utilities/record_task_mapping.sh`; do not create a duplicate helper.
+- When a PR commit fails task ownership validation because task metadata is missing or ambiguous, CI must print a concise, actionable repair hint with the exact helper path, required arguments and the full affected SHA.
+- Distinguish the preferred append-only late task entry (when one unique task/subtask applies) from the explicit full-SHA mapping helper (when the subject is missing or ownership is ambiguous).
+- Do not weaken final readiness validation, permit wildcard mappings, rewrite commits or hide the original validation error.
+- Keep logs concise and show the exact failing commit SHA.
+
+### Acceptance criteria
+
+- CI error output names the failing commit and explains the append-only repair path.
+- The error includes a copyable helper command template with `--task`, `--subtask`, `--commit`, `--reason` and `--root`.
+- The hint is shown only for task-metadata/ownership failures; unrelated subject-format errors retain their relevant diagnostics.
+- The helper's existing uniqueness, exact-SHA, original-request and subtask checks remain enforced.
+- Self-tests verify the diagnostic contains the correct SHA and helper command for missing and ambiguous mappings.
+- Fast and full CI use the same tested implementation; no duplicate checker or helper is introduced.
+
+### Ordered subtasks
+
+- [ ] Record CI repair-hint request | Capture this request and its acceptance criteria before implementation.
+- [ ] Inspect helper and checker contracts | Confirm existing helper behavior, CI call path and failure classifications.
+- [ ] Add actionable missing-mapping diagnostics | Print exact SHA and copyable append-only repair command.
+- [ ] Add focused checker tests | Verify missing metadata, ambiguity, unrelated failures and command formatting.
+- [ ] Run helper self-test and Harness fast checks | Confirm existing helper behavior remains intact.
+- [ ] Run exact-head CI and review | Validate full diff, workflow and both CI paths.
