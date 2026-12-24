@@ -271,6 +271,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Document stale caller migration recovery | Explain why the migration PR can be created while the original validation remains failed.
 
+- [x] Quote non-canceled migration condition | Keep the leading negation valid in GitHub Actions YAML.
+- [x] Verify quoted non-canceled migration condition | Ensure the contract checker matches the YAML-safe expression.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
