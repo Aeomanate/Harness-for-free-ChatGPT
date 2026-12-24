@@ -299,9 +299,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Refresh existing pin PR metadata | Update the existing draft PR body and restore draft state after its generated branch changes.
 - [x] Validate every consumer workflow caller | Reject generated pin PRs that leave any non-stable reusable-workflow reference.
 
-- [ ] Migrate every Harness workflow caller | Move consumer-ci and merge-deleter reusable workflow references to the stable channel.
-- [ ] Validate every stable workflow caller | Reject generated pin PRs that leave any Harness reusable workflow on another ref.
-- [ ] Test multi-workflow consumer migration | Cover multiple caller files and dispatch only consumer-ci entrypoints.
+- [x] Migrate every Harness workflow caller | Move consumer-ci and merge-deleter reusable workflow references to the stable channel.
+- [x] Validate every stable workflow caller | Reject generated pin PRs that leave any Harness reusable workflow on another ref.
+- [x] Test multi-workflow consumer migration | Cover multiple caller files and dispatch only consumer-ci entrypoints.
 
 ## Verification note
 

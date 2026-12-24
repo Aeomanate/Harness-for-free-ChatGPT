@@ -47,7 +47,7 @@ self_test(){
   sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
   mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
   git -C "$repo" add .github/workflows/ci.yml
-  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
+  sed 's/merge-deleter-reusable.yml@main/merge-deleter-reusable.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
   mv "$repo/.github/workflows/secondary.updated.yml" "$repo/.github/workflows/secondary.yml"
   git -C "$repo" add .github/workflows/secondary.yml
   git -C "$repo" commit -qm '[Harness pin update] Advance shared Harness to latest stable release'
@@ -59,7 +59,7 @@ self_test(){
   git -C "$repo" update-index --add --cacheinfo "160000,$harness_sha,.harness"
   sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
   mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
-  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
+  sed 's/merge-deleter-reusable.yml@main/merge-deleter-reusable.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
   mv "$repo/.github/workflows/secondary.updated.yml" "$repo/.github/workflows/secondary.yml"
   git -C "$repo" add .github/workflows/secondary.yml
   printf 'unexpected\n' > "$repo/app.txt"
@@ -75,7 +75,7 @@ self_test(){
   git -C "$repo" update-index --add --cacheinfo "160000,$wrong_harness_sha,.harness"
   sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
   mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
-  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
+  sed 's/merge-deleter-reusable.yml@main/merge-deleter-reusable.yml@stable/' "$repo/.github/workflows/secondary.yml" > "$repo/.github/workflows/secondary.updated.yml"
   mv "$repo/.github/workflows/secondary.updated.yml" "$repo/.github/workflows/secondary.yml"
   git -C "$repo" add .github/workflows/secondary.yml
   git -C "$repo" add .github/workflows/ci.yml .github/workflows/secondary.yml
@@ -137,7 +137,7 @@ while IFS= read -r path; do
   fi
 done <<< "$paths"
 ((gitlink_found == 1 && caller_count > 0)) || fail 'generated pin PR is missing its gitlink or stable caller update'
-remaining_callers="$(git -C "$ROOT" grep -nE 'uses: Aeomanate/Harness-for-free-ChatGPT/[.]github/workflows/consumer-ci[.]yml@[^[:space:]#]+' "$HEAD" -- .github/workflows | grep -vE '@stable([[:space:]]|$)' || true)"
-[[ -z "$remaining_callers" ]] || fail "generated pin PR leaves non-stable consumer workflow references: $remaining_callers"
+remaining_callers="$(git -C "$ROOT" grep -nE 'uses: Aeomanate/Harness-for-free-ChatGPT/[.]github/workflows/(consumer-ci|merge-deleter-reusable)[.]yml@[^[:space:]#]+' "$HEAD" -- .github/workflows | grep -vE '@stable([[:space:]]|$)' || true)"
+[[ -z "$remaining_callers" ]] || fail "generated pin PR leaves non-stable Harness workflow references: $remaining_callers"
 log "PASS: one generated commit changes only the Harness gitlink and $caller_count stable caller workflow file(s)"
 

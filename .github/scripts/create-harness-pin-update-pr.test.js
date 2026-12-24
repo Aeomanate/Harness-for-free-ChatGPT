@@ -6,7 +6,7 @@ const { createHarnessPinUpdatePr } = require('./create-harness-pin-update-pr');
 
 const sha = (digit) => digit.repeat(40);
 
-function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null, existingBranch = false, existingPull = null } = {}) {
+function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null, secondarySource = null, existingBranch = false, existingPull = null } = {}) {
   const caller = source || [
     'name: Consumer CI',
     'on:',
@@ -24,14 +24,16 @@ function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null, e
     '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
     '',
   ].join('\n');
-  const calls = { tree: null, createdRef: false, updatedRef: null, pull: null, updatedPull: null, graphql: null, dispatches: [] };
+  const secondary = secondarySource || 'name: Secondary\\njobs:\\n  harness:\\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@main\\n';
+  const calls = { tree: null, createdRef: false, updatedRef: null, pull: null, updatedPull: null, graphql: null, dispatches: [], updatedCallers: [] };
   const github = {
     rest: {
       repos: {
         get: async () => ({ data: { default_branch: 'main' } }),
-        getContent: async () => ({
-          data: { type: 'file', encoding: 'base64', content: Buffer.from(caller).toString('base64') },
-        }),
+        getContent: async ({ path }) => {
+          const source = path.endsWith('secondary.yml') ? secondary : caller;
+          return { data: { type: 'file', encoding: 'base64', content: Buffer.from(source).toString('base64') } };
+        },
       },
       git: {
         getRef: async ({ ref }) => {
@@ -45,10 +47,11 @@ function fixture({ currentPin = sha('2'), stableSha = sha('3'), source = null, e
         getTree: async () => ({ data: { truncated: false, tree: [
           { path: '.harness', type: 'commit', mode: '160000', sha: currentPin },
           { path: '.github/workflows/ci.yml', type: 'blob', mode: '100644' },
+          { path: '.github/workflows/secondary.yml', type: 'blob', mode: '100644' },
         ] } }),
         createBlob: async ({ content }) => {
-          calls.updatedCaller = content;
-          return { data: { sha: sha('6') } };
+          calls.updatedCallers.push(content);
+          return { data: { sha: sha(String(5 + calls.updatedCallers.length)) } };
         },
         createTree: async (args) => {
           calls.tree = args;
@@ -107,7 +110,8 @@ test('does not create a PR when the gitlink and all callers already use stable',
     'jobs:', '  harness:',
     '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable',
   ].join('\n');
-  const f = fixture({ currentPin: sha('3'), source });
+  const secondarySource = 'name: Secondary\\njobs:\\n  harness:\\n    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable\\n';
+  const f = fixture({ currentPin: sha('3'), source, secondarySource });
   await createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha });
   assert.equal(f.calls.createdRef, false);
   assert.equal(f.calls.pull, null);
