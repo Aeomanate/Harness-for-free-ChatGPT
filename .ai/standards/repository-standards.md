@@ -18,10 +18,13 @@
 
 ## Product maturity
 
-- Until at least two independent real users rely on a solution, maintain one current implementation and one documented path.
-- Do not add or retain compatibility layers, alternate paths, lifecycle labels or archival copies for hypothetical users.
-- Remove material that no longer serves the current implementation; preserve historical rationale in Git history, not active repository content.
-- Reconsider compatibility overhead only when at least two real users demonstrably depend on it.
+- Implement the current user-requested behavior and maintain one current implementation and one documented path.
+- Do not preserve or introduce support for prior behavior, interfaces, data formats, configuration, platforms, workflows, aliases, fallbacks, adapters, shims, migrations or parallel paths unless the current request explicitly requires it.
+- When a requested change encounters existing behavior or code whose retention materially affects the result, ask the user whether it must remain before carrying it forward, extending it or adding support around it. Do not assume backward compatibility or silently expand the codebase.
+- If the user has not approved additional support, do not add it. Keep the implementation limited to the current requested contract and the code needed for it.
+- Do not remove unrelated existing code or make a destructive migration decision solely because the code appears old; ask the user when that removal or behavior change is material or ambiguous.
+- Do not add duplicate historical paths, lifecycle labels or archival copies to active repository content. Preserve historical rationale in Git history, not parallel implementations or active documentation.
+- Reconsider compatibility overhead only when the user explicitly requests it or real users demonstrably depend on it.
 
 ## Reports
 
