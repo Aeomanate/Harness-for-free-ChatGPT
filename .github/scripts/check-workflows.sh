@@ -86,7 +86,7 @@ if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_wor
 grep -Fq 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must use the stable consumer workflow channel'
 grep -Fq 'workflow_dispatch:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller must dispatch validation for generated pin PRs'
 grep -Fq '  push:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller must run on push events'
-grep -Fq "'**'" "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller push filter must include dev for immediate stale-PR notification'
+grep -Fq '"**"' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller push filter must include dev for immediate stale-PR notification'
 grep -Fq 'schedule:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller must periodically refresh stable Harness pins and stale-PR checks'
 for permission in 'contents: write' 'pull-requests: write' 'checks: write' 'issues: write' 'actions: write'; do
   grep -Fq "$permission" "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail "Canonical caller is missing required permission: $permission"
