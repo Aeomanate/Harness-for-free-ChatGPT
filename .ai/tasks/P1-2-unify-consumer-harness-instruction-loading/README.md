@@ -40,6 +40,7 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Update canonical integration contract | Clarify consumer/Harness instruction loading, nesting and authority.
 - [x] Update generated package index | Put target and Harness instruction entrypoints at the start of the same mandatory load.
 - [x] Add reading-order regression tests | Assert both roots, nested agent files and canonical authority are covered.
+- [x] Fix paired entrypoint test | Handle targets that omit a root agent entrypoint.
 - [ ] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
 - [ ] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [ ] Prepare PR for review | Record evidence and leave the focused PR ready for review.
