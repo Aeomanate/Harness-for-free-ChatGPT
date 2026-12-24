@@ -172,6 +172,7 @@ self_test(){
   if check_self_repository; then fail 'Harness dev tool change passed self-repository gate'; fi
   log 'self-test: Harness dev tool change blocks'
   mkdir -p "$harness/app"
+  git -C "$harness" checkout "$target_harness" -- tools/harness/tool.sh
   git -C "$harness" mv tools/harness/tool.sh app/tool.sh
   git -C "$harness" commit -qm 'move Harness tool outside owned path'
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
@@ -190,10 +191,12 @@ self_test(){
   git -C "$target" commit -qam 'consumer Harness caller change'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness caller change passed'; fi
   log 'self-test: consumer Harness caller change blocks'
+  git -C "$target" checkout "$base" -- .github/workflows/app-ci.yml
   printf 'new rule\n' >> "$target/.ai/workflows/WORKFLOW.md"
   git -C "$target" commit -qam 'consumer Harness rule change'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule change passed'; fi
   log 'self-test: consumer Harness rule change blocks'
+  git -C "$target" checkout "$base" -- .ai/workflows/WORKFLOW.md
   git -C "$target" mv .ai/workflows/WORKFLOW.md app/WORKFLOW.md
   git -C "$target" commit -qm 'move consumer rule outside owned path'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule rename passed'; fi
