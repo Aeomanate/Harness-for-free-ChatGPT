@@ -40,8 +40,8 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 - [x] Preserve sink cleanup boundary | Keep cleanup out of main/dev and reuse close-event cleanup.
 - [x] Validate and review | Check links, repetition, workflow contracts and the complete diff.
 - [x] Record PR allocation | Add PR #111 and record current validation evidence.
-- [ ] Retire superseded PR branch | Merge the confirmed redundant PR #109 head into a disposable sink.
-- [ ] Remove cleanup sink | Close the sink PR unmerged and verify its automatic removal.
+- [x] Retire superseded PR branch | Merge the confirmed redundant PR #109 head into a disposable sink.
+- [x] Remove cleanup sink | Close the sink PR unmerged and verify its automatic removal.
 
 ## Historical commit mappings
 
@@ -50,17 +50,23 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 ## Pull-request allocation
 
-- [PR #111](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/111) — draft, targeting `dev`.
+- [PR #111](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/111) — open, currently draft, targeting `dev`.
 
 
 ## Verification
 
-- Cleanup candidate: PR #109 was explicitly closed as superseded by PR #110. Its source branch still points to the exact closed-PR head and has no open PR; the owner comment confirms its implementation is preserved by PR #110.
+- Cleanup candidate: PR #109 was explicitly closed as superseded by PR #110. Its source branch pointed to the exact closed-PR head and had no open PR; the owner comment confirms its implementation is preserved by PR #110.
+- [PR #112](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/112) merged into the disposable sink (merge commit `0d844027bda9d911dfcc7801821812f969b38743`). GitHub automatically removed `feature/release-driven-consumer-pin-refresh`; the branch lookup returned 404.
+- [PR #113](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/113) was closed unmerged. Merge-deleter [run 51646351936](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646351936) passed and deleted `cleanup/sink-pr109-20261224`; the branch lookup returned 404.
+- Retained refs are unchanged: `main` remains `435edc8a064b09ab10b68047cf271f98327246ee`; `dev` remains `4fad9aac404075244d9921008cb947cee1f8f886`.
 
 - Latest exact-head push CI [run 51645228467](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51645228467) passed PR commit/body gates, workflow-definition validation, fast repository checks, changed-file repetition review, patch-applier contract and exact-head snapshot upload.
 - Harness version validation [run 51644907206](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51644907206) passed.
 - Local Markdown link validation passed: 63 Markdown files, 109 local targets, 0 missing and 0 undefined references. English-script, PR-body, commit-subject and relevant self-tests passed.
 - Full repetition inventory completed; the new cleanup section introduced no repeated phrase cluster. The local workflow-validator attempt could not install actionlint because DNS resolution was unavailable; hosted workflow-definition validation passed.
-- Ready-event full CI [run 51645570574](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51645570574) passed the full standard adapter: 13 executed, 0 skipped, 0 failed. Workflow definitions, PR commit/body gates, changed-file repetition review and patch-applier contract passed; no review threads remain.
+- Ready-event full CI [run 51645570574](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51645570574) passed the full standard adapter: 13 executed, 0 skipped, 0 failed. Workflow definitions, PR commit/body gates, changed-file repetition review and patch-applier contract passed.
+- Cleanup PR full CI [run 51646085852](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646085852) passed the same 13 checks with 0 skipped and 0 failed; Harness version validation [run 51646085992](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646085992) passed.
+- Latest PR #111 push CI [run 51646245878](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51646245878) passed after the append-only task mapping repair. The late task entry was accepted; no commit history was rewritten.
+- Final PR #111 ready-event validation remains pending after this task-record update.
 - Harness version validation [run 51645570621](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51645570621) passed.
 - The local workflow-validator attempt could not install actionlint because DNS resolution was unavailable; hosted workflow-definition validation passed on the exact PR head.
