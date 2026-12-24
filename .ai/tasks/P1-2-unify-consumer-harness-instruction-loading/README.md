@@ -48,9 +48,9 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/...` root.
 - [x] Require integration guide in every package | Load the canonical authority and path-mapping contract before every consumer task.
 - [x] Fix integration guide order assertion | Match the generated guide link and final task gate exactly.
-- [ ] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
-- [ ] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
-- [ ] Prepare PR for review | Record evidence and leave the focused PR ready for review.
+- [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
+- [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
+- [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
 
 ## Pull-request allocation
 
@@ -58,6 +58,6 @@ P1 — Mandatory instruction composition governs every consumer session and must
 
 ## Validation evidence
 
-- Implementation head `3eed8c9f5f95d80b0c143ba112d0e8c1f93247d6`: CI run #1415 passed full repository checks, work-context packaging and path-mapping regression tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
-- Subsequent change makes the integration guide mandatory for every consumer package; exact-head validation is pending on the latest PR commit.
-- PR #105 is marked ready for review; merge remains user-controlled.
+- Implementation head `97f147ec5465e8c49aae13d1a92d1273b286a51c`: CI run #1425 passed full repository checks, paired instruction loading, mandatory integration-guide ordering, package path-mapping/fallback tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
+- Harness version validation run #557 passed.
+- This final task-status-only commit is covered by the next exact-head CI run; PR #105 remains ready for review and unmerged.
