@@ -28,6 +28,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - Consumer artifacts identify the exact target commit, PR base/head, selected Harness workflow SHA and target's pinned Harness gitlink.
 - A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci) before merge; no post-merge CI run is required.
 - That runtime run also verifies the ready-transfer repetition handoff tracked by the archived consumer CI lifecycle task.
+- Exact current `main` → `dev` synchronization PRs retain all validation except commit-subject checks for already-validated main history; stale/non-current synchronization heads are not exempt.
 
 ## Implementation
 
@@ -54,8 +55,11 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Align dependent documentation | Apply the current two-user maturity invariant and content-based patch-runner contract to PR2; fix broken lifecycle links.
 - [x] Run full Harness inventory | Full adapter passed locally after the link corrections: 10 executed, 0 skipped, 0 failed; 52 files and 31 Markdown files inventoried.
 - [x] Record real-consumer acceptance | Document the exact Resume Builder run, image digest, revision evidence and artifact outcomes.
+- [ ] Exempt exact main-to-dev synchronization commits | Skip commit-subject revalidation only when the PR head is current `main`, the base is `dev`, and the synthetic merge parents match current refs; keep every other CI gate active.
 
 ## Verification note
+
+- Docs PR #16 exposed a consumer sync-PR failure: 39 commits already present on `main` were revalidated as new commits when synchronizing `main` into `dev`; the commit-subject gate failed while the other consumer checks passed. Evidence: [Docs PR #16 run 51607043059](https://github.com/Aeonancefi/Docs/actions/runs/51607043059). The fix must exempt only the exact current `main` → `dev` synchronization, never ordinary feature PRs or stale/fork heads.
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
 
