@@ -67,9 +67,9 @@ is_target_harness_path(){
 }
 is_harness_repo_path(){
   case "$1" in
-    AGENTS.md|INDEX.md|README.md|.ai/tasks/*|.ai/artefacts/*)
+    .ai/tasks/*|.ai/artefacts/*)
       return 1 ;;
-    .ai/*|.github/*|tools/harness|tools/harness/*|.github/workflows/*|.github/scripts/*)
+    AGENTS.md|INDEX.md|README.md|.ai/*|.github/*|tools/harness|tools/harness/*)
       return 0 ;;
     *) return 1 ;;
   esac
@@ -164,6 +164,9 @@ self_test(){
   printf 'task one\n' > "$target/.ai/tasks/task.md"
   printf 'name: App CI\n' > "$target/.github/workflows/app-ci.yml"
   printf 'tool one\n' > "$harness/tools/harness/tool.sh"
+  printf 'agent rules one\n' > "$harness/AGENTS.md"
+  printf 'index rules one\n' > "$harness/INDEX.md"
+  printf 'overview one\n' > "$harness/README.md"
   printf 'task one\n' > "$harness/.ai/tasks/task.md"
   git -C "$target" add .; git -C "$target" commit -qm 'target baseline'
   git -C "$harness" add .; git -C "$harness" commit -qm 'Harness baseline'
@@ -176,11 +179,26 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: unrelated Harness dev change passes'
+  check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$CURRENT_BASE_SHA"
+  log 'self-test: no-op stable release does not stale consumer PRs'
   printf 'task two\n' >> "$harness/.ai/tasks/task.md"
   git -C "$harness" commit -qam 'Harness task history change'
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: Harness task history change passes'
+  for root_file in AGENTS.md INDEX.md README.md; do
+    printf 'updated root entrypoint\n' >> "$harness/$root_file"
+    git -C "$harness" add "$root_file"
+    git -C "$harness" commit -qm "Harness root entrypoint change: $root_file"
+    CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+    if check_self_repository; then fail "Harness root entrypoint change passed: $root_file"; fi
+    log "self-test: Harness root entrypoint blocks: $root_file"
+    git -C "$harness" checkout "$target_harness" -- "$root_file"
+    git -C "$harness" add "$root_file"
+    git -C "$harness" commit -qm "restore baseline root entrypoint: $root_file"
+    CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+    check_self_repository
+  done
   printf 'new Harness tool\n' >> "$harness/tools/harness/tool.sh"
   git -C "$harness" commit -qam 'Harness dev tool change'
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"

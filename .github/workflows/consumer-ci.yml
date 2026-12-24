@@ -194,6 +194,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/harness-ci"
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
+            --arg target_current_base_sha "$current_base_sha" --arg harness_current_sha "$harness_current_sha" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_baseline "$harness_baseline" --arg harness_pinned_sha "$pinned_sha" \
             --arg commit_check_mode "$COMMIT_CHECK_MODE" \
@@ -265,7 +266,7 @@ jobs:
             });
 
       - name: Notify stale consumer PRs after scheduled Harness refresh
-        if: steps.route.outputs.run == 'true' && github.event_name == 'schedule' && steps.refresh.outcome == 'success'
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && github.event_name == 'schedule' && steps.refresh.outputs.harness_current_sha != '' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
@@ -286,6 +287,7 @@ jobs:
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
         run: |
           set -Eeuo pipefail
           mkdir -p "$RUNNER_TEMP/harness-ci"
@@ -294,6 +296,7 @@ jobs:
           if [[ "$PR_HEAD_REF" == automation/harness-pin-update-* ]]; then
             bash "$HARNESS_DIR/tools/harness/utilities/check_generated_pin_pr.sh" \
               --root "$GITHUB_WORKSPACE" --range "$PR_BASE_SHA..$PR_HEAD_SHA" --harness-dir "$HARNESS_DIR" \
+              --expected-harness-sha "$HARNESS_CURRENT_SHA" \
               2>&1 | tee "$log"
             echo "result=passed" >> "$GITHUB_OUTPUT"
             exit 0

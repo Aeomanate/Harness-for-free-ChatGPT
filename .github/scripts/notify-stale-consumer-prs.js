@@ -117,12 +117,14 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
       }
       const harnessChanges = await comparePaths(github, HARNESS_OWNER, HARNESS_REPO, marker.CURRENT_HARNESS_SHA, currentHarnessSha, harnessPath);
       changed = [...targetChanges.map((path) => 'consumer: ' + path), ...harnessChanges.map((path) => 'Harness: ' + path)];
+      const evidenceBaseSha = changed.length ? marker.CURRENT_BASE_SHA : currentBaseSha;
+      const evidenceHarnessSha = changed.length ? marker.CURRENT_HARNESS_SHA : currentHarnessSha;
       const preservedEvidence = [
         MARKER,
-        'TARGET_BASE_SHA=' + marker.CURRENT_BASE_SHA,
+        'TARGET_BASE_SHA=' + evidenceBaseSha,
         'HARNESS_TESTED_SHA=' + marker.HARNESS_TESTED_SHA,
-        'CURRENT_BASE_SHA=' + marker.CURRENT_BASE_SHA,
-        'CURRENT_HARNESS_SHA=' + marker.CURRENT_HARNESS_SHA,
+        'CURRENT_BASE_SHA=' + evidenceBaseSha,
+        'CURRENT_HARNESS_SHA=' + evidenceHarnessSha,
       ].join('\n');
       if (changed.length) {
         conclusion = 'failure';

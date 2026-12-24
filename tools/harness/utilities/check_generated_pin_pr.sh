@@ -4,6 +4,7 @@ set -Eeuo pipefail
 ROOT="$PWD"
 RANGE=""
 HARNESS_DIR=".harness"
+EXPECTED_HARNESS_SHA=""
 SELF_TEST=0
 fail(){ printf '[generated-pin-pr] ERROR: %s\n' "$*" >&2; exit 2; }
 log(){ printf '[generated-pin-pr] %s\n' "$*"; }
@@ -12,12 +13,13 @@ while (($#)); do
     --root) (($# >= 2)) || fail '--root requires a path'; ROOT="$2"; shift 2 ;;
     --range) (($# >= 2)) || fail '--range requires BASE..HEAD'; RANGE="$2"; shift 2 ;;
     --harness-dir) (($# >= 2)) || fail '--harness-dir requires a path'; HARNESS_DIR="$2"; shift 2 ;;
+    --expected-harness-sha) (($# >= 2)) || fail '--expected-harness-sha requires a full commit SHA'; EXPECTED_HARNESS_SHA="$2"; shift 2 ;;
     --self-test) SELF_TEST=1; shift ;;
     *) fail "unknown argument: $1" ;;
   esac
 done
 self_test(){
-  local tmp repo harness base old_harness_sha harness_sha head bad_head
+  local tmp repo harness base old_harness_sha harness_sha wrong_harness_sha head bad_head
   tmp="$(mktemp -d)"
   trap 'rm -rf -- "$tmp"' RETURN
   repo="$tmp/consumer"; harness="$tmp/harness"
@@ -46,7 +48,7 @@ self_test(){
   git -C "$repo" add .github/workflows/ci.yml
   git -C "$repo" commit -qm '[Harness pin update] Advance shared Harness to latest stable release'
   head="$(git -C "$repo" rev-parse HEAD)"
-  bash "$0" --root "$repo" --range "$base..$head" --harness-dir .harness
+  bash "$0" --root "$repo" --range "$base..$head" --harness-dir .harness --expected-harness-sha "$harness_sha"
   log 'self-test: valid gitlink and stable caller update passes'
 
   git -C "$repo" checkout -qb invalid "$base"
@@ -57,13 +59,26 @@ self_test(){
   git -C "$repo" add .github/workflows/ci.yml app.txt
   git -C "$repo" commit -qm 'invalid generated pin'
   bad_head="$(git -C "$repo" rev-parse HEAD)"
-  if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness; then fail 'generated pin with an application file passed'; fi
+  if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness --expected-harness-sha "$harness_sha"; then fail 'generated pin with an application file passed'; fi
   log 'self-test: unrelated generated application change blocks'
+  printf 'wrong stable\n' >> "$harness/file"
+  git -C "$harness" commit -qam 'wrong Harness revision'
+  wrong_harness_sha="$(git -C "$harness" rev-parse HEAD)"
+  git -C "$repo" checkout -qb wrong-pin "$base"
+  git -C "$repo" update-index --add --cacheinfo "160000,$wrong_harness_sha,.harness"
+  sed 's/consumer-ci.yml@main/consumer-ci.yml@stable/' "$repo/.github/workflows/ci.yml" > "$repo/.github/workflows/ci.updated.yml"
+  mv "$repo/.github/workflows/ci.updated.yml" "$repo/.github/workflows/ci.yml"
+  git -C "$repo" add .github/workflows/ci.yml
+  git -C "$repo" commit -qm 'wrong generated Harness pin'
+  bad_head="$(git -C "$repo" rev-parse HEAD)"
+  if bash "$0" --root "$repo" --range "$base..$bad_head" --harness-dir .harness --expected-harness-sha "$harness_sha"; then fail 'generated pin with a non-stable Harness SHA passed'; fi
+  log 'self-test: incorrect stable gitlink blocks'
   log 'PASS'
 }
 if ((SELF_TEST)); then self_test; exit 0; fi
 
 [[ "$RANGE" == *..* ]] || fail 'range must be BASE..HEAD'
+[[ "$EXPECTED_HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail '--expected-harness-sha must be a full lowercase commit SHA'
 BASE="$(cut -d. -f1 <<< "$RANGE")"
 HEAD="$(cut -d. -f3 <<< "$RANGE")"
 [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$HEAD" =~ ^[0-9a-f]{40}$ ]] || fail 'range must contain full commit SHAs'
@@ -81,6 +96,8 @@ while IFS= read -r path; do
     raw="$(git -C "$ROOT" diff --raw "$RANGE" -- "$HARNESS_DIR")"
     grep -Eq '^:160000 160000 ' <<< "$raw" || fail 'Harness path is not a submodule gitlink update'
     gitlink_found=1
+    actual_sha="$(git -C "$ROOT" ls-tree "$HEAD" -- "$HARNESS_DIR" | awk '$1 == "160000" && $2 == "commit" {print $3}')"
+    [[ "$actual_sha" == "$EXPECTED_HARNESS_SHA" ]] || fail "generated Harness gitlink does not match current stable revision: ${actual_sha:-missing} != $EXPECTED_HARNESS_SHA"
   elif [[ "$path" == .github/workflows/*.yml || "$path" == .github/workflows/*.yaml ]]; then
     diff="$(git -C "$ROOT" diff --unified=0 "$RANGE" -- "$path")"
     changed_lines="$(grep -E '^[+-]' <<< "$diff" | grep -Ev '^(---|\+\+\+)')"

@@ -281,14 +281,14 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 ### Follow-up validation fixes
 
 - [x] Fix pin updater permission validation | Verified the JavaScript regex accepts normal YAML write permissions; no code change was needed.
-- [ ] Track Harness root instructions | Include root AGENTS.md and INDEX.md changes in freshness enforcement.
-- [ ] Complete revision manifest fields | Bind current consumer base and stable Harness SHA in jq output.
-- [ ] Run stale scan after refresh failure | Notify older consumer PRs even when this scheduled branch is stale.
-- [ ] Validate exact generated stable SHA | Reject generated pin PRs that do not select the resolved stable commit.
-- [ ] Add pin updater regression tests | Cover valid permissions, missing permissions, no-op and generated PR updates.
-- [ ] Run dev notifications after failed checks | Keep Harness and consumer stale-PR scans independent of unrelated validation failures.
-- [ ] Advance successful freshness baseline | Reset target and stable comparison revisions after a clean scheduled scan.
-- [ ] Test no-op stable release freshness | Ensure releases without Harness-owned changes do not stale consumer PRs.
+- [x] Track Harness root instructions | Include root AGENTS.md and INDEX.md changes in freshness enforcement.
+- [x] Complete revision manifest fields | Bind current consumer base and stable Harness SHA in jq output.
+- [x] Run stale scan after refresh failure | Notify older consumer PRs even when this scheduled branch is stale.
+- [x] Validate exact generated stable SHA | Reject generated pin PRs that do not select the resolved stable commit.
+- [x] Add pin updater regression tests | Cover valid permissions, missing permissions, no-op and generated PR updates.
+- [x] Run dev notifications after failed checks | Keep Harness and consumer stale-PR scans independent of unrelated validation failures.
+- [x] Advance successful freshness baseline | Reset target and stable comparison revisions after a clean scheduled scan.
+- [x] Test no-op stable release freshness | Ensure releases without Harness-owned changes do not stale consumer PRs.
 
 - [x] Clarify generated pin validator log | Report caller workflow file count accurately.
 

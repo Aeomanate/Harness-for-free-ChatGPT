@@ -65,6 +65,12 @@ grep -Fq 'commit_check_mode:$commit_check_mode' "$consumer_workflow" || fail 'Re
 grep -Fq -- '--arg harness_baseline "$harness_baseline"' "$consumer_workflow" || fail 'Consumer revision evidence must record the immutable Harness baseline marker'
 grep -Fq 'harness_baseline:$harness_baseline' "$consumer_workflow" || fail 'Consumer revision manifest must name the baseline explicitly'
 grep -Fq 'harness_current_sha:$harness_current_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current stable Harness release'
+grep -Fq -- '--arg target_current_base_sha "$current_base_sha"' "$consumer_workflow" || fail 'Consumer revision manifest must bind the current target base SHA'
+grep -Fq -- '--arg harness_current_sha "$harness_current_sha"' "$consumer_workflow" || fail 'Consumer revision manifest must bind the current stable Harness SHA'
+grep -Fq -- '--expected-harness-sha "$HARNESS_CURRENT_SHA"' "$consumer_workflow" || fail 'Generated pin validation must compare the gitlink with the current stable SHA'
+grep -Fq "if: \\${{ !cancelled() && steps.route.outputs.run == 'true' && github.event_name == 'schedule' && steps.refresh.outputs.harness_current_sha != '' }}" "$consumer_workflow" || fail 'Scheduled stale-PR scan must run after refresh failure when stable SHA is available'
+grep -Fq "if: always() && steps.checkout.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/dev'" "$ci_workflow" || fail 'Harness dev-push stale-PR notifications must run despite earlier CI failures'
+grep -Fq 'generated Harness gitlink does not match current stable revision' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject a gitlink that is not the stable release'
 grep -Fq 'target_current_base_sha:$target_current_base_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current target base'
 if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_workflow"; then fail 'Consumer workflow must not reference the removed current-version variable'; fi
 grep -Fq 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must use the stable consumer workflow channel'
@@ -173,6 +179,10 @@ command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter t
 node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.test.js"
+[[ -f "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.test.js" ]] || fail 'Harness pin updater regression tests are missing'
+[[ -f "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js" ]] || fail 'Consumer freshness scanner regression tests are missing'
+node --test "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.test.js"
+node --test "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js"
 merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_preserves_base.sh"
 [[ -f "$merge_tree_checker" ]] || fail 'Merge-tree preservation checker is missing'
 grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against the current target tree'
