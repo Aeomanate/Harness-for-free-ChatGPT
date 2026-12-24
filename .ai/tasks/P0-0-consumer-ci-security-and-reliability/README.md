@@ -218,6 +218,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Enforce stable refresh contract in workflow checks | Protect caller permissions, dispatch, stable pin updates and stale-PR notifications.
 - [x] Clarify stable refresh trigger | Create pin PRs when either the gitlink or reusable caller reference is stale.
 
+- [x] Correct freshness fixtures | Isolate caller and rename cases so each regression test proves its intended ownership path.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
