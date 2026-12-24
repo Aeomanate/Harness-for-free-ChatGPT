@@ -55,6 +55,183 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Run full Harness inventory | Full adapter passed locally after the link corrections: 10 executed, 0 skipped, 0 failed; 52 files and 31 Markdown files inventoried.
 - [x] Record real-consumer acceptance | Document the exact Resume Builder run, image digest, revision evidence and artifact outcomes.
 
+## Additional user request — release-driven pin refresh and stale PR enforcement
+
+> "Let's change that. Make a PR for harness to enable for any consumer auto-update of the harness pin not from referencing to the main. It must be a pr which is merged to the main, and older prs should be updated to allow ai be updated with new instructions and scripts. But even though auto update can merge to dev directly, you must be notified somehow about it while working on the older pr. Thus, any older pr must be on the newest dev branch - and ci must fail otherwise. Thus, you'll re-read changed rules and apply them immediately."
+
+### Scope and constraints
+
+- Any consuming repository using the supported Harness integration can discover the newest published stable Harness release without resolving a mutable `main` branch as its release source.
+- CI creates or updates a normal consumer PR for the Harness submodule gitlink; it never commits the pin directly to a protected branch and never merges that PR unattended.
+- The reusable workflow itself must remain updateable for consumers already integrated with an older release; define a stable, non-`main` entrypoint and a safe migration path rather than relying on an old pinned workflow to magically execute new code.
+- Preserve exact revision evidence: caller workflow revision, selected released Harness revision, current consumer gitlink and generated work-context revision must be separately recorded and verified.
+- A PR targeting `dev` is valid only when its tested merge candidate is based on the current `dev` head. Missing refs, stale merge candidates and base advancement are blocking failures.
+- When `dev` advances while older PRs remain open, notify each affected PR/agent and publish a failing base-freshness check on its head; the next agent action must refresh the work context and reread changed Harness and consumer instructions before continuing.
+- Keep full validation as the pre-merge gate; do not add redundant post-merge validation to protected branches.
+- Preserve existing task/commit mapping, branch policy, draft ownership and user-controlled merge authority.
+
+### Dependencies
+
+- Existing release/version publication and immutable Harness tags.
+- Reusable consumer CI caller and the current revision-selection/work-context builder.
+- Existing main/dev synchronization and synthetic merge-candidate validation.
+- GitHub Actions permissions required to open/update a consumer PR, notify stale PRs and publish check results.
+
+### Acceptance criteria
+
+- A consumer does not need to reference Harness `main` to receive supported CI improvements after the initial migration.
+- The latest stable release is selected deterministically from published releases/tags; prereleases and untrusted refs are excluded.
+- A successful refresh creates or updates one dedicated pin-update PR per consumer, with the exact selected release and gitlink diff; no direct protected-branch write or unattended merge occurs.
+- The PR explains that updated Harness instructions/scripts are now available and links immutable CI evidence for the selected revision.
+- Existing consumers have a documented migration path that updates the reusable-workflow entrypoint and grants only the permissions needed for PR creation.
+- Every PR targeting `dev` fails its freshness check when its merge base/candidate does not include the current `dev` head.
+- A push to `dev` immediately marks every affected open PR with a failing freshness check and a concise notification identifying the new base revision and required refresh action.
+- A refreshed PR reruns validation against the newest `dev` and selected Harness release; the work-context package exposes the new instructions before agent work resumes.
+- Regression tests cover current base, stale base, missing base ref, multiple open PRs, and no-op/up-to-date pin refresh.
+- The Harness PR follows the repository's feature-to-dev then dev-to-main promotion policy; it must be included in a validated development release to `main`, not pushed directly to `main`.
+
+### Planned subtasks
+
+- [x] Capture release-driven pin and base-freshness requirements | Record consumer update and stale-PR gates.
+- [x] Define stable non-main workflow entrypoint | Ensure old consumers can receive updater improvements.
+- [x] Discover latest stable Harness release | Resolve immutable tag and reject prereleases/untrusted refs.
+- [x] Create or update consumer pin PR | Advance the gitlink and stable caller ref through a dedicated reviewable PR.
+- [x] Enforce current dev ancestry in PR CI | Fail only when Harness-owned paths changed after the PR diverged.
+- [x] Notify and fail stale open PRs on dev push | Publish per-PR check results and actionable notices.
+- [x] Rebuild and reread updated work context | Require agents to apply changed instructions before further work.
+- [x] Add regression coverage and migration docs | Verify release selection, permissions and stale-base behavior.
+- [ ] Validate and hand off release PR | Run exact-head fast checks and version validation.
+
+
+### Implementation subtasks
+
+- [x] Add Harness-scoped freshness gate | Detect Harness-owned path changes in both repositories.
+- [x] Enforce Harness-scoped PR freshness | Exempt unrelated application changes while blocking changed instructions and tooling.
+- [x] Publish stable channel tag | Advance a mutable consumer channel only after a stable release is published.
+- [x] Advance stable consumer channel | Wire the release publisher to update the channel after main releases.
+- [x] Resolve stable Harness channel | Compare the tested workflow revision with the current stable release.
+- [x] Test Harness-scoped freshness gate | Add fast/full regression fixtures for unrelated and Harness-owned changes.
+- [x] Create reviewable Harness pin PRs | Generate a draft consumer PR for a newer stable gitlink.
+- [x] Scope generated pin branches | Keep pin-update branches distinct by target base.
+- [x] Avoid recursive pin PRs | Do not create another update PR from the generated update branch.
+- [x] Validate generated pin PRs narrowly | Exempt only one generated commit changing the gitlink and stable caller references.
+- [x] Update consumer template to stable channel | Add stable caller reference, write permissions and scheduled refresh.
+- [x] Document release-driven consumer refresh | Define migration, generated PR and Harness-scoped freshness behavior.
+- [ ] Migrate existing consumers and older PRs | Update current consumer callers to stable and refresh affected PRs after Harness release.
+- [ ] Validate hosted release lifecycle | Verify stable tag publication, consumer pin PR creation and stale-PR notification in a real consumer.
+- [x] Record implementation progress and exact subtask mapping | Preserve commit ownership for the implementation sequence.
+
+### Refinement — Harness-scoped freshness, not blanket dev freshness
+
+- A PR may remain based on an older `dev` when intervening changes are unrelated to Harness. Ordinary application/product changes alone must not invalidate it.
+- Freshness is required when the newer `dev` changes Harness-owned content in the Harness repository, or changes the consumer's Harness integration surface (Harness gitlink, reusable-workflow caller/configuration, adapter/check scripts, generated work-context rules, Harness-specific agent instructions or standards).
+- The gate must compare the PR's tested base against the current `dev` and classify the intervening changed paths using an explicit, documented ownership map. Renames/deletions and missing comparison data must be handled conservatively; an unclassifiable Harness-owned change blocks.
+- If both repositories are involved, compare both the Harness release/workflow revision and the consumer integration revision. A Harness release alone must not force a consumer PR refresh unless it changes the selected supported release or the consumer's required integration contract; pin-refresh PRs handle that separately.
+- Affected PRs receive a failing check and actionable notification naming the changed Harness area and the required update. Unrelated dev changes leave their freshness check passing.
+- After refresh, regenerate the exact work-context package from the updated consumer head and selected Harness release, then reread all changed Harness and consumer instructions before any further implementation.
+
+### Additional regression cases
+
+- [x] Intervening non-Harness dev-only changes do not block an older PR.
+- [x] Harness-owned Harness-repository changes block older PRs.
+- [x] Consumer-side Harness integration/instruction/script changes block older PRs.
+- [x] Mixed Harness and non-Harness changes block only because of the Harness portion.
+- [x] Path renames/deletions and unclassifiable ownership are detected conservatively.
+- [ ] A no-op Harness release that does not alter consumer contract does not create unnecessary stale-PR failures.
+
+
+### Additional implementation subtasks
+
+- [x] Gate Harness PR freshness | Block stale Harness-owned changes on Harness dev.
+- [x] Enforce Harness dev freshness | Run the self-repository gate on PRs targeting dev.
+- [x] Notify stale Harness PRs | Publish failing checks and actionable comments after dev advances.
+- [x] Test Harness repository freshness | Cover unrelated and Harness-owned development changes.
+- [x] Grant scoped freshness permissions | Enable only the API permissions required for pin PRs and notifications.
+- [x] Document per-PR freshness notifications | Explain scheduled checks and caller permissions.
+
+
+### Final implementation mapping
+
+- [x] Gate Harness PR freshness | Add self-repository comparison against current dev.
+- [x] Narrow consumer workflow freshness | Ignore unrelated workflow files unless they call Harness CI.
+- [x] Validate generated pin PRs automatically | Dispatch consumer workflows for generated update branches.
+- [x] Fix consumer caller detection | Require a reusable-workflow caller and validate its permissions.
+- [x] Correct reusable caller matching | Move prior caller refs to the stable release channel.
+- [x] Enable generated pin PR validation | Add workflow_dispatch and scoped Actions permission.
+- [x] Document generated pin CI dispatch | State the migration requirements and token scope.
+- [x] Dispatch all consumer callers | Trigger each discovered caller after updating the pin branch.
+- [x] Repair generated pin PR implementation | Replace the malformed intermediate script with a complete implementation.
+- [x] Restrict stale workflow detection | Avoid blocking unrelated consumer workflow changes.
+
+
+### Generated pin validation and stale-PR enforcement
+
+- [x] Validate stable pin PRs narrowly | Enforce one generated commit containing only the gitlink and caller-ref changes.
+- [x] Test generated pin PR contract | Verify valid updates pass and application-file changes fail.
+- [x] Document generated pin validator | Publish the exact scope of the automation exception.
+- [x] Block stale consumer PR merges | Restore affected consumer PRs to draft after a Harness freshness failure.
+- [x] Block stale Harness PR merges | Restore affected Harness PRs to draft after relevant dev changes.
+- [x] Fix generated pin self-test entrypoint | Run the validator fixtures before normal range parsing.
+- [x] Use portable caller-ref matching | Validate the old caller reference with POSIX shell expressions.
+- [x] Fix generated pin fixture | Compare two real Harness gitlink revisions instead of adding a new gitlink.
+- [x] Repair generated pin validation block | Delegate workflow validation to the standalone tested helper.
+- [x] Run generated pin self-test portably | Invoke the helper through Bash in CI and fixtures.
+
+- [x] Implement stable pin refresh and stale-PR enforcement | Deliver the complete release-driven update and freshness lifecycle.
+
+
+### Follow-up validation repairs
+
+- [x] Refine Harness-scoped PR freshness | Keep unrelated dev changes non-blocking while requiring Harness context refresh.
+- [x] Repair workflow definition contract | Validate the new event-base and path-scoped freshness mechanism.
+- [x] Remove orphaned workflow fragment | Restore the consumer workflow to one complete validation sequence.
+
+- [x] Automate consumer pin PRs | Create reviewable consumer updates for the latest stable Harness release.
+
+- [x] Record stable and current base revisions | Preserve the selected stable tag and current consumer base in CI evidence.
+
+- [x] Include consumer agent templates in freshness scope | Treat changed agent templates as Harness-owned instructions in both CI gates.
+- [x] Include consumer agent templates in stale-PR notifications | Keep the scheduled scanner's path ownership aligned with the local gate.
+
+- [x] Document freshness and stable channel utilities | Describe the canonical tools for scoped freshness and stable release publication.
+
+- [x] Scope freshness to PR divergence | Compare current dev with the PR's actual merge base, not a blanket base SHA.
+
+- [x] Fetch stable channel safely | Force-refresh only the mutable stable tag while preserving immutable version tags.
+
+
+### Path ownership and rename coverage
+
+- [x] Detect Harness renames and deletions | Preserve old paths during local Git comparisons.
+- [x] Detect consumer Harness renames | Include previous filenames in scheduled comparison results.
+- [x] Test path ownership edge cases | Exempt unrelated consumer workflows and block Harness callers, renames and deletions.
+- [x] Keep rename fixture intact | Avoid restoring a moved instruction file during the self-test.
+- [x] Fail closed on unclassified GitHub integration paths | Treat unknown consumer GitHub configuration as Harness-owned except known non-Harness metadata.
+
+
+### Agent handoff and canonical documentation
+
+- [x] Document stable consumer migration and generated pin PR contract | Define the stable caller, permission, dispatch, review and update behavior.
+- [x] Require agent context refresh after stale checks | Stop work, rebuild exact work context, reread changed rules and apply them before resuming.
+- [x] Explain stable consumer channel in repository overview | Link the stable tag lifecycle to reviewable consumer pin updates.
+
+- [x] Enforce stable refresh contract in workflow checks | Protect caller permissions, dispatch, stable pin updates and stale-PR notifications.
+- [x] Clarify stable refresh trigger | Create pin PRs when either the gitlink or reusable caller reference is stale.
+
+- [x] Correct freshness fixtures | Isolate caller and rename cases so each regression test proves its intended ownership path.
+
+- [x] Isolate freshness fixtures | Reset unrelated test changes between caller, instruction and rename scenarios.
+
+- [x] Fail closed on unreadable consumer workflows | Treat unavailable changed workflow content as Harness-owned until ownership can be verified.
+
+- [x] Fix external Harness fixture | Reuse the committed rename revision rather than committing an untracked test file.
+
+- [x] Fix agent workflow cross-reference | Point integration guidance to the repository-root mandatory freshness procedure.
+
+- [x] Compare PR head with current base | Compute Harness-owned path changes from the actual merge base.
+
+- [x] Consolidate stable consumer implementation into reviewable PR | Preserve the complete task history and final acceptance state.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
