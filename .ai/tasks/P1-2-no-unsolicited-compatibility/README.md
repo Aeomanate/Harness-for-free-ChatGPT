@@ -1,0 +1,46 @@
+# Do not add unrequested compatibility support
+
+## Original request
+
+"Resume-fit shouldn't be used. We use tailoring now. Ensure that harness directly instructs you to ask user aboul any old behaviour and code: you mustn't silently increase codebase and automatically choose supporting old stuff. Ask user before introducing any additional supporting stuff. Don't include this old support and any old code by default after any change. Don't bring obsoleteness into any repo. Create appropriate pr for harness"
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 — Shared default behavior affects every consumer change and can silently expand implementation scope and maintenance cost.
+
+## Context and constraints
+
+- Harness owns reusable repository-wide behavior policy; consumer-specific branch names, code and domain decisions remain in the consuming repository.
+- Implement only the current requested contract by default.
+- Do not silently preserve, extend or introduce support for prior behavior, compatibility paths, aliases, fallbacks, adapters, migrations or parallel implementations.
+- If old behavior or code creates a material ambiguity about retention, ask the user before carrying it forward or adding support.
+- Do not remove unrelated existing code or make a destructive migration decision without user direction.
+- Keep one current implementation and avoid adding historical labels, duplicate paths or compatibility machinery to active repository content.
+- Keep the change focused on the canonical shared standard; do not expand into consumer code or unrelated cleanup.
+
+## Acceptance criteria
+
+- The Harness explicitly requires asking the user before adding support for old behavior or code not requested by the current task.
+- The default is the current requested behavior and implementation only; compatibility support is not assumed.
+- The rule distinguishes asking before retaining ambiguous existing behavior from permission to remove unrelated existing code.
+- The rule prohibits silent scope growth through aliases, fallbacks, shims, adapters, migrations or parallel paths.
+- The canonical standard is updated without duplicating policy in workflows or consumer repositories.
+- Focused policy assertions, documentation/link checks and Harness fast validation pass.
+
+## Subtasks
+
+- [x] Capture request and plan | Record the exact request, boundaries, acceptance criteria and ordered plan before implementation.
+- [ ] Inspect policy ownership | Confirm the canonical shared standard and check existing compatibility rules.
+- [ ] Define explicit decision gate | Require user approval before retaining or adding unrequested old-behavior support.
+- [ ] Set current-only default | Prohibit silent compatibility paths and unnecessary parallel implementations.
+- [ ] Validate policy consistency | Check wording, links, duplication and consumer ownership boundaries.
+- [ ] Validate Harness change | Run focused assertions and applicable fast checks on the exact PR head.
+- [ ] Prepare Harness PR | Provide concise problem, impact, implementation and validation evidence.
+
+## Pull-request allocation
+
+- Harness PR: Unassigned
