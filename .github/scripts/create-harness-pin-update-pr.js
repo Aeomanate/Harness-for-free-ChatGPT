@@ -1,6 +1,6 @@
 'use strict';
 
-function hasDevPushTrigger(source) {
+function hasDevPushTrigger(normalizedSource) {
   const push = source.match(/^ {2}push:[ \t]*\n((?:^ {4,}.*\n?)*)/m);
   if (!push) return false;
   const config = push[1];
@@ -52,10 +52,11 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     const file = await github.rest.repos.getContent({ owner, repo, path: entry.path, ref: baseSha });
     if (file.data.type !== 'file' || file.data.encoding !== 'base64') continue;
     const source = Buffer.from(file.data.content, 'base64').toString('utf8');
+    const normalizedSource = source.replace(/\r\n/g, '\n');
     const consumerCallerPattern = /uses:\s*Aeomanate\/Harness-for-free-ChatGPT\/\.github\/workflows\/consumer-ci\.yml@[^\s#]+/;
     const mergeDeleterPattern = /uses:\s*Aeomanate\/Harness-for-free-ChatGPT\/\.github\/workflows\/merge-deleter-reusable\.yml@[^\s#]+/;
-    const hasConsumerCaller = consumerCallerPattern.test(source);
-    const hasMergeDeleterCaller = mergeDeleterPattern.test(source);
+    const hasConsumerCaller = consumerCallerPattern.test(normalizedSource);
+    const hasMergeDeleterCaller = mergeDeleterPattern.test(normalizedSource);
     if (!hasConsumerCaller && !hasMergeDeleterCaller) continue;
 
     if (hasConsumerCaller) {
@@ -64,7 +65,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
       if (!hasDevPushTrigger(source)) {
         throw new Error('Consumer caller ' + entry.path + ' must include a push trigger that includes dev so Harness pin updates immediately notify older PRs');
       }
-      const pullRequest = source.match(/^ {2}pull_request:[ \t]*(?:\n((?:^ {4,}.*\n?)*)|$)/m);
+      const pullRequest = normalizedSource.match(/^ {2}pull_request:[ \t]*(?:\n((?:^ {4,}.*\n?)*)|$)/m);
       if (!pullRequest) {
         throw new Error('Consumer caller ' + entry.path + ' must include a pull_request trigger so older PRs rerun Harness freshness validation');
       }
@@ -74,12 +75,12 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
       if ((pullTypesInline || pullTypesBlock) && !/\bsynchronize\b/.test([pullTypesInline ? pullTypesInline[1] : '', pullTypesBlock ? pullTypesBlock[1] : ''].join('\n'))) {
         throw new Error('Consumer caller ' + entry.path + ' must include synchronize in pull_request types so refreshed PR branches rerun Harness freshness validation');
       }
-      if (!/^\s*workflow_dispatch:\s*$/m.test(source)) {
+      if (!/^\s*workflow_dispatch:\s*$/m.test(normalizedSource)) {
         throw new Error('Consumer caller ' + entry.path + ' must include workflow_dispatch so generated pin PRs receive validation');
       }
-      if (/^\s*schedule:\s*$/m.test(source)) scheduledCallerFound = true;
+      if (/^\s*schedule:\s*$/m.test(normalizedSource)) scheduledCallerFound = true;
 
-      const permissionBlock = source.match(/^permissions:\s*\n((?:^[ \t].*\n?)*)/m);
+      const permissionBlock = normalizedSource.match(/^permissions:\s*\n((?:^[ \t].*\n?)*)/m);
       const requiredPermissions = ['contents', 'pull-requests', 'checks', 'issues', 'actions'];
       if (!permissionBlock || requiredPermissions.some((permission) =>
         !new RegExp('^  ' + permission + ':\\s*write\\s*$', 'm').test(permissionBlock[0])

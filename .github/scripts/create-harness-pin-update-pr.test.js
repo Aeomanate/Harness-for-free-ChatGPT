@@ -196,3 +196,19 @@ test('rejects custom pull_request types without synchronize', async () => {
     /must include synchronize in pull_request types/
   );
 });
+
+test('accepts CRLF consumer caller workflow files', async () => {
+  const source = [
+    'on:', '  push:', '    branches: [dev]',
+    '  pull_request:', '    types: [synchronize]',
+    '  workflow_dispatch:', '  schedule:',
+    'permissions:', '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write', '  actions: write',
+    'jobs:', '  harness:',
+    '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
+  ].join('\r\n');
+  const f = fixture({ source });
+  await createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha });
+  assert.equal(f.calls.createdRef, true);
+  assert.equal(f.calls.pull.draft, true);
+  assert.equal(f.calls.updatedCallers.length, 2);
+});

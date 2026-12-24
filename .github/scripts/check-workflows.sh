@@ -76,6 +76,7 @@ grep -Fq "if (branch === 'dev')" "$consumer_workflow" || fail 'Dev pushes must n
 grep -Fq 'must include a push trigger that includes dev' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require immediate dev-push notification coverage'
 grep -Fq 'must include a pull_request trigger' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require PR freshness validation events'
 grep -Fq 'must include synchronize in pull_request types' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require PR synchronization validation events'
+grep -Fq 'const normalizedSource = source.replace' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer caller validation must normalize Windows CRLF line endings'
 grep -Fq 'synchronize' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical consumer caller must validate refreshed PR branches'
 grep -Fq 'generated Harness gitlink does not match current stable revision' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject a gitlink that is not the stable release'
 grep -Fq 'leaves non-stable Harness workflow references' "$HARNESS_ROOT/tools/harness/utilities/check_generated_pin_pr.sh" || fail 'Generated pin validator must reject any Harness caller still pinned away from stable'
