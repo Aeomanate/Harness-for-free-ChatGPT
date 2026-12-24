@@ -102,6 +102,24 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [ ] Add regression coverage and migration docs | Verify release selection, permissions and stale-base behavior.
 - [ ] Validate and hand off release PR | Run exact-head fast checks and version validation.
 
+### Refinement — Harness-scoped freshness, not blanket dev freshness
+
+- A PR may remain based on an older `dev` when intervening changes are unrelated to Harness. Ordinary application/product changes alone must not invalidate it.
+- Freshness is required when the newer `dev` changes Harness-owned content in the Harness repository, or changes the consumer's Harness integration surface (Harness gitlink, reusable-workflow caller/configuration, adapter/check scripts, generated work-context rules, Harness-specific agent instructions or standards).
+- The gate must compare the PR's tested base against the current `dev` and classify the intervening changed paths using an explicit, documented ownership map. Renames/deletions and missing comparison data must be handled conservatively; an unclassifiable Harness-owned change blocks.
+- If both repositories are involved, compare both the Harness release/workflow revision and the consumer integration revision. A Harness release alone must not force a consumer PR refresh unless it changes the selected supported release or the consumer's required integration contract; pin-refresh PRs handle that separately.
+- Affected PRs receive a failing check and actionable notification naming the changed Harness area and the required update. Unrelated dev changes leave their freshness check passing.
+- After refresh, regenerate the exact work-context package from the updated consumer head and selected Harness release, then reread all changed Harness and consumer instructions before any further implementation.
+
+### Additional regression cases
+
+- [ ] Intervening non-Harness dev-only changes do not block an older PR.
+- [ ] Harness-owned Harness-repository changes block older PRs.
+- [ ] Consumer-side Harness integration/instruction/script changes block older PRs.
+- [ ] Mixed Harness and non-Harness changes block only because of the Harness portion.
+- [ ] Path renames/deletions and unclassifiable ownership are detected conservatively.
+- [ ] A no-op Harness release that does not alter consumer contract does not create unnecessary stale-PR failures.
+
 ## Verification note
 
 - Push run 50760989314 exposed a malformed Docker probe argument after the step-summary probe was added. The test now passes `GITHUB_STEP_SUMMARY` with an explicit `--env` flag; exact-head PR #51 run [50761169770](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50761169770) passed afterward.
