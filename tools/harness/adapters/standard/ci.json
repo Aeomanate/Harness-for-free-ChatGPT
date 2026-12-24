@@ -140,6 +140,17 @@
       "required_paths": [
         "tools/harness/utilities/check_generated_pin_pr.sh"
       ]
+    },
+    {
+      "name": "Stable Harness channel publication",
+      "command": [
+        "bash",
+        "tools/harness/utilities/advance_stable_tag.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/advance_stable_tag.sh"
+      ]
     }
   ],
   "full": [
@@ -277,6 +288,17 @@
       ],
       "required_paths": [
         "tools/harness/utilities/check_generated_pin_pr.sh"
+      ]
+    },
+    {
+      "name": "Stable Harness channel publication",
+      "command": [
+        "bash",
+        "tools/harness/utilities/advance_stable_tag.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/advance_stable_tag.sh"
       ]
     }
   ],
