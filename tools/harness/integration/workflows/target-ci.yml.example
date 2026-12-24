@@ -7,12 +7,14 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     - cron: "17 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
   checks: write
   issues: write
+  actions: write
 
 concurrency:
   group: repository-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
