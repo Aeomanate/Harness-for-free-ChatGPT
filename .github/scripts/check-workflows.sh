@@ -74,7 +74,7 @@ for permission in 'contents: write' 'pull-requests: write' 'checks: write' 'issu
   grep -Fq "$permission" "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail "Canonical caller is missing required permission: $permission"
 done
 grep -Fq 'createHarnessPinUpdatePr' "$consumer_workflow" || fail 'Consumer workflow must create or update stable pin PRs'
-grep -Fq "always() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin" "$consumer_workflow" || fail 'Stale callers must still create migration PRs after the stable revision is resolved'
+grep -Fq "!cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin" "$consumer_workflow" || fail 'Stale callers must still create migration PRs after the stable revision is resolved'
 grep -Fq 'createWorkflowDispatch' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Generated pin PR branches must receive their own CI dispatch'
 grep -Fq 'scheduledCallerFound' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require at least one scheduled caller'
 grep -Fq 'check_generated_pin_pr.sh' "$consumer_workflow" || fail 'Generated pin PRs must be restricted to gitlink and stable caller changes'
