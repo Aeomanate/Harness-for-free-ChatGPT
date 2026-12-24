@@ -187,9 +187,16 @@ Original request (2026-12-24):
 - [ ] Run helper self-test and Harness fast checks | Confirm existing helper behavior remains intact.
 - [ ] Run exact-head CI and review | Validate full diff, workflow and both CI paths.
 
+- [x] Fix repair-hint self-test setup | Initialize the failing fixture SHA before checking the CI hint.
+
 ### Local validation
 
 - `bash tools/harness/utilities/check_pr_commits.sh --self-test` passed: 12 range/integration scenarios plus 2 task-repair hint cases.
 - `bash tools/harness/utilities/check_commit_message.sh --self-test` passed: 30 cases.
 - `bash tools/harness/utilities/record_task_mapping.sh --self-test` passed: 4 scenarios.
 - CI uses the existing standard adapter entries for the PR-range checker and mapping helper; no duplicate helper was added.
+
+### Hosted CI correction
+
+- Initial push CI [run 51529876313](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51529876313) exposed a self-test fixture defect: `invalid_sha` was referenced before assignment. The production diagnostic path and other checks completed; the PR-range checker contract failed at that fixture.
+- Added explicit SHA capture before validating the missing-metadata error output. The focused local self-test passes after the correction.

@@ -112,6 +112,7 @@ TASK
   bash "$0" --root "$tmp" --range "$base..HEAD" >/dev/null || fail 'Self-test rejected a subject repeated from base history despite valid task ownership'
   git -C "$tmp" reset --hard -q "$valid_head"
   git -C "$tmp" commit --allow-empty -q -m 'Unformatted commit subject'
+  invalid_sha="$(git -C "$tmp" rev-parse HEAD)"
   invalid_output="$(bash "$0" --root "$tmp" --range "$base..HEAD" 2>&1)" && fail 'Self-test accepted an invalid commit subject'
   grep -Fq '[instructions] STOP: Check whether repository guidance was missed. Read INDEX.md and AGENTS.md, then every indexed standard/rule and workflow carefully before editing or retrying.' <<< "$invalid_output" || fail 'Self-test failure output omitted mandatory-reading guidance'
   grep -Fq '::error title=Missing task mapping::' <<< "$invalid_output" || fail 'Self-test failure output omitted the GitHub Actions error annotation'
