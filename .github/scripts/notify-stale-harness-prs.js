@@ -45,6 +45,17 @@ async function publishCurrentHarnessPrCheck({ github, context, core, pr, outcome
   await writeFreshnessCheck(github, owner, repo, pr, conclusion,
     summary + '\n\nCurrent dev: ' + currentDevSha);
 }
+
+async function restoreDraftWhenStale(github, owner, repo, pr) {
+  if (pr.draft) return;
+  const current = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
+  if (current.data.draft) return;
+  await github.graphql(
+    'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { number isDraft } } }',
+    { id: current.data.node_id }
+  );
+}
+
 async function notifyStaleHarnessPrs({ github, context, core }) {
   const { owner, repo } = context.repo;
   const dev = await github.rest.git.getRef({ owner, repo, ref: 'heads/dev' });
@@ -63,6 +74,7 @@ async function notifyStaleHarnessPrs({ github, context, core }) {
     const summary = 'Harness-owned content changed on dev after this PR diverged. Update the PR branch with current dev, reread the changed Harness instructions and rerun CI before continuing.\n\n' +
       paths.map((path) => '- ' + path).join('\n');
     await writeFreshnessCheck(github, owner, repo, pr, 'failure', summary);
+    await restoreDraftWhenStale(github, owner, repo, pr);
     const marker = '<!-- harness-dev-freshness:' + pr.number + ':' + devSha + ' -->';
     const comments = await github.rest.issues.listComments({ owner, repo, issue_number: pr.number, per_page: 100 });
     if (!comments.data.some((comment) => String(comment.body || '').includes(marker))) {
