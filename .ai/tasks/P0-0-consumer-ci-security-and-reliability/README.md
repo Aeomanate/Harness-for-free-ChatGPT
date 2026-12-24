@@ -281,6 +281,11 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 ### Follow-up validation fixes
 
 - [ ] Fix pin updater permission validation | Correct YAML permission matching and cover required permissions with regression tests.
+- [ ] Track Harness root instructions | Include root AGENTS.md and INDEX.md changes in freshness enforcement.
+- [ ] Complete revision manifest fields | Bind current consumer base and stable Harness SHA in jq output.
+- [ ] Run stale scan after refresh failure | Notify older consumer PRs even when this scheduled branch is stale.
+- [ ] Validate exact generated stable SHA | Reject generated pin PRs that do not select the resolved stable commit.
+- [ ] Add pin updater regression tests | Cover valid permissions, missing permissions, no-op and generated PR updates.
 
 - [x] Clarify generated pin validator log | Report caller workflow file count accurately.
 
