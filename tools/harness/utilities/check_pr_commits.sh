@@ -225,6 +225,54 @@ JSON
   mv "$legacy/config.tmp" "$legacy/.github/harness/ci.json"
   GIT_AUTHOR_DATE='2026-12-16T13:50:53Z' GIT_COMMITTER_DATE='2026-12-16T13:50:53Z' git -C "$legacy" commit --allow-empty -q -m 'Unformatted commit on integration boundary'
   if bash "$0" --root "$legacy" --range "$legacy_base..HEAD" --mode auto >/dev/null 2>&1; then fail 'Self-test accepted an invalid commit at the integration timestamp'; fi
+  legacy_no_tasks="$tmp/legacy-no-task-tree"
+  mkdir -p "$legacy_no_tasks/.github/harness"
+  cat > "$legacy_no_tasks/.github/harness/ci.json" <<'JSON'
+{"schema_version":1,"adapter":"legacy-no-task-tree-fixture","commit_validation":{"integration_date":"2026-12-16T13:50:53Z","pre_integration_mode":"warn"},"fast":[],"full":[],"pr":[]}
+JSON
+  git -C "$legacy_no_tasks" init -q
+  git -C "$legacy_no_tasks" config user.name 'Harness Test'
+  git -C "$legacy_no_tasks" config user.email 'harness-test@example.invalid'
+  printf 'base without task records\n' > "$legacy_no_tasks/seed"
+  git -C "$legacy_no_tasks" add .
+  GIT_AUTHOR_DATE='2026-12-15T11:00:00Z' GIT_COMMITTER_DATE='2026-12-15T11:00:00Z' git -C "$legacy_no_tasks" commit -q -m 'Legacy base without task records'
+  legacy_no_tasks_base="$(git -C "$legacy_no_tasks" rev-parse HEAD)"
+  GIT_AUTHOR_DATE='2026-12-15T12:00:00Z' GIT_COMMITTER_DATE='2026-12-15T12:00:00Z' git -C "$legacy_no_tasks" commit --allow-empty -q -m 'Legacy commit before task records'
+  legacy_no_task_commit="$(git -C "$legacy_no_tasks" rev-parse HEAD)"
+  mkdir -p "$legacy_no_tasks/.ai/tasks/01-legacy-task-tree"
+  cat > "$legacy_no_tasks/.ai/tasks/01-legacy-task-tree/README.md" <<'TASK'
+# Legacy task-tree compatibility
+
+## Original request
+
+Test task ownership repair for commits created before task records existed.
+
+## Subtasks
+
+- [ ] Capture task record | Add task metadata after the historical commit.
+- [ ] Reconcile historical mapping | Preserve the pre-task-tree commit by exact SHA.
+TASK
+  git -C "$legacy_no_tasks" add .ai/tasks/01-legacy-task-tree/README.md
+  git -C "$legacy_no_tasks" commit -q -m '[Legacy task-tree compatibility] Capture task record: Add task metadata after historical commit'
+  legacy_no_tasks_output="$(bash "$0" --root "$legacy_no_tasks" --range "$legacy_no_tasks_base..HEAD" --mode auto 2>&1)" || fail 'Self-test rejected a pre-integration commit without a task tree in warning mode'
+  grep -Fq 'no .ai/tasks tree' <<< "$legacy_no_tasks_output" || fail 'Self-test did not report the missing legacy task tree'
+  grep -Fq 'WARNING: invalid commit subject accepted as warning-only' <<< "$legacy_no_tasks_output" || fail 'Self-test did not apply the configured legacy warning policy'
+  jq '.commit_validation.pre_integration_mode = "enforce"' "$legacy_no_tasks/.github/harness/ci.json" > "$legacy_no_tasks/config.tmp"
+  mv "$legacy_no_tasks/config.tmp" "$legacy_no_tasks/.github/harness/ci.json"
+  strict_no_task_output="$(bash "$0" --root "$legacy_no_tasks" --range "$legacy_no_tasks_base..HEAD" --mode auto 2>&1)" && fail 'Self-test accepted an unresolved pre-integration commit without a task tree under enforce mode'
+  grep -Fq -- "--commit $legacy_no_task_commit" <<< "$strict_no_task_output" || fail 'Self-test omitted the full SHA repair hint for a strict missing-task-tree commit'
+  cat >> "$legacy_no_tasks/.ai/tasks/01-legacy-task-tree/README.md" <<TASK
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| $legacy_no_task_commit | Legacy task-tree compatibility | Reconcile historical mapping | The commit predates task records; preserve its exact identity without rewriting history. |
+TASK
+  git -C "$legacy_no_tasks" add .ai/tasks/01-legacy-task-tree/README.md
+  git -C "$legacy_no_tasks" commit -q -m '[Legacy task-tree compatibility] Reconcile historical mapping: Map the pre-task-tree commit by SHA'
+  repaired_no_task_output="$(bash "$0" --root "$legacy_no_tasks" --range "$legacy_no_tasks_base..HEAD" --mode auto 2>&1)" || fail 'Self-test rejected an exact late SHA mapping for a commit without a task tree'
+  grep -Fq 'ownership resolved from current PR-head task history' <<< "$repaired_no_task_output" || fail 'Self-test did not report successful late task-history resolution'
   merge_only="$tmp/merge-only"
   mkdir -p "$merge_only/.ai/tasks"
   printf '# Merge-only fixture tasks\n' > "$merge_only/.ai/tasks/README.md"
@@ -241,7 +289,7 @@ JSON
   sync_head="$(printf 'Merge-only synchronization fixture\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
   bash "$0" --root "$merge_only" --range "$sync_base..$sync_head" >/dev/null || fail 'Self-test rejected a merge-only synchronization range'
   if bash "$0" --root "$merge_only" --range "$sync_base..$sync_base" >/dev/null 2>&1; then fail 'Self-test accepted a genuinely empty commit range'; fi
-  printf '[commit-check] self-test passed (12 range/integration scenarios and 2 task-repair hint cases).\n'
+  printf '[commit-check] self-test passed (15 range/integration scenarios and 2 task-repair hint cases).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
@@ -343,10 +391,17 @@ while IFS= read -r commit; do
   printf '[commit-check] %s %s %s\n' "$(cut -c1-12 <<< "$commit")" "$author_date" "$subject"
   commit_task_root="$TASK_ROOT/$(cut -c1-12 <<< "$commit")"
   mkdir -p "$commit_task_root"
-  if ! git -C "$ROOT" archive "$commit" .ai/tasks | tar -x -C "$commit_task_root"; then
-    fail "Unable to extract task records from commit $commit"
+  missing_task_tree=0
+  if git -C "$ROOT" cat-file -e "$commit:.ai/tasks" 2>/dev/null; then
+    if ! git -C "$ROOT" archive "$commit" .ai/tasks | tar -x -C "$commit_task_root"; then
+      fail "Unable to extract task records from commit $commit"
+    fi
+    [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
+  else
+    missing_task_tree=1
+    commit_task_root="$HEAD_TASK_ROOT"
+    printf '[commit-check] WARNING: commit %s has no .ai/tasks tree; checking current PR-head task history\n' "$(cut -c1-12 <<< "$commit")"
   fi
-  [[ -d "$commit_task_root/.ai/tasks" ]] || fail "Commit $commit has no task records in its tree"
   if ! checker_output="$(bash "$COMMIT_CHECKER" --root "$commit_task_root" --subject "$subject" --history-root "$HEAD_TASK_ROOT" --commit "$commit" 2>&1)"; then
     printf '%s\n' "$checker_output" >&2
     if grep -Eiq 'Subject must be task-linked|No exact backlog item|Ambiguous task ownership|Ambiguous late task reconciliation|No unique SHA-specific historical mapping|Ambiguous SHA-specific task mapping|Legacy overlength task label requires' <<< "$checker_output"; then
@@ -360,7 +415,12 @@ while IFS= read -r commit; do
     fail "Commit $commit rejected; correct its task mapping and subject format"
   fi
   printf '%s\n' "$checker_output"
-  ENFORCED=$((ENFORCED+1))
+  if (( missing_task_tree )); then
+    WARNED=$((WARNED+1))
+    printf '[commit-check] WARNING: task ownership resolved from current PR-head task history %s\n' "$(cut -c1-12 <<< "$commit")"
+  else
+    ENFORCED=$((ENFORCED+1))
+  fi
 done <<< "$COMMITS"
 rm -f "$BASE_SUBJECTS"
 if ((WARNED)); then
