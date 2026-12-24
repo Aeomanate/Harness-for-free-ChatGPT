@@ -42,6 +42,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  checks: write
+  issues: write
 
 jobs:
   validate:
@@ -51,6 +53,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      checks: write
+      issues: write
     steps:
       - name: Route duplicate branch pushes
         id: route
@@ -163,11 +167,18 @@ jobs:
           git -C "$HARNESS_ABS" fetch --no-tags origin +refs/tags/stable:refs/tags/stable || fail 'Harness stable release tag is unavailable'
           harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify refs/tags/stable^{commit})" || fail 'Cannot resolve current Harness stable release'
           tested_sha="$(git -C "$root" rev-parse HEAD)"
+          current_base_sha="$tested_sha"
           [[ "$tested_sha" == "$GITHUB_SHA" ]] || fail "Target checkout does not match event SHA: $tested_sha != $GITHUB_SHA"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             [[ -n "$PR_BASE_REF" ]] || fail 'PR base branch name is missing'
             current_base_ref="refs/remotes/origin/$PR_BASE_REF"
             current_base_sha="$(git -C "$root" rev-parse --verify "$current_base_ref^{commit}")" || fail "Current PR base ref is unavailable: $current_base_ref"
+            {
+              echo "current_base_sha=$current_base_sha"
+              echo "target_head_sha=$PR_HEAD_SHA"
+              echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
+              echo "harness_current_sha=$harness_current_sha"
+            } >> "$GITHUB_OUTPUT"
             base_parent="$(git -C "$root" rev-parse HEAD^1)"
             head_parent="$(git -C "$root" rev-parse HEAD^2)"
             [[ "$base_parent" == "$PR_BASE_SHA" ]] || fail "PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA"
@@ -188,11 +199,51 @@ jobs:
           {
             echo "harness_sha=$harness_sha"
             echo "harness_current_sha=$harness_current_sha"
+            echo "current_base_sha=$current_base_sha"
+            echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
             echo "harness_baseline=$harness_baseline"
             echo "tested_target_sha=$tested_sha"
           } >> "$GITHUB_OUTPUT"
           echo "[harness-ci] tested target=$tested_sha Harness baseline=$harness_baseline workflow=$harness_sha pinned=$pinned_sha"
 
+
+      - name: Publish the PR Harness freshness check
+        id: freshness_check
+        if: always() && steps.route.outputs.run == 'true' && github.event_name == 'pull_request'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
+          CURRENT_BASE_SHA: ${{ steps.refresh.outputs.current_base_sha }}
+          HARNESS_TESTED_SHA: ${{ steps.refresh.outputs.harness_workflow_sha }}
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+            const previous = checks.data.check_runs
+              .filter((run) => run.name === 'Harness freshness')
+              .sort((a, b) => new Date(b.completed_at || b.started_at) - new Date(a.completed_at || a.started_at))[0];
+            const marker = (previous && previous.output && previous.output.summary || '').split(/\\r?\\n/).filter((line) => /^(TARGET_BASE_SHA|HARNESS_TESTED_SHA|CURRENT_BASE_SHA|CURRENT_HARNESS_SHA)=/.test(line));
+            const outcome = process.env.REFRESH_OUTCOME;
+            const successful = outcome === 'success';
+            const fields = successful ? [
+              'HARNESS_FRESHNESS_V1',
+              'TARGET_BASE_SHA=' + process.env.CURRENT_BASE_SHA,
+              'HARNESS_TESTED_SHA=' + process.env.HARNESS_TESTED_SHA,
+              'CURRENT_BASE_SHA=' + process.env.CURRENT_BASE_SHA,
+              'CURRENT_HARNESS_SHA=' + process.env.HARNESS_CURRENT_SHA,
+            ] : marker;
+            const narrative = successful
+              ? 'Harness and consumer instruction context passed the freshness gate.'
+              : 'Harness refresh or freshness validation failed. Update the PR branch from its current base, regenerate the work context and reread changed instructions.';
+            const output = { title: successful ? 'Harness context is current' : 'Harness context must be refreshed', summary: fields.concat(['', narrative]).join('\\n') };
+            if (previous) {
+              await github.rest.checks.update({ owner, repo, check_run_id: previous.id, status: 'completed', conclusion: successful ? 'success' : 'failure', completed_at: new Date().toISOString(), output });
+            } else {
+              await github.rest.checks.create({ owner, repo, name: 'Harness freshness', head_sha: pr.head.sha, status: 'completed', conclusion: successful ? 'success' : 'failure', completed_at: new Date().toISOString(), external_id: 'harness-freshness-pr-' + pr.number, output });
+            }
 
       - name: Create or update the consumer Harness pin PR
         id: pin_update
