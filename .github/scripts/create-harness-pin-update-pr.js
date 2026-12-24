@@ -27,7 +27,7 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
     return;
   }
 
-  const branch = 'automation/harness-pin-update';
+  const branch = 'automation/harness-pin-update-' + baseRef.replace(/[^A-Za-z0-9._-]+/g, '-');
   const updatedTree = await github.rest.git.createTree({
     owner, repo, base_tree: baseCommit.data.tree.sha,
     tree: [{ path: harnessDir, mode: '160000', type: 'commit', sha: stableSha }],
