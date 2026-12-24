@@ -39,7 +39,7 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 - [x] Document merge-based cleanup | Use disposable sink PRs and GitHub auto-delete.
 - [x] Preserve sink cleanup boundary | Keep cleanup out of main/dev and reuse close-event cleanup.
 - [ ] Validate and review | Check links, repetition, workflow contracts and the complete diff.
-- [ ] Record PR allocation | Add the PR number and final verification evidence.
+- [ ] Record PR allocation | Add PR #111 and the final verification evidence.
 
 ## Historical commit mappings
 
@@ -48,4 +48,13 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 ## Pull-request allocation
 
-- Unassigned
+- [PR #111](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/111) — draft, targeting `dev`.
+
+
+## Verification so far
+
+- Exact-head push CI [run 51644907294](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51644907294) passed workflow-definition validation, fast repository checks, changed-file repetition review, patch-applier contract and exact-head snapshot upload.
+- Harness version validation [run 51644907206](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51644907206) passed.
+- Local Markdown link validation passed: 63 Markdown files, 109 local targets, 0 missing and 0 undefined references. English-script, PR-body, commit-subject and relevant self-tests passed.
+- Full repetition inventory completed; the new cleanup section introduced no repeated phrase cluster. The local workflow-validator attempt could not install actionlint because DNS resolution was unavailable; hosted workflow-definition validation passed.
+- Full PR validation remains pending the ready-for-review transition.
