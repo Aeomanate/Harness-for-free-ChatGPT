@@ -158,7 +158,7 @@ PAIR_LINE="$(grep -nF 'both root `INDEX.md` files' <<< "$INDEX_TEXT" | head -n1 
 HARNESS_SET_LINE="$(grep -nF 'Follow the complete Harness root-index order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
 GUIDE_LINE="$(grep -nF 'Read the canonical Harness consumer [integration guide]' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
 TARGET_SET_LINE="$(grep -nF 'Follow the target `INDEX.md` mandatory reading order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
-TASK_LINE="$(grep -nF 'Only after both mandatory instruction sets are loaded' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+TASK_LINE="$(grep -nF 'Only after both mandatory instruction sets and the integration guide are loaded' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
 [[ -n "$PAIR_LINE" && -n "$HARNESS_SET_LINE" && -n "$GUIDE_LINE" && -n "$TARGET_SET_LINE" && -n "$TASK_LINE" ]] || { echo 'generated index omits a required instruction-loading stage' >&2; exit 1; }
 (( PAIR_LINE < HARNESS_SET_LINE && HARNESS_SET_LINE < GUIDE_LINE && GUIDE_LINE < TARGET_SET_LINE && TARGET_SET_LINE < TASK_LINE )) || { echo 'generated index reading order does not load both instruction sets and the integration contract before task work' >&2; exit 1; }
 unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -qx '# Target repository index'
