@@ -275,7 +275,7 @@ Target-controlled overlay commands run inside an isolated Docker container. The 
 
 Each routed CI run produces a changed-file repetition report. A branch-push run is skipped when an open PR owns that branch, leaving the PR event as the validation source. Full adapter checks and the target-wide repetition inventory run on non-draft PR `opened`, `reopened`, `synchronize` and `ready_for_review` events; branch pushes without an open PR and draft-PR updates use fast checks. A failed validation job restores a non-draft PR to draft. The reusable workflow owns CI event routing and report production.
 
-Grant `contents: write` and `pull-requests: write` in the caller for automated pin-PR creation and draft restoration. The checkout does not persist credentials; the write-capable token is supplied only to the trusted GitHub API steps and is never passed to target commands. Generated pin PRs change only the Harness gitlink, remain drafts, and require consumer-owner review and merge. Target workflows must not set PRs to ready automatically.
+The caller must grant `contents: write`, `pull-requests: write`, `checks: write`, `issues: write` and `actions: write`. It must include `workflow_dispatch` so Harness can trigger validation for a generated pin branch. The checkout does not persist credentials; the write-capable token is supplied only to trusted GitHub API steps and is never passed to target commands. Generated pin PRs update the Harness gitlink and reusable-workflow caller reference in one commit, remain drafts, and require consumer-owner review and merge. Target workflows must not set PRs to ready automatically.
 
 ## Harness repository release flow
 
@@ -291,25 +291,28 @@ This release policy applies only to Harness. Consumers independently choose thei
 
 ## Post-integration Harness refresh
 
-Harness updates are automatic but remain reviewable. The stable channel advances only after a stable release PR is merged to Harness `main` and its immutable `1.M.0` GitHub Release is published.
+Harness updates are automatic but remain reviewable. The mutable `stable` tag advances only after a stable release PR is merged to Harness `main` and its immutable `1.M.0` GitHub Release is published.
 
-1. Set the consumer reusable-workflow reference to `@stable` once. A fixed SHA, version tag or `@main` does not receive later reusable-workflow updates.
-2. Include the scheduled caller event from the example. Each scheduled run resolves the current stable channel and compares it with the committed `.harness/` gitlink.
-3. When the pin is behind, Harness CI creates or updates one draft PR against the configured consumer base (the triggering PR's base by default, otherwise the consumer default branch). The PR changes only the gitlink and identifies the exact selected release revision.
-4. Review the generated PR, read all intervening release notes and inspect changed instructions, scripts, restrictions and migration requirements. Merge it through the consumer's normal review policy; CI never merges it.
-5. The next consumer CI run packages the new Harness revision and records the exact workflow, stable channel, target and gitlink revisions. No PR is created when the gitlink already equals the stable release.
+1. Migrate the consumer caller once to `@stable`. A fixed SHA, numbered version tag or `@main` cannot receive future reusable-workflow updates. The migration caller must grant the permissions above and include the scheduled and `workflow_dispatch` events.
+2. Include the daily `schedule` trigger from the example. Each scheduled run resolves the current stable channel, compares it with the committed `.harness/` gitlink and inspects open PRs for stale Harness context.
+3. When either the gitlink or caller ref is behind, Harness CI creates or updates one draft PR per configured base branch. The generated commit updates the exact stable gitlink and changes the reusable-workflow caller reference to `@stable`; it changes no application files.
+4. Harness dispatches the caller workflow on the generated branch so the draft pin PR receives its own validation run. The generated PR remains under consumer-owner review and merge authority; CI never merges it.
+5. No update PR is created when both the gitlink and all discovered caller references already select the current stable channel.
 
-The updater and stale-PR notifier require caller permissions `contents: write`, `pull-requests: write`, `checks: write`, `issues: write` and `actions: write`. The caller must expose `workflow_dispatch` so generated pin PR branches receive their own CI run. It uses the GitHub API to create a dedicated automation branch and PR; it does not persist checkout credentials or expose the token to target-controlled commands. The generated branch is scoped to its target base branch, and commit-subject validation is bypassed only for a single-file, gitlink-only generated update.
+The updater validates that each caller already grants the required permissions and exposes `workflow_dispatch`; it fails with an actionable migration error otherwise. It uses the GitHub API to create/update a dedicated automation branch and PR, does not persist checkout credentials and does not expose the token to target-controlled commands. The generated branch is scoped to its target base branch. Commit-subject validation is bypassed only for one generated commit containing the Harness gitlink and caller-reference-only changes; a separate helper rejects any additional path or commit.
 
 ## Harness-scoped PR freshness
 
-An open PR targeting a consumer integration branch does not become stale merely because application code changes on that branch. CI compares the PR's tested base with the current base and the Harness workflow revision used by the run with the current stable release.
+An open PR does not become stale merely because application code changes on its target branch. CI compares the PR head's actual merge base with the current consumer base and compares the tested Harness workflow revision with the current stable release.
 
-- Intervening consumer changes to the Harness gitlink, Harness CI caller/configuration, Harness overlay, root or nested agent entrypoints, Harness-related standards/workflows/roles, or consumer-local Harness scripts block the PR.
-- Intervening Harness repository changes to root agent/index instructions, shared standards/workflows/roles, portable Harness tools, the reusable consumer workflow or its supporting CI scripts block the PR.
-- Unrelated application changes do not block it.
-- Missing comparison objects, rewritten/diverged refs or unclassifiable comparison state fail closed.
-- A blocked PR receives a failing freshness check with the changed path and the required action: update its branch, regenerate the work context and reread both changed instruction sets before continuing.
+- Consumer-side Harness changes include the gitlink, Harness CI caller/configuration, Harness overlay, root/nested agent entrypoints, `.ai/` instructions/templates, GitHub integration configuration and consumer-local Harness scripts.
+- Harness-repository changes include root agent/index instructions, shared standards/workflows/roles, portable Harness tools, reusable consumer workflow definitions and supporting CI scripts.
+- Unrelated application changes and unrelated consumer workflows do not block the PR.
+- Renames and deletions are checked using both old and new paths. Unclassifiable GitHub integration changes, missing comparison objects and rewritten/diverged refs fail closed.
+- Affected PRs receive a failing `Harness freshness` check, an actionable comment and are returned to draft. The notice identifies the changed paths and requires updating the branch before continuing.
+- The Harness repository scans open PRs immediately after a `dev` push. Consumer repositories scan open PRs on the scheduled caller run; the check is also enforced on each PR validation event.
+
+After a freshness failure, stop implementation work. Update the PR branch with the current integration base and the latest stable Harness pin, rebuild the exact work-context package, verify its manifest revisions, reread both repositories' changed instructions/scripts and reconcile the active task plan before continuing. Do not blindly merge unrelated application changes merely to satisfy the check. The agent's mandatory reread procedure is owned by [the session workflow](../../.ai/workflows/WORKFLOW.md#harness-freshness-failure-and-context-refresh).
 
 This gate is path-scoped, not a blanket requirement to merge every non-Harness change from `dev`. The canonical ownership patterns and regression fixtures live in `check_harness_freshness.sh`.
 
