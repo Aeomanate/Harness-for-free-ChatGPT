@@ -54,7 +54,7 @@ classify(){
 }
 self_test(){
   local tmp root old main_sha dev_sha result
-  tmp="$(mktemp -d)"; trap 'rm -rf -- "$tmp"' RETURN
+  tmp="$(mktemp -d)"; trap 'rm -rf -- "$tmp"' EXIT
   root="$tmp/repo"
   git init -q --initial-branch=main "$root"
   git -C "$root" config user.name 'Harness Sync PR Test'
@@ -87,6 +87,8 @@ self_test(){
   result="$(classify "$root" main dev "$main_sha" "$dev_sha" owner/repo owner/repo '' '')"
   [[ "$result" == false ]] || fail 'unconfigured pair was exempt'
   log 'self-test: no configured pair means no exemption'
+  if (classify "$root" main dev "$main_sha" "$dev_sha" owner/repo owner/repo main '') >/dev/null 2>&1; then fail 'incomplete synchronization pair was accepted'; fi
+  log 'self-test: incomplete branch pair fails closed'
   git -C "$root" update-ref -d refs/remotes/origin/main
   if (classify "$root" main dev "$main_sha" "$dev_sha" owner/repo owner/repo main dev) >/dev/null 2>&1; then fail 'missing source ref did not fail closed'; fi
   log 'self-test: missing source ref fails closed'
