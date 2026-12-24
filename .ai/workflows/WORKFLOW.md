@@ -81,6 +81,24 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - Before handoff, state the exact branch/head, completed work, checks and results, skipped checks, unresolved blockers and review action.
 - PR commit validation must exclude commits already reachable from the current target branch ref; a branch update that merges the target into a feature PR must not make target-owned commits appear as new authored work.
 
+### Redundant branch cleanup
+
+Use this procedure only when the user has requested branch cleanup or the active task explicitly includes it. Age, inactivity, branch naming and a closed PR do not prove that a branch is redundant.
+
+Before cleanup, inspect the current branch and PR inventory, exact source heads, protected/default branch rules and repository setting `delete_branch_on_merge`. Require that delete-after-merge is enabled; otherwise stop before creating cleanup PRs and ask the repository owner to enable it. Recheck each source head immediately before its merge.
+
+A source branch is eligible only when its useful work is already integrated into the intended retained branch or the user has explicitly confirmed that its remaining work is abandoned. Preserve branches with an active PR, another open PR using the head, needed or unreviewed commits, fork ownership, protected/default names, or a head that advanced after inspection. Do not infer abandonment from age or a failed/stale check.
+
+For each eligible source branch:
+
+1. Create a disposable cleanup sink branch. Choose a base that gives the source PR a real commit range; use separate sinks when candidates do not share a suitable base. Never use `main`, `dev` or another retained/protected branch as the sink.
+2. Open a PR with the redundant source branch as the head and the disposable sink as the base. Review the exact head and diff, then merge that PR. This merge is only a branch-retirement operation; it does not integrate the source into a retained branch. With `delete_branch_on_merge` enabled, GitHub automatically removes the merged source head branch.
+3. Verify that GitHub removed the exact source ref. If the PR cannot be created because there is no commit range, the head changed, or the source is otherwise ineligible, stop; do not manufacture commits or delete the ref directly.
+
+After all source branches are processed, clean up the sink without merging its contents into a retained branch. Where the Harness merge-deleter workflow is installed, open a final PR with the sink as head and the intended retained branch as base, then close it unmerged so the existing close-event cleanup removes the sink. If that cleanup workflow is unavailable or declines deletion, leave the sink in place and report it for owner action; never merge discarded work into `main`/`dev` merely to remove the sink.
+
+Verify the final branch inventory and confirm that retained branch heads and trees are unchanged. Record the candidate branches, source PRs, sink PR and cleanup results in the owning task. Do not run a blind bulk merge or claim cleanup succeeded before the source refs are confirmed absent.
+
 ## Harness development release lifecycle
 
 - Merge feature PRs into `dev` with merge commits. The `publish-version.yml` push workflow publishes a new `1.M.D-dev` tag and GitHub pre-release for each counted feature merge to `dev`; the main-to-dev synchronization resets `D` and does not create a development release.

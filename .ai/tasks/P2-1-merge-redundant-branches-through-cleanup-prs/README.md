@@ -34,10 +34,10 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 ## Subtasks
 
-- [ ] Capture user request | Record the request, scope and ordered implementation plan.
-- [ ] Define safe cleanup gate | Distinguish redundant branches from inactive or valuable work.
-- [ ] Document merge-based cleanup | Use disposable sink PRs and GitHub auto-delete.
-- [ ] Preserve sink cleanup boundary | Keep cleanup out of main/dev and reuse close-event cleanup.
+- [x] Capture user request | Record the request, scope and ordered implementation plan.
+- [x] Define safe cleanup gate | Distinguish redundant branches from inactive or valuable work.
+- [x] Document merge-based cleanup | Use disposable sink PRs and GitHub auto-delete.
+- [x] Preserve sink cleanup boundary | Keep cleanup out of main/dev and reuse close-event cleanup.
 - [ ] Validate and review | Check links, repetition, workflow contracts and the complete diff.
 - [ ] Record PR allocation | Add the PR number and final verification evidence.
 
