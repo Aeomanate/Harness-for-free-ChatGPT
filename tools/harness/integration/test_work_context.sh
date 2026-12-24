@@ -152,13 +152,15 @@ unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `INDEX.md` files
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'both root `AGENTS.md` entrypoints (when present) as one paired preflight'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'Only after both mandatory instruction sets are loaded'
 unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'load each before acting in its documented scope'
+unzip -p "$TMP/work-context.zip" INDEX.md | grep -Fq 'mandatory for every consumer work-context task'
 INDEX_TEXT="$(unzip -p "$TMP/work-context.zip" INDEX.md)"
 PAIR_LINE="$(grep -nF 'both root `INDEX.md` files' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
 HARNESS_SET_LINE="$(grep -nF 'Follow the complete Harness root-index order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
+GUIDE_LINE="$(grep -nF 'Read the canonical Harness consumer `integration guide`' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
 TARGET_SET_LINE="$(grep -nF 'Follow the target `INDEX.md` mandatory reading order' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
 TASK_LINE="$(grep -nF 'Only after both mandatory instruction sets are loaded' <<< "$INDEX_TEXT" | head -n1 | cut -d: -f1)"
-[[ -n "$PAIR_LINE" && -n "$HARNESS_SET_LINE" && -n "$TARGET_SET_LINE" && -n "$TASK_LINE" ]] || { echo 'generated index omits a required instruction-loading stage' >&2; exit 1; }
-(( PAIR_LINE < HARNESS_SET_LINE && HARNESS_SET_LINE < TARGET_SET_LINE && TARGET_SET_LINE < TASK_LINE )) || { echo 'generated index reading order does not load both instruction sets before task work' >&2; exit 1; }
+[[ -n "$PAIR_LINE" && -n "$HARNESS_SET_LINE" && -n "$GUIDE_LINE" && -n "$TARGET_SET_LINE" && -n "$TASK_LINE" ]] || { echo 'generated index omits a required instruction-loading stage' >&2; exit 1; }
+(( PAIR_LINE < HARNESS_SET_LINE && HARNESS_SET_LINE < GUIDE_LINE && GUIDE_LINE < TARGET_SET_LINE && TARGET_SET_LINE < TASK_LINE )) || { echo 'generated index reading order does not load both instruction sets and the integration contract before task work' >&2; exit 1; }
 unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -qx '# Target repository index'
 unzip -p "$TMP/work-context.zip" target/INDEX.md | grep -Fq '.harness/INDEX.md'
 unzip -p "$TMP/work-context.zip" harness/INDEX.md | grep -qx '# Harness index'

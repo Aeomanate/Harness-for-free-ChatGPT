@@ -48,7 +48,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |
 | `tools/harness/utilities/` | Optional maintenance tools | Task requires the named validation |
 | [`tools/harness/adapters/standard/`](tools/harness/adapters/standard/README.md) | Standard adapter configuration and ownership | Changing or validating Harness CI |
-| `tools/harness/integration/` | Canonical consumer setup, AI-instruction ownership/authority, CI caller/overlay and work-context procedure | Adding/updating Harness in a target repository |
+| `tools/harness/integration/` | Canonical consumer setup, AI-instruction ownership/authority, CI caller/overlay and work-context procedure | Every consumer work-context package; adding/updating Harness in a target repository |
 | [`tools/harness/session/`](tools/harness/session/README.md) | Session patch tool documentation and ownership | Using or changing the session patch tool |
 | `.github/` | CI implementation for this Harness repository and reusable consumer CI | Changing or debugging CI |
 

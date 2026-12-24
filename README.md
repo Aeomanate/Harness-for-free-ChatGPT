@@ -6,7 +6,7 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 1. Follow the [repository index](INDEX.md) for the Harness map and mandatory reading order.
 2. Read the [session workflow](.ai/workflows/WORKFLOW.md) for the operating procedure.
-3. For consumer setup and work-context handling, follow the canonical [integration guide](tools/harness/integration/README.md).
+3. For every consumer work-context package, and for consumer setup or integration changes, follow the canonical [integration guide](tools/harness/integration/README.md).
 
 ## Contents
 
