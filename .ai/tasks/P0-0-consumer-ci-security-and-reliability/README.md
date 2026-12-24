@@ -315,7 +315,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Normalize consumer workflow line endings | Accept CRLF YAML when validating required caller triggers.
 
-- [ ] Keep schedule/dev scans lightweight | Skip expensive validation and work-context packaging while retaining stable pin updates and stale-PR notifications.
+- [x] Keep schedule/dev scans lightweight | Skip expensive validation and work-context packaging while retaining stable pin updates and stale-PR notifications.
 
 ## Verification note
 

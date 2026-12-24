@@ -265,7 +265,7 @@ jobs:
 
       - name: Create or update the consumer Harness pin PR
         id: pin_update
-        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin }}
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
@@ -281,7 +281,7 @@ jobs:
 
       - name: Notify stale consumer PRs after scheduled refresh and dev push
         id: stale_prs
-        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}

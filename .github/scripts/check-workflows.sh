@@ -77,6 +77,7 @@ grep -Fq "core.setOutput('scan_only', 'true')" "$consumer_workflow" || fail 'Sch
 grep -Fq "steps.route.outputs.scan_only != 'true'" "$consumer_workflow" || fail 'Scheduled and dev-push maintenance must skip expensive validation'
 grep -Fq 'if [[ "$SCAN_ONLY" == true ]]' "$consumer_workflow" || fail 'Combined result must validate scan-only maintenance outcomes'
 grep -Fq 'id: stale_prs' "$consumer_workflow" || fail 'Scan-only result must verify the stale-PR notification step'
+grep -Fq "steps.refresh.outcome == 'success' && steps.refresh.outputs.harness_current_sha != ''" "$consumer_workflow" || fail 'Pin updates and stale-PR scans must require a complete stable refresh'
 grep -Fq 'must include a push trigger that includes dev' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require immediate dev-push notification coverage'
 grep -Fq 'must include a pull_request trigger' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require PR freshness validation events'
 grep -Fq 'must include synchronize in pull_request types' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require PR synchronization validation events'
