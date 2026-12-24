@@ -6,6 +6,16 @@
 
 The user agreed to prevent validation-evidence updates from creating commits that invalidate the validation they record, and requested a Harness pull request.
 
+## Classification
+
+- Severity: **Substantial** — changes the authoritative commit/evidence lifecycle.
+- Priority: **P1** — prevents repeatable CI failures and protects the task-to-commit integrity gate.
+
+## PR allocation
+
+- Harness PR: pending creation, targeting `dev`.
+- Consumer follow-up: Docs PRs #14 and #15 remain separate; preserve their histories and use the existing task-mapping repair path only if needed.
+
 ## Problem
 
 Appending a CI run result to a task README after validation creates a new commit and triggers CI again. If that evidence-only commit uses a generic maintenance subject or mismatched task label, the new validation fails; the evidence update also makes the previously recorded validation stale.
