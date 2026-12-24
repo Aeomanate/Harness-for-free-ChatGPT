@@ -1,4 +1,4 @@
-# Prevent validation evidence from invalidating validated commits
+- [x] Review workflow and checker integration |- [x] Add generic-label mismatch regression test |- [x] Define canonical validation-evidence lifecycle |# Prevent validation evidence from invalidating validated commits
 
 ## Original request
 
