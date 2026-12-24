@@ -69,7 +69,7 @@ is_harness_repo_path(){
   case "$1" in
     .ai/tasks/*|.ai/artefacts/*)
       return 1 ;;
-    AGENTS.md|INDEX.md|README.md|.ai/*|.github/*|tools/harness|tools/harness/*)
+    AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|README.md|.ai/*|.github/*|tools/harness|tools/harness/*)
       return 0 ;;
     *) return 1 ;;
   esac
@@ -165,6 +165,8 @@ self_test(){
   printf 'name: App CI\n' > "$target/.github/workflows/app-ci.yml"
   printf 'tool one\n' > "$harness/tools/harness/tool.sh"
   printf 'agent rules one\n' > "$harness/AGENTS.md"
+  printf 'Claude instructions one\n' > "$harness/CLAUDE.md"
+  printf 'Gemini instructions one\n' > "$harness/GEMINI.md"
   printf 'index rules one\n' > "$harness/INDEX.md"
   printf 'overview one\n' > "$harness/README.md"
   printf 'task one\n' > "$harness/.ai/tasks/task.md"
@@ -186,7 +188,7 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: Harness task history change passes'
-  for root_file in AGENTS.md INDEX.md README.md; do
+  for root_file in AGENTS.md CLAUDE.md GEMINI.md INDEX.md README.md; do
     printf 'updated root entrypoint\n' >> "$harness/$root_file"
     git -C "$harness" add "$root_file"
     git -C "$harness" commit -qm "Harness root entrypoint change: $root_file"

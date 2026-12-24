@@ -294,7 +294,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - [x] Fix workflow assertion quoting | Keep the GitHub expression literal in the shell grep assertion.
 
-- [ ] Track all root agent entrypoints | Include root AGENTS.md, CLAUDE.md, GEMINI.md, INDEX.md and README.md in freshness checks.
+- [x] Track all root agent entrypoints | Include root AGENTS.md, CLAUDE.md, GEMINI.md, INDEX.md and README.md in freshness checks.
 
 ## Verification note
 
