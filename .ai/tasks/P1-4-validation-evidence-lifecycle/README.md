@@ -48,3 +48,4 @@ Appending a CI run result to a task README after validation creates a new commit
 - [x] Add generic-label mismatch regression test | Reproduce the failed evidence-only commit and assert strict rejection.
 - [x] Review workflow and checker integration | Confirm existing CI invokes the regression test without extra hosted runs.
 - [x] Validate and hand off Harness PR | Run focused checks, exact-head full CI and version validation.
+- [ ] Resolve ambiguous late ownership with SHA mapping | Allow an exact SHA mapping in current PR-head history to resolve multiple late task candidates for a task-linked subject.
