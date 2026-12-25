@@ -139,7 +139,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Consumer-side Harness integration/instruction/script changes block older PRs.
 - [x] Mixed Harness and non-Harness changes block only because of the Harness portion.
 - [x] Path renames/deletions and unclassifiable ownership are detected conservatively.
-- [ ] A no-op Harness release that does not alter consumer contract does not create unnecessary stale-PR failures.
+- [x] A no-op Harness release that does not alter consumer contract does not create unnecessary stale-PR failures.
 
 
 ### Additional implementation subtasks
