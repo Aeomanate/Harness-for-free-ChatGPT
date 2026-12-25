@@ -47,4 +47,4 @@ Appending a CI run result to a task README after validation creates a new commit
 - [x] Define canonical validation-evidence lifecycle | Keep per-run evidence out of task-only commits and link immutable CI reports from PRs.
 - [x] Add generic-label mismatch regression test | Reproduce the failed evidence-only commit and assert strict rejection.
 - [x] Review workflow and checker integration | Confirm existing CI invokes the regression test without extra hosted runs.
-- [ ] Validate and hand off Harness PR | Run focused checks, exact-head fast CI and version validation.
+- [x] Validate and hand off Harness PR | Run focused checks, exact-head full CI and version validation.
