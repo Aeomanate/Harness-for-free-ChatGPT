@@ -212,3 +212,31 @@ test('accepts CRLF consumer caller workflow files', async () => {
   assert.equal(f.calls.pull.draft, true);
   assert.equal(f.calls.updatedCallers.length, 2);
 });
+
+test('rejects a wildcard push filter that explicitly excludes dev', async () => {
+  const source = [
+    'on:', '  push:', '    branches:', "      - '**'", "      - '!dev'",
+    '  pull_request:', '    types: [synchronize]', '  workflow_dispatch:', '  schedule:',
+    'permissions:', '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write', '  actions: write',
+    'jobs:', '  harness:',
+    '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
+  ].join('\n');
+  const f = fixture({ source });
+  await assert.rejects(
+    createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha }),
+    /must include a push trigger that includes dev/
+  );
+});
+
+test('accepts an explicit dev branch alongside other branches', async () => {
+  const source = [
+    'on:', '  push:', '    branches: [main, dev]',
+    '  pull_request:', '    types: [synchronize]', '  workflow_dispatch:', '  schedule:',
+    'permissions:', '  contents: write', '  pull-requests: write', '  checks: write', '  issues: write', '  actions: write',
+    'jobs:', '  harness:',
+    '    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@1.4.0',
+  ].join('\n');
+  const f = fixture({ source });
+  await createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha });
+  assert.equal(f.calls.createdRef, true);
+});
