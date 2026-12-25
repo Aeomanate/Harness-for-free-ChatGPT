@@ -139,7 +139,7 @@ TASK
   bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Wrong historical label: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping when the legacy subtask label differs'
   task_present_commit_tree="$tmp/task-present-commit-tree"
   cp -a "$commit_tree" "$task_present_commit_tree"
-  printf '\n- [ ] Restore historical mapping | Reconcile an existing commit without rewriting history.\n' >> "$task_present_commit_tree/.ai/tasks/01-history/README.md"
+  printf '\n- [ ] Restore historical mapping | Reconcile an existing commit without rewriting history.\n- [ ] Canonical historical mapping item | Canonical subtask used by the exact SHA mapping.\n' >> "$task_present_commit_tree/.ai/tasks/01-history/README.md"
   if bash "$0" --root "$task_present_commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA without a late task entry'; fi
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a SHA mapping to a canonical subtask when the legacy label differs'
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000 >/dev/null 2>&1; then fail 'Self-test accepted a malformed historical commit SHA'; fi
