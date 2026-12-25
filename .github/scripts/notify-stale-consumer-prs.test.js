@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { refreshOne } = require('./notify-stale-consumer-prs');
+const { notifyStaleConsumerPrs, refreshOne } = require('./notify-stale-consumer-prs');
 
 const sha = (digit) => digit.repeat(40);
 
@@ -90,4 +90,46 @@ test('fails closed with current revision context when the consumer base ref is u
   assert.equal(f.calls.updated.conclusion, 'failure');
   assert.match(f.calls.updated.output.summary, /Current consumer base: unknown/);
   assert.match(f.calls.updated.output.summary, new RegExp(f.currentHarness));
+});
+
+test('scans every eligible open consumer PR and skips forks and generated pin PRs', async () => {
+  const oldBase = sha('1');
+  const testedHarness = sha('3');
+  const currentBase = sha('2');
+  const prs = [
+    { number: 17, head: { sha: sha('5'), ref: 'feature/one', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: true },
+    { number: 18, head: { sha: sha('6'), ref: 'feature/two', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: false },
+    { number: 19, head: { sha: sha('7'), ref: 'feature/fork', repo: { full_name: 'fork/ledger' } }, base: { ref: 'dev' }, draft: true },
+    { number: 20, head: { sha: sha('8'), ref: 'automation/harness-pin-update-dev', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: true },
+  ];
+  const updates = [];
+  const summary = [
+    'HARNESS_FRESHNESS_V1',
+    'TARGET_BASE_SHA=' + oldBase,
+    'HARNESS_TESTED_SHA=' + testedHarness,
+    'CURRENT_BASE_SHA=' + oldBase,
+    'CURRENT_HARNESS_SHA=' + testedHarness,
+  ].join('\n');
+  const github = {
+    paginate: async () => prs,
+    rest: {
+      checks: {
+        listForRef: async ({ ref }) => ({ data: { check_runs: [{ id: ref, name: 'Harness freshness', output: { summary } }] } }),
+        update: async (args) => { updates.push(args); },
+      },
+      git: { getRef: async () => ({ data: { object: { sha: currentBase } } }) },
+      repos: { compareCommits: async () => ({ data: { status: 'ahead', files: [] } }) },
+      issues: { listComments: async () => ({ data: [] }), createComment: async () => assert.fail('fresh PR must not be notified') },
+      pulls: { get: async () => ({ data: { draft: true } }) },
+    },
+    graphql: async () => ({}),
+  };
+  const core = { info() {}, warning() {} };
+  await notifyStaleConsumerPrs({
+    github, context: { repo: { owner: 'consumer', repo: 'ledger' } }, core,
+    currentHarnessSha: sha('4'),
+  });
+  assert.equal(updates.length, 2);
+  assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6')]);
+  assert.ok(updates.every((entry) => entry.conclusion === 'success'));
 });
