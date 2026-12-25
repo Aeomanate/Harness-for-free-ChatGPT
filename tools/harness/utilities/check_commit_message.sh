@@ -120,6 +120,15 @@ TASK
   cp -a "$late_history" "$ambiguous_late"
   printf '\n- [ ] Another late task item | This makes subjectless ownership ambiguous.\n' >> "$ambiguous_late/.ai/tasks/01-history/README.md"
   if bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted ambiguous late task ownership without an exact SHA mapping'; fi
+  cat >> "$ambiguous_late/.ai/tasks/01-history/README.md" <<'TASK'
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Resolve ambiguous late task ownership. |
+TASK
+  bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping that resolves ambiguous late task ownership'
   task_present_commit_tree="$tmp/task-present-commit-tree"
   cp -a "$commit_tree" "$task_present_commit_tree"
   printf '\n- [ ] Restore historical mapping | Reconcile an existing commit without rewriting history.\n' >> "$task_present_commit_tree/.ai/tasks/01-history/README.md"
@@ -441,9 +450,9 @@ if (( BACKLOG_MATCHES == 0 )); then
   if (( LATE_MATCHES == 1 )); then
     printf 'WARNING: task reference was added after this commit; accepted through one exact append-only task record in current PR-head history. No history rewrite required.\n'
   elif (( LATE_MATCHES > 1 )); then
-    fail "Ambiguous late task reconciliation: '$TASK' / '$ITEM' appears in $LATE_MATCHES current task records"
+    printf '[task-check] WARNING: %s late task entries are possible owners; checking exact SHA mapping.\n' "$LATE_MATCHES"
   else
-    fail "No exact backlog item '$ITEM' under original task '$TASK' and no append-only repair exists in current PR-head history"
+    printf '[task-check] WARNING: no unique append-only task entry; checking exact SHA mapping.\n'
   fi
   HISTORY_TASK_MATCHES=0
   HISTORY_MATCHES=0
