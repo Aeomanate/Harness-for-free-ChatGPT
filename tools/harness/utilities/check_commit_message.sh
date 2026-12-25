@@ -117,6 +117,7 @@ TASK
   bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA task repair for a commit with no task subject'
   late_history="$tmp/late-task-reconciliation"
   cp -a "$historical" "$late_history"
+  sed -i '/^- \[x\] Canonical historical mapping item |/d' "$late_history/.ai/tasks/01-history/README.md"
   awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$late_history/.ai/tasks/01-history/README.md" > "$late_history/task.tmp"
   mv "$late_history/task.tmp" "$late_history/.ai/tasks/01-history/README.md"
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$late_history" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a task item appended later without a per-SHA alias row'
@@ -233,6 +234,7 @@ Preserve an existing commit whose task label exceeds the current word limit.
 TASK
   legacy_long_late="$tmp/legacy-long-late-history"
   cp -a "$legacy_long" "$legacy_long_late"
+  sed -i '/^- \[x\] Canonical legacy mapping item |/d' "$legacy_long_late/.ai/tasks/01-legacy-long/README.md"
   awk '
     /^## Historical commit mappings[[:space:]]*$/ { in_history=1; next }
     /^##[[:space:]]+/ && in_history { in_history=0 }
