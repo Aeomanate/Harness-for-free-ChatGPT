@@ -234,3 +234,34 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - Exact-head CI [51405271798](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51405271798) and version lifecycle validation [51405271752](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51405271752) passed after adding the stable-promotion auto-draft safeguard.
 - Exact-head push CI [51403826570](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51403826570) passed fast checks, synchronization gate, workflow contract/self-tests, patch-applier contract, repetition review and source snapshot upload.
 - Exact-head ready-for-review CI [51404121301](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121301) passed commit/body gates, workflow definitions, full adapter checks, patch-applier contract and final validation aggregation. Version lifecycle validation [51404121316](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51404121316) passed.
+
+
+## Follow-up request — allow editorial release summaries (2026-12-25)
+
+**Original request:**
+
+> Consumer release-table checker - must be only pr # check that was merged. Description might be a pr summary.
+
+### Scope and constraints
+
+- Apply this to the development-promotion release table as well as the consumer release table: a row's PR number/link and membership in the exact merged release window are the validation contract.
+- A `Change` cell may be a concise editorial summary of the source PR; it must not be forced to equal the source PR title.
+- Do not inspect source PR bodies or their Original task severity tables as a condition for accepting the release-table row. Task/commit validation remains owned by its own PR checks.
+- Preserve exact release-window membership, merge order, direct-to-dev base, ancestry, duplicate detection and exact repository PR links.
+- Keep the description non-empty and bounded so the table remains readable; reject obvious placeholders, but do not infer correctness from title matching.
+
+### Acceptance criteria
+
+- The development release-table checker accepts a non-placeholder summary that differs from the source PR title.
+- It still rejects missing, extra, duplicate, malformed, unreachable or non-merged PR rows and wrong repository links.
+- It does not require the source PR body to contain a particular task heading or severity table.
+- Regression tests cover arbitrary concise summaries and preserve all merged-set/ancestry checks.
+- Workflow triggers and version publication behavior remain unchanged.
+
+### Ordered subtasks
+
+- [ ] Record editorial-summary follow-up | Capture the exact request and updated validation boundary.
+- [ ] Remove source-title equality enforcement | Accept a concise editorial summary in each valid merged-PR row.
+- [ ] Remove duplicate source-body validation | Keep task/commit checks independent from release-table membership.
+- [ ] Add focused regression tests | Verify summary freedom and retained merged-set safeguards.
+- [ ] Validate Harness workflows and CI | Run fast/full checks and version lifecycle validation on the exact PR head.
