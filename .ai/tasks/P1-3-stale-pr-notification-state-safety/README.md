@@ -39,8 +39,8 @@ P1 — A non-essential notification action must not fail the `dev` CI entrypoint
 - [x] Capture stale PR notification state-safety task | Record the exact dev-push CI failure and the owner-controlled review-state requirement.
 - [x] Remove draft mutation from stale notifications | Keep freshness check and comment publication without changing PR state.
 - [x] Add ready-PR regression coverage | Prove a stale ready PR is notified without a GraphQL mutation.
-- [ ] Validate exact PR head | Run workflow-definition checks, fast repository checks and Harness version validation.
-- [ ] Integrate current dev | Preserve the latest dev history and rerun exact-head fast validation.
+- [x] Validate exact PR head | Run workflow-definition checks, fast repository checks and Harness version validation.
+- [x] Integrate current dev | Preserve the latest dev history and rerun exact-head fast validation.
 
 ## Pull-request allocation
 
