@@ -282,6 +282,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [x] Preserve stable pin migration after freshness failure | Run the generated pin updater when the current stable SHA was resolved even if the old caller's freshness check failed.
+- [x] Preserve stale-PR scans after freshness failure | Notify open consumer PRs whenever the stable SHA is available, without masking the original validation failure.
+
 - [x] Reject excluded dev push filters | Ensure wildcard branch filters cannot silently exclude `dev`.
 - [x] Test excluded dev push filters | Cover negative wildcard filters and explicit multi-branch inclusion.
 
