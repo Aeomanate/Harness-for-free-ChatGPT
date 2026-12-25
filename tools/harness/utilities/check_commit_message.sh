@@ -112,7 +112,7 @@ TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a valid SHA-specific historical mapping'
   invalid_mapping="$tmp/invalid-canonical-item"
   cp -a "$historical" "$invalid_mapping"
-  sed -i 's/| Historical mapping validation | Canonical historical mapping item | Preserve an existing commit.s original task reference./| Historical mapping validation | Missing canonical task item | Preserve an existing commit.s original task reference./' "$invalid_mapping/.ai/tasks/01-history/README.md"
+  sed -i 's/^| 0000000000000000000000000000000000000000 | Historical mapping validation | Canonical historical mapping item |/| 0000000000000000000000000000000000000000 | Historical mapping validation | Missing canonical task item |/' "$invalid_mapping/.ai/tasks/01-history/README.md"
   if bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Unknown historical label: Keep existing commit traceable' --history-root "$invalid_mapping" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a SHA mapping to a nonexistent canonical task item'; fi
   bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA task repair for a commit with no task subject'
   late_history="$tmp/late-task-reconciliation"
