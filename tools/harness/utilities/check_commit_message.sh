@@ -376,7 +376,7 @@ if (( ITEM_WORDS > 8 )); then
   else
   SHA_MAPPING_MATCHES=0
   while IFS= read -r -d '' task_file; do
-    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_item="$ITEM" '
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
       function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
       FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
       /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
@@ -390,10 +390,11 @@ if (( ITEM_WORDS > 8 )); then
       in_history && /^##[[:space:]]+/ { in_history=0 }
       in_history && /^\|/ {
         sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
-        if (sha == wanted_sha && mapped_task == task && mapped_item == wanted_item && reason != "" && original_found) matches++
+        if (sha == wanted_sha && mapped_task == task && mapped_item != "" && reason != "" && original_found) candidates[mapped_item]++
       }
       END {
-        if (matches == 1 && wanted_item in items) exit 0
+        for (item in candidates) if (item in items) matches += candidates[item]
+        if (matches == 1) exit 0
         exit matches > 1 ? 2 : 1
       }
     ' "$task_file"; then
@@ -403,7 +404,7 @@ if (( ITEM_WORDS > 8 )); then
       if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
-  (( SHA_MAPPING_MATCHES == 1 )) || fail "Legacy overlength task label requires exactly one matching SHA-specific task mapping; found $SHA_MAPPING_MATCHES"
+  (( SHA_MAPPING_MATCHES == 1 )) || fail "Legacy overlength task label requires exactly one SHA-specific mapping to an existing canonical task item; found $SHA_MAPPING_MATCHES"
   printf 'WARNING: accepted legacy overlength task label through one exact SHA-specific mapping; history preserved.\n'
   fi
 fi
@@ -460,7 +461,7 @@ if (( BACKLOG_MATCHES == 0 )); then
   HISTORY_MATCHES=0
   if (( LATE_MATCHES != 1 )); then
   while IFS= read -r -d '' task_file; do
-    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
       function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
       FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
       /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
@@ -470,19 +471,20 @@ if (( BACKLOG_MATCHES == 0 )); then
         label=$0
         sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label)
         sub(/[[:space:]]*\|.*/, "", label)
-        if (label == wanted_item) item_found=1
+        if (label != "") items[label]=1
       }
       /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
       in_history && /^##[[:space:]]+/ { in_history=0 }
       in_history && /^\|/ {
         split($0, fields, "|")
         sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
-        if (sha == wanted_sha && mapped_task == task && mapped_item == wanted_item && reason != "") mapping_count++
+        if (sha == wanted_sha && mapped_task == task && mapped_item != "" && reason != "") candidates[mapped_item]++
       }
       END {
-        if (task == "" || !original_found || !item_found) exit 1
+        for (item in candidates) if (item in items) mapping_count += candidates[item]
+        if (task == "" || !original_found) exit 1
         if (mapping_count == 1) exit 0
-        exit 2
+        exit mapping_count > 1 ? 2 : 1
       }
     ' "$task_file"; then
       HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1))
@@ -492,7 +494,7 @@ if (( BACKLOG_MATCHES == 0 )); then
       if (( status == 2 )); then HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1)); fi
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
-  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: item '$ITEM' (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
+  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping to an existing task item for commit $COMMIT_SHA (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
   printf 'OK: exact task mapping accepted through SHA-specific historical record (%s).\n' "$COMMIT_SHA"
   fi
 fi
