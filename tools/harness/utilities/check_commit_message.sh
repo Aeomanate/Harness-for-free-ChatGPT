@@ -390,7 +390,7 @@ if (( ITEM_WORDS > 8 )); then
       in_history && /^##[[:space:]]+/ { in_history=0 }
       in_history && /^\|/ {
         sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
-        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found) matches++
+        if (sha == wanted_sha && mapped_task == task && mapped_item == wanted_item && reason != "" && original_found) matches++
       }
       END {
         if (matches == 1 && wanted_item in items) exit 0
