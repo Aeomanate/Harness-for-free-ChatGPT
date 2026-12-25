@@ -82,6 +82,11 @@ Assign exactly one severity to each general original task. Severity describes th
 - When the target branch advances while a PR is open, validate only commits reachable from the PR head but not from the current target-branch ref. Do not revalidate commits already present in the updated base, even when the PR's original base SHA predates that integration.
 - When every subtask is complete, move the folder to `.ai/tasks/archive/<task-name>/` and remove both the priority and subpriority prefix.
 - Task records track implementation progress; design/specification documents own durable behavior and decisions.
+- Task records own durable scope, decisions, acceptance criteria and implementation progress; they are not per-run CI logs.
+- Keep CI run results in the immutable workflow run and its uploaded report/artifact. Link the latest relevant run from the PR body or the owning task's artefacts when durable evidence is needed; do not copy transient run IDs/statuses into task README files after validation.
+- Never create a commit solely to append the result of the CI run that tested the preceding commit. That changes the tested head, makes the recorded result stale and can create a self-invalidating validation loop. After CI completes, update the PR body with the run link; a PR-body update is not a source commit.
+- When a validation failure requires a code or task change, make that change under the owning task's exact subtask label, then validate the new head. Update task progress in the task-scoped implementation commit where practical; do not create a generic evidence-only maintenance commit.
+- A final task-status change belongs in the same task-scoped commit that completes the work, or in a later substantive task commit with its own exact original-task/subtask mapping. Never weaken subject enforcement or invent a generic task label to record CI evidence.
 
 ## Validation command roots
 
