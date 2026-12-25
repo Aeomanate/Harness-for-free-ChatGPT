@@ -95,10 +95,11 @@ P1 — Release completeness and traceability are required before a development b
 
 ## Verification summary
 
-- PRs #56 and #94 are merged into `dev`; their historical implementation and hosted-run details are in [verification history](artefacts/verification-history.md).
-- The consumer release-table checker already validates merged PR identity without title/body matching; its tests cover editorial summaries.
-- The Harness development-promotion checker now validates only merged-PR metadata and release-window membership. Editorial summaries may differ from source titles; source PR bodies are not inspected. Exact-head CI and version validation remain pending.
-- Detailed historical CI, branch cleanup and integration evidence is kept in the artefact, not duplicated here.
+- PRs #56, #94, #115 and #107 are merged into `dev`; hosted-run results and the exact development snapshot review are in [verification history](artefacts/verification-history.md).
+- The consumer and Harness development release-table checkers validate merged PR identity and release-window membership only; descriptions are editorial and source PR titles/bodies are not inspected.
+- Exact-head push CI and Harness version validation passed for PRs #115 and #107. The full standard adapter passed 16/16 checks on exact dev snapshot `12d912a81142f87829ac80e905ec7b3c046a5dc7`.
+- The latest dev merge passed CI, Harness release publication and version validation.
+- Full-repository repetition review on the exact follow-up snapshot scanned 120 files and 66 Markdown files; no identical file contents were found. The former duplicated task checklist no longer appears in the top clusters; remaining clusters are historical evidence or repeated policy safeguards in distinct contexts.
 
 ## Follow-up request — remove duplicated verification content (2026-12-25)
 
@@ -108,4 +109,4 @@ The full-repository repetition review found that `artefacts/verification-history
 
 - [x] Capture repetition review finding | Record that the verification artefact duplicates the task README and creates avoidable repetition clusters.
 - [x] Replace duplicated verification content | Keep only PR/run references, exact results and the local full-adapter review evidence.
-- [ ] Recheck the top repetition clusters | Confirm the task README and verification artefact no longer duplicate their checklist content.
+- [x] Recheck the top repetition clusters | Confirm the task README and verification artefact no longer duplicate their checklist content.
