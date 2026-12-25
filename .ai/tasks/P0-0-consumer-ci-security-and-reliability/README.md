@@ -282,6 +282,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [x] Record task mappings | Preserve append-only task ownership for the new dev-filter regression tests.
+
 - [x] Skip consumer default-branch post-merge validation | Keep the pre-merge PR candidate as the validation gate; reserve scheduled maintenance for later refreshes.
 - [x] Verify consumer default-branch routing | Assert the reusable workflow skips default-branch push validation while preserving dev scans.
 
