@@ -280,6 +280,10 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [x] Reject excluded dev push filters | Ensure wildcard branch filters cannot silently exclude `dev`.
+- [x] Test excluded dev push filters | Cover negative wildcard filters and explicit multi-branch inclusion.
+
+
 - [x] Fix pin updater permission validation | Verified the JavaScript regex accepts normal YAML write permissions; no code change was needed.
 - [x] Track Harness root instructions | Include root AGENTS.md and INDEX.md changes in freshness enforcement.
 - [x] Complete revision manifest fields | Bind current consumer base and stable Harness SHA in jq output.
