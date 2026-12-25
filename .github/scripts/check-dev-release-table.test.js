@@ -2,15 +2,23 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { checkDevReleaseTable, parseHeaderTable, validateDescriptionAgainstSource } = require('./check-dev-release-table');
+const { checkDevReleaseTable, parseHeaderTable } = require('./check-dev-release-table');
 
 const repository = 'Aeomanate/Harness-for-free-ChatGPT';
-const source = (number, title, mergedAt, mergeSha, body = null) => ({
-  number, title, merged_at: mergedAt, merge_commit_sha: mergeSha,
-  base: { ref: 'dev' }, head: { ref: 'feature/task' },
-  body: body || `## Original task\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | ${title} |\n| **Additive** | — |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Done.\n\n## Handoff\n\n- Complete.`
+const source = (number, title, mergedAt, mergeSha, overrides = {}) => ({
+  number,
+  title,
+  merged_at: mergedAt,
+  merge_commit_sha: mergeSha,
+  base: { ref: 'dev' },
+  head: { ref: 'feature/task' },
+  body: 'This source body intentionally has no Original task section or severity table.',
+  ...overrides
 });
-const sync = { number: 42, title: 'Synchronize stable into dev', merged_at: '2026-12-20T10:00:00Z', merge_commit_sha: 'sync-sha', base: { ref: 'dev' }, head: { ref: 'main' }, body: 'sync' };
+const sync = {
+  number: 42, title: 'Synchronize stable into dev', merged_at: '2026-12-20T10:00:00Z',
+  merge_commit_sha: 'sync-sha', base: { ref: 'dev' }, head: { ref: 'main' }, body: 'sync'
+};
 const prs = [
   sync,
   source(45, 'Document standalone patch-applier distribution', '2026-12-20T10:10:42Z', 'merge-45'),
@@ -18,21 +26,48 @@ const prs = [
   source(49, 'Normalize completed task records and active numbering', '2026-12-20T10:12:32Z', 'merge-49'),
   source(51, 'Protect consumer CI from target-controlled runner access', '2026-12-20T10:10:00Z', 'merge-51'),
   source(52, 'Granular task priorities and folder migration', '2026-12-20T10:50:00Z', 'merge-52'),
-  { ...source(53, 'Require explicit PR problem and impact sections', '2026-12-20T10:45:00Z', 'merge-53'), base: { ref: 'task/stacked' } }
+  source(53, 'Require explicit PR problem and impact sections', '2026-12-20T10:45:00Z', 'merge-53', { base: { ref: 'task/stacked' } })
 ];
 const tableRows = [
   '| PR | Change |', '|---|---|',
-  `| [#51](https://github.com/${repository}/pull/51) | Protect consumer CI from target-controlled runner access |`,
-  `| [#45](https://github.com/${repository}/pull/45) | Document standalone patch-applier distribution |`,
-  `| [#47](https://github.com/${repository}/pull/47) | Add portable PR reviewer role and review workflow |`,
-  `| [#49](https://github.com/${repository}/pull/49) | Normalize completed task records and active numbering |`,
-  `| [#52](https://github.com/${repository}/pull/52) | Granular task priorities and folder migration |`
-];
+  `| [#51](https://github.com/${repository}/pull/51) | Security hardening | `,
+  `| [#45](https://github.com/${repository}/pull/45) | Portable patch distribution | `,
+  `| [#47](https://github.com/${repository}/pull/47) | Reviewer workflow | `,
+  `| [#49](https://github.com/${repository}/pull/49) | Task record cleanup | `,
+  `| [#52](https://github.com/${repository}/pull/52) | Priority and folder migration | `
+].map((line) => line.trimEnd());
 const rows = tableRows.join('\n');
 const promotion = {
   number: 54,
-  body: `## Original task\n\n### Changes included in this development release\n\n${rows}\n\n### Problem\n\nPromote the validated development history.\n\n### Impact\n\nConsumers need a traceable stable promotion.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Promote the validated development history. |\n| **Additive** | — |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Promote the validated development history.\n\n## Handoff\n\n- User reviews and merges.`,
-  head: { ref: 'dev', sha: 'dev-head' }, base: { ref: 'main' }
+  body: `## Original task
+
+### Changes included in this development release
+
+${rows}
+
+### Problem
+
+Promote the validated development history.
+
+### Impact
+
+Consumers need a traceable stable promotion.
+
+| Severity | Original tasks |
+|---|---|
+| **Substantial** | Promote the validated development history. |
+| **Additive** | — |
+| **Fixes** | — |
+
+## Execution / implementation
+
+- Promote the validated development history.
+
+## Handoff
+
+- User reviews and merges.`,
+  head: { ref: 'dev', sha: 'dev-head' },
+  base: { ref: 'main' }
 };
 const originalTaskWithHeader = promotion.body
   .slice(promotion.body.indexOf('## Original task'))
@@ -40,54 +75,65 @@ const originalTaskWithHeader = promotion.body
 const modernPromotion = {
   ...promotion,
   body: [
-    '## Problem',
-    '',
-    'The current release promotion description needs to explain the integration issue.',
-    '',
-    '## Impact',
-    '',
-    'Without a traceable release table, reviewers cannot verify the complete development batch.',
-    '',
-    originalTaskWithHeader,
-    '',
+    '## Problem', '',
+    'The release promotion needs a concise explanation.', '',
+    '## Impact', '',
+    'Reviewers need the exact merged development batch.', '',
+    originalTaskWithHeader, '',
     '| Severity | Original tasks |',
     '|---|---|',
     '| **Substantial** | Promote the validated development history. |',
     '| **Additive** | — |',
     '| **Fixes** | — |',
     '',
-    '## Execution / implementation',
-    '',
-    '- Promote the validated development history.',
-    '',
-    '## Handoff',
-    '',
+    '## Execution / implementation', '',
+    '- Promote the validated development history.', '',
+    '## Handoff', '',
     '- User reviews and merges.'
   ].join('\n')
 };
 
-
-function fixture({ eventName = 'pull_request', action = 'ready_for_review', pullRequest = promotion, openPromotions = [promotion], merged = prs, changes = action === 'edited' ? { body: { from: 'old body' } } : {} } = {}) {
+function fixture({
+  eventName = 'pull_request',
+  action = 'ready_for_review',
+  pullRequest = promotion,
+  openPromotions = [promotion],
+  merged = prs,
+  changes = action === 'edited' ? { body: { from: 'old body' } } : {}
+} = {}) {
   const logs = [];
+  const calls = { sourceGet: 0 };
   const github = {
-    rest: { pulls: { list: async () => ({ data: [] }) } },
+    rest: {
+      pulls: {
+        list: async () => ({ data: [] }),
+        get: async () => {
+          calls.sourceGet += 1;
+          throw new Error('Source PR titles and bodies must not be fetched.');
+        }
+      }
+    },
     paginate: async (_method, args) => args.state === 'open' ? openPromotions : merged
   };
   const context = {
-    eventName, ref: eventName === 'push' ? 'refs/heads/dev' : undefined,
-    sha: 'dev-head', repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' },
+    eventName,
+    ref: eventName === 'push' ? 'refs/heads/dev' : undefined,
+    sha: 'dev-head',
+    repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' },
     payload: { action, pull_request: pullRequest, changes }
   };
   const core = { info: (message) => logs.push(message) };
   const isAncestor = (ancestor, descendant) => descendant === 'dev-head' &&
     (ancestor === 'sync-sha' || ancestor === 'sync-new' || /^merge-/.test(ancestor));
-  return { logs, run: () => checkDevReleaseTable({ github, context, core, isAncestor }) };
+  return { logs, calls, run: () => checkDevReleaseTable({ github, context, core, isAncestor }) };
 }
 
-test('accepts a complete, ordered table matching every merged PR to dev since sync', async () => {
-  const result = await fixture().run();
+test('accepts a complete ordered table matching every merged PR to dev since sync', async () => {
+  const f = fixture();
+  const result = await f.run();
   assert.equal(result.checked, true);
   assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
+  assert.equal(f.calls.sourceGet, 0);
 });
 
 test('accepts the canonical five-section Problem/Impact promotion body', async () => {
@@ -95,16 +141,50 @@ test('accepts the canonical five-section Problem/Impact promotion body', async (
   assert.deepEqual(parsed.map((row) => row.number), [51, 45, 47, 49, 52]);
   const result = await fixture({ pullRequest: modernPromotion }).run();
   assert.equal(result.checked, true);
-  assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
 });
 
-test('rejects a promotion body with Problem and Impact in the wrong order', () => {
-  const malformed = modernPromotion.body.replace('## Problem', '## TEMP').replace('## Impact', '## Problem').replace('## TEMP', '## Impact');
-  assert.throws(() => parseHeaderTable(malformed, repository), /must begin with/);
+test('accepts editorial summaries that differ from source titles and source bodies', async () => {
+  const merged = prs.map((pr) => pr.number === 51
+    ? { ...pr, title: 'A completely different source title', body: '' }
+    : pr);
+  const result = await fixture({ merged }).run();
+  assert.equal(result.checked, true);
+});
+
+test('accepts one-word and placeholder-like editorial summaries', () => {
+  const body = promotion.body.replace(
+    tableRows[2],
+    `| [#51](https://github.com/${repository}/pull/51) | N/A | `
+  );
+  assert.doesNotThrow(() => parseHeaderTable(body, repository));
+});
+
+test('rejects empty and overlong Change cells only', () => {
+  const empty = promotion.body.replace(
+    tableRows[2],
+    `| [#51](https://github.com/${repository}/pull/51) |    | `
+  );
+  assert.throws(() => parseHeaderTable(empty, repository), /Change must be non-empty/);
+  const long = 'x'.repeat(121);
+  const overlong = promotion.body.replace(
+    tableRows[2],
+    `| [#51](https://github.com/${repository}/pull/51) | ${long} | `
+  );
+  assert.throws(() => parseHeaderTable(overlong, repository), /at most 120 characters/);
+});
+
+test('rejects malformed links and wrong repository links', () => {
+  const malformed = promotion.body.replace(tableRows[2], '| #51 | useful summary |');
+  assert.throws(() => parseHeaderTable(malformed, repository), /Malformed development release header row/);
+  const wrongRepo = promotion.body.replace(
+    tableRows[2],
+    '| [#51](https://github.com/other/repo/pull/51) | Editorial summary |'
+  );
+  assert.throws(() => parseHeaderTable(wrongRepo, repository), /must link to its exact/);
 });
 
 test('rejects a missing merged dev PR', async () => {
-  const body = promotion.body.replace(`${tableRows[6]}\n`, '');
+  const body = promotion.body.replace(tableRows[6] + '\n', '');
   await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /missing merged dev PRs: #52/);
 });
 
@@ -122,67 +202,13 @@ test('rejects duplicate release-table headings', () => {
   ), /exactly one release-table heading/);
 });
 
-test('rejects duplicate and unexpected PR numbers', async () => {
+test('rejects duplicate, unexpected and out-of-order PR numbers', async () => {
   const duplicate = promotion.body.replace(tableRows[6], `${tableRows[5]}\n${tableRows[6]}`);
   await assert.rejects(fixture({ pullRequest: { ...promotion, body: duplicate } }).run(), /duplicate PR numbers/);
-  const extra = promotion.body.replace(tableRows[6], tableRows[6] + `\n| [#53](https://github.com/${repository}/pull/53) | PR-body validation sections |`);
+  const extra = promotion.body.replace(tableRows[6], tableRows[6] + `\n| [#53](https://github.com/${repository}/pull/53) | Stacked PR | `);
   await assert.rejects(fixture({ pullRequest: { ...promotion, body: extra } }).run(), /not in the current dev release window: #53/);
-});
-
-test('rejects malformed links and placeholder descriptions', () => {
-  const malformed = promotion.body.replace(tableRows[2], '| #51 | useful summary |');
-  assert.throws(() => parseHeaderTable(malformed, repository), /Malformed development release header row/);
-  const placeholder = promotion.body.replace(
-    tableRows[2],
-    '| [#51](https://github.com/' + repository + '/pull/51) | TODO |'
-  );
-  assert.throws(() => parseHeaderTable(placeholder, repository), /placeholder/);
-});
-
-test('rejects a paraphrase even when it shares meaningful words with the source PR', async () => {
-  const body = promotion.body.replace('Document standalone patch-applier distribution', 'Document standalone patch-applier package');
-  await assert.rejects(fixture({ pullRequest: { ...promotion, body } }).run(), /must exactly match its source PR title/);
-});
-
-test('requires exact source title after removing only current or historical priority markers', () => {
-  const sourcePr = source(51, '[0] Protect consumer CI from target-controlled runner access', '2026-12-20T10:10:00Z', 'merge-51');
-  assert.throws(() => validateDescriptionAgainstSource(
-    { number: 51, description: 'Target-controlled CI execution' }, sourcePr
-  ), /must exactly match its source PR title/);
-  assert.doesNotThrow(() => validateDescriptionAgainstSource(
-    { number: 51, description: 'Protect consumer CI from target-controlled runner access' }, sourcePr
-  ));
-  assert.doesNotThrow(() => validateDescriptionAgainstSource(
-    { number: 51, description: 'Protect consumer CI from target-controlled runner access' },
-    { ...sourcePr, title: 'P1 - Protect consumer CI from target-controlled runner access' }
-  ));
-});
-
-test('rejects source PR bodies with empty or duplicate severity rows', () => {
-  const valid = source(60, 'Require strict source task content', '2026-12-20T11:00:00Z', 'merge-60');
-  const empty = { ...valid, body: valid.body.replace('| **Additive** | — |', '| **Additive** | — |').replace('| **Substantial** | Require strict source task content |', '| **Substantial** | — |') };
-  assert.throws(() => validateDescriptionAgainstSource(
-    { number: 60, description: 'Require strict source task content' }, empty
-  ), /no substantive original task/);
-  const placeholder = { ...valid, body: valid.body.replace('Require strict source task content', 'N/A') };
-  assert.throws(() => validateDescriptionAgainstSource(
-    { number: 60, description: 'Require strict source task content' }, placeholder
-  ), /no substantive original task/);
-  const duplicate = { ...valid, body: valid.body.replace('| **Fixes** | — |', '| **Fixes** | — |\n\n| **Fixes** | — |') };
-  const missingHeader = { ...valid, body: valid.body.replace('| Severity | Original tasks |', '| Severity | Task summary |') };
-  assert.throws(() => validateDescriptionAgainstSource(
-    { number: 60, description: 'Require strict source task content' }, missingHeader
-  ), /exactly one Original task severity-table header/);
-  assert.throws(() => validateDescriptionAgainstSource(
-    { number: 60, description: 'Require strict source task content' }, duplicate
-  ), /duplicate Fixes rows/);
-});
-
-test('extracts source Original task content from the canonical five-section PR body', () => {
-  assert.doesNotThrow(() => validateDescriptionAgainstSource(
-    { number: 55, description: 'Require explicit PR problem and impact sections' },
-    { number: 55, title: 'P4 - Require explicit PR problem and impact sections', body: modernPromotion.body }
-  ));
+  const reordered = promotion.body.replace(tableRows[2], 'TEMP').replace(tableRows[3], tableRows[2]).replace('TEMP', tableRows[3]);
+  await assert.rejects(fixture({ pullRequest: { ...promotion, body: reordered } }).run(), /must follow merge order/);
 });
 
 test('uses the latest reachable main-to-dev synchronization as the release window boundary', async () => {
@@ -233,6 +259,7 @@ test('fails when a merged dev PR is not reachable from the exact dev head', asyn
   await assert.rejects(checkDevReleaseTable({
     github: { rest: { pulls: { list: async () => ({ data: [] }) } }, paginate: async (_method, args) => args.state === 'open' ? [promotion] : prs },
     context: { eventName: 'pull_request', payload: { action: 'ready_for_review', pull_request: promotion }, repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' } },
-    core: { info() {} }, isAncestor
+    core: { info() {} },
+    isAncestor
   }), /not reachable from the exact dev head/);
 });

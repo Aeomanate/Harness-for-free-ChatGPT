@@ -116,9 +116,11 @@ Verify the final branch inventory and confirm that retained branch heads and tre
 
 - Merge feature PRs into `dev` with merge commits. The `publish-version.yml` push workflow publishes a new `1.M.D-dev` tag and GitHub pre-release for each counted feature merge to `dev`; the main-to-dev synchronization resets `D` and does not create a development release.
 - A direct commit to `dev` does not advance `D`; a merged PR does. The release publisher derives the counter from first-parent merge history and is idempotent for duplicate push events.
-- Before promoting `dev` to `main`, maintain the required `### Changes included in this development release` table at the start of the promotion PR's `## Original task` section, before its severity table. Its rows enumerate all PRs merged directly into `dev` since the latest main-to-dev synchronization, in merge order, with each exact PR number and a short source-grounded description.
+- Before promoting `dev` to `main`, maintain the required `### Changes included in this development release` table at the start of the promotion PR's `## Original task` section, before its severity table. Its rows enumerate every PR merged directly into `dev` since the latest main-to-dev synchronization, in merge order, with the exact PR number/link and a concise editorial summary.
+- The `Change` cell is non-empty and at most 120 characters. Do not validate its wording, word count, placeholder vocabulary or similarity to a source PR title.
 - A push to `dev` checks the open promotion PR table; moving the promotion PR to `ready_for_review` checks it again as part of full validation. Do not rely on initial PR-open validation; it is intentionally not triggered.
-- The checker uses GitHub merged-PR metadata, each source PR's `Original task` body and merge-commit reachability from the exact `dev` head. Missing, extra, duplicate, stale, malformed or untraceable rows fail.
+- The checker uses merged-PR metadata and merge-commit reachability from the exact `dev` head. It must not fetch or inspect source PR titles, bodies, `Original task` sections or severity tables. Missing, extra, duplicate, stale, malformed, wrong-base, wrong-order or unreachable PR rows fail.
+- The consumer release-table checker follows the same identity boundary: validate the linked PR number and merged status; keep its description editorial.
 - Create pull requests as drafts. The initial `opened` event is intentionally not validated; pushes run fast checks and associated-PR gates, while `ready_for_review` runs the full validation before review. Do not create a non-draft PR directly.
 
 
