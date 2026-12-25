@@ -13,7 +13,9 @@ function hasDevPushTrigger(source) {
   if (!branchesInline) return true;
   const branchesBlock = config.match(/^ {4}branches:[ \t]*\n((?:^ {6}.*\n?)*)/m);
   const branchSpec = [branchesInline[1], branchesBlock ? branchesBlock[1] : ''].join('\n');
-  return /\bdev\b/.test(branchSpec)
+  const excludesDev = /!\s*['"]?dev(?:\/\*\*)?['"]?(?:\s|,|$)/m.test(branchSpec);
+  if (excludesDev) return false;
+  return /(?:^|[\s,['])dev(?:['"]?\s*(?:,|\]|$)|\/\*\*)/m.test(branchSpec)
     || /^\s*-\s*['"]?\*\*?['"]?\s*$/m.test(branchSpec)
     || /\[\s*['"]?\*\*?['"]?\s*(?:,|\])/.test(branchSpec);
 }
