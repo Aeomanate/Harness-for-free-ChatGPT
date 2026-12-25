@@ -158,7 +158,11 @@ dev_release_table_tests="$HARNESS_ROOT/.github/scripts/check-dev-release-table.t
 grep -Fq 'checkDevReleaseTable' "$ci_workflow" || fail 'CI must invoke the canonical dev release-table checker'
 grep -Fq 'DEV_RELEASE_TABLE_OUTCOME' "$ci_workflow" || fail 'Ready dev promotion validation must enforce the release-table result'
 grep -Fq "github.event.action == 'ready_for_review' || (github.event.action == 'edited' && github.event.changes.body)" "$ci_workflow" || fail 'Dev promotion table validation must run on ready and body-edited events'
-grep -Fq "row.description !== expected" "$dev_release_table_script" || fail 'Dev promotion Change cells must exactly match normalized source PR titles'
+if grep -Eq 'sourcePr|validateDescriptionAgainstSource|extractOriginalTask|normalizeSourceTitle|pulls\.get' "$dev_release_table_script"; then
+  fail 'Dev promotion release-table validation must not inspect source PR titles or bodies'
+fi
+grep -Fq "Change must be non-empty" "$dev_release_table_script" || fail 'Dev promotion Change cells must be non-empty'
+grep -Fq "Change must be at most 120 characters" "$dev_release_table_script" || fail 'Dev promotion Change cells must retain the display-length limit'
 printf '[workflow-check] PR format gates run on associated pushes, ready events and edits; full checks skip body-only edits\n'
 printf '[workflow-check] PR commit and body format gates run on associated pushes and ready/edited events\n'
 grep -Fq '  push:' "$ci_workflow" || fail 'Harness fast CI must run on branch pushes'
