@@ -27,5 +27,8 @@ jobs:
     # with:
     #   harness-dir: .harness
     #   commit-check-mode: auto
+    # For a same-repository synchronization PR, exempt only its exact current source/base pair:
+    #   synchronization-head-ref: main
+    #   synchronization-base-ref: dev
     #   auto-update-pin: true
     #   pin-update-base: dev

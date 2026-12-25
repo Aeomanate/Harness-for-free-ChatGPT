@@ -40,11 +40,12 @@ P1 — A non-essential notification action must not fail the `dev` CI entrypoint
 - [x] Remove draft mutation from stale notifications | Keep freshness check and comment publication without changing PR state.
 - [x] Add ready-PR regression coverage | Prove a stale ready PR is notified without a GraphQL mutation.
 - [ ] Validate exact PR head | Run workflow-definition checks, fast repository checks and Harness version validation.
+- [ ] Integrate current dev | Preserve the latest dev history and rerun exact-head fast validation.
 
 ## Pull-request allocation
 
 - One focused Harness PR targeting `dev`.
-- PR #107 remains the separate exact main-to-dev synchronization exemption.
+- PR #107 merged to `dev` as `12d912a81142f87829ac80e905ec7b3c046a5dc7`; it implemented the separate exact main-to-dev synchronization exemption.
 
 ## Verification
 

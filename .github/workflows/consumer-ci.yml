@@ -13,6 +13,16 @@ on:
         required: false
         type: string
         default: auto
+      synchronization-head-ref:
+        description: Optional source branch for an exact same-repository synchronization PR
+        required: false
+        type: string
+        default: ''
+      synchronization-base-ref:
+        description: Optional target branch for the matching synchronization PR
+        required: false
+        type: string
+        default: ''
       target-artifact-paths:
         description: Newline-separated target output paths to upload after full checks
         required: false
@@ -119,6 +129,10 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || '' }}
+          SYNC_HEAD_REF: ${{ inputs.synchronization-head-ref }}
+          SYNC_BASE_REF: ${{ inputs.synchronization-base-ref }}
           HARNESS_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           HARNESS_WORKFLOW_REF: ${{ job.workflow_ref }}
           HARNESS_WORKFLOW_SHA: ${{ job.workflow_sha }}
@@ -210,15 +224,23 @@ jobs:
               --harness-root "$HARNESS_ABS" --harness-tested "$HARNESS_WORKFLOW_SHA" --harness-current "$harness_current_sha"
             printf '[harness-ci] freshness verified against target base %s and Harness stable %s\n' "$current_base_sha" "$harness_current_sha"
           fi
+          synchronization_pr=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            synchronization_pr="$(bash "$HARNESS_ABS/tools/harness/utilities/check_sync_pr_exemption.sh" \
+              --root "$root" --head-ref "$PR_HEAD_REF" --base-ref "$PR_BASE_REF" \
+              --head-sha "$PR_HEAD_SHA" --base-sha "$current_base_sha" \
+              --head-repo "$PR_HEAD_REPOSITORY" --repository "$GITHUB_REPOSITORY" \
+              --sync-head-ref "$SYNC_HEAD_REF" --sync-base-ref "$SYNC_BASE_REF")" || fail 'Cannot classify configured synchronization PR safely'
+          fi
           mkdir -p "$RUNNER_TEMP/harness-ci"
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
             --arg target_current_base_sha "$current_base_sha" --arg harness_current_sha "$harness_current_sha" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_baseline "$harness_baseline" --arg harness_pinned_sha "$pinned_sha" \
-            --arg commit_check_mode "$COMMIT_CHECK_MODE" \
+            --arg commit_check_mode "$COMMIT_CHECK_MODE" --arg synchronization_pr "$synchronization_pr" \
             --arg commit_integration_date "$commit_integration_date" --arg pre_integration_mode "$pre_integration_mode" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,target_current_base_sha:$target_current_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_current_sha:$harness_current_sha,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,target_current_base_sha:$target_current_base_sha,synchronization_pr:($synchronization_pr=="true"),harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_current_sha:$harness_current_sha,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
             echo "harness_current_sha=$harness_current_sha"
@@ -226,6 +248,7 @@ jobs:
             echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
             echo "harness_baseline=$harness_baseline"
             echo "tested_target_sha=$tested_sha"
+            echo "synchronization_pr=$synchronization_pr"
           } >> "$GITHUB_OUTPUT"
           echo "[harness-ci] tested target=$tested_sha Harness baseline=$harness_baseline workflow=$harness_sha pinned=$pinned_sha"
 
@@ -313,11 +336,17 @@ jobs:
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          SYNCHRONIZATION_PR: ${{ steps.refresh.outputs.synchronization_pr }}
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
         run: |
           set -Eeuo pipefail
           mkdir -p "$RUNNER_TEMP/harness-ci"
           log="$RUNNER_TEMP/harness-ci/commit-check.log"
+          if [[ "$SYNCHRONIZATION_PR" == true ]]; then
+            printf '[harness-ci] commit subject validation exempt for exact configured synchronization PR; all other checks remain active\n' | tee "$log"
+            echo "result=sync-exempt" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           printf '[harness-ci] commit check mode=%s range=%s..%s\n' "$COMMIT_CHECK_MODE" "$PR_BASE_SHA" "$PR_HEAD_SHA"
           if [[ "$PR_HEAD_REF" == automation/harness-pin-update-* ]]; then
             bash "$HARNESS_DIR/tools/harness/utilities/check_generated_pin_pr.sh" \
@@ -624,6 +653,7 @@ jobs:
           COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
           COMMIT_CHECK_OUTCOME: ${{ steps.commit_messages.outcome }}
           COMMIT_CHECK_RESULT: ${{ steps.commit_messages.outputs.result }}
+          SYNCHRONIZATION_PR: ${{ steps.refresh.outputs.synchronization_pr }}
         run: |
           set -Eeuo pipefail
           if [[ "$ROUTE_OUTCOME" != success ]]; then
@@ -664,6 +694,9 @@ jobs:
           fi
           failed=0
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            if [[ "$SYNCHRONIZATION_PR" == true && "$COMMIT_CHECK_RESULT" == sync-exempt ]]; then
+              echo "[harness-ci] passed: exact current main-to-dev synchronization commit-subject exemption; all other checks remain enforced"
+            else
             case "$COMMIT_CHECK_MODE" in
               ignore) echo "[harness-ci] commit subject policy explicitly ignored" ;;
               auto)
@@ -695,6 +728,7 @@ jobs:
                 fi
                 ;;
             esac
+            fi
           fi
           for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Evidence cleanup:$EVIDENCE_CLEANUP_OUTCOME" "Target overlay:$OVERLAY_OUTCOME" "Target artifacts:$TARGET_ARTIFACTS_OUTCOME"; do
             label="${result%%:*}"
