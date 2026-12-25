@@ -282,6 +282,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [x] Identify current consumer base in stale notices | Map the current-base-aware notification and deduplication change.
+
 - [x] Identify the current base in stale consumer notices | Include current base and stable revisions in check summaries and deduplication markers.
 - [x] Test stale notice revision deduplication | Verify a later dev base gets a new actionable notice and missing base refs fail closed.
 
