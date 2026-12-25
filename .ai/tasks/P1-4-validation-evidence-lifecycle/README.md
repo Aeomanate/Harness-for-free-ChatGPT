@@ -49,3 +49,4 @@ Appending a CI run result to a task README after validation creates a new commit
 - [x] Review workflow and checker integration | Confirm existing CI invokes the regression test without extra hosted runs.
 - [x] Validate and hand off Harness PR | Run focused checks, exact-head full CI and version validation.
 - [x] Resolve ambiguous late ownership with SHA mapping | Allow an exact SHA mapping in current PR-head history to resolve multiple late task candidates or a shortened legacy task title for a task-linked subject.
+- [ ] Allow SHA mappings to reconcile legacy labels | Exact SHA mappings must resolve to the canonical task/subtask in current PR-head history even when a legacy commit subject uses different task-title or subtask wording.
