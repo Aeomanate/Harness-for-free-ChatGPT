@@ -73,6 +73,7 @@ grep -Fq "if: always() && steps.checkout.outcome == 'success' && github.event_na
 grep -Fq 'merge-deleter-reusable.yml' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Local freshness gate must recognize merge-deleter reusable callers'
 grep -Fq 'merge-deleter-reusable.yml' "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.js" || fail 'Scheduled freshness scanner must recognize merge-deleter reusable callers'
 grep -Fq "if (branch === 'dev')" "$consumer_workflow" || fail 'Dev pushes must not be skipped when a dev-to-main promotion PR is open'
+grep -Fq 'context.payload.repository.default_branch' "$consumer_workflow" || fail 'Consumer default-branch pushes must skip post-merge validation'
 grep -Fq "core.setOutput('scan_only', 'true')" "$consumer_workflow" || fail 'Scheduled and dev-push maintenance must use scan-only mode'
 grep -Fq "steps.route.outputs.scan_only != 'true'" "$consumer_workflow" || fail 'Scheduled and dev-push maintenance must skip expensive validation'
 grep -Fq 'if [[ "$SCAN_ONLY" == true ]]' "$consumer_workflow" || fail 'Combined result must validate scan-only maintenance outcomes'
