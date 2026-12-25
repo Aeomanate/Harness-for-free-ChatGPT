@@ -240,3 +240,21 @@ test('accepts an explicit dev branch alongside other branches', async () => {
   await createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha });
   assert.equal(f.calls.createdRef, true);
 });
+
+test('rejects unsafe Harness paths before creating refs', async () => {
+  const f = fixture();
+  await assert.rejects(
+    createHarnessPinUpdatePr({ ...f, harnessDir: '.harness\\..\\other', stableSha: f.stableSha }),
+    /Harness submodule path is unsafe/
+  );
+  assert.equal(f.calls.createdRef, false);
+});
+
+test('rejects unsafe configured pin-update base refs', async () => {
+  const f = fixture();
+  await assert.rejects(
+    createHarnessPinUpdatePr({ ...f, harnessDir: '.harness', stableSha: f.stableSha, configuredBase: "dev'; throw new Error('injected')" }),
+    /Consumer pin-update base branch is unsafe/
+  );
+  assert.equal(f.calls.createdRef, false);
+});

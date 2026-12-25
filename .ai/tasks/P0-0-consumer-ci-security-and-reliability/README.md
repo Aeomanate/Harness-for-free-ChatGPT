@@ -282,6 +282,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [x] Remove target-controlled JavaScript interpolation | Pass workflow inputs through environment variables and validate Harness paths and pin-update branch names.
+
 - [x] Document the one-time stable workflow migration | Explain why older SHA-pinned callers need a single consumer-side migration before automatic pin updates can run.
 
 - [x] Test multiple open consumer PR scans | Verify every same-repository PR is refreshed while forks and generated pin PRs are excluded.

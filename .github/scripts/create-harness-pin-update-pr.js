@@ -23,7 +23,7 @@ function hasDevPushTrigger(source) {
 async function createHarnessPinUpdatePr({ github, context, core, harnessDir, stableSha, configuredBase }) {
   const { owner, repo } = context.repo;
   if (!/^[0-9a-f]{40}$/.test(stableSha || '')) throw new Error('Stable Harness revision must be a full commit SHA');
-  if (!harnessDir || harnessDir.startsWith('/') || harnessDir.split('/').some((part) => !part || part === '.' || part === '..')) {
+  if (!harnessDir || harnessDir.startsWith('/') || harnessDir.includes('\\') || /[\x00-\x20\x7f]/.test(harnessDir) || harnessDir.split('/').some((part) => !/^[A-Za-z0-9._-]+$/.test(part) || part === '.' || part === '..')) {
     throw new Error('Harness submodule path is unsafe');
   }
   if ((context.payload.pull_request && context.payload.pull_request.head.ref.startsWith('automation/harness-pin-update-')) || context.ref.startsWith('refs/heads/automation/harness-pin-update-')) {
@@ -33,6 +33,9 @@ async function createHarnessPinUpdatePr({ github, context, core, harnessDir, sta
 
   const repository = await github.rest.repos.get({ owner, repo });
   const baseRef = configuredBase || context.payload.pull_request?.base.ref || repository.data.default_branch;
+  if (!/^[A-Za-z0-9._/-]+$/.test(baseRef) || baseRef === '@' || baseRef.startsWith('/') || baseRef.endsWith('/') || baseRef.includes('..') || baseRef.includes('//') || baseRef.includes('@{') || baseRef.split('/').some((part) => !part || part.startsWith('.') || part.endsWith('.'))) {
+    throw new Error('Consumer pin-update base branch is unsafe: ' + baseRef);
+  }
   const base = await github.rest.git.getRef({ owner, repo, ref: 'heads/' + baseRef });
   const baseSha = base.data.object.sha;
   const baseCommit = await github.rest.git.getCommit({ owner, repo, commit_sha: baseSha });

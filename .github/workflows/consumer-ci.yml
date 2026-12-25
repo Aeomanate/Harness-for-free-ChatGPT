@@ -271,17 +271,21 @@ jobs:
       - name: Create or update the consumer Harness pin PR
         id: pin_update
         if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin }}
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          STABLE_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+          PIN_UPDATE_BASE: ${{ inputs.pin-update-base }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
           script: |
-            const harnessDir = '${{ inputs.harness-dir }}';
+            const harnessDir = process.env.HARNESS_DIR;
             const { createHarnessPinUpdatePr } = require('./' + harnessDir + '/.github/scripts/create-harness-pin-update-pr.js');
             await createHarnessPinUpdatePr({
               github, context, core,
-              harnessDir: '${{ inputs.harness-dir }}',
-              stableSha: '${{ steps.refresh.outputs.harness_current_sha }}',
-              configuredBase: '${{ inputs.pin-update-base }}',
+              harnessDir,
+              stableSha: process.env.STABLE_SHA,
+              configuredBase: process.env.PIN_UPDATE_BASE,
             });
 
       - name: Notify stale consumer PRs after scheduled refresh and dev push
@@ -289,11 +293,13 @@ jobs:
         if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
         with:
           github-token: ${{ github.token }}
           script: |
-            const { notifyStaleConsumerPrs } = require('./${{ inputs.harness-dir }}/.github/scripts/notify-stale-consumer-prs.js');
+            const harnessDir = process.env.HARNESS_DIR;
+            const { notifyStaleConsumerPrs } = require('./' + harnessDir + '/.github/scripts/notify-stale-consumer-prs.js');
             await notifyStaleConsumerPrs({ github, context, core, currentHarnessSha: process.env.HARNESS_CURRENT_SHA });
 
       - name: Validate PR commit subjects

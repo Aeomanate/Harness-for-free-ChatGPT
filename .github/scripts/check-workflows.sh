@@ -104,6 +104,10 @@ for permission in 'contents: write' 'pull-requests: write' 'checks: write' 'issu
   grep -Fq "$permission" "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail "Canonical caller is missing required permission: $permission"
 done
 grep -Fq 'createHarnessPinUpdatePr' "$consumer_workflow" || fail 'Consumer workflow must create or update stable pin PRs'
+grep -Fq 'PIN_UPDATE_BASE: ${{ inputs.pin-update-base }}' "$consumer_workflow" || fail 'Pin updater input must be passed through environment variables'
+grep -Fq 'configuredBase: process.env.PIN_UPDATE_BASE' "$consumer_workflow" || fail 'Pin updater must not interpolate untrusted branch input into JavaScript'
+grep -Fq "require('./' + harnessDir + '/.github/scripts/create-harness-pin-update-pr.js')" "$consumer_workflow" || fail 'Pin updater must load its helper from a validated environment path'
+grep -Fq "require('./' + harnessDir + '/.github/scripts/notify-stale-consumer-prs.js')" "$consumer_workflow" || fail 'Stale scanner must load its helper from a validated environment path'
 grep -Fq '!cancelled() && steps.route.outputs.run' "$consumer_workflow" || fail 'Stale callers must still create migration PRs after the stable revision is resolved'
 grep -Fq 'createWorkflowDispatch' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Generated pin PR branches must receive their own CI dispatch'
 grep -Fq 'scheduledCallerFound' "$HARNESS_ROOT/.github/scripts/create-harness-pin-update-pr.js" || fail 'Consumer pin updater must require at least one scheduled caller'
