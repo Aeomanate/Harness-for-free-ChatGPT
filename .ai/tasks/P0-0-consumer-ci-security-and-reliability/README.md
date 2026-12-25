@@ -118,6 +118,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Update consumer template to stable channel | Add stable caller reference, write permissions and scheduled refresh.
 - [x] Document release-driven consumer refresh | Define migration, generated PR and Harness-scoped freshness behavior.
 - [ ] Migrate existing consumers and older PRs | Update current consumer callers to stable and refresh affected PRs after Harness release.
+- [x] Preserve migration after stale validation | Allow pin PR creation and stale-PR notification when the stable SHA resolved but the old Harness freshness gate failed.
+
 - [ ] Validate hosted release lifecycle | Verify stable tag publication, consumer pin PR creation and stale-PR notification in a real consumer.
 - [x] Record implementation progress and exact subtask mapping | Preserve commit ownership for the implementation sequence.
 
