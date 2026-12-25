@@ -98,3 +98,13 @@ P1 — Release completeness and traceability are required before a development b
 - The consumer release-table checker already validates merged PR identity without title/body matching; its tests cover editorial summaries.
 - The Harness development-promotion checker now validates only merged-PR metadata and release-window membership. Editorial summaries may differ from source titles; source PR bodies are not inspected. Exact-head CI and version validation remain pending.
 - Detailed historical CI, branch cleanup and integration evidence is kept in the artefact, not duplicated here.
+
+## Follow-up request — remove duplicated verification content (2026-12-25)
+
+The full-repository repetition review found that `artefacts/verification-history.md` is a copy of this task README. It duplicates the complete task scope and subtask checklist instead of preserving hosted-run evidence. Keep this README as the sole owner of scope/progress and make the artefact evidence-only.
+
+### Subtasks
+
+- [x] Capture repetition review finding | Record that the verification artefact duplicates the task README and creates avoidable repetition clusters.
+- [ ] Replace duplicated verification content | Keep only PR/run references, exact results and the local full-adapter review evidence.
+- [ ] Recheck the top repetition clusters | Confirm the task README and verification artefact no longer duplicate their checklist content.
