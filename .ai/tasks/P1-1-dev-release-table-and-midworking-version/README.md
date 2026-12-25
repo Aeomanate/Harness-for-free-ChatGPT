@@ -83,13 +83,14 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Remove duplicate source-body validation | Keep task/commit validation independent from release-table membership.
 - [x] Allow arbitrary bounded summaries | Remove word-count and placeholder-vocabulary restrictions; keep only non-empty and 120-character limits.
 - [x] Add focused regression tests | Verify editorial summaries and retain exact merged-set safeguards.
-- [ ] Validate Harness workflows and CI | Run fast/full checks and version lifecycle validation on the exact PR head.
+- [x] Validate Harness workflows and CI | Run fast/full checks and version lifecycle validation on the exact PR head.
 
 ## Pull-request allocation
 
 - Original implementation: PR #56.
 - Release-window synchronization follow-up: PR #94.
-- Editorial-summary follow-up: one focused Harness PR targeting `dev`.
+- Editorial-summary follow-up: PR #115, merged to `dev`.
+- Exact consumer synchronization exemption: PR #107, merged to `dev`.
 - The existing consumer checker already conforms; this follow-up changes the Harness development-promotion checker only.
 
 ## Verification summary
@@ -106,5 +107,5 @@ The full-repository repetition review found that `artefacts/verification-history
 ### Subtasks
 
 - [x] Capture repetition review finding | Record that the verification artefact duplicates the task README and creates avoidable repetition clusters.
-- [ ] Replace duplicated verification content | Keep only PR/run references, exact results and the local full-adapter review evidence.
+- [x] Replace duplicated verification content | Keep only PR/run references, exact results and the local full-adapter review evidence.
 - [ ] Recheck the top repetition clusters | Confirm the task README and verification artefact no longer duplicate their checklist content.
