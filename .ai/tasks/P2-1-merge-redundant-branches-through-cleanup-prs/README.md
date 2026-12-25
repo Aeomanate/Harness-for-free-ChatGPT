@@ -60,4 +60,4 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 - The cleanup procedure and all previously executed source/sink retirements have historical evidence in [the verification report](artefacts/verification.md).
 - Earlier exact-head full CI passed 13 checks with 0 skipped and 0 failed; Harness version validation passed.
-- The branch was synchronized with current `dev` after PR #110 merged. Exact-head full CI must pass again before this PR is merged.
+- The branch was synchronized with current `dev` after PR #108 merged. A fresh exact-head full CI and version validation are required before this PR is merged.
