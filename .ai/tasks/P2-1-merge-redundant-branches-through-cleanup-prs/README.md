@@ -49,6 +49,7 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 | Commit SHA | Original task | Subtask label | Reason |
 | c5d9f1b5f5f7926a4e020507d4c6158164cfc67c | Merge redundant branches through disposable cleanup PRs | Validate and review | The commit subject used a shortened task title; preserve exact ownership without rewriting the commit. |
+| 41f6da6490fe6fb0c056b2f1781903e0338320ad | Merge redundant branches through disposable cleanup PRs | Validate and review | The verification-evidence cleanup commit used the shortened task title; retain exact ownership without rewriting history. |
 |---|---|---|---|
 
 ## Pull-request allocation
