@@ -282,6 +282,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [ ] Require Harness freshness in branch rulesets | Configure `Harness freshness` as a required status check for PRs targeting `dev` in Harness and every consumer; repository ruleset administration is not available through the current GitHub connection.
+
 - [x] Identify current consumer base in stale notices | Map the current-base-aware notification and deduplication change.
 
 - [x] Identify the current base in stale consumer notices | Include current base and stable revisions in check summaries and deduplication markers.

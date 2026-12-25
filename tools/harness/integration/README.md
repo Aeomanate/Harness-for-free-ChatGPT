@@ -312,6 +312,7 @@ An open PR does not become stale merely because application code changes on its 
 - Unrelated application changes and unrelated consumer workflows do not block the PR.
 - Renames and deletions are checked using both old and new paths. Unclassifiable GitHub integration changes, missing comparison objects and rewritten/diverged refs fail closed.
 - Affected PRs receive a failing `Harness freshness` check, an actionable comment and are returned to draft. The notice identifies the changed paths and requires updating the branch before continuing.
+- Make the check a merge blocker: each consumer's branch ruleset for PRs targeting `dev` must require the `Harness freshness` status check. The Harness repository's `dev` ruleset must require the same check. Without this required-check rule, the failure remains visible but GitHub may still permit merging.
 - The Harness repository scans open PRs immediately after a `dev` push. Consumer repositories scan open PRs on schedule and immediately after a push to `dev`; the check is also enforced on each PR validation event.
 - Scheduled and `dev`-push refreshes are scan-only: they resolve the stable revision, maintain pin PRs and notify stale PRs without running adapter checks, repetition reviews or work-context packaging.
 
