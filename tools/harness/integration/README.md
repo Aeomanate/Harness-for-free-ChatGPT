@@ -293,11 +293,10 @@ This release policy applies only to Harness. Consumers independently choose thei
 
 Harness updates are automatic but remain reviewable. The mutable `stable` tag advances only after a stable release PR is merged to Harness `main` and its immutable `1.M.0` GitHub Release is published.
 
-1. Migrate all shared workflow callers once to `@stable`. A fixed SHA, numbered version tag or `@main` cannot receive future reusable-workflow updates. Consumer-ci callers must grant the permissions above and include `pull_request` with `synchronize`, a `push` trigger covering `dev`, `schedule` and `workflow_dispatch`; merge-deleter callers only need their reusable-workflow ref updated.
+1. Perform the one-time consumer migration: move every shared workflow caller to `@stable` and grant the consumer-ci caller the permissions and triggers below. An older SHA-pinned workflow cannot execute updater code that did not exist in its pinned revision, so it cannot migrate itself. After this initial caller update, the stable workflow handles future Harness pin updates automatically. A fixed SHA, numbered version tag or `@main` cannot receive future reusable-workflow updates. Consumer-ci callers must include `pull_request` with `synchronize`, a `push` trigger covering `dev`, `schedule` and `workflow_dispatch`; merge-deleter callers only need their reusable-workflow ref updated.
 2. Include the daily `schedule` trigger from the example. Each scheduled run resolves the current stable channel, compares it with the committed `.harness/` gitlink and inspects open PRs for stale Harness context.
 3. When the gitlink or any supported caller reference is behind, Harness CI creates or updates one draft PR for the selected base branch. The generated commit updates the exact stable gitlink and all discovered consumer-ci and merge-deleter caller references to `@stable`; it changes no application files.
-
-Set `pin-update-base: dev` to target `dev` directly; merging that pin PR to `dev` immediately triggers the stale-PR scan. Leave it empty to target the consumer's default branch.
+   - Set `pin-update-base: dev` to target `dev` directly; merging that pin PR to `dev` immediately triggers the stale-PR scan. Leave it empty to target the consumer's default branch.
 4. Harness dispatches each consumer-ci caller workflow on the generated branch so the draft pin PR receives its own validation run. Merge-deleter caller refs are updated in the same commit but are not dispatched; the consumer-ci run validates the complete PR. The generated PR remains under consumer-owner review and merge authority; CI never merges it.
 5. No update PR is created when both the gitlink and all discovered caller references already select the current stable channel.
 
