@@ -83,6 +83,11 @@ jobs:
               core.info('[harness-ci] dev pushes always run lightweight stale-PR scanning even while a dev-to-main promotion PR is open');
               return;
             }
+            const defaultBranch = context.payload.repository && context.payload.repository.default_branch;
+            if (defaultBranch && branch === defaultBranch) {
+              core.info('[harness-ci] skip protected default-branch push; its PR candidate was validated before merge');
+              return;
+            }
             const owner = context.repo.owner;
             const repository = owner + '/' + context.repo.repo;
             const { data: pullRequests } = await github.rest.pulls.list({
