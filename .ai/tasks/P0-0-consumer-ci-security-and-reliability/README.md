@@ -282,6 +282,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [x] Skip consumer default-branch post-merge validation | Keep the pre-merge PR candidate as the validation gate; reserve scheduled maintenance for later refreshes.
+- [x] Verify consumer default-branch routing | Assert the reusable workflow skips default-branch push validation while preserving dev scans.
+
 - [x] Preserve stable migration after stale validation | Ensure pin PR creation and stale-PR scanning proceed after stable SHA resolution even when freshness fails.
 - [x] Record migration recovery mappings | Map the workflow recovery conditions and task-history repair.
 
