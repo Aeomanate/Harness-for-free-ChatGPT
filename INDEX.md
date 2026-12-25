@@ -48,10 +48,10 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 | `tools/harness/core/` | Portable shell tools | Running snapshots, checks, adapters or packaging |
 | `tools/harness/utilities/` | Optional maintenance tools | Task requires the named validation |
 | [`tools/harness/adapters/standard/`](tools/harness/adapters/standard/README.md) | Standard adapter configuration and ownership | Changing or validating Harness CI |
-| `tools/harness/integration/` | Canonical consumer setup, AI-instruction ownership/authority, CI caller/overlay and work-context procedure | Adding/updating Harness in a target repository |
+| `tools/harness/integration/` | Canonical consumer setup, AI-instruction ownership/authority, CI caller/overlay and work-context procedure | Every consumer work-context package; adding/updating Harness in a target repository |
 | [`tools/harness/session/`](tools/harness/session/README.md) | Session patch tool documentation and ownership | Using or changing the session patch tool |
 | `.github/` | CI implementation for this Harness repository and reusable consumer CI | Changing or debugging CI |
 
 ## Consumer work-context package
 
-A generated ZIP has two ownership roots: `target/` and `harness/`. Its generated `INDEX.md` and `manifest.json` are mandatory first reads; they are revision-specific and take precedence over this static index for that package.
+A generated ZIP has two ownership roots: `target/` and `harness/`. Its generated `INDEX.md` and `manifest.json` are mandatory first reads; they are revision-specific and take precedence over this static index for that package. For consumer work, the generated index pairs the target and Harness root instruction entrypoints before either repository's task-specific work begins, then requires both complete mandatory reading sets.

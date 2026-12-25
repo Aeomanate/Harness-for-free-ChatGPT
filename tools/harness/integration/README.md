@@ -4,6 +4,14 @@ This is the single canonical procedure for installing Harness in a target reposi
 
 Harness owns reusable tools, shared standards and workflows, the baseline adapter and reusable CI. The target owns project rules, project workflows, domain documentation, tests and its optional CI overlay.
 
+## Load both instruction roots before task work
+
+This guide is mandatory for every consumer work-context package, not only for Harness installation or CI changes. For a generated work-context package, read its `INDEX.md` and `manifest.json` first. The generated index is the operational entrypoint for that exact pair of revisions. It requires a paired preflight of the target and Harness root `INDEX.md` files and root agent entrypoints before task-specific analysis; do not treat the two instruction trees as alternatives or finish one and begin work before loading the other.
+
+Then follow both repository indexes completely. The Harness index requires the full shared standards and workflow set; the target index requires the target's own mandatory specifications, standards, workflows and task conventions. Inside the generated ZIP, consumer paths beginning `.harness/` resolve to the sibling `harness/` root: the target submodule directory is intentionally excluded so the selected Harness snapshot is included only once. In a checked-out consumer repository, `.harness/` remains the real submodule path. The target index controls the order of target-owned material, while the Harness index controls the shared set. Read the target root `AGENTS.md` and all nested agent/tool instruction files discovered in the package; load nested instructions before acting in their documented subtree or tool scope. If a target index is absent, the generated index requires reading every file under target `.ai/standards/` and `.ai/workflows/` and still inspecting all target agent/tool instruction files.
+
+The authority table below governs scope and conflicts, not reading order. Reading one instruction tree later does not make it less authoritative. If two applicable mandatory requirements cannot both be met, stop and report the exact owners and conflict; do not silently discard either requirement.
+
 ## Inspect the target Git and agentic workflow
 
 Do this preflight before creating branches, changing CI triggers, retargeting PRs, or adding consumer workflow files. The goal is to integrate Harness into the repository's actual operating model, not to impose the Harness repository's own model.
@@ -86,7 +94,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
-    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@main
+    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable
     with:
       protected_branches: main,dev
 ```
@@ -238,7 +246,7 @@ Harness root `INDEX.md` owns the Harness mandatory reading order. Target root `I
 
 The recommended default is one small caller at `.github/workflows/ci.yml`, based on [`workflows/target-ci.yml.example`](workflows/target-ci.yml.example). It calls the reusable workflow; do not copy `.github/workflows/consumer-ci.yml` into the target repository.
 
-The example uses `@main` to follow the latest Harness implementation. A consumer may instead pin a release tag, another branch or an exact commit. Choose events, PR activity types, permissions and caller count to fit the target repository. One caller covering `push` and `pull_request` is the simplest setup; multiple independent caller workflows are equally supported. Each caller may pass only the optional requests it needs, such as `harness-dir` or `commit-check-mode`. Harness does not prescribe consumer branch names, branching models, release flows or caller counts. Complete the [Git and agentic workflow decision gate](#inspect-the-target-git-and-agentic-workflow) before selecting branch filters or PR bases.
+The example uses the mutable `@stable` channel, advanced only after a stable Harness GitHub Release is published from a PR merged to Harness `main`. The numbered `1.M.0` release tags remain immutable. Consumers must use `@stable` rather than `@main` or a fixed workflow SHA to receive new reusable-workflow instructions and scripts automatically. Add the daily `schedule` trigger shown in the example so pin refresh continues even when the consumer has no code activity. The caller grants `contents: write`, `pull-requests: write`, `checks: write`, `issues: write` and `actions: write`; the reusable workflow uses these permissions only to create/update a draft pin PR, publish per-PR freshness checks and post one actionable stale-context notice. Scheduled runs inspect open PRs and fail their `Harness freshness` check when relevant Harness-owned paths advanced. The token is not persisted in checkout or passed to target-controlled commands. Use one consumer-ci caller covering push to `dev`, `pull_request` with `synchronize`, `workflow_dispatch` and `schedule`. If multiple consumer-ci callers are used, each must satisfy the same trigger and permission contract; the pin updater updates and dispatches each one. Complete the [Git and agentic workflow decision gate](#inspect-the-target-git-and-agentic-workflow) before selecting branch filters or pin-update PR bases.
 
 The optional `commit-check-mode` input controls only Harness PR commit-subject validation; all other Harness baseline checks, repetition checks, work-context evidence and target overlay checks remain unchanged:
 - `auto` (default): read `commit_validation` from the target-owned `.github/harness/ci.json`. Enforce commits authored at or after the configured integration timestamp; pre-integration commits use the configured legacy mode.
@@ -261,7 +269,7 @@ The timestamp is the exact UTC time when the Harness submodule was first integra
 
 The optional `synchronization-head-ref` and `synchronization-base-ref` inputs identify one same-repository branch synchronization PR. Configure both or neither. Commit-subject validation is skipped only when the PR's head/base refs match that configured direction, the head belongs to the same repository, and both PR SHAs equal the current remote source and target refs. The exemption is recorded in the revision manifest and commit-check report. Stale heads/bases, forks, other branch pairs and ordinary feature PRs receive normal commit validation; all other Harness and target checks remain active. The default is no exemption.
 
-The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It selects the exact Harness reusable-workflow commit exposed by `job.workflow_repository`, `job.workflow_ref` and `job.workflow_sha`, then initializes nested modules at the gitlink revisions recorded by that commit (never remote branch tips). GitHub resolves the caller-selected ref at run start; the job does not fetch a later branch tip or silently change a pinned tag/commit. Checkout credentials are not persisted.
+The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It selects the exact Harness reusable-workflow commit exposed by `job.workflow_repository`, `job.workflow_ref` and `job.workflow_sha`, then initializes nested modules at the gitlink revisions recorded by that commit (never remote branch tips). For `@stable`, this is the exact commit resolved from the mutable stable channel at run start. CI compares that tested commit with the current stable tag and creates or updates a draft consumer PR when the committed `.harness/` gitlink or any discovered caller reference is not current. The generated PR advances both together; CI never changes the consumer gitlink directly or merges the generated PR.
 
 Harness checks, workflow-validation output, repetition reports, work context and a revision manifest are uploaded as an immutable artifact before target-controlled commands run; the local evidence workspace is deleted before target commands start. The manifest records the tested target commit, PR head/base, resolved Harness workflow SHA, target's pinned Harness SHA and the work-context ZIP's target/Harness revisions. The work-context builder receives the exact refreshed Harness SHA through `--harness-commit`; the workflow verifies that the package's `.harness.commit` equals the SHA recorded in the revision manifest, as well as checking the target revision and pinned gitlink.
 
@@ -269,7 +277,7 @@ Target-controlled overlay commands run inside an isolated Docker container. The 
 
 Each routed CI run produces a changed-file repetition report. A branch-push run is skipped when an open PR owns that branch, leaving the PR event as the validation source. Full adapter checks and the target-wide repetition inventory run on non-draft PR `opened`, `reopened`, `synchronize` and `ready_for_review` events; branch pushes without an open PR and draft-PR updates use fast checks. A failed validation job restores a non-draft PR to draft. The reusable workflow owns CI event routing and report production.
 
-Grant `pull-requests: write` in the caller to enable automatic draft restoration. The reusable workflow does not persist checkout credentials or pass its write-capable token to target commands; the final restoration action receives the token explicitly. Target workflows must not set the PR to ready automatically.
+The caller must grant `contents: write`, `pull-requests: write`, `checks: write`, `issues: write` and `actions: write`. It must include `workflow_dispatch` so Harness can trigger validation for a generated pin branch. The checkout does not persist credentials; the write-capable token is supplied only to trusted GitHub API steps and is never passed to target commands. Generated pin PRs update the Harness gitlink and reusable-workflow caller reference in one commit, remain drafts, and require consumer-owner review and merge. Target workflows must not set PRs to ready automatically.
 
 ## Harness repository release flow
 
@@ -285,26 +293,34 @@ This release policy applies only to Harness. Consumers independently choose thei
 
 ## Post-integration Harness refresh
 
-A consumer update is a deliberate, reviewable change; CI must not rewrite the committed gitlink or create an automatic pin-update commit.
+Harness updates are automatic but remain reviewable. The mutable `stable` tag advances only after a stable release PR is merged to Harness `main` and its immutable `1.M.0` GitHub Release is published.
 
-1. Resolve the consumer's last applied Harness revision from its `.harness/` gitlink and reusable-workflow reference. Check that both select the intended compatible revision; report any existing mismatch.
-2. Inspect every Harness release published after that consumer revision in the consumer's selected release channel. Stable releases are the default; include prereleases only when the consumer has explicitly selected that channel. Do not skip an intervening release.
-3. Read every intervening release note. When notes are sparse, compare the release commits and inspect changed source, documentation and scripts. Do not infer capabilities from a tag name or PR title alone.
-4. Prepare concise user-facing update notes for the consumer PR. Enumerate new or changed abilities, scripts and invocation requirements, restrictions/safety rules, compatibility or migration changes, and any removed or unsupported behavior. State explicitly when no scripts or compatibility changes occurred instead of omitting those categories. Link every intervening release note and the relevant implementation/docs; distinguish confirmed changes from assumptions.
-5. Create a focused feature branch from the target repository's selected integration branch. Do not assume that branch is named `dev`; use the workflow established during the preflight decision gate.
-6. Update the `.harness/` gitlink and the reusable workflow reference to the same exact Harness release commit. Preserve the consumer's chosen caller topology and CI event policy.
-7. Include the update summary and source links in the PR description, target the consumer's integration branch, and run the consumer's normal CI/review flow. The user retains merge and release-promotion authority.
-8. Update the consumer's recorded Harness version/revision in the same PR's canonical task or workflow status owner; it becomes the last-applied pin only after that PR is merged.
+1. Perform the one-time consumer migration: move every shared workflow caller to `@stable` and grant the consumer-ci caller the permissions above and triggers below. An older SHA-pinned workflow cannot execute updater code that did not exist in its pinned revision, so it cannot migrate itself. After this initial caller update, the stable workflow handles future Harness pin updates automatically. A fixed SHA, numbered version tag or `@main` cannot receive future reusable-workflow updates. Consumer-ci callers must include `pull_request` with `synchronize`, a `push` trigger covering `dev`, `schedule` and `workflow_dispatch`; merge-deleter callers only need their reusable-workflow ref updated.
+2. Include the daily `schedule` trigger from the example. Each scheduled run resolves the current stable channel, compares it with the committed `.harness/` gitlink and inspects open PRs for stale Harness context.
+3. When the gitlink or any supported caller reference is behind, Harness CI creates or updates one draft PR for the selected base branch. The generated commit updates the exact stable gitlink and all discovered consumer-ci and merge-deleter caller references to `@stable`; it changes no application files.
+   - Set `pin-update-base: dev` to target `dev` directly; merging that pin PR to `dev` immediately triggers the stale-PR scan. Leave it empty to target the consumer's default branch.
+4. Harness dispatches each consumer-ci caller workflow on the generated branch so the draft pin PR receives its own validation run. Merge-deleter caller refs are updated in the same commit but are not dispatched; the consumer-ci run validates the complete PR. The generated PR remains under consumer-owner review and merge authority; CI never merges it.
+5. No update PR is created when both the gitlink and all discovered caller references already select the current stable channel.
 
-Do not create a no-op bump PR when the consumer already pins the newest release in its selected channel. Report that no update is available. Never silently move a stable consumer to a prerelease or change its branch model to make a refresh fit.
+The updater validates that each consumer-ci caller grants the required permissions and includes `pull_request` with `synchronize`, a `push` trigger covering `dev`, `schedule` and `workflow_dispatch`; merge-deleter callers are updated without those trigger requirements. The stable revision is resolved before freshness enforcement; therefore, a consumer already using the `@stable` reusable-workflow entrypoint can still open its pin migration PR if the freshness gate fails after the stable SHA was resolved. A consumer still pinned to an older fixed workflow revision must first perform the one-time migration above; that old workflow cannot run updater code it does not contain. The original run remains failed; the generated `@stable` branch receives a separate validation run. It uses the GitHub API to create/update a dedicated automation branch and PR, does not persist checkout credentials and does not expose the token to target-controlled commands. The generated branch is scoped to its target base branch. Commit-subject validation is bypassed only for one generated commit containing the Harness gitlink and caller-reference-only changes; a separate helper rejects any additional path or commit.
+
+## Harness-scoped PR freshness
+
+An open PR does not become stale merely because application code changes on its target branch. CI compares the PR head's actual merge base with the current consumer base and compares the tested Harness workflow revision with the current stable release.
+
+- Consumer-side Harness changes include the gitlink, Harness CI caller/configuration, Harness overlay, root/nested agent entrypoints, `.ai/` instructions/templates, GitHub integration configuration and consumer-local Harness scripts. `.ai/tasks/` records and generated artefacts are excluded as task history, not shared agent rules.
+- Harness-repository changes include root and nested agent entrypoints/index instructions, shared standards/workflows/roles, portable Harness tools, reusable consumer workflow definitions and supporting CI scripts.
+- Unrelated application changes and unrelated consumer workflows do not block the PR.
+- Renames and deletions are checked using both old and new paths. Unclassifiable GitHub integration changes, missing comparison objects and rewritten/diverged refs fail closed.
+- Affected PRs receive a failing `Harness freshness` check, an actionable comment and are returned to draft. The notice identifies the changed paths and requires updating the branch before continuing.
+- Make the check a merge blocker: each consumer's branch ruleset for PRs targeting `dev` must require the `Harness freshness` status check. The Harness repository's `dev` ruleset must require the same check. Without this required-check rule, the failure remains visible but GitHub may still permit merging.
+- The Harness repository scans open PRs immediately after a `dev` push. Consumer repositories scan open PRs on schedule and immediately after a push to `dev`; the check is also enforced on each PR validation event.
+- Scheduled and `dev`-push refreshes are scan-only: they resolve the stable revision, maintain pin PRs and notify stale PRs without running adapter checks, repetition reviews or work-context packaging.
+
+After a freshness failure, stop implementation work. Update the PR branch with the current integration base and the latest stable Harness pin, rebuild the exact work-context package, verify its manifest revisions, reread both repositories' changed instructions/scripts and reconcile the active task plan before continuing. Do not blindly merge unrelated application changes merely to satisfy the check. The agent's mandatory reread procedure is owned by [the session workflow](../../../.ai/workflows/WORKFLOW.md#harness-freshness-failure-and-context-refresh).
+
+This gate is path-scoped, not a blanket requirement to merge every non-Harness change from `dev`. The canonical ownership patterns and regression fixtures live in `check_harness_freshness.sh`.
 
 ## Updating the shared Harness
 
-~~~sh
-git -C .harness fetch origin main
-git -C .harness checkout FETCH_HEAD
-git add .harness
-git commit -m "Update shared work harness"
-~~~
-
-Consumer CI resolves the reusable workflow exact SHA once and uses that same SHA for the Harness submodule during the run. The target committed `.harness` gitlink remains pinned and unchanged. Update the gitlink separately when intentionally advancing the local consumer pin.
+Use the generated stable-channel pin PR. Do not fetch `main`, move the gitlink manually to a branch tip, or update the workflow reference to a mutable development branch.

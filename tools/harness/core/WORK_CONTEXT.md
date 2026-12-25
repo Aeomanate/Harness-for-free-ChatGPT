@@ -17,4 +17,6 @@ Tracked symbolic links in either archived source tree are rejected before invent
 
 The ZIP contains committed source snapshots, not Git history, staged changes, unstaged changes or untracked working-tree files. Target tracked changes outside the Harness submodule must be committed or stashed before packaging. Nested submodule contents are excluded; their gitlink pins are recorded in the manifest.
 
-The generated package `INDEX.md` is produced by `create_work_context.sh`. Its reading order and authority pointer must remain aligned with the integration contract; the integration contract test checks the generated index and verifies that root and nested target instruction files remain packaged.
+The target `.harness/` submodule directory is intentionally omitted from `target/`; the selected Harness snapshot is included once at the package root as `harness/`. When following a consumer document inside this ZIP, resolve a target-side `.harness/<path>` reference as `harness/<path>`. In a live consumer checkout, continue to use `.harness/<path>`.
+
+The generated package `INDEX.md` is produced by `create_work_context.sh`. Its reading order requires the canonical consumer integration guide for every package, pairs the target and Harness entrypoints, and must remain aligned with the integration contract; the integration contract test checks this order and verifies that root and nested target instruction files remain packaged.

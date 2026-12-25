@@ -7,7 +7,8 @@ This file owns session lifecycle, repository synchronization and safe handoff.
 Run the complete mandatory reading sequence from the root `INDEX.md` at the beginning of every new session **and every continuation** after interruption, context compaction, a generated summary or a handoff from another assistant/model. This is a hard gate before any user-facing answer or repository action, not merely before editing.
 
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
-- In a consuming repository, also reread its root `INDEX.md`, integration guide, target entry point, every target standard and every target workflow in the exact target-defined order.
+- In a consuming repository, treat the target and Harness instructions as one combined mandatory set. Start with the generated work-context `INDEX.md` and `manifest.json`; read both root indexes and root agent entrypoints as the paired preflight defined there; then complete the full Harness and target reading orders and read the canonical consumer integration guide before task-specific analysis or repository action. The target index retains authority over its own required project documents; the Harness index retains authority over every shared standard and workflow.
+- Inspect nested `AGENTS.md`, `CLAUDE.md`, editor/agent files and other tool-specific instructions during the preflight; load each applicable nested instruction before acting within its documented scope. Do not assume the root entrypoint is the whole consumer instruction set.
 - Then reread the active task record and only the artefacts needed to establish its current state.
 - Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
@@ -63,6 +64,19 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - Run focused checks first, then relevant repository-wide checks. Record skipped checks and missing prerequisites explicitly.
 - A skipped check is not a pass. Classify each result using [the evidence standards](../standards/evidence-standards.md).
 
+## Harness freshness failure and context refresh
+
+A failed \`Harness freshness\` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
+
+1. Read the failing check and its changed-path list. Determine whether the change is in the Harness repository, the consumer repository or both.
+2. Update the PR branch with the current target integration branch. For consumer work, also merge the consumer's approved stable pin-update PR or otherwise apply the exact stable gitlink/caller update through its review process. Do not substitute \`main\`, \`dev\` or an unversioned remote tip for the stable channel.
+3. Rebuild the work-context ZIP from the exact PR head and selected stable Harness revision. Verify the generated manifest's target head, current target base, selected Harness workflow SHA, current stable SHA and committed gitlink.
+4. Read the generated package index and manifest first. Then reread the Harness and consumer root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Complete both repositories' mandatory reading sets if their shared instruction roots changed.
+5. Compare the existing implementation and active task plan against the new requirements. Record any changed decisions/subtasks in the owning task, then revise the implementation so it follows the updated rules. A reread without applying the changed requirements is not completion.
+6. Rerun the freshness check and relevant fast validation. Resume implementation only after the freshness check passes. Full validation remains the pre-merge gate for a non-draft PR.
+
+Do not refresh a PR merely because unrelated application files changed on its base. If the failing check reports a comparison or ownership error, treat it as a real blocker and resolve the comparison; never override or ignore it. When a PR is returned to draft, keep it draft until the refresh, reread, corrections and required validation are complete. The user retains review, ready-for-review and merge authority.
+
 ## Git and handoff
 
 - Use the GitHub Connector for repository access and writes. Do not use shell network clients, git clone or curl.
@@ -79,6 +93,24 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - Never merge, force-push or rewrite history unless explicitly authorized. The user reviews and merges.
 - Before handoff, state the exact branch/head, completed work, checks and results, skipped checks, unresolved blockers and review action.
 - PR commit validation must exclude commits already reachable from the current target branch ref; a branch update that merges the target into a feature PR must not make target-owned commits appear as new authored work.
+
+### Redundant branch cleanup
+
+Use this procedure only when the user has requested branch cleanup or the active task explicitly includes it. Age, inactivity, branch naming and a closed PR do not prove that a branch is redundant.
+
+Before cleanup, inspect the current branch and PR inventory, exact source heads, protected/default branch rules and repository setting `delete_branch_on_merge`. Require that delete-after-merge is enabled; otherwise stop before creating cleanup PRs and ask the repository owner to enable it. Recheck each source head immediately before its merge.
+
+A source branch is eligible only when its useful work is already integrated into the intended retained branch or the user has explicitly confirmed that its remaining work is abandoned. Preserve branches with an active PR, another open PR using the head, needed or unreviewed commits, fork ownership, protected/default names, or a head that advanced after inspection. Do not infer abandonment from age or a failed/stale check.
+
+For each eligible source branch:
+
+1. Create a disposable cleanup sink branch. Choose a base that gives the source PR a real commit range; use separate sinks when candidates do not share a suitable base. Never use `main`, `dev` or another retained/protected branch as the sink.
+2. Open a PR with the redundant source branch as the head and the disposable sink as the base. Review the exact head and diff, then merge that PR. This merge is only a branch-retirement operation; it does not integrate the source into a retained branch. With `delete_branch_on_merge` enabled, GitHub automatically removes the merged source head branch.
+3. Verify that GitHub removed the exact source ref. If the PR cannot be created because there is no commit range, the head changed, or the source is otherwise ineligible, stop; do not manufacture commits or delete the ref directly.
+
+After all source branches are processed, clean up the sink without merging its contents into a retained branch. Where the Harness merge-deleter workflow is installed, open a final PR with the sink as head and the intended retained branch as base, then close it unmerged so the existing close-event cleanup removes the sink. If that cleanup workflow is unavailable or declines deletion, leave the sink in place and report it for owner action; never merge discarded work into `main`/`dev` merely to remove the sink.
+
+Verify the final branch inventory and confirm that retained branch heads and trees are unchanged. Record the candidate branches, source PRs, sink PR and cleanup results in the owning task. Do not run a blind bulk merge or claim cleanup succeeded before the source refs are confirmed absent.
 
 ## Harness development release lifecycle
 
