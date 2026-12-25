@@ -78,6 +78,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Review and merge to dev | The synchronization-gate follow-up is in `dev`.
 - [x] Confirm consumer release tables use PR membership only | The consumer checker validates merged PR identity and its tests accept editorial summaries.
 - [x] Record editorial-summary follow-up | Preserve the exact user clarification and revised validation boundary.
+- [x] Clarify summary validation boundary | Keep descriptions editorial and validate only merged PR identity.
 - [x] Remove source-title equality enforcement | Accept concise editorial summaries that differ from source PR titles.
 - [x] Remove duplicate source-body validation | Keep task/commit validation independent from release-table membership.
 - [x] Allow arbitrary bounded summaries | Remove word-count and placeholder-vocabulary restrictions; keep only non-empty and 120-character limits.
