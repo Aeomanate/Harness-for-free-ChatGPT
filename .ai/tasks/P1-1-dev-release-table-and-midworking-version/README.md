@@ -78,10 +78,10 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Review and merge to dev | The synchronization-gate follow-up is in `dev`.
 - [x] Confirm consumer release tables use PR membership only | The consumer checker validates merged PR identity and its tests accept editorial summaries.
 - [x] Record editorial-summary follow-up | Preserve the exact user clarification and revised validation boundary.
-- [ ] Remove source-title equality enforcement | Accept concise editorial summaries that differ from source PR titles.
-- [ ] Remove duplicate source-body validation | Keep task/commit validation independent from release-table membership.
-- [ ] Allow arbitrary bounded summaries | Remove word-count and placeholder-vocabulary restrictions; keep only non-empty and 120-character limits.
-- [ ] Add focused regression tests | Verify editorial summaries and retain exact merged-set safeguards.
+- [x] Remove source-title equality enforcement | Accept concise editorial summaries that differ from source PR titles.
+- [x] Remove duplicate source-body validation | Keep task/commit validation independent from release-table membership.
+- [x] Allow arbitrary bounded summaries | Remove word-count and placeholder-vocabulary restrictions; keep only non-empty and 120-character limits.
+- [x] Add focused regression tests | Verify editorial summaries and retain exact merged-set safeguards.
 - [ ] Validate Harness workflows and CI | Run fast/full checks and version lifecycle validation on the exact PR head.
 
 ## Pull-request allocation
@@ -95,5 +95,5 @@ P1 — Release completeness and traceability are required before a development b
 
 - PRs #56 and #94 are merged into `dev`; their historical implementation and hosted-run details are in [verification history](artefacts/verification-history.md).
 - The consumer release-table checker already validates merged PR identity without title/body matching; its tests cover editorial summaries.
-- The Harness development-promotion checker still enforces source-title equality and inspects source PR bodies. The remaining subtasks remove that behavior and add focused tests.
+- The Harness development-promotion checker now validates only merged-PR metadata and release-window membership. Editorial summaries may differ from source titles; source PR bodies are not inspected. Exact-head CI and version validation remain pending.
 - Detailed historical CI, branch cleanup and integration evidence is kept in the artefact, not duplicated here.
