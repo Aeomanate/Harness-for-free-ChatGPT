@@ -282,6 +282,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ### Follow-up validation fixes
 
+- [x] Identify the current base in stale consumer notices | Include current base and stable revisions in check summaries and deduplication markers.
+- [x] Test stale notice revision deduplication | Verify a later dev base gets a new actionable notice and missing base refs fail closed.
+
 - [x] Record task mappings | Preserve append-only task ownership for the new dev-filter regression tests.
 
 - [x] Skip consumer default-branch post-merge validation | Keep the pre-merge PR candidate as the validation gate; reserve scheduled maintenance for later refreshes.

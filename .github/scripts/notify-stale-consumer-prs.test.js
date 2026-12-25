@@ -18,14 +18,14 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
     'CURRENT_BASE_SHA=' + oldBase,
     'CURRENT_HARNESS_SHA=' + testedHarness,
   ].join('\n');
-  const calls = { updated: null, comments: 0 };
+  const calls = { updated: null, comments: [], currentBase };
   const github = {
     rest: {
       checks: {
         listForRef: async () => ({ data: { check_runs: [{ id: 7, name: 'Harness freshness', output: { summary } }] } }),
         update: async (args) => { calls.updated = args; },
       },
-      git: { getRef: async () => ({ data: { object: { sha: currentBase } } }) },
+      git: { getRef: async () => ({ data: { object: { sha: calls.currentBase } } }) },
       repos: {
         compareCommits: async ({ owner }) => ({
           data: { status: 'ahead', files: owner === 'Aeomanate' ? harnessFiles : targetFiles },
@@ -33,8 +33,8 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
         getContent: async () => ({ data: { type: 'file', encoding: 'base64', content: Buffer.from('uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable').toString('base64') } }),
       },
       issues: {
-        listComments: async () => ({ data: [] }),
-        createComment: async () => { calls.comments += 1; },
+        listComments: async () => ({ data: calls.comments }),
+        createComment: async (args) => { calls.comments.push({ body: args.body }); },
       },
       pulls: { get: async () => ({ data: { draft: true } }) },
     },
@@ -62,7 +62,7 @@ test('preserves the old baseline when a Harness-owned change is found', async ()
   assert.equal(f.calls.updated.conclusion, 'failure');
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.testedHarness));
-  assert.equal(f.calls.comments, 1);
+  assert.equal(f.calls.comments.length, 1);
 });
 
 test('blocks a consumer merge-deleter caller change', async () => {
@@ -71,4 +71,23 @@ test('blocks a consumer merge-deleter caller change', async () => {
   assert.equal(f.calls.updated.conclusion, 'failure');
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.equal(f.calls.comments, 1);
+});
+
+test('includes the current base in stale notices and deduplicates by base revision', async () => {
+  const f = fixture({ targetFiles: [{ filename: '.ai/workflows/WORKFLOW.md' }] });
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.match(f.calls.comments[0].body, new RegExp(f.currentBase));
+  f.calls.currentBase = sha('6');
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(f.calls.comments.length, 2);
+  assert.match(f.calls.comments[1].body, new RegExp(f.calls.currentBase));
+});
+
+test('fails closed with current revision context when the consumer base ref is unavailable', async () => {
+  const f = fixture();
+  f.github.rest.git.getRef = async () => { const error = new Error('base ref missing'); error.status = 404; throw error; };
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.match(f.calls.updated.output.summary, /Current consumer base: unknown/);
+  assert.match(f.calls.updated.output.summary, new RegExp(f.currentHarness));
 });

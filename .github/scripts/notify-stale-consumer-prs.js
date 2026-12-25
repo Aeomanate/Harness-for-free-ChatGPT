@@ -103,13 +103,14 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
   let conclusion = 'success';
   let summary = '';
   let changed = [];
-  if (!marker) {
-    conclusion = 'failure';
-    summary = 'No previous Harness freshness evidence exists for this PR. Update the branch from its current base, rerun CI, and reread the generated Harness/consumer work context.';
-  } else {
-    try {
-      const baseRef = await github.rest.git.getRef({ owner, repo, ref: 'heads/' + pr.base.ref });
-      const currentBaseSha = baseRef.data.object.sha;
+  let currentBaseSha = 'unknown';
+  try {
+    const baseRef = await github.rest.git.getRef({ owner, repo, ref: 'heads/' + pr.base.ref });
+    currentBaseSha = baseRef.data.object.sha;
+    if (!marker) {
+      conclusion = 'failure';
+      summary = 'No previous Harness freshness evidence exists for this PR. Current consumer base: ' + currentBaseSha + '. Current stable Harness: ' + currentHarnessSha + '. Update the branch from its current base, rerun CI, and reread the generated Harness/consumer work context.';
+    } else {
       const targetFiles = await comparePaths(github, owner, repo, marker.CURRENT_BASE_SHA, currentBaseSha, () => true);
       const targetChanges = [];
       for (const path of targetFiles) {
@@ -126,21 +127,22 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
         'CURRENT_BASE_SHA=' + evidenceBaseSha,
         'CURRENT_HARNESS_SHA=' + evidenceHarnessSha,
       ].join('\n');
+      const currentRevisions = 'Current consumer base: ' + currentBaseSha + '. Current stable Harness: ' + currentHarnessSha + '.';
       if (changed.length) {
         conclusion = 'failure';
-        summary = preservedEvidence + '\n\nHarness-owned instructions, scripts or integration changed after this PR was last validated. Update the PR branch from its current base, rerun CI to rebuild the work context, and reread both instruction sets before continuing.\n\nChanged paths:\n' + changed.map((path) => '- ' + path).join('\n');
+        summary = preservedEvidence + '\n\n' + currentRevisions + '\n\nHarness-owned instructions, scripts or integration changed after this PR was last validated. Update the PR branch from its current base, rerun CI to rebuild the work context, and reread both instruction sets before continuing.\n\nChanged paths:\n' + changed.map((path) => '- ' + path).join('\n');
       } else {
-        summary = preservedEvidence + '\n\nNo Harness-owned changes occurred since the last validated context. Unrelated application changes do not stale this PR.';
+        summary = preservedEvidence + '\n\n' + currentRevisions + '\n\nNo Harness-owned changes occurred since the last validated context. Unrelated application changes do not stale this PR.';
       }
-    } catch (error) {
-      conclusion = 'failure';
-      summary = 'Harness freshness comparison failed closed: ' + error.message + '. Refresh the PR branch and rerun CI.';
     }
+  } catch (error) {
+    conclusion = 'failure';
+    summary = 'Harness freshness comparison failed closed: ' + error.message + '. Current consumer base: ' + currentBaseSha + '. Current stable Harness: ' + currentHarnessSha + '. Refresh the PR branch and rerun CI.';
   }
   await writeCheck({ github, owner, repo, pr, conclusion, summary, previous });
   if (conclusion === 'failure') {
     await restoreDraftWhenStale(github, owner, repo, pr);
-    const markerComment = '<!-- harness-freshness:' + pr.number + ':' + pr.head.sha + ':' + (currentHarnessSha || 'unknown') + ' -->';
+    const markerComment = '<!-- harness-freshness:' + pr.number + ':' + pr.head.sha + ':' + currentBaseSha + ':' + (currentHarnessSha || 'unknown') + ' -->';
     await notifyOnce(github, owner, repo, pr,
       'Harness freshness check failed. ' + summary,
       markerComment);
