@@ -97,3 +97,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - Detailed evidence for early PR2 snapshots, draft CI and the local full-adapter rerun is preserved in the [archived PR1/PR2 content audit](../archive/pr1-pr2-content-audit/artefacts/content-audit.md). Keep that historical CI chronology in its audit artefact rather than duplicating it here.
 - PR #1 head `b69a0f0cd2b154c6374b1ea6c9d8fd4500c9112e` passed CI run #48824121526. PR #2 head `4a876e6a36281d6d36fe75e2508a87119242ef43` passed CI run #48832946350. Both PRs have since merged (PR #1 first, PR #2 second); these run IDs are historical validation evidence, not current status.
 - Real-consumer runtime acceptance completed on Resume Builder PR #38; exact evidence is recorded in the Runtime acceptance evidence section.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 1be78485624f97c5cecdec4f354ea37c0949d719 | Consumer CI security and reliability | Record sync exemption implementation evidence | The evidence commit predates canonical task-linked subjects and has multiple possible late task owners; preserve its history and map it to the exact evidence-recording subtask. |
