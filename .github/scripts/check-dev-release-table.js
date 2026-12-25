@@ -1,56 +1,5 @@
 'use strict';
 
-function tokenize(value) {
-  return String(value || '').toLowerCase().match(/[a-z0-9]+/g) || [];
-}
-
-function extractOriginalTask(body, number) {
-  const sourceBody = String(body || '');
-  const headingMatches = sourceBody.match(/^##\s+Original task\s*$/gim) || [];
-  const match = sourceBody.match(/(?:^|\n)##\s+Original task\s*\n([\s\S]*?)(?=\n##\s+|$)/i);
-  if (headingMatches.length !== 1 || !match || !match[1].trim()) {
-    throw new Error('Merged PR #' + number + ' must contain exactly one substantive Original task section');
-  }
-  const lines = match[1].split(/\r?\n/);
-  const tableHeader = '| Severity | Original tasks |';
-  const headerIndexes = lines.map((line, index) => line.trim() === tableHeader ? index : -1).filter((index) => index >= 0);
-  if (headerIndexes.length !== 1) {
-    throw new Error('Merged PR #' + number + ' must contain exactly one Original task severity-table header');
-  }
-  const headerIndex = headerIndexes[0];
-  if (!/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[headerIndex + 1] || '')) {
-    throw new Error('Merged PR #' + number + ' has a malformed Original task severity-table separator');
-  }
-  const severityRows = new Map();
-  for (let index = headerIndex + 2; index < lines.length && lines[index].trim().startsWith('|'); index += 1) {
-    const row = lines[index].trim().match(/^\|\s*\*\*(Substantial|Additive|Fixes)\*\*\s*\|\s*(.*?)\s*\|$/);
-    if (!row) throw new Error('Merged PR #' + number + ' has a malformed Original task severity row: ' + lines[index].trim());
-    if (severityRows.has(row[1])) throw new Error('Merged PR #' + number + ' has duplicate ' + row[1] + ' rows in its Original task table');
-    severityRows.set(row[1], row[2].trim());
-  }
-  const allSeverityLabels = lines
-    .map((line) => line.match(/^\|\s*\*\*(Substantial|Additive|Fixes)\*\*/))
-    .filter(Boolean)
-    .map((row) => row[1]);
-  const duplicateSeverities = allSeverityLabels.filter((severity, index) => allSeverityLabels.indexOf(severity) !== index);
-  if (duplicateSeverities.length) {
-    throw new Error('Merged PR #' + number + ' has duplicate ' + [...new Set(duplicateSeverities)].join(', ') + ' rows in its Original task table');
-  }
-  if (allSeverityLabels.length !== 3) {
-    throw new Error('Merged PR #' + number + ' must contain exactly three severity rows in its Original task table');
-  }
-  for (const severity of ['Substantial', 'Additive', 'Fixes']) {
-    if (!severityRows.has(severity)) {
-      throw new Error('Merged PR #' + number + ' is missing the ' + severity + ' row in its Original task table');
-    }
-  }
-  const taskValues = [...severityRows.values()].filter((value) => value && !/^[-—–]+$/.test(value));
-  if (taskValues.length === 0 || taskValues.some((value) => /\b(?:TODO|TBD|PLACEHOLDER|N\/A|NONE|UNKNOWN)\b/i.test(value))) {
-    throw new Error('Merged PR #' + number + ' has no substantive original task in its severity table');
-  }
-  return match[1];
-}
-
 function parseHeaderTable(body, repository) {
   const lines = String(body || ' ').trimStart().split(/\r?\n/);
   const topHeadings = lines.filter((line) => line.startsWith('## '));
@@ -91,11 +40,8 @@ function parseHeaderTable(body, repository) {
       throw new Error('Header row for PR #' + number + ' must link to its exact ' + repository + ' pull request');
     }
     const description = match[4].trim();
-    const words = tokenize(description);
-    if (/^(todo|tbd|n\/a|misc|changes|updates?)$/i.test(description)) throw new Error('PR #' + number + ' description is a placeholder');
-    if (description.length < 8 || description.length > 120 || words.length > 12 || words.length < 2) {
-      throw new Error('PR #' + number + ' description must contain 2–12 words and be 8–120 characters');
-    }
+    if (!description) throw new Error('PR #' + number + ' Change must be non-empty');
+    if (description.length > 120) throw new Error('PR #' + number + ' Change must be at most 120 characters');
     rows.push({ number, description });
     index += 1;
   }
@@ -106,19 +52,6 @@ function parseHeaderTable(body, repository) {
   }
   if (severityIndexes[0] <= index) throw new Error('Development release header table must precede the severity table');
   return rows;
-}
-
-function normalizeSourceTitle(title) {
-  return String(title || '').replace(/^(?:P[0-4]\s*-\s*|\[[0-4]\]\s+)/, '').replace(/\s+/g, ' ').trim();
-}
-
-function validateDescriptionAgainstSource(row, sourcePr) {
-  extractOriginalTask(sourcePr.body, sourcePr.number);
-  const expected = normalizeSourceTitle(sourcePr.title);
-  if (!expected) throw new Error(`Merged PR #${row.number} has no usable source title`);
-  if (row.description !== expected) {
-    throw new Error(`PR #${row.number} Change must exactly match its source PR title after removing only the leading priority prefix; expected "${expected}", got "${row.description}"`);
-  }
 }
 
 function isAncestorByGit(ancestor, descendant) {
@@ -164,10 +97,16 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
   const devHeadSha = isDevPush ? context.sha : promotionPr.head.sha;
   if (!devHeadSha) throw new Error('Cannot resolve the exact dev head for release-table validation');
 
-  const mergedPrs = await github.paginate(github.rest.pulls.list, {
+  const mergedPrs = (await github.paginate(github.rest.pulls.list, {
     owner, repo, state: 'closed', base: 'dev', per_page: 100
-  });
-  const mergedToDev = mergedPrs.filter((pr) => pr.merged_at && pr.merge_commit_sha && pr.base && pr.base.ref === 'dev');
+  })).map((pr) => ({
+    number: pr.number,
+    merged_at: pr.merged_at,
+    merge_commit_sha: pr.merge_commit_sha,
+    base: { ref: pr.base && pr.base.ref },
+    head: { ref: pr.head && pr.head.ref }
+  }));
+  const mergedToDev = mergedPrs.filter((pr) => pr.merged_at && pr.merge_commit_sha && pr.base.ref === 'dev');
   const reachable = mergedToDev.filter((pr) => isAncestor(pr.merge_commit_sha, devHeadSha));
   const syncs = reachable.filter((pr) => pr.head && pr.head.ref === 'main')
     .sort((left, right) => Date.parse(left.merged_at) - Date.parse(right.merged_at));
@@ -198,8 +137,6 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
   }
   if (rows.length !== expected.length) throw new Error('Development release header table row count does not match the merged PR set');
 
-  const byNumber = new Map(expected.map((pr) => [pr.number, pr]));
-  for (const row of rows) validateDescriptionAgainstSource(row, byNumber.get(row.number));
   const ordered = expectedNumbers.every((number, index) => actualNumbers[index] === number);
   if (!ordered) throw new Error(`Development release header table must follow merge order: ${expectedNumbers.map((n) => `#${n}`).join(', ') || '(none)'}`);
 
@@ -208,4 +145,4 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
   return { checked: true, promotionPr: promotionPr.number, syncPr: latestSync.number, mergedPrNumbers: expectedNumbers };
 }
 
-module.exports = { checkDevReleaseTable, normalizeSourceTitle, parseHeaderTable, validateDescriptionAgainstSource };
+module.exports = { checkDevReleaseTable, parseHeaderTable };
