@@ -129,6 +129,8 @@ TASK
 | 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Resolve ambiguous late task ownership. |
 TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping that resolves ambiguous late task ownership'
+  bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a SHA mapping for a shortened historical task title'
+  if bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Wrong historical label: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a SHA mapping with a different task label'; fi
   task_present_commit_tree="$tmp/task-present-commit-tree"
   cp -a "$commit_tree" "$task_present_commit_tree"
   printf '\n- [ ] Restore historical mapping | Reconcile an existing commit without rewriting history.\n' >> "$task_present_commit_tree/.ai/tasks/01-history/README.md"
@@ -374,7 +376,7 @@ if (( ITEM_WORDS > 8 )); then
   else
   SHA_MAPPING_MATCHES=0
   while IFS= read -r -d '' task_file; do
-    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_item="$ITEM" '
       function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
       FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
       /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
@@ -475,10 +477,10 @@ if (( BACKLOG_MATCHES == 0 )); then
       in_history && /^\|/ {
         split($0, fields, "|")
         sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
-        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "") mapping_count++
+        if (sha == wanted_sha && mapped_task == task && mapped_item == wanted_item && reason != "") mapping_count++
       }
       END {
-        if (task != wanted_task || !original_found || !item_found) exit 1
+        if (task == "" || !original_found || !item_found) exit 1
         if (mapping_count == 1) exit 0
         exit 2
       }
@@ -490,7 +492,7 @@ if (( BACKLOG_MATCHES == 0 )); then
       if (( status == 2 )); then HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1)); fi
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
-  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: '$TASK' / '$ITEM' (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
+  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: item '$ITEM' (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
   printf 'OK: exact task mapping accepted through SHA-specific historical record (%s).\n' "$COMMIT_SHA"
   fi
 fi
