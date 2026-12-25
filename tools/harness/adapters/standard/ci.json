@@ -118,6 +118,39 @@
         "tools/harness/utilities/publish_version.sh",
         "tools/harness/utilities/check_version_bump.sh"
       ]
+    },
+    {
+      "name": "Harness-scoped PR freshness contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_harness_freshness.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_harness_freshness.sh"
+      ]
+    },
+    {
+      "name": "Generated Harness pin PR contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_generated_pin_pr.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_generated_pin_pr.sh"
+      ]
+    },
+    {
+      "name": "Stable Harness channel publication",
+      "command": [
+        "bash",
+        "tools/harness/utilities/advance_stable_tag.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/advance_stable_tag.sh"
+      ]
     }
   ],
   "full": [
@@ -233,6 +266,39 @@
       "required_paths": [
         "tools/harness/utilities/publish_version.sh",
         "tools/harness/utilities/check_version_bump.sh"
+      ]
+    },
+    {
+      "name": "Harness-scoped PR freshness contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_harness_freshness.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_harness_freshness.sh"
+      ]
+    },
+    {
+      "name": "Generated Harness pin PR contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_generated_pin_pr.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_generated_pin_pr.sh"
+      ]
+    },
+    {
+      "name": "Stable Harness channel publication",
+      "command": [
+        "bash",
+        "tools/harness/utilities/advance_stable_tag.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/advance_stable_tag.sh"
       ]
     }
   ],
