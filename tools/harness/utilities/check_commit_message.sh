@@ -101,17 +101,23 @@ Test an explicit historical task mapping.
 
 - [ ] Record current task | Keep the current subtask label.
 - [x] Restore historical mapping | Reconcile an existing commit without rewriting history.
+- [x] Canonical historical mapping item | Canonical subtask used by the exact SHA mapping.
 
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
-| 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Preserve an existing commit's original task reference. |
+| 0000000000000000000000000000000000000000 | Historical mapping validation | Canonical historical mapping item | Preserve an existing commit's original task reference. |
 TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a valid SHA-specific historical mapping'
+  invalid_mapping="$tmp/invalid-canonical-item"
+  cp -a "$historical" "$invalid_mapping"
+  sed -i 's/^| 0000000000000000000000000000000000000000 | Historical mapping validation | Canonical historical mapping item |/| 0000000000000000000000000000000000000000 | Historical mapping validation | Missing canonical task item |/' "$invalid_mapping/.ai/tasks/01-history/README.md"
+  if bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Unknown historical label: Keep existing commit traceable' --history-root "$invalid_mapping" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a SHA mapping to a nonexistent canonical task item'; fi
   bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA task repair for a commit with no task subject'
   late_history="$tmp/late-task-reconciliation"
   cp -a "$historical" "$late_history"
+  sed -i '/^- \[x\] Canonical historical mapping item |/d' "$late_history/.ai/tasks/01-history/README.md"
   awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$late_history/.ai/tasks/01-history/README.md" > "$late_history/task.tmp"
   mv "$late_history/task.tmp" "$late_history/.ai/tasks/01-history/README.md"
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$late_history" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a task item appended later without a per-SHA alias row'
@@ -130,12 +136,12 @@ TASK
 TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping that resolves ambiguous late task ownership'
   bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a SHA mapping for a shortened historical task title'
-  if bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Wrong historical label: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a SHA mapping with a different task label'; fi
+  bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Wrong historical label: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping when the legacy subtask label differs'
   task_present_commit_tree="$tmp/task-present-commit-tree"
   cp -a "$commit_tree" "$task_present_commit_tree"
-  printf '\n- [ ] Restore historical mapping | Reconcile an existing commit without rewriting history.\n' >> "$task_present_commit_tree/.ai/tasks/01-history/README.md"
+  printf '\n- [ ] Restore historical mapping | Reconcile an existing commit without rewriting history.\n- [ ] Canonical historical mapping item | Canonical subtask used by the exact SHA mapping.\n' >> "$task_present_commit_tree/.ai/tasks/01-history/README.md"
   if bash "$0" --root "$task_present_commit_tree" --subject 'Forgot task metadata in this commit' --history-root "$historical" --commit 1111111111111111111111111111111111111111 >/dev/null 2>&1; then fail 'Self-test accepted an unrecorded historical commit SHA without a late task entry'; fi
-  if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null 2>&1; then fail 'Self-test accepted a historical mapping with a different subtask label'; fi
+  bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Unknown historical label: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a SHA mapping to a canonical subtask when the legacy label differs'
   if bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000 >/dev/null 2>&1; then fail 'Self-test accepted a malformed historical commit SHA'; fi
   printf '\n- [ ] Another late task item | Force SHA mapping validation for duplicate rows.\n' >> "$historical/.ai/tasks/01-history/README.md"
   cat >> "$historical/.ai/tasks/01-history/README.md" <<'TASK'
@@ -205,11 +211,12 @@ Preserve an existing commit whose task label exceeds the current word limit.
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
-| 1111111111111111111111111111111111111111 | Legacy long label | Restore historical task label beyond the eight word limit | Preserve the legacy label without rewriting its commit. |
+| 1111111111111111111111111111111111111111 | Legacy long label | Canonical legacy mapping item | Preserve the legacy label without rewriting its commit. |
 
 ## Subtasks
 
 - [x] Restore historical task label beyond the eight word limit | Keep the original commit subject intact.
+- [x] Canonical legacy mapping item | Canonical subtask used by the exact SHA mapping.
 TASK
   bash "$0" --root "$legacy_long" --subject '[Legacy long label] Restore historical task label beyond the eight word limit: Keep existing commit traceable' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected an overlength task label with an exact SHA mapping'
   bash "$0" --root "$legacy_long" --subject 'Forgot task metadata in this commit' --history-root "$legacy_long" --commit "$legacy_sha" >/dev/null || fail 'Self-test rejected a late exact-SHA mapping placed before its task item'
@@ -227,6 +234,7 @@ Preserve an existing commit whose task label exceeds the current word limit.
 TASK
   legacy_long_late="$tmp/legacy-long-late-history"
   cp -a "$legacy_long" "$legacy_long_late"
+  sed -i '/^- \[x\] Canonical legacy mapping item |/d' "$legacy_long_late/.ai/tasks/01-legacy-long/README.md"
   awk '
     /^## Historical commit mappings[[:space:]]*$/ { in_history=1; next }
     /^##[[:space:]]+/ && in_history { in_history=0 }
@@ -241,7 +249,7 @@ TASK
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (36 cases).\n'
+  printf 'Commit-message checker self-test passed (37 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -376,7 +384,7 @@ if (( ITEM_WORDS > 8 )); then
   else
   SHA_MAPPING_MATCHES=0
   while IFS= read -r -d '' task_file; do
-    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_item="$ITEM" '
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
       function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
       FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
       /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
@@ -390,10 +398,11 @@ if (( ITEM_WORDS > 8 )); then
       in_history && /^##[[:space:]]+/ { in_history=0 }
       in_history && /^\|/ {
         sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
-        if (sha == wanted_sha && mapped_task == task && mapped_item == wanted_item && reason != "" && original_found) matches++
+        if (sha == wanted_sha && mapped_task == task && mapped_item != "" && reason != "" && original_found) candidates[mapped_item]++
       }
       END {
-        if (matches == 1 && wanted_item in items) exit 0
+        for (item in candidates) if (item in items) matches += candidates[item]
+        if (matches == 1) exit 0
         exit matches > 1 ? 2 : 1
       }
     ' "$task_file"; then
@@ -403,7 +412,7 @@ if (( ITEM_WORDS > 8 )); then
       if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
-  (( SHA_MAPPING_MATCHES == 1 )) || fail "Legacy overlength task label requires exactly one matching SHA-specific task mapping; found $SHA_MAPPING_MATCHES"
+  (( SHA_MAPPING_MATCHES == 1 )) || fail "Legacy overlength task label requires exactly one SHA-specific mapping to an existing canonical task item; found $SHA_MAPPING_MATCHES"
   printf 'WARNING: accepted legacy overlength task label through one exact SHA-specific mapping; history preserved.\n'
   fi
 fi
@@ -460,7 +469,7 @@ if (( BACKLOG_MATCHES == 0 )); then
   HISTORY_MATCHES=0
   if (( LATE_MATCHES != 1 )); then
   while IFS= read -r -d '' task_file; do
-    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
       function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
       FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
       /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
@@ -470,19 +479,20 @@ if (( BACKLOG_MATCHES == 0 )); then
         label=$0
         sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label)
         sub(/[[:space:]]*\|.*/, "", label)
-        if (label == wanted_item) item_found=1
+        if (label != "") items[label]=1
       }
       /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
       in_history && /^##[[:space:]]+/ { in_history=0 }
       in_history && /^\|/ {
         split($0, fields, "|")
         sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
-        if (sha == wanted_sha && mapped_task == task && mapped_item == wanted_item && reason != "") mapping_count++
+        if (sha == wanted_sha && mapped_task == task && mapped_item != "" && reason != "") candidates[mapped_item]++
       }
       END {
-        if (task == "" || !original_found || !item_found) exit 1
+        for (item in candidates) if (item in items) mapping_count += candidates[item]
+        if (task == "" || !original_found) exit 1
         if (mapping_count == 1) exit 0
-        exit 2
+        exit mapping_count > 1 ? 2 : 1
       }
     ' "$task_file"; then
       HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1))
@@ -492,7 +502,7 @@ if (( BACKLOG_MATCHES == 0 )); then
       if (( status == 2 )); then HISTORY_TASK_MATCHES=$((HISTORY_TASK_MATCHES+1)); fi
     fi
   done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
-  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping for commit $COMMIT_SHA: item '$ITEM' (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
+  (( HISTORY_TASK_MATCHES == 1 && HISTORY_MATCHES == 1 )) || fail "No unique SHA-specific historical mapping to an existing task item for commit $COMMIT_SHA (matching task records: $HISTORY_TASK_MATCHES; valid mapping records: $HISTORY_MATCHES)"
   printf 'OK: exact task mapping accepted through SHA-specific historical record (%s).\n' "$COMMIT_SHA"
   fi
 fi
