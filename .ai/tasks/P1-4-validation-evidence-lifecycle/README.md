@@ -13,7 +13,7 @@ The user agreed to prevent validation-evidence updates from creating commits tha
 
 ## PR allocation
 
-- Harness PR: pending creation, targeting `dev`.
+- Harness PR: [#108](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/108), targeting `dev`.
 - Consumer follow-up: Docs PRs #14 and #15 remain separate; preserve their histories and use the existing task-mapping repair path only if needed.
 
 ## Problem
