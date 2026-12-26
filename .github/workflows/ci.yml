@@ -94,7 +94,7 @@ jobs:
             --target-head "$PR_HEAD_SHA" --current-base "$current_dev_sha"
 
       - name: Publish Harness freshness check for the current PR
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.pr_context.outputs.head_ref != 'main'
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.pr_context.outputs.head_ref != 'main'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           FRESHNESS_OUTCOME: ${{ steps.harness_freshness.outcome }}
@@ -163,7 +163,7 @@ jobs:
 
       - name: "Fast gate 2: PR body format validation"
         id: pr_body
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (github.event_name != 'pull_request' || github.event.action == 'ready_for_review' || github.event.action == 'edited')
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && (github.event_name != 'pull_request' || github.event.action == 'ready_for_review' || github.event.action == 'edited')
         shell: bash
         env:
           PR_BODY_FILE: ${{ steps.pr_context.outputs.body_file }}
