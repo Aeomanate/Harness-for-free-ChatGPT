@@ -237,7 +237,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
 - [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [x] Align event-specific PR gates | Keep freshness on opened/synchronize/reopened; run PR format checks on pushes, ready and edits.
-- [ ] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
+- [x] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
@@ -265,3 +265,9 @@ Acceptance criteria:
 - Open PR events retain the existing ready/edit gate behavior.
 - Branch pushes still resolve and validate an associated open PR.
 - Behavior tests cover open, closed, merged and push-associated PR contexts.
+
+
+Verification — post-merge PR context:
+
+- Exact-head push CI [run 51964693052](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51964693052) passed, including workflow-definition validation, PR-context behavior tests, fast repository checks, repetition review and exact-head snapshot creation.
+- Full repository validation was skipped because PR #155 remains a draft; it runs after the user marks the PR ready.
