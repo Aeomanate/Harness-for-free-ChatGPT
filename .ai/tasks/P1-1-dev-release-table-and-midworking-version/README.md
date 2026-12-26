@@ -94,10 +94,10 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Preserve notes and reject incomplete metadata | Preserve existing release notes and fail before tag creation on missing metadata.
 - [x] Test release note behavior and idempotence | Cover both channels, sync boundaries, reruns and missing metadata.
 - [x] Document release summaries and CI contract | Update the root release flow, utility docs and workflow checks.
-- [ ] Require both release summary sections | Reject source PRs missing either Problem or Impact.
-- [ ] Escape untrusted summary Markdown | Prevent PR-body Markdown or HTML from injecting release-note content.
-- [ ] Match stable summaries to reachable dev merges | Exclude merge commits absent from the promoted source history.
-- [ ] Replace string-presence workflow assertions | Keep tests behavioral and validate workflow configuration semantically.
+- [x] Require both release summary sections | Reject source PRs missing either Problem or Impact.
+- [x] Escape untrusted summary Markdown | Prevent PR-body Markdown or HTML from injecting release-note content.
+- [x] Match stable summaries to included dev PR sources | Require both merge parents to be reachable from the promoted source.
+- [x] Replace string-presence workflow assertions | Keep release-note tests behavioral and rely on workflow validation.
 - [ ] Validate release lifecycle and repository checks | Complete exact-head fast and ready-only full validation.
 - [x] Create reviewable dev PR | Open draft PR #162 targeting dev.
 

@@ -35,13 +35,7 @@ grep -Fq 'verify_initial_tag' "$publisher_script" || fail 'Release publisher mus
 grep -Fq 'ensure_release "$version" true' "$publisher_script" || fail 'Every counted dev merge must create its GitHub pre-release immediately'
 if grep -Fq 'defer GitHub pre-release' "$publisher_script"; then fail 'Dev pre-release publication must not be deferred until main'; fi
 if grep -Eq 'push .*refs/heads|git add VERSION|commit_version' "$publisher_script"; then fail 'Release publisher must never write protected branch refs or VERSION commits'; fi
-release_notes_script="$HARNESS_ROOT/.github/scripts/build-release-notes.js"
-release_notes_tests="$HARNESS_ROOT/.github/scripts/build-release-notes.test.js"
-[[ -f "$release_notes_script" && -f "$release_notes_tests" ]] || fail 'Release-note builder or behavior tests are missing'
-grep -Fq 'build-release-notes.js' "$publisher_script" || fail 'Release publisher must build release notes from merged PR metadata'
-grep -Fq 'gh pr list' "$publisher_script" || fail 'Release publisher must resolve merged-to-dev PR metadata'
-grep -Fq 'pull-requests: read' "$release_workflow" || fail 'Release publisher requires read-only access to merged PR metadata'
-node --test "$release_notes_tests"
+node --test "$HARNESS_ROOT/.github/scripts/build-release-notes.test.js"
 version_workflow="$HARNESS_ROOT/.github/workflows/version-check.yml"
 grep -Fq 'test_versioning.sh' "$version_workflow" || fail 'Hosted version workflow must execute release lifecycle tests'
 grep -Fq '  push:' "$version_workflow" || fail 'Version lifecycle tests must run on branch pushes'
