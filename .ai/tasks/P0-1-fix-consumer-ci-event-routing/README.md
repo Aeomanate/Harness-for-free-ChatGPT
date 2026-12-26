@@ -44,6 +44,7 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - [x] Test complete event routing | Cover push, PR, schedule, fork and API failure behavior.
 - [x] Run event-router tests in CI | Include the new behavior suite in fast and full adapters.
 - [x] Validate reusable workflow | Pass workflow checks and exact-head Harness validation.
+- [x] Revalidate PR body after correction | Ensure the final five-section PR body passes the format gate.
 - [x] Merge fix to dev | Merge only after all exact-head checks pass.
 
 ## PR allocation
