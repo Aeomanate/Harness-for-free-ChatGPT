@@ -55,7 +55,7 @@ jobs:
       pull-requests: read
       checks: write
       issues: write
-        steps:
+    steps:
       - name: Route duplicate branch pushes
         id: route
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
