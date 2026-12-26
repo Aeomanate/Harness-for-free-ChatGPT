@@ -56,13 +56,22 @@ jobs:
       checks: write
       issues: write
     steps:
+      - name: Checkout Harness workflow source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Aeomanate/Harness-for-free-ChatGPT
+          ref: ${{ github.workflow_sha }}
+          path: .harness-source
+          fetch-depth: 1
+          persist-credentials: false
+
       - name: Route duplicate branch pushes
         id: route
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
           script: |
-            const { routeConsumerCiEvent } = require('./.github/scripts/route-consumer-ci-event.js');
+            const { routeConsumerCiEvent } = require('./.harness-source/.github/scripts/route-consumer-ci-event.js');
             await routeConsumerCiEvent({ context, github, core });
 
       - name: Checkout target with recorded submodules
