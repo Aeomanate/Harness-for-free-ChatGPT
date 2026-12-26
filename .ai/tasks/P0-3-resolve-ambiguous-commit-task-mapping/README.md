@@ -1,0 +1,54 @@
+# Resolve ambiguous historical commit ownership by exact SHA mapping
+
+## Original request
+
+> Continue automatically. Checks, fixes and merges.
+
+## Severity
+
+Substantial
+
+## Priority
+
+P0 — A valid task-prefixed historical commit is rejected when its original commit tree contains duplicate task/subtask rows, even when the current task history has an exact SHA mapping that identifies one canonical owner.
+
+## Problem and evidence
+
+The commit checker emits a repair hint instructing agents to append an exact SHA mapping when task ownership is ambiguous. However, for a commit with a valid task prefix, the checker fails immediately when `BACKLOG_MATCHES > 1` and never consults that mapping.
+
+This blocks PR #161 because an earlier task-record commit accidentally contained duplicate `Record PR allocation` rows. The task history now has one canonical item and an exact SHA mapping, but the checker still rejects the preserved commit. Rewriting history is not permitted.
+
+## Scope and constraints
+
+- Allow a valid exact SHA mapping in current task history to disambiguate duplicate task/subtask matches in the original commit tree.
+- Require exactly one mapping for the commit SHA, task title and subtask label.
+- Require the mapped task record to contain a non-empty original request and the canonical subtask item.
+- Continue rejecting missing, malformed, duplicate or conflicting mappings.
+- Preserve the original commit; do not rewrite history.
+- Keep all existing subject format, word limits and task ownership checks.
+
+## Acceptance criteria
+
+- An ambiguous task-prefixed commit is accepted only with one exact SHA mapping to an existing canonical task item.
+- The same ambiguous commit is rejected without a mapping.
+- Duplicate mapping rows, mappings to missing task items and mappings to a different task or label are rejected.
+- Existing commit checker self-tests pass.
+- The self-tests run in fast and full adapter suites.
+- PR #161's existing historical commit is accepted without changing its SHA or subject.
+
+## Subtasks
+
+- [x] Capture checker contradiction | Record the mismatch between the repair hint and prefixed-subject validation.
+- [ ] Resolve ambiguous prefixed ownership | Consult exact SHA mappings before rejecting duplicate task/subtask matches.
+- [ ] Test ambiguous mapping behavior | Cover valid, absent, duplicate and mismatched mappings.
+- [ ] Run checker self-tests in CI | Validate the new cases in fast and full adapter suites.
+- [ ] Verify PR #161 history | Confirm its preserved commit passes without rewriting history.
+- [ ] Merge fix to dev | Merge only after exact-head validation passes.
+
+## PR allocation
+
+- Title: `P0 - Resolve ambiguous historical commit ownership by SHA`
+- Branch: `P0-3-resolve-ambiguous-commit-task-mapping`
+- Base: `dev`
+- PR: pending
+- Draft until exact-head validation passes.
