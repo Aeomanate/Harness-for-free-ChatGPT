@@ -56,12 +56,3 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - PR: [#160](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/160)
 - Ready for review; exact-head full validation passed.
 
-
-## Verification note
-
-- The fast adapter suite passed with the extracted event-routing helper and its mocked GitHub API behavior tests enabled. Workflow-definition validation and the exact-head snapshot also passed.
-
-
-## Verification note
-
-- Exact-head full validation passed, including workflow-definition checks, the full adapter suite with event-routing behavior tests, repetition review, patch-applier contract and evidence packaging.
