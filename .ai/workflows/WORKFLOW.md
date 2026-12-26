@@ -66,6 +66,8 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 
 ## Harness freshness failure and context refresh
 
+The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current stable. Stale/fork synchronization PRs and ordinary feature PRs receive the normal freshness gate.
+
 A failed \`Harness freshness\` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
 
 1. Read the failing check and its changed-path list. Determine whether the change is in the Harness repository, the consumer repository or both.
