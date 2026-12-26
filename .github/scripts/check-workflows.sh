@@ -160,7 +160,9 @@ grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository c
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push')" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
 grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
-grep -Fq 'types: [ready_for_review, edited]' "$ci_workflow" || fail 'PR format validation must run on ready-for-review and edited events only'
+format_gate_condition="github.event_name != 'pull_request' || github.event.action == 'ready_for_review' || github.event.action == 'edited'"
+format_gate_count="$(grep -Fc "$format_gate_condition" "$ci_workflow" || true)"
+[[ "$format_gate_count" -ge 2 ]] || fail 'PR commit and body format gates must skip opened, synchronize and reopened events'
 grep -Fq "(github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)" "$ci_workflow" || fail 'Only body-only PR edits may skip full repository checks'
 grep -Fq "github.event.action == 'edited' && github.event.changes.body && !github.event.changes.title && !github.event.changes.base && 'success' || steps.full_checks.outcome" "$ci_workflow" || fail 'Body-only PR edits must not fail on the intentionally skipped full-check step'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'

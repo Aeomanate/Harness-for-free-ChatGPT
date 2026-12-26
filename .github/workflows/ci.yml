@@ -142,7 +142,7 @@ jobs:
 
       - name: "Fast gate 1: PR commit-message validation"
         id: commit_messages
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (github.event_name != 'pull_request' || github.event.action == 'ready_for_review' || github.event.action == 'edited')
         shell: bash
         env:
           PR_BASE_SHA: ${{ steps.pr_context.outputs.base_sha }}
@@ -165,7 +165,7 @@ jobs:
 
       - name: "Fast gate 2: PR body format validation"
         id: pr_body
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != ''
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (github.event_name != 'pull_request' || github.event.action == 'ready_for_review' || github.event.action == 'edited')
         shell: bash
         env:
           PR_BODY_FILE: ${{ steps.pr_context.outputs.body_file }}
