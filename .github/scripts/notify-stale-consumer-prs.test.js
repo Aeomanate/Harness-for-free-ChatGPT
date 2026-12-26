@@ -45,15 +45,15 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
   return { github, pr, core, calls, oldBase, currentBase, testedHarness, currentHarness };
 }
 
-test('advances both scan baselines after unrelated changes and a no-op stable release', async () => {
+test('fails an open PR when the Harness dev revision advances', async () => {
   const f = fixture({
     targetFiles: [{ filename: 'src/application.cpp' }],
     harnessFiles: [{ filename: 'app/release-metadata.md' }],
   });
   await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
-  assert.equal(f.calls.updated.conclusion, 'success');
-  assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.currentBase));
-  assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.currentHarness));
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.match(f.calls.updated.output.summary, /Harness dev revision advanced/);
+  assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.testedHarness));
 });
 
 test('preserves the old baseline when a Harness-owned change is found', async () => {
@@ -92,7 +92,7 @@ test('fails closed with current revision context when the consumer base ref is u
   assert.match(f.calls.updated.output.summary, new RegExp(f.currentHarness));
 });
 
-test('scans every eligible open consumer PR and skips forks and generated pin PRs', async () => {
+test('scans every eligible open consumer PR and skips only forks', async () => {
   const oldBase = sha('1');
   const testedHarness = sha('3');
   const currentBase = sha('2');
@@ -100,7 +100,6 @@ test('scans every eligible open consumer PR and skips forks and generated pin PR
     { number: 17, head: { sha: sha('5'), ref: 'feature/one', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: true },
     { number: 18, head: { sha: sha('6'), ref: 'feature/two', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: false },
     { number: 19, head: { sha: sha('7'), ref: 'feature/fork', repo: { full_name: 'fork/ledger' } }, base: { ref: 'dev' }, draft: true },
-    { number: 20, head: { sha: sha('8'), ref: 'automation/harness-pin-update-dev', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: true },
   ];
   const updates = [];
   const summary = [
@@ -130,6 +129,6 @@ test('scans every eligible open consumer PR and skips forks and generated pin PR
     currentHarnessSha: sha('4'),
   });
   assert.equal(updates.length, 2);
-  assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6')]);
+  assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6'), sha('8')]);
   assert.ok(updates.every((entry) => entry.conclusion === 'success'));
 });
