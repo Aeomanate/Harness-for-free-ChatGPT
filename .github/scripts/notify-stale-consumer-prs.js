@@ -1,7 +1,5 @@
 'use strict';
 
-const HARNESS_OWNER = 'Aeomanate';
-const HARNESS_REPO = 'Harness-for-free-ChatGPT';
 const CHECK_NAME = 'Harness freshness';
 const MARKER = 'HARNESS_FRESHNESS_V1';
 
@@ -34,10 +32,6 @@ async function isTargetHarnessPath(github, owner, repo, path, from, to) {
   return !readable;
 }
 
-function harnessPath(path) {
-  if (path.startsWith('.ai/tasks/') || path.startsWith('.ai/artefacts/')) return false;
-  return /^(?:AGENTS\.md|INDEX\.md|README\.md|\.ai\/|\.github\/|tools\/harness\/)/.test(path)
-}
 function parseMarker(summary) {
   const lines = String(summary || '').split(/\r?\n/);
   if (!lines.includes(MARKER)) return null;
@@ -84,15 +78,6 @@ async function notifyOnce(github, owner, repo, pr, message, marker) {
   });
 }
 
-async function restoreDraftWhenStale(github, owner, repo, pr) {
-  if (pr.draft) return;
-  const current = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
-  if (current.data.draft) return;
-  await github.graphql(
-    'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { number isDraft } } }',
-    { id: current.data.node_id }
-  );
-}
 
 async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) {
   const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
@@ -141,7 +126,6 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
   }
   await writeCheck({ github, owner, repo, pr, conclusion, summary, previous });
   if (conclusion === 'failure') {
-    await restoreDraftWhenStale(github, owner, repo, pr);
     const markerComment = '<!-- harness-freshness:' + pr.number + ':' + pr.head.sha + ':' + currentBaseSha + ':' + (currentHarnessSha || 'unknown') + ' -->';
     await notifyOnce(github, owner, repo, pr,
       'Harness freshness check failed. ' + summary,
