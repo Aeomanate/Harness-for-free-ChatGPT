@@ -176,3 +176,38 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 | f9429fe02d0991811cf74a5453d3026aa42e074e | Consumer CI security and reliability | Skip consumer default-branch post-merge validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+
+
+## Follow-up request — manual, context-first Harness refresh
+
+**Original request**
+
+"Ensure the harness repo instructs to do exactly this. We don't need auto-silent harness updates. You must bump into the pr check fail before you manually update the harness on dev and all based on dev prs. It's a strict requirement to be updated with latest harness"
+
+**Scope and constraints**
+
+- Remove automatic client-side Harness pin advancement and generated pin-update PRs.
+- A PR based on `dev` must fail its required Harness freshness check when its committed Harness revision is not the current required Harness revision.
+- A freshness failure is a hard stop: update the consumer branch and Harness pin manually, rebuild the exact work context, read the updated Harness instructions and workflows, apply changed requirements, then rerun validation.
+- After Harness changes are integrated into Harness `dev`, update the consumer's `dev` pin through its normal reviewed PR process and refresh every open PR based on consumer `dev` before implementation resumes.
+- Never update the submodule, reusable-workflow ref, or working context silently in CI. CI reports the stale revision and fails; the agent owns the explicit update and reread.
+- Keep Harness reusable workflow execution revision-bound. Do not use a mutable `@stable`, `@dev` or `@main` reference as a substitute for a reviewed consumer update.
+
+**Acceptance criteria**
+
+- Harness root instructions and canonical consumer integration guidance state the manual context-first refresh procedure.
+- Consumer CI does not mutate the Harness gitlink, rewrite reusable-workflow refs, create pin-update PRs or silently select a newer Harness work context.
+- Every non-draft PR validation compares its pinned Harness revision against the required current Harness revision and fails with an actionable freshness diagnostic when stale.
+- A Harness change merged to Harness `dev` causes the consumer `dev` check and every open consumer PR based on `dev` to fail freshness until manually refreshed.
+- The update procedure requires merging the latest consumer `dev` into each affected PR, updating the Harness gitlink and immutable workflow SHA, rebuilding the exact-head work context, reading the updated mandatory instruction set and applying new rules before implementation resumes.
+- Regression tests prove stale PR failure, exact-current pin success, no automatic mutation and no generated pin PR path.
+- A real consumer integration validates the manual refresh lifecycle; all required checks pass before the PR is marked ready.
+
+**Ordered subtasks**
+
+- [ ] Require manual Harness refresh | Define the strict context-first policy in canonical Harness instructions.
+- [ ] Remove automatic client pin updates | Remove stable-channel mutation and generated pin PR behavior from reusable consumer CI.
+- [ ] Enforce current Harness freshness | Fail consumer PR checks when the pinned Harness revision is stale against Harness dev.
+- [ ] Test stale and current revisions | Cover exact-current pins, stale pins, workflow refs and no-mutation behavior.
+- [ ] Migrate consumer integration | Update Resume Builder dev and every open dev-based PR manually.
+- [ ] Verify context-first recovery | Prove the agent must reread changed Harness rules before resuming implementation.
