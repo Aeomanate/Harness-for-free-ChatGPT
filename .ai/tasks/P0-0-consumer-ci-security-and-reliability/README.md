@@ -62,7 +62,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Exempt exact main-to-dev synchronization commits | Skip commit-subject revalidation only for the configured same-repository source/base pair when both PR SHAs exactly match current remote refs; retain every other CI gate.
 - [x] Exempt exact sync from target freshness | Skip only target-base Harness diff for exact current main-to-dev PRs.
 - [x] Skip exact sync in stale PR scans | Exclude only current same-repository synchronization PRs from target-base stale detection.
-- [ ] Implement sync freshness exception and bootstrap docs | Wire the validated classifier into freshness gates/scanners and document the safe first stable-channel migration.
+- [x] Implement sync freshness exception and bootstrap docs | Wire the validated classifier into freshness gates/scanners and document the safe first stable-channel migration.
 - Behavior tests exercise exact sync, stale sync and feature PR outcomes; no new source-literal presence assertions are used.
 - [x] Record sync exemption implementation evidence | Preserve the exact-head fast-check, PR-check and version-validation results for this change.
 - [x] Document stable consumer migration | Specify one-time migration, generated pin PR contract, permissions, review and stale handling in the integration guide.
@@ -190,5 +190,5 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ## Progress
 
-- Exact-sync freshness and stale-scanner behavior are implemented; fast validation passed on the current branch head. Full PR validation remains pending.
+- Exact-sync freshness, stale-scanner behavior and the stable-channel bootstrap documentation are complete.
 - The branch was refreshed from current `dev` after the branch-routing and behavior-focused test standards merged. The updated workflow and standards were reread; regression coverage is behavior-based.
