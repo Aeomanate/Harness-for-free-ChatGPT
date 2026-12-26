@@ -146,10 +146,10 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
     github, context: { repo: { owner: 'consumer', repo: 'ledger' } }, core,
     currentHarnessSha: sha('4'),
   });
-  assert.equal(updates.length, 3);
+  assert.equal(updates.length, 2);
   assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6')]);
   assert.ok(updates.every((entry) => entry.conclusion === 'failure'));
-  assert.equal(comments.length, 3);
+  assert.equal(comments.length, 2);
 });
 
 test('consumer CI cannot silently update the Harness pin or reusable workflow', () => {
