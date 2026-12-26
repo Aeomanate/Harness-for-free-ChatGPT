@@ -18,7 +18,7 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
     'CURRENT_BASE_SHA=' + oldBase,
     'CURRENT_HARNESS_SHA=' + testedHarness,
   ].join('\n');
-  const calls = { updated: null, comments: [], currentBase };
+  const calls = { updated: null, comments: [], currentBase, graphql: 0 };
   const github = {
     rest: {
       checks: {
@@ -36,9 +36,8 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
         listComments: async () => ({ data: calls.comments }),
         createComment: async (args) => { calls.comments.push({ body: args.body }); },
       },
-      pulls: { get: async () => ({ data: { draft: true } }) },
     },
-    graphql: async () => ({}),
+    graphql: async () => { calls.graphql += 1; throw new Error('Stale notifications must not mutate PR state'); },
   };
   const pr = { number: 17, head: { sha: sha('5') }, base: { ref: 'dev' }, draft: true };
   const core = { info() {}, warning() {} };
@@ -56,6 +55,20 @@ test('fails an open PR when the Harness dev revision advances', async () => {
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.testedHarness));
 });
 
+test('passes only when the validated Harness revision equals current dev', async () => {
+  const f = fixture();
+  const currentSummary = [
+    'HARNESS_FRESHNESS_V1',
+    'TARGET_BASE_SHA=' + f.oldBase,
+    'HARNESS_TESTED_SHA=' + f.testedHarness,
+    'CURRENT_BASE_SHA=' + f.oldBase,
+    'CURRENT_HARNESS_SHA=' + f.currentHarness,
+  ].join('\\n');
+  f.github.rest.checks.listForRef = async () => ({ data: { check_runs: [{ id: 7, name: 'Harness freshness', output: { summary: currentSummary } }] } });
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(f.calls.updated.conclusion, 'success');
+});
+
 test('preserves the old baseline when a Harness-owned change is found', async () => {
   const f = fixture({ targetFiles: [{ filename: '.ai/workflows/WORKFLOW.md' }] });
   await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
@@ -63,6 +76,7 @@ test('preserves the old baseline when a Harness-owned change is found', async ()
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.testedHarness));
   assert.equal(f.calls.comments.length, 1);
+  assert.equal(f.calls.graphql, 0);
 });
 
 test('blocks a consumer merge-deleter caller change', async () => {
@@ -71,6 +85,7 @@ test('blocks a consumer merge-deleter caller change', async () => {
   assert.equal(f.calls.updated.conclusion, 'failure');
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.equal(f.calls.comments.length, 1);
+  assert.equal(f.calls.graphql, 0);
 });
 
 test('includes the current base in stale notices and deduplicates by base revision', async () => {
