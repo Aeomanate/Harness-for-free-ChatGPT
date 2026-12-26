@@ -16,6 +16,14 @@
 - Use explicit unknown/not-applicable values rather than guessing.
 - Include dates and versions only when they materially support a decision or traceability; identify what a date/version refers to.
 
+## Test design
+
+- Tests must verify observable behavior, decision branches, boundary conditions and meaningful combinations of inputs or state.
+- Do not write tests whose only purpose is to assert that a particular literal string, formula, identifier, constant or snippet appears in a specific source or documentation file. Such presence checks do not establish correctness or behavior.
+- Formula and specification completeness are reviewed by the responsible agent/tester; do not replace that review with brittle source-text assertions.
+- Preserve repository-wide text-analysis tests when they evaluate text behavior across the repository, such as detecting or removing clichés and AI-style wording. These tests are valid because they assess a repository-wide text-quality behavior, not the presence of a predetermined literal in one file.
+- Exact strings may still be asserted when they are the observable output or contract being tested, rather than a proxy for source-file content.
+
 ## Product maturity
 
 - Implement the current user-requested behavior and maintain one current implementation and one documented path.
