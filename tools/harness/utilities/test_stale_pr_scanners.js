@@ -1,8 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { notifyStaleConsumerPrs } = require('../../.github/scripts/notify-stale-consumer-prs.js');
-const { notifyStaleHarnessPrs } = require('../../.github/scripts/notify-stale-harness-prs.js');
+const { notifyStaleConsumerPrs } = require('../../../.github/scripts/notify-stale-consumer-prs.js');
+const { notifyStaleHarnessPrs } = require('../../../.github/scripts/notify-stale-harness-prs.js');
 
 const owner = 'Aeomanate';
 const consumerRepo = 'Docs';
