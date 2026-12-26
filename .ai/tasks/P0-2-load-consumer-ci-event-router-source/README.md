@@ -39,8 +39,9 @@ A real Klawing PR run passes the local exact-current-dev gate and then fails wit
 
 - [x] Capture source-loading failure | Record the missing-helper failure from the real consumer run.
 - [x] Record PR allocation | Link the active draft PR before exact-head validation.
-- [ ] Check out exact Harness workflow source | Fetch the Harness repository at `github.workflow_sha` before routing.
-- [ ] Load helper from pinned checkout | Require the event helper from the checked-out Harness source directory.
+- [x] Record PR allocation | Link the active draft PR before exact-head validation.
+- [x] Check out exact Harness workflow source | Fetch the Harness repository at `github.workflow_sha` before routing.
+- [x] Load helper from pinned checkout | Require the event helper from the checked-out Harness source directory.
 - [ ] Validate helper and workflow | Pass behavior tests and workflow-definition checks.
 - [ ] Verify consumer route end to end | Confirm Klawing PR #7 reaches checkout and validation without module errors.
 - [ ] Merge fix to dev | Merge only after all exact-head checks pass.
