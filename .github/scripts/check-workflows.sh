@@ -43,6 +43,11 @@ grep -Fq 'types: [ready_for_review]' "$version_workflow" || fail 'Version PR val
 grep -Fq "if: github.event_name == 'pull_request' || steps.pr_context.outputs.number != ''" "$version_workflow" || fail 'Baseline VERSION comparison must run on associated pushes and ready PR events'
 grep -Fq 'github.paginate(github.rest.pulls.list' "$version_workflow" || fail 'Version checks must resolve the associated PR on branch pushes'
 grep -Fq 'pull-requests: read' "$version_workflow" || fail 'Version PR resolution requires pull-request read permission'
+route_helper="$HARNESS_ROOT/.github/scripts/route-consumer-ci.js"
+route_tests="$HARNESS_ROOT/.github/scripts/route-consumer-ci.test.js"
+[[ -f "$route_helper" && -f "$route_tests" ]] || fail 'Consumer CI event routing helper or behavior tests are missing'
+grep -Fq 'routeConsumerCi' "$consumer_workflow" || fail 'Consumer CI workflow must use the tested event router'
+node --test "$route_tests"
 pr_context_helper="$HARNESS_ROOT/.github/scripts/resolve-pr-context.js"
 [[ -f "$pr_context_helper" ]] || fail 'PR context resolver helper is missing'
 grep -Fq 'resolvePrContext' "$ci_workflow" || fail 'CI must use the tested PR context resolver'
