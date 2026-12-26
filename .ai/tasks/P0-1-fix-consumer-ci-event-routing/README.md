@@ -46,6 +46,7 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - [x] Validate reusable workflow | Pass workflow checks and exact-head Harness validation.
 - [x] Revalidate PR body after correction | Ensure the final five-section PR body passes the format gate.
 - [x] Resume final push validation | Wait for the superseded concurrent run to finish before validating the latest task-record head.
+- [ ] Separate push and PR concurrency groups | Prevent same-repository PR synchronize events from cancelling commit-owned push validation.
 
 ## PR allocation
 
