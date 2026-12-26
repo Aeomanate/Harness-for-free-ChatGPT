@@ -258,7 +258,7 @@ self_test(){
   git -C "$target" commit -qm 'move consumer rule outside owned path'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule rename passed'; fi
   log 'self-test: consumer Harness rule rename blocks'
-  printf '\n# latest Harness dev revision\n' >> "$harness/tools/harness/core/check_syntax.sh"
+  printf '\n# latest Harness dev revision\n' >> "$harness/app/tool.sh"
   git -C "$harness" commit -qam 'Harness dev freshness advance'
   if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$(git -C "$harness" rev-parse HEAD)"; then fail 'Harness tool change passed'; fi
   log 'self-test: Harness tool change blocks'
