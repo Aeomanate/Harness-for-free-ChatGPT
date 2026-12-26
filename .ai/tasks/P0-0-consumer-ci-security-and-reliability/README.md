@@ -285,3 +285,17 @@ Acceptance criteria:
 - Continue validating the proposed merge tree against the exact feature base for every PR.
 - Preserve source-head merge-tree validation for all other feature PRs and existing cross-branch promotion/synchronization behavior.
 - Behavior tests cover exact current-dev refreshes, stale source heads and protected base branches.
+
+
+## Follow-up finding — PR readiness must remain user-controlled (2026-12-26)
+
+The Harness CI workflow converts a ready PR back to draft after full validation fails. The reusable consumer CI workflow does the same, and the stable release publisher converts ready dev-target PRs to draft while waiting for main-to-dev synchronization. These automated state mutations override the user's review decision and rely on PR write permission; the CI log already showed the mutation failing because the integration lacks that permission.
+
+Acceptance criteria:
+
+- Remove all CI/release workflow steps and helper scripts that change PR draft/ready state.
+- Remove the unused stable-promotion PR-pause helper and its tests.
+- Reduce PR permissions that were needed only for draft-state mutation.
+- Keep failed validation as a failing required check; keep the dev synchronization gate as the merge blocker.
+- Workflow contract checks fail if PR-state mutation is reintroduced.
+- Update the session workflow to state that the user owns readiness transitions and CI/release workflows never change them.
