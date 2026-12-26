@@ -166,6 +166,40 @@ Test ambiguous task ownership.
 TASK
   cp "$duplicate_root/.ai/tasks/01-first/README.md" "$duplicate_root/.ai/tasks/02-second/README.md"
   if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject ambiguous ownership' >/dev/null 2>&1; then fail 'Self-test accepted duplicate task/subtask ownership'; fi
+  ambiguous_sha=3333333333333333333333333333333333333333
+  ambiguous_history="$tmp/ambiguous-task-history"
+  mkdir -p "$ambiguous_history/.ai/tasks/01-canonical"
+  cat > "$ambiguous_history/.ai/tasks/01-canonical/README.md" <<'TASK'
+# Duplicate task ownership
+
+## Original request
+
+Preserve an existing commit with duplicate task rows.
+
+## Subtasks
+
+- [x] Record current task | Keep the current subtask label.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 3333333333333333333333333333333333333333 | Duplicate task ownership | Record current task | Preserve the exact owner without rewriting history. |
+TASK
+  bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Preserve the exact owner without rewriting history' --history-root "$ambiguous_history" --commit "$ambiguous_sha" >/dev/null || fail 'Self-test rejected an ambiguous prefixed subject with one exact SHA mapping'
+  ambiguous_missing="$tmp/ambiguous-task-history-missing"
+  cp -a "$ambiguous_history" "$ambiguous_missing"
+  awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$ambiguous_missing/.ai/tasks/01-canonical/README.md" > "$ambiguous_missing/task.tmp"
+  mv "$ambiguous_missing/task.tmp" "$ambiguous_missing/.ai/tasks/01-canonical/README.md"
+  if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject missing SHA mapping' --history-root "$ambiguous_missing" --commit "$ambiguous_sha" >/dev/null 2>&1; then fail 'Self-test accepted ambiguous ownership without an exact SHA mapping'; fi
+  ambiguous_duplicate="$tmp/ambiguous-task-history-duplicate"
+  cp -a "$ambiguous_history" "$ambiguous_duplicate"
+  printf '%s\n' '| 3333333333333333333333333333333333333333 | Duplicate task ownership | Record current task | Duplicate mapping must fail. |' >> "$ambiguous_duplicate/.ai/tasks/01-canonical/README.md"
+  if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject duplicate SHA mappings' --history-root "$ambiguous_duplicate" --commit "$ambiguous_sha" >/dev/null 2>&1; then fail 'Self-test accepted duplicate exact SHA mapping rows'; fi
+  ambiguous_wrong="$tmp/ambiguous-task-history-wrong-item"
+  cp -a "$ambiguous_history" "$ambiguous_wrong"
+  sed -i 's/| Record current task | Preserve/| Wrong task item | Preserve/' "$ambiguous_wrong/.ai/tasks/01-canonical/README.md"
+  if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject mismatched SHA mapping' --history-root "$ambiguous_wrong" --commit "$ambiguous_sha" >/dev/null 2>&1; then fail 'Self-test accepted an exact SHA mapping to a different task item'; fi
   missing_request="$tmp/missing-original-request"
   mkdir -p "$missing_request/.ai/tasks/01-missing-request"
   cat > "$missing_request/.ai/tasks/01-missing-request/README.md" <<'TASK'
@@ -252,7 +286,7 @@ TASK
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (37 cases).\n'
+  printf 'Commit-message checker self-test passed (41 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
@@ -436,8 +470,38 @@ while IFS= read -r -d '' task_file; do
 done < <(find "$ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
 BACKLOG_MATCHES="$(awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item { count++ } END { print count+0 }' "$BACKLOG_ROWS")"
 REQUEST_MATCHES="$(awk -F '\t' -v task="$TASK" -v item="$ITEM" '$1==task && $2==item && $3=="1" { count++ } END { print count+0 }' "$BACKLOG_ROWS")"
-(( BACKLOG_MATCHES <= 1 )) || fail "Ambiguous task ownership: '$ITEM' appears under '$TASK' in $BACKLOG_MATCHES task records"
-if (( BACKLOG_MATCHES == 1 && REQUEST_MATCHES != 1 )); then
+if (( BACKLOG_MATCHES > 1 )); then
+  [[ -n "$HISTORY_ROOT" && "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "Ambiguous task ownership: '$ITEM' appears under '$TASK' in $BACKLOG_MATCHES task records; an exact SHA mapping is required"
+  SHA_MAPPING_MATCHES=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$COMMIT_SHA" -v wanted_task="$TASK" -v wanted_item="$ITEM" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        label=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", label); sub(/[[:space:]]*\|.*/, "", label)
+        if (label == wanted_item) item_found=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        split($0, fields, "|")
+        sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
+        if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found && item_found) matches++
+      }
+      END { if (matches == 1) exit 0; exit matches > 1 ? 2 : 1 }
+    ' "$task_file"; then
+      SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+1))
+    else
+      status=$?
+      if (( status == 2 )); then SHA_MAPPING_MATCHES=$((SHA_MAPPING_MATCHES+2)); fi
+    fi
+  done < <(find "$HISTORY_ROOT/.ai/tasks" -mindepth 2 -maxdepth 3 -type f -name README.md ! -path "*/artefacts/*" -print0)
+  (( SHA_MAPPING_MATCHES == 1 )) || fail "Ambiguous task ownership for '$TASK' / '$ITEM'; expected one exact SHA mapping for commit $COMMIT_SHA, found $SHA_MAPPING_MATCHES"
+  printf 'OK: ambiguous task ownership resolved through exact SHA mapping (%s).\n' "$COMMIT_SHA"
+elif (( BACKLOG_MATCHES == 1 && REQUEST_MATCHES != 1 )); then
   fail "Task '$TASK' must preserve non-empty content under an Original request, Original task or legacy Request heading"
 fi
 if (( BACKLOG_MATCHES == 0 )); then
