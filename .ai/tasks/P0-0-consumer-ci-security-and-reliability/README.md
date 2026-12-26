@@ -238,6 +238,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [x] Align event-specific PR gates | Keep freshness on opened/synchronize/reopened; run PR format checks on pushes, ready and edits.
 - [x] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
+- [ ] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
@@ -271,3 +272,15 @@ Verification — post-merge PR context:
 
 - Exact-head push CI [run 51964693052](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51964693052) passed, including workflow-definition validation, PR-context behavior tests, fast repository checks, repetition review and exact-head snapshot creation.
 - Full repository validation was skipped because PR #155 remains a draft; it runs after the user marks the PR ready.
+
+
+## Follow-up finding — exact-dev maintenance refresh rejected by source-head merge-tree check (2026-12-26)
+
+The manual refresh PR #158 uses the exact current `dev` head as its source and the existing P0 feature branch as its target. The source head is itself a `main` → `dev` merge commit; it is not a merge into the feature target, so the source-head merge-tree checker cannot identify a target-side parent and rejects the refresh. The GitHub proposed merge candidate is a separate merge into the feature branch and must remain checked.
+
+Acceptance criteria:
+
+- Skip source-head merge-tree validation only when the PR head SHA equals the freshly fetched current `dev` head and the base is neither `main` nor `dev`.
+- Continue validating the proposed merge tree against the exact feature base for every PR.
+- Preserve source-head merge-tree validation for all other feature PRs and existing cross-branch promotion/synchronization behavior.
+- Behavior tests cover exact current-dev refreshes, stale source heads and protected base branches.
