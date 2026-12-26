@@ -47,6 +47,8 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - [x] Revalidate PR body after correction | Ensure the final five-section PR body passes the format gate.
 - [x] Resume final push validation | Wait for the superseded concurrent run to finish before validating the latest task-record head.
 - [x] Separate push and PR concurrency groups | Prevent same-repository PR synchronize events from cancelling commit-owned push validation.
+- [x] Merge fix to dev | Merge only after all exact-head checks pass.
+- [ ] Load reusable workflow source before event routing | Make the helper available before target checkout in consumer workspaces.
 
 ## PR allocation
 
@@ -56,3 +58,18 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - PR: [#160](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/160)
 - Ready for review; exact-head full validation passed.
 
+
+
+## Follow-up finding — reusable workflow helper unavailable in consumer workspace
+
+**Observed defect:** Harness PR #160 moved event routing into `.github/scripts/route-consumer-ci-event.js`, but the reusable consumer workflow required that path before checking out the Harness workflow repository. In a real Klawing consumer run, the path resolved inside the consumer workspace and failed with `MODULE_NOT_FOUND`; target checkout and all later validation steps were skipped.
+
+**Impact:** The Harness repository's own CI passed because its workflow source was already checked out. Unrelated consumers do not have Harness's `.github/scripts` directory, so their reusable CI could fail before any validation.
+
+**Correction scope:** Check out the exact reusable workflow repository and `job.workflow_sha` into a dedicated temporary workspace path before event routing. Load the helper from that checkout, with checkout credentials disabled. Keep target checkout and all target-controlled commands after the routing decision.
+
+**Acceptance:**
+- The reusable workflow source checkout is pinned to `job.workflow_sha` and uses no persisted credentials.
+- The route step loads the helper from the Harness source checkout, not the consumer workspace.
+- The later target checkout remains after routing and may clean the temporary source checkout.
+- A real consumer without a Harness-owned `.github/scripts` directory passes the route step and proceeds to freshness and validation.
