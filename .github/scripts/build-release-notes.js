@@ -19,7 +19,9 @@ function sectionSummary(body, heading) {
 function escapeMarkdownText(value) {
   return String(value || '')
     .replace(/\\/g, '\\\\')
-    .replace(/([\x60*_{}\[\]()#+.!|>])/g, '\\$1')
+    .replace(/([\x60*_{}\[\]()#+!|>])/g, '\\$1')
+    .replace(/^([+-])\s/, '\\$1 ')
+    .replace(/^(\d+)\./, '$1\\.')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 }
