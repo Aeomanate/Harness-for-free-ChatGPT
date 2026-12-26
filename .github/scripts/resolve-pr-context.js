@@ -5,7 +5,8 @@ async function resolvePrContext({ github, context, core, runnerTemp, writeFileSy
   const { owner, repo } = context.repo;
   let pr = context.payload.pull_request;
   if (!pr) {
-    const branch = context.ref.replace(/^refs\\/heads\\//, '');
+    const prefix = 'refs/heads/';
+    const branch = context.ref.startsWith(prefix) ? context.ref.slice(prefix.length) : context.ref;
     const matches = await github.rest.pulls.list({
       owner,
       repo,
