@@ -151,6 +151,7 @@ assert_release 1.4.2-dev true
 log 'main publication is idempotent and does not create branch commits'
 publish main "$main_merge"
 assert_release 1.5.0 false
+assert_release_notes 1.5.0 'Implements feature/one.'
 log 'main-to-dev synchronization resets D without creating a release tag'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
