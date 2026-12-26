@@ -136,6 +136,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
 - PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Task 09.
 - PR #10: remote credential redaction on the intended -v2 branch; supersedes PR #8.
+- Manual Harness refresh and strict consumer freshness: [PR #152](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/152), targeting `dev`.
 - PR #9: owns the Task 09 recovery plan and implementation; CI restoration and real-consumer acceptance are complete. Owner-only draft recovery and required-check settings remain tracked in Task 09.
 
 ## Verification status
@@ -234,4 +235,5 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
 - [ ] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
+- [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
