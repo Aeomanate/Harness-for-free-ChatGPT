@@ -30,8 +30,15 @@ case "$2" in
     file="$MOCK_GH_DIR/$tag"
     [[ ! -f "$file" ]] || exit 2
     prerelease=false
-    for arg in "$@"; do [[ "$arg" != --prerelease ]] || prerelease=true; done
+    notes=''
+    previous=''
+    for arg in "$@"; do
+      [[ "$arg" != --prerelease ]] || prerelease=true
+      if [[ "$previous" == --notes ]]; then notes="$arg"; fi
+      previous="$arg"
+    done
     printf '%s\n' "$prerelease" > "$file"
+    printf '%s\n' "$notes" > "$file.notes"
     printf '[mock-gh] create %s prerelease=%s\n' "$tag" "$prerelease"
     ;;
   *) exit 2 ;;
