@@ -25,8 +25,22 @@ test('missing or ambiguous PR metadata fails', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['missing'], prs: [] }), /found 0/);
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a'), pr(13, 'merge-a')] }), /found 2/);
 });
-test('missing Problem and Impact summary fails', () => {
-  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', { body: 'No summary sections.' })] }), /no non-empty Problem or Impact summary/);
+test('both Problem and Impact sections are mandatory', () => {
+  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', { body: '## Problem\n\nOnly a problem.' })] }), /requires non-empty Problem and Impact sections/);
+  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', { body: '## Impact\n\nOnly an impact.' })] }), /requires non-empty Problem and Impact sections/);
+  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', { body: 'No summary sections.' })] }), /requires non-empty Problem and Impact sections/);
+});
+test('PR metadata links must be canonical GitHub pull-request URLs', () => {
+  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', { url: 'https://example.invalid/pull/12' })] }), /incomplete or unsafe/);
+});
+test('release summaries escape Markdown and HTML from PR bodies', () => {
+  const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', {
+    body: '## Problem\n\nUses [external](https://example.invalid) and <img src=x>.\n\n## Impact\n\nAdds *emphasis* and | table.'
+  })] });
+  assert.ok(notes.includes('\\[external\\]\\(https://example.invalid\\)'));
+  assert.ok(notes.includes('&lt;img src=x&gt;'));
+  assert.ok(notes.includes('\\*emphasis\\*'));
+  assert.doesNotMatch(notes, /<img src=x>/);
 });
 test('Markdown-special title text is made safe and non-dev PRs are ignored', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [
