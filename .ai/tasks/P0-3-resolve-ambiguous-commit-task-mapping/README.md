@@ -40,10 +40,12 @@ This blocks PR #161 because an earlier task-record commit accidentally contained
 
 - [x] Capture checker contradiction | Record the mismatch between the repair hint and prefixed-subject validation.
 - [x] Link PR #164 | Record the active draft PR before exact-head validation.
-- [ ] Resolve ambiguous prefixed ownership | Consult exact SHA mappings before rejecting duplicate task/subtask matches.
-- [ ] Test ambiguous mapping behavior | Cover valid, absent, duplicate and mismatched mappings.
-- [ ] Run checker self-tests in CI | Validate the new cases in fast and full adapter suites.
-- [ ] Verify PR #161 history | Confirm its preserved commit passes without rewriting history.
+- [x] Resolve ambiguous prefixed ownership | Consult exact SHA mappings before rejecting duplicate task/subtask matches.
+- [x] Test ambiguous mapping behavior | Cover valid, absent, duplicate, malformed, mismatched and duplicate-item mappings.
+- [x] Test PR #161 historical commit | Preserve and accept the exact original PR-allocation commit through its SHA mapping.
+- [x] Pass fast checker self-tests | The exact-head fast repository checks passed after the 45-case checker suite.
+- [ ] Run checker self-tests in full CI | Validate the same behavior in the full adapter suite on Ready for review.
+- [x] Verify PR #161 history | Confirm commit 158e08dcebcb39fa9bfc9ab45722608f50134ea5 passes with an exact mapping; no history rewrite.
 - [ ] Merge fix to dev | Merge only after exact-head validation passes.
 
 ## PR allocation
