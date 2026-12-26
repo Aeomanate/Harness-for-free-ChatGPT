@@ -242,6 +242,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Keep PR readiness user-controlled | Remove CI/release automation that changes draft state; rely on required check gates only.
 - [x] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
 - [ ] Route dev pushes as scan-only | Keep stale-PR notifications and release-table validation; skip all post-merge repository validation on dev pushes.
+- [ ] Harden exact-dev refresh classifier | Require full matching SHAs and a nonempty feature base; print normal newline diagnostics.
 - [ ] Test dev push routing | Cover dev pushes, feature pushes, pull-request events and protected main pushes by behavior.
 - [ ] Align freshness wording with current dev | Remove stale stable-channel terminology from consumer freshness logs, tests and integration documentation.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
