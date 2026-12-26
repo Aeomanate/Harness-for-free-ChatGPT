@@ -191,6 +191,7 @@ grep -Fq 'types: [closed]' "$HARNESS_ROOT/tools/harness/integration/README.md" |
 grep -Fq 'protected_branches:' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must expose protected branches'
 command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter tests'
 node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
+node --test "$HARNESS_ROOT/.github/scripts/resolve-pr-context.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.test.js"
 [[ -f "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js" ]] || fail 'Consumer freshness scanner regression tests are missing'

@@ -45,28 +45,8 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
-            const { owner, repo } = context.repo;
-            let pr = context.payload.pull_request;
-            if (!pr) {
-              const branch = context.ref.replace(/^refs\/heads\//, '');
-              const matches = await github.rest.pulls.list({ owner, repo, state: 'open', head: owner + ':' + branch });
-              pr = matches.data[0];
-            }
-            if (!pr) {
-              core.info('[pr-context] no open PR is associated with this branch');
-              core.setOutput('number', '');
-              return;
-            }
-            const fs = require('node:fs');
-            const bodyFile = process.env.RUNNER_TEMP + '/pr-body.md';
-            fs.writeFileSync(bodyFile, pr.body || '', 'utf8');
-            core.setOutput('number', String(pr.number));
-            core.setOutput('base_sha', pr.base.sha);
-            core.setOutput('base_ref', pr.base.ref);
-            core.setOutput('head_sha', pr.head.sha);
-            core.setOutput('head_ref', pr.head.ref);
-            core.setOutput('draft', String(pr.draft));
-            core.setOutput('body_file', bodyFile);
+            const { resolvePrContext } = require('./.github/scripts/resolve-pr-context.js');
+            await resolvePrContext({ github, context, core, runnerTemp: process.env.RUNNER_TEMP });
 
       - name: Enforce dev-only merge routing and branch synchronization
         id: dev_sync_gate
