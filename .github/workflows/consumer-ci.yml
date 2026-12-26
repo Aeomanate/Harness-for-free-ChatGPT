@@ -62,30 +62,8 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
-            const { routeConsumerCi } = require('./.github/scripts/route-consumer-ci.js');
-            const branch = context.ref.replace(/^refs\\/heads\\//, '');
-            const defaultBranch = context.payload.repository && context.payload.repository.default_branch;
-            let associatedPullRequest = false;
-            if (context.eventName === 'push' && branch !== 'dev' && (!defaultBranch || branch !== defaultBranch)) {
-              const owner = context.repo.owner;
-              const repository = owner + '/' + context.repo.repo;
-              const { data: pullRequests } = await github.rest.pulls.list({
-                owner, repo: context.repo.repo, state: 'open',
-                head: owner + ':' + branch, per_page: 100,
-              });
-              associatedPullRequest = pullRequests.some(pr =>
-                pr.head.ref === branch && pr.head.repo && pr.head.repo.full_name === repository
-              );
-            }
-            const route = routeConsumerCi({
-              eventName: context.eventName,
-              ref: context.ref,
-              defaultBranch,
-              associatedPullRequest,
-            });
-            core.setOutput('run', String(route.run));
-            core.setOutput('scan_only', String(route.scanOnly));
-            core.info(route.message);
+            const { routeConsumerCiEvent } = require('./.github/scripts/route-consumer-ci-event.js');
+            await routeConsumerCiEvent({ context, github, core });
 
       - name: Checkout target with recorded submodules
         id: checkout

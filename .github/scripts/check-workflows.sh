@@ -45,8 +45,10 @@ grep -Fq 'github.paginate(github.rest.pulls.list' "$version_workflow" || fail 'V
 grep -Fq 'pull-requests: read' "$version_workflow" || fail 'Version PR resolution requires pull-request read permission'
 route_helper="$HARNESS_ROOT/.github/scripts/route-consumer-ci.js"
 route_tests="$HARNESS_ROOT/.github/scripts/route-consumer-ci.test.js"
+route_event_helper="$HARNESS_ROOT/.github/scripts/route-consumer-ci-event.js"
+route_event_tests="$HARNESS_ROOT/.github/scripts/route-consumer-ci-event.test.js"
 [[ -f "$route_helper" && -f "$route_tests" ]] || fail 'Consumer CI event routing helper or behavior tests are missing'
-grep -Fq 'routeConsumerCi' "$consumer_workflow" || fail 'Consumer CI workflow must use the tested event router'
+grep -Fq 'routeConsumerCiEvent' "$consumer_workflow" || fail 'Consumer CI workflow must use the tested event lookup helper'
 node --test "$route_tests"
 pr_context_helper="$HARNESS_ROOT/.github/scripts/resolve-pr-context.js"
 [[ -f "$pr_context_helper" ]] || fail 'PR context resolver helper is missing'
