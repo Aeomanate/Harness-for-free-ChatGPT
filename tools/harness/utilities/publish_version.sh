@@ -99,7 +99,7 @@ prepare_release_notes() {
   local version="$1" prerelease="$2" channel="$3" source="$4" release_data
   if release_data="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease --template '{{.tagName}} {{.isPrerelease}}' 2>/dev/null)"; then
     [[ "$release_data" == "$version $prerelease" ]] || fail "GitHub Release $version has unexpected metadata: $release_data"
-    log "existing GitHub Release $version found; its notes will remain unchanged"
+    printf '[version-publish] existing GitHub Release %s found; its notes will remain unchanged\n' "$version" >&2
     return
   fi
   case "$channel" in
@@ -129,7 +129,7 @@ RELEASE_PR_DATA_LOADED=false
 trap 'rm -f -- "$RELEASE_PR_DATA" "$RELEASE_MERGE_LIST"' EXIT
 load_release_pr_data() {
   [[ "$RELEASE_PR_DATA_LOADED" == true ]] && return
-  log 'load merged-to-dev PR metadata for new release summaries'
+  printf '[version-publish] load merged-to-dev PR metadata for new release summaries\n' >&2
   gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base dev --limit 1000 --json number,title,body,url,mergeCommit,mergedAt,baseRefName > "$RELEASE_PR_DATA" || fail 'cannot load merged-to-dev PR metadata'
   node -e "const fs=require('node:fs');const value=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(!Array.isArray(value))process.exit(2);" "$RELEASE_PR_DATA" || fail 'merged-to-dev PR metadata is not a JSON array'
   RELEASE_PR_DATA_LOADED=true
@@ -150,7 +150,7 @@ build_stable_notes() {
     git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$source_sha" || continue
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
       : > "$RELEASE_MERGE_LIST"
-      log "stable release window reset at main-to-dev synchronization $merge_sha"
+      printf '[version-publish] stable release window reset at main-to-dev synchronization %s\n' "$merge_sha" >&2
     else
       printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
     fi
