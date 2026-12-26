@@ -122,8 +122,10 @@ build_stable_notes() {
   local source_sha="$1" merge_sha second_parent
   : > "$RELEASE_MERGE_LIST"
   for merge_sha in "${DEV_MERGES[@]}"; do
-    git -C "$ROOT" merge-base --is-ancestor "$merge_sha" "$source_sha" || continue
+    first_parent="$(git -C "$ROOT" rev-parse "$merge_sha^1")"
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
+    git -C "$ROOT" merge-base --is-ancestor "$first_parent" "$source_sha" || continue
+    git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$source_sha" || continue
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
       : > "$RELEASE_MERGE_LIST"
       log "stable release window reset at main-to-dev synchronization $merge_sha"
