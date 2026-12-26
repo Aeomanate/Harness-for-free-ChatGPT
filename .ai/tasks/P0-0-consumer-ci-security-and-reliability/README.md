@@ -206,6 +206,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - Remove automatic consumer Harness gitlink/caller updates, generated pin-update PRs and mutable stable workflow-channel advancement.
 - Consumer .harness gitlinks and every Harness reusable-workflow caller must use the same exact immutable commit SHA.
 - Every consumer validation must compare its selected Harness workflow SHA and committed gitlink with the freshly fetched current Harness dev head; stale revisions fail closed.
+- Harness repository freshness checks trigger on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev, excluding only the exact configured main-to-dev synchronization PR.
 - Keep the exact configured same-repository main-to-dev synchronization exception narrow: it may skip only target-base path comparison when exact refs and SHAs match current remote refs. It must never bypass exact Harness dev freshness.
 - The canonical consumer workflow example must contain a local pin gate that checks current Harness dev independently of the pinned reusable workflow. Dev-push and scheduled scan-only runs must still notify every stale open PR when that local gate fails.
 - A freshness failure is a hard stop. Manually update consumer dev and every open PR based on it, rebuild exact-head work contexts, reread changed instructions/scripts, apply the new rules, and only then resume.
@@ -231,6 +232,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Remove automatic client pin updates | Remove generated pin PRs and mutable stable-channel advancement.
 - [x] Enforce exact current Harness dev pin | Require the gitlink and reusable workflow SHA to equal current Harness dev.
 - [x] Preserve exact main-to-dev sync exception | Skip only target-base comparison for the exact current same-repository sync PR.
+- [ ] Trigger freshness on every dev PR event | Run on opened/synchronize/reopened for every non-sync PR targeting dev.
 - [x] Add consumer-local freshness gate | Check live Harness dev before invoking the pinned reusable workflow.
 - [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
 - [ ] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
