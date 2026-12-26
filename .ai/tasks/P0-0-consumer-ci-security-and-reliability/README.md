@@ -238,6 +238,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [x] Align event-specific PR gates | Keep freshness on opened/synchronize/reopened; run PR format checks on pushes, ready and edits.
 - [x] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
+- [ ] Resolve PR event number fallback | Use the payload number when the nested PR object is absent; keep push-branch lookup.
 - [x] Keep PR readiness user-controlled | Remove CI/release automation that changes draft state; rely on required check gates only.
 - [ ] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
@@ -305,3 +306,16 @@ Verification — PR readiness ownership:
 
 - Exact-head push CI [run 51965954413](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51965954413) passed, including workflow-definition validation and fast repository checks.
 - Full validation was skipped because PR #155 remains draft; no workflow changed its draft/ready state.
+
+
+## Follow-up finding — PR event payload omitted the nested pull-request object (2026-12-26)
+
+The refresh PR #158 validation event reached the workflow without `context.payload.pull_request`. The resolver treated `context.ref` (`refs/pull/158/merge`) as a branch name, searched for an open PR with that head ref, and returned no PR context. As a result, the commit/body/merge-tree gates were skipped even though the PR was open.
+
+Acceptance criteria:
+
+- For PR events with no nested pull-request object, resolve the PR through the root payload `number` and the read-only Pull Requests API.
+- For push events, continue resolving an associated open PR from the pushed branch name.
+- Do not treat `refs/pull/*` as a branch name.
+- Closed/merged PRs still resolve to no active PR context.
+- Behavior tests cover nested payload, root-number fallback, push lookup and closed/merged cases.
