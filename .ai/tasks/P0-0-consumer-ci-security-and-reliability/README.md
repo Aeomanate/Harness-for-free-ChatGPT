@@ -123,6 +123,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ## Pull-request allocation
 
+- PR #137: manual Harness refresh, immutable client pins and strict freshness enforcement.
+
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
 - PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Task 09.
 - PR #10: remote credential redaction on the intended -v2 branch; supersedes PR #8.
@@ -205,9 +207,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 **Ordered subtasks**
 
-- [ ] Require manual Harness refresh | Define the strict context-first policy in canonical Harness instructions.
-- [ ] Remove automatic client pin updates | Remove stable-channel mutation and generated pin PR behavior from reusable consumer CI.
-- [ ] Enforce current Harness freshness | Fail consumer PR checks when the pinned Harness revision is stale against Harness dev.
+- [x] Require manual Harness refresh | Define the strict context-first policy in canonical Harness instructions.
+- [x] Remove automatic client pin updates | Remove stable-channel mutation and generated pin PR behavior from reusable consumer CI.
+- [x] Enforce current Harness freshness | Fail consumer PR checks when the pinned Harness revision is stale against Harness dev.
 - [ ] Test stale and current revisions | Cover exact-current pins, stale pins, workflow refs and no-mutation behavior.
 - [ ] Migrate consumer integration | Update Resume Builder dev and every open dev-based PR manually.
 - [ ] Verify context-first recovery | Prove the agent must reread changed Harness rules before resuming implementation.
