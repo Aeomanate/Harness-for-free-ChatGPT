@@ -73,6 +73,7 @@ jobs:
 
   harness:
     needs: harness-pin-freshness
+    # Replace the all-zero example SHA with the exact current Harness dev commit.
     uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@0000000000000000000000000000000000000000
     # Optional inputs:
     # with:
