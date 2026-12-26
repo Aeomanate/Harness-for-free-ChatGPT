@@ -60,8 +60,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Run full Harness inventory | Full adapter passed locally after the link corrections: 10 executed, 0 skipped, 0 failed; 52 files and 31 Markdown files inventoried.
 - [x] Record real-consumer acceptance | Document the exact Resume Builder run, image digest, revision evidence and artifact outcomes.
 - [x] Exempt exact main-to-dev synchronization commits | Skip commit-subject revalidation only for the configured same-repository source/base pair when both PR SHAs exactly match current remote refs; retain every other CI gate.
-- [ ] Exempt exact sync from target freshness | Skip only target-base Harness diff for exact current main-to-dev PRs.
-- [ ] Skip exact sync in stale PR scans | Exclude only current same-repository synchronization PRs from target-base stale detection.
+- [x] Exempt exact sync from target freshness | Skip only target-base Harness diff for exact current main-to-dev PRs.
+- [x] Skip exact sync in stale PR scans | Exclude only current same-repository synchronization PRs from target-base stale detection.
 - [ ] Implement sync freshness exception and bootstrap docs | Wire the validated classifier into freshness gates/scanners and document the safe first stable-channel migration.
 - Behavior tests exercise exact sync, stale sync and feature PR outcomes; no new source-literal presence assertions are used.
 - [x] Record sync exemption implementation evidence | Preserve the exact-head fast-check, PR-check and version-validation results for this change.
@@ -186,3 +186,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 | f9429fe02d0991811cf74a5453d3026aa42e074e | Consumer CI security and reliability | Skip consumer default-branch post-merge validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+
+
+## Progress
+
+- Exact-sync freshness and stale-scanner behavior are implemented; fast validation passed on the current branch head. Full PR validation remains pending.
+- The branch was refreshed from current `dev` after the branch-routing and behavior-focused test standards merged. The updated workflow and standards were reread; regression coverage is behavior-based.
