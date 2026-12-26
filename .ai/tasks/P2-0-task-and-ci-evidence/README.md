@@ -37,3 +37,5 @@ Record the final known validation evidence in the owning task record without cha
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | db5aa7dc02237f2348b4be4e2b85780f2e3df72e | Task and CI evidence | Refresh exact-head validation record | Preserve the existing task-status commit without rewriting it; its subject omits the required detail separator. |
+| d18221c340051609ad2fc9d97afb99eaf0b1acdc | Task and CI evidence | Refresh exact-head validation record | Preserve the second task-status commit with the same malformed subject; its canonical task and subtask remain recorded in this task. |
+| 7567bf03b6c1a36335a6c2c91f1a01de3b65151b | Task and CI evidence | Refresh exact-head validation record | Preserve the task-status correction whose legacy subject used a different descriptive label; map it to the canonical validation-record subtask. |
