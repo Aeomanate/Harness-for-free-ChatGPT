@@ -4,9 +4,17 @@ async function resolvePrContext({ github, context, core, runnerTemp, writeFileSy
   const write = writeFileSync || require('node:fs').writeFileSync;
   const { owner, repo } = context.repo;
   let pr = context.payload.pull_request;
-  if (!pr) {
-    const prefix = 'refs/heads/';
-    const branch = context.ref.startsWith(prefix) ? context.ref.slice(prefix.length) : context.ref;
+  const payloadNumber = Number(context.payload.number);
+  if (!pr && Number.isInteger(payloadNumber) && payloadNumber > 0) {
+    const response = await github.rest.pulls.get({
+      owner,
+      repo,
+      pull_number: payloadNumber,
+    });
+    pr = response.data;
+  }
+  if (!pr && context.ref.startsWith('refs/heads/')) {
+    const branch = context.ref.slice('refs/heads/'.length);
     const matches = await github.rest.pulls.list({
       owner,
       repo,

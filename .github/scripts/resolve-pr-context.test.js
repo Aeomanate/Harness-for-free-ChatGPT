@@ -22,6 +22,7 @@ function makeHarness() {
   const logs = [];
   const writes = [];
   const calls = [];
+  const getCalls = [];
   const core = {
     setOutput: (name, value) => outputs.push([name, value]),
     info: (message) => logs.push(message),
@@ -29,6 +30,10 @@ function makeHarness() {
   const github = {
     rest: {
       pulls: {
+        get: async (args) => {
+          getCalls.push(args);
+          return { data: null };
+        },
         list: async (args) => {
           calls.push(args);
           return { data: [] };
@@ -37,7 +42,7 @@ function makeHarness() {
     },
   };
   const writeFileSync = (...args) => writes.push(args);
-  return { outputs, logs, writes, calls, core, github, writeFileSync };
+  return { outputs, logs, writes, calls, getCalls, core, github, writeFileSync };
 }
 
 function makeContext(pull_request, ref = 'refs/heads/feature/example') {
@@ -101,6 +106,35 @@ test('merged PR is ignored even if its payload state is open', async () => {
   assert.equal(result, null);
   assert.deepEqual(h.outputs, [['number', '']]);
   assert.equal(h.writes.length, 0);
+});
+
+test('PR event resolves by root payload number when nested object is absent', async () => {
+  const h = makeHarness();
+  const pr = makePr();
+  h.github.rest.pulls.get = async (args) => {
+    h.getCalls.push(args);
+    return { data: pr };
+  };
+  const context = {
+    repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' },
+    payload: { number: 41 },
+    ref: 'refs/pull/41/merge',
+  };
+  const result = await resolvePrContext({
+    github: h.github,
+    context,
+    core: h.core,
+    runnerTemp: '/tmp',
+    writeFileSync: h.writeFileSync,
+  });
+  assert.equal(result, pr);
+  assert.deepEqual(h.getCalls, [{
+    owner: 'Aeomanate',
+    repo: 'Harness-for-free-ChatGPT',
+    pull_number: 41,
+  }]);
+  assert.equal(h.calls.length, 0);
+  assert.equal(h.outputs[0][1], '41');
 });
 
 test('push resolves an associated open PR for the pushed branch', async () => {
