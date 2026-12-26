@@ -68,9 +68,9 @@ jobs:
             core.setOutput('draft', String(pr.draft));
             core.setOutput('body_file', bodyFile);
 
-      - name: Enforce main-to-dev synchronization before feature merges
+      - name: Enforce dev-only merge routing and branch synchronization
         id: dev_sync_gate
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev'
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')
         shell: bash
         env:
           PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}
@@ -318,11 +318,11 @@ jobs:
           COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}
           PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}
           DEV_RELEASE_TABLE_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev' && steps.dev_release_table.outcome || 'success' }}
-          DEV_SYNC_GATE_OUTCOME: ${{ steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.dev_sync_gate.outcome || 'success' }}
+          DEV_SYNC_GATE_OUTCOME: ${{ steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main') && steps.dev_sync_gate.outcome || 'success' }}
         run: |
           set -Eeuo pipefail
           failed=0
-          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME" "Dev release PR header table:$DEV_RELEASE_TABLE_OUTCOME" "Main-to-dev synchronization gate:$DEV_SYNC_GATE_OUTCOME"; do
+          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME" "Dev release PR header table:$DEV_RELEASE_TABLE_OUTCOME" "Dev-only merge routing gate:$DEV_SYNC_GATE_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"
             if [[ "$outcome" == success ]]; then

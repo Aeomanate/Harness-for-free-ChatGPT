@@ -131,6 +131,29 @@
       ]
     },
     {
+      "name": "Exact synchronization PR classifier contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_sync_pr_exemption.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_sync_pr_exemption.sh"
+      ]
+    },
+    {
+      "name": "Stale PR scanner synchronization contract",
+      "command": [
+        "node",
+        "tools/harness/utilities/test_stale_pr_scanners.js"
+      ],
+      "required_paths": [
+        ".github/scripts/notify-stale-consumer-prs.js",
+        ".github/scripts/notify-stale-harness-prs.js",
+        "tools/harness/utilities/test_stale_pr_scanners.js"
+      ]
+    },
+    {
       "name": "Generated Harness pin PR contract",
       "command": [
         "bash",
@@ -277,6 +300,29 @@
       ],
       "required_paths": [
         "tools/harness/utilities/check_harness_freshness.sh"
+      ]
+    },
+    {
+      "name": "Exact synchronization PR classifier contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_sync_pr_exemption.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_sync_pr_exemption.sh"
+      ]
+    },
+    {
+      "name": "Stale PR scanner synchronization contract",
+      "command": [
+        "node",
+        "tools/harness/utilities/test_stale_pr_scanners.js"
+      ],
+      "required_paths": [
+        ".github/scripts/notify-stale-consumer-prs.js",
+        ".github/scripts/notify-stale-harness-prs.js",
+        "tools/harness/utilities/test_stale_pr_scanners.js"
       ]
     },
     {

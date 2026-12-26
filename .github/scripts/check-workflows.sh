@@ -13,6 +13,7 @@ TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
 [[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
+grep -Fq "    name: validate" "$ci_workflow" || fail "MainProtect required status context must be emitted as validate"
 consumer_workflow="$HARNESS_ROOT/.github/workflows/consumer-ci.yml"
 [[ -f "$consumer_workflow" ]] || fail "Reusable consumer CI workflow missing: $consumer_workflow"
 if ! awk '
@@ -37,7 +38,6 @@ grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref ||' "$consumer_wor
 grep -Fq 'current_base_sha' "$consumer_workflow" || fail 'Reusable consumer checkout must validate against the current base commit'
 grep -Fq 'PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA' "$consumer_workflow" || fail 'Reusable consumer must verify the merge candidate against the event base SHA'
 grep -Fq 'check_harness_freshness.sh' "$consumer_workflow" || fail 'Reusable consumer must enforce Harness-scoped freshness against current base and stable release'
-grep -Fq -- '--target-head "$PR_HEAD_SHA" --current-base "$current_base_sha"' "$consumer_workflow" || fail 'Reusable consumer freshness must compare PR head divergence with current base'
 grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$consumer_workflow" || fail 'Reusable consumer CI must exclude commits already reachable from the current target branch'
 grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
 grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
@@ -229,10 +229,11 @@ grep -Fq -- '--base-ref "refs/remotes/origin/$PR_BASE_REF"' "$ci_workflow" || fa
 bash "$merge_tree_checker" --self-test
 dev_sync_checker="$HARNESS_ROOT/tools/harness/utilities/check_dev_sync_complete.sh"
 [[ -f "$dev_sync_checker" ]] || fail 'Development synchronization gate is missing'
-grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the development synchronization gate'
-grep -Fq "steps.pr_context.outputs.base_ref == 'dev'" "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting dev'
+grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the dev-only merge-routing gate'
+grep -Fq 'name: Enforce dev-only merge routing and branch synchronization' "$ci_workflow" || fail 'CI must name the mandatory dev-only merge-routing gate'
+grep -Fq "(steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')" "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting both dev and main'
 grep -Fq 'DEV_SYNC_GATE_OUTCOME' "$ci_workflow" || fail 'Development synchronization gate must contribute to the final CI result'
-grep -Fq "steps.pr_context.outputs.base_ref == 'dev' && steps.dev_sync_gate.outcome || 'success'" "$ci_workflow" || fail "A skipped synchronization gate must be neutral outside dev-targeted PRs"
+grep -Fq "(steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main') && steps.dev_sync_gate.outcome || 'success'" "$ci_workflow" || fail "The merge-routing gate must be aggregated for both protected PR bases"
 grep -Fq 'PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}' "$ci_workflow" || fail 'Synchronization exemptions must verify the exact PR head SHA'
 grep -Fq -- '--head-sha "$PR_HEAD_SHA"' "$ci_workflow" || fail 'Synchronization gate must receive the exact PR head SHA'
 bash "$dev_sync_checker" --self-test

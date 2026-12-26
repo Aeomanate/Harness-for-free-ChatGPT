@@ -9,6 +9,7 @@ HARNESS_TESTED_SHA="${HARNESS_TESTED_SHA:-}"
 HARNESS_CURRENT_SHA="${HARNESS_CURRENT_SHA:-}"
 SELF_TEST=0
 SELF_REPOSITORY=0
+SYNCHRONIZATION_PR=0
 PATH_FROM=""
 PATH_TO=""
 
@@ -19,7 +20,7 @@ usage(){
 Usage:
   check_harness_freshness.sh --target-head SHA --current-base SHA
     --harness-root PATH --harness-tested SHA --harness-current SHA
-    [--target-root PATH]
+    [--target-root PATH] [--synchronization-pr]
   check_harness_freshness.sh --self-test
   check_harness_freshness.sh --self-repository --target-head SHA --current-base SHA
 USAGE
@@ -34,6 +35,7 @@ while (($#)); do
     --harness-current) (($# >= 2)) || fail '--harness-current requires a SHA'; HARNESS_CURRENT_SHA="$2"; shift 2 ;;
     --self-test) SELF_TEST=1; shift ;;
     --self-repository) SELF_REPOSITORY=1; shift ;;
+    --synchronization-pr) SYNCHRONIZATION_PR=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown argument: $1" ;;
   esac
@@ -91,15 +93,19 @@ check_gate(){
 
   merge_base="$(git -C "$ROOT" merge-base "$TARGET_HEAD_SHA" "$CURRENT_BASE_SHA")" || fail 'cannot find the PR/base merge base; refresh the PR branch before validation'
   if [[ "$merge_base" != "$CURRENT_BASE_SHA" ]]; then
-    PATH_FROM="$merge_base"; PATH_TO="$CURRENT_BASE_SHA"
-    target_paths="$(changed_paths "$ROOT" "$merge_base" "$CURRENT_BASE_SHA")" || fail 'cannot compare PR/base revisions'
-    while IFS= read -r path; do
-      [[ -n "$path" ]] || continue
-      if is_target_harness_path "$path"; then
-        log "BLOCK: consumer Harness integration changed on target branch: $path"
-        found=1
-      fi
-    done <<< "$target_paths"
+    if ((SYNCHRONIZATION_PR)); then
+      log 'exact current synchronization PR: skip target-base Harness-path comparison only; current stable Harness comparison remains active'
+    else
+      PATH_FROM="$merge_base"; PATH_TO="$CURRENT_BASE_SHA"
+      target_paths="$(changed_paths "$ROOT" "$merge_base" "$CURRENT_BASE_SHA")" || fail 'cannot compare PR/base revisions'
+      while IFS= read -r path; do
+        [[ -n "$path" ]] || continue
+        if is_target_harness_path "$path"; then
+          log "BLOCK: consumer Harness integration changed on target branch: $path"
+          found=1
+        fi
+      done <<< "$target_paths"
+    fi
   fi
 
   if [[ "$HARNESS_TESTED_SHA" != "$HARNESS_CURRENT_SHA" ]]; then
@@ -255,6 +261,20 @@ self_test(){
   git -C "$target" commit -qam 'consumer Harness rule change'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule change passed'; fi
   log 'self-test: consumer Harness rule change blocks'
+  sync_base_sha="$(git -C "$target" rev-parse HEAD)"
+  if check_gate_with "$target" "$base" "$sync_base_sha" "$harness" "$target_harness" "$target_harness" 1; then
+    log 'self-test: exact sync PR skips target-base Harness diff'
+  else
+    fail 'exact current sync PR was blocked by target-base Harness changes'
+  fi
+  sync_harness_tested="$(git -C "$harness" rev-parse HEAD)"
+  printf 'stable agent rule update\n' >> "$harness/AGENTS.md"
+  git -C "$harness" commit -qam 'Harness stable agent rule update'
+  sync_harness_current="$(git -C "$harness" rev-parse HEAD)"
+  if check_gate_with "$target" "$base" "$sync_base_sha" "$harness" "$sync_harness_tested" "$sync_harness_current" 1; then
+    fail 'exact sync PR bypassed a newer stable Harness instruction'
+  fi
+  log 'self-test: exact sync PR still blocks newer stable Harness instructions'
   git -C "$target" checkout "$base" -- .ai/workflows/WORKFLOW.md
   git -C "$target" mv .ai/workflows/WORKFLOW.md app/WORKFLOW.md
   git -C "$target" commit -qm 'move consumer rule outside owned path'
@@ -265,11 +285,11 @@ self_test(){
   log 'PASS'
 }
 check_gate_with(){
-  local saved_root="$ROOT" saved_harness="$HARNESS_ROOT" saved_tb="$TARGET_HEAD_SHA" saved_cb="$CURRENT_BASE_SHA" saved_ht="$HARNESS_TESTED_SHA" saved_hc="$HARNESS_CURRENT_SHA"
-  ROOT="$1"; TARGET_HEAD_SHA="$2"; CURRENT_BASE_SHA="$3"; HARNESS_ROOT="$4"; HARNESS_TESTED_SHA="$5"; HARNESS_CURRENT_SHA="$6"
+  local saved_root="$ROOT" saved_harness="$HARNESS_ROOT" saved_tb="$TARGET_HEAD_SHA" saved_cb="$CURRENT_BASE_SHA" saved_ht="$HARNESS_TESTED_SHA" saved_hc="$HARNESS_CURRENT_SHA" saved_sync="$SYNCHRONIZATION_PR"
+  ROOT="$1"; TARGET_HEAD_SHA="$2"; CURRENT_BASE_SHA="$3"; HARNESS_ROOT="$4"; HARNESS_TESTED_SHA="$5"; HARNESS_CURRENT_SHA="$6"; SYNCHRONIZATION_PR="${7:-0}"
   check_gate
   local status=$?
-  ROOT="$saved_root"; HARNESS_ROOT="$saved_harness"; TARGET_HEAD_SHA="$saved_tb"; CURRENT_BASE_SHA="$saved_cb"; HARNESS_TESTED_SHA="$saved_ht"; HARNESS_CURRENT_SHA="$saved_hc"
+  ROOT="$saved_root"; HARNESS_ROOT="$saved_harness"; TARGET_HEAD_SHA="$saved_tb"; CURRENT_BASE_SHA="$saved_cb"; HARNESS_TESTED_SHA="$saved_ht"; HARNESS_CURRENT_SHA="$saved_hc"; SYNCHRONIZATION_PR="$saved_sync"
   return "$status"
 }
 
