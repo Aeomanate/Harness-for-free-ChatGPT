@@ -241,11 +241,11 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Resolve PR event number fallback | Use the payload number when the nested PR object is absent; keep push-branch lookup.
 - [x] Keep PR readiness user-controlled | Remove CI/release automation that changes draft state; rely on required check gates only.
 - [x] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
-- [ ] Route dev pushes as scan-only | Keep stale-PR notifications and release-table validation; skip all post-merge repository validation on dev pushes.
-- [ ] Harden exact-dev refresh classifier | Require full matching SHAs and a nonempty feature base; print normal newline diagnostics.
-- [ ] Test dev push routing | Cover dev pushes, feature pushes, pull-request events and protected main pushes by behavior.
-- [ ] Align freshness wording with current dev | Remove stale stable-channel terminology from consumer freshness logs, tests and integration documentation.
-- [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
+- [x] Route dev pushes as scan-only | Keep stale-PR notifications and release-table validation; skip all post-merge repository validation on dev pushes.
+- [x] Harden exact-dev refresh classifier | Require full matching SHAs and a nonempty feature base; print normal newline diagnostics.
+- [x] Test dev push routing | Cover dev pushes, feature pushes, pull-request events and protected main pushes by behavior.
+- [x] Align freshness wording with current dev | Remove stale stable-channel terminology from consumer freshness logs, tests and integration documentation.
+- [x] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
 
@@ -323,3 +323,10 @@ Acceptance criteria:
 - Do not treat `refs/pull/*` as a branch name.
 - Closed/merged PRs still resolve to no active PR context.
 - Behavior tests cover nested payload, root-number fallback, push lookup and closed/merged cases.
+
+
+### Verification — scan-only routing and exact-dev refresh (2026-12-26)
+
+- Exact-head push run [51969970966](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970966) passed workflow-definition validation, fast and full adapter suites, behavior tests for PR context and both event routers, merge-tree classifier self-tests, repetition review, patch-applier contract and exact-head snapshot creation.
+- Harness version lifecycle validation [51969970975](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970975) passed.
+- Dev pushes now run stale-PR notification and release-table checks only; repository validation steps are skipped on protected long-lived branch pushes.
