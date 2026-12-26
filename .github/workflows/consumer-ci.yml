@@ -13,6 +13,16 @@ on:
         required: false
         type: string
         default: auto
+      synchronization-head-ref:
+        description: Optional source branch for an exact same-repository synchronization PR
+        required: false
+        type: string
+        default: ''
+      synchronization-base-ref:
+        description: Optional target branch for the matching synchronization PR
+        required: false
+        type: string
+        default: ''
       target-artifact-paths:
         description: Newline-separated target output paths to upload after full checks
         required: false
@@ -28,10 +38,23 @@ on:
         required: false
         type: string
         default: none
+      auto-update-pin:
+        description: Create or update a draft consumer PR when the Harness stable pin is behind
+        required: false
+        type: boolean
+        default: true
+      pin-update-base:
+        description: Optional consumer branch for the generated Harness pin PR; defaults to the PR base or repository default
+        required: false
+        type: string
+        default: ''
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
+  checks: write
+  issues: write
+  actions: write
 
 jobs:
   validate:
@@ -39,8 +62,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
+      checks: write
+      issues: write
+      actions: write
     steps:
       - name: Route duplicate branch pushes
         id: route
@@ -48,11 +74,30 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
+            core.setOutput('run', 'false');
+            core.setOutput('scan_only', 'false');
+            if (context.eventName === 'schedule') {
+              core.setOutput('run', 'true');
+              core.setOutput('scan_only', 'true');
+              core.info('[harness-ci] scheduled refresh performs only stable pin maintenance and stale-PR scanning');
+              return;
+            }
             if (context.eventName !== 'push') {
               core.setOutput('run', 'true');
               return;
             }
             const branch = context.ref.replace(/^refs\/heads\//, '');
+            if (branch === 'dev') {
+              core.setOutput('run', 'true');
+              core.setOutput('scan_only', 'true');
+              core.info('[harness-ci] dev pushes always run lightweight stale-PR scanning even while a dev-to-main promotion PR is open');
+              return;
+            }
+            const defaultBranch = context.payload.repository && context.payload.repository.default_branch;
+            if (defaultBranch && branch === defaultBranch) {
+              core.info('[harness-ci] skip protected default-branch push; its PR candidate was validated before merge');
+              return;
+            }
             const owner = context.repo.owner;
             const repository = owner + '/' + context.repo.repo;
             const { data: pullRequests } = await github.rest.pulls.list({
@@ -84,6 +129,10 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || '' }}
+          SYNC_HEAD_REF: ${{ inputs.synchronization-head-ref }}
+          SYNC_BASE_REF: ${{ inputs.synchronization-base-ref }}
           HARNESS_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           HARNESS_WORKFLOW_REF: ${{ job.workflow_ref }}
           HARNESS_WORKFLOW_SHA: ${{ job.workflow_sha }}
@@ -150,33 +199,131 @@ jobs:
           nested_status="$(git -C "$HARNESS_ABS" submodule status --recursive)" || fail 'Cannot inspect nested submodule pins'
           if grep -Eq '^[+-U]' <<< "$nested_status"; then fail "Nested submodules do not match recorded gitlinks:\n$nested_status"; fi
           harness_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
+          git -C "$HARNESS_ABS" fetch --no-tags origin +refs/tags/stable:refs/tags/stable || fail 'Harness stable release tag is unavailable'
+          harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify "refs/tags/stable^{commit}")" || fail 'Cannot resolve current Harness stable release'
+          echo "harness_current_sha=$harness_current_sha" >> "$GITHUB_OUTPUT"
           tested_sha="$(git -C "$root" rev-parse HEAD)"
+          current_base_sha="$tested_sha"
           [[ "$tested_sha" == "$GITHUB_SHA" ]] || fail "Target checkout does not match event SHA: $tested_sha != $GITHUB_SHA"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             [[ -n "$PR_BASE_REF" ]] || fail 'PR base branch name is missing'
             current_base_ref="refs/remotes/origin/$PR_BASE_REF"
             current_base_sha="$(git -C "$root" rev-parse --verify "$current_base_ref^{commit}")" || fail "Current PR base ref is unavailable: $current_base_ref"
+            {
+              echo "current_base_sha=$current_base_sha"
+              echo "target_head_sha=$PR_HEAD_SHA"
+              echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
+              echo "harness_current_sha=$harness_current_sha"
+            } >> "$GITHUB_OUTPUT"
             base_parent="$(git -C "$root" rev-parse HEAD^1)"
             head_parent="$(git -C "$root" rev-parse HEAD^2)"
-            [[ "$base_parent" == "$current_base_sha" ]] || fail "PR base parent mismatch: $base_parent != current $current_base_sha"
-            [[ "$head_parent" == "$PR_HEAD_SHA" ]] || fail "PR head parent mismatch: $head_parent != $PR_HEAD_SHA"
-            PR_BASE_SHA="$current_base_sha"
+            [[ "$base_parent" == "$PR_BASE_SHA" ]] || fail "PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA"
+            [[ "$head_parent" == "$PR_HEAD_SHA" ]] || fail "PR merge candidate head parent mismatch: $head_parent != PR head $PR_HEAD_SHA"
+            bash "$HARNESS_ABS/tools/harness/utilities/check_harness_freshness.sh" \
+              --target-root "$root" --target-head "$PR_HEAD_SHA" --current-base "$current_base_sha" \
+              --harness-root "$HARNESS_ABS" --harness-tested "$HARNESS_WORKFLOW_SHA" --harness-current "$harness_current_sha"
+            printf '[harness-ci] freshness verified against target base %s and Harness stable %s\n' "$current_base_sha" "$harness_current_sha"
+          fi
+          synchronization_pr=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            synchronization_pr="$(bash "$HARNESS_ABS/tools/harness/utilities/check_sync_pr_exemption.sh" \
+              --root "$root" --head-ref "$PR_HEAD_REF" --base-ref "$PR_BASE_REF" \
+              --head-sha "$PR_HEAD_SHA" --base-sha "$current_base_sha" \
+              --head-repo "$PR_HEAD_REPOSITORY" --repository "$GITHUB_REPOSITORY" \
+              --sync-head-ref "$SYNC_HEAD_REF" --sync-base-ref "$SYNC_BASE_REF")" || fail 'Cannot classify configured synchronization PR safely'
           fi
           mkdir -p "$RUNNER_TEMP/harness-ci"
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
+            --arg target_current_base_sha "$current_base_sha" --arg harness_current_sha "$harness_current_sha" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_baseline "$harness_baseline" --arg harness_pinned_sha "$pinned_sha" \
-            --arg commit_check_mode "$COMMIT_CHECK_MODE" \
+            --arg commit_check_mode "$COMMIT_CHECK_MODE" --arg synchronization_pr "$synchronization_pr" \
             --arg commit_integration_date "$commit_integration_date" --arg pre_integration_mode "$pre_integration_mode" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,target_current_base_sha:$target_current_base_sha,synchronization_pr:($synchronization_pr=="true"),harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_current_sha:$harness_current_sha,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
+            echo "harness_current_sha=$harness_current_sha"
+            echo "current_base_sha=$current_base_sha"
+            echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
             echo "harness_baseline=$harness_baseline"
             echo "tested_target_sha=$tested_sha"
+            echo "synchronization_pr=$synchronization_pr"
           } >> "$GITHUB_OUTPUT"
           echo "[harness-ci] tested target=$tested_sha Harness baseline=$harness_baseline workflow=$harness_sha pinned=$pinned_sha"
 
+
+      - name: Publish the PR Harness freshness check
+        id: freshness_check
+        if: always() && steps.route.outputs.run == 'true' && github.event_name == 'pull_request'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
+          CURRENT_BASE_SHA: ${{ steps.refresh.outputs.current_base_sha }}
+          HARNESS_TESTED_SHA: ${{ steps.refresh.outputs.harness_workflow_sha }}
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+            const previous = checks.data.check_runs
+              .filter((run) => run.name === 'Harness freshness')
+              .sort((a, b) => new Date(b.completed_at || b.started_at) - new Date(a.completed_at || a.started_at))[0];
+            const marker = (previous && previous.output && previous.output.summary || '').split(/\\r?\\n/).filter((line) => line === 'HARNESS_FRESHNESS_V1' || /^(TARGET_BASE_SHA|HARNESS_TESTED_SHA|CURRENT_BASE_SHA|CURRENT_HARNESS_SHA)=/.test(line));
+            const outcome = process.env.REFRESH_OUTCOME;
+            const successful = outcome === 'success';
+            const fields = successful ? [
+              'HARNESS_FRESHNESS_V1',
+              'TARGET_BASE_SHA=' + process.env.CURRENT_BASE_SHA,
+              'HARNESS_TESTED_SHA=' + process.env.HARNESS_TESTED_SHA,
+              'CURRENT_BASE_SHA=' + process.env.CURRENT_BASE_SHA,
+              'CURRENT_HARNESS_SHA=' + process.env.HARNESS_CURRENT_SHA,
+            ] : marker;
+            const narrative = successful
+              ? 'Harness and consumer instruction context passed the freshness gate.'
+              : 'Harness refresh or freshness validation failed. Update the PR branch from its current base, regenerate the work context and reread changed instructions.';
+            const output = { title: successful ? 'Harness context is current' : 'Harness context must be refreshed', summary: fields.concat(['', narrative]).join('\\n') };
+            if (previous) {
+              await github.rest.checks.update({ owner, repo, check_run_id: previous.id, status: 'completed', conclusion: successful ? 'success' : 'failure', completed_at: new Date().toISOString(), output });
+            } else {
+              await github.rest.checks.create({ owner, repo, name: 'Harness freshness', head_sha: pr.head.sha, status: 'completed', conclusion: successful ? 'success' : 'failure', completed_at: new Date().toISOString(), external_id: 'harness-freshness-pr-' + pr.number, output });
+            }
+
+      - name: Create or update the consumer Harness pin PR
+        id: pin_update
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && inputs.auto-update-pin }}
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          STABLE_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+          PIN_UPDATE_BASE: ${{ inputs.pin-update-base }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const harnessDir = process.env.HARNESS_DIR;
+            const { createHarnessPinUpdatePr } = require('./' + harnessDir + '/.github/scripts/create-harness-pin-update-pr.js');
+            await createHarnessPinUpdatePr({
+              github, context, core,
+              harnessDir,
+              stableSha: process.env.STABLE_SHA,
+              configuredBase: process.env.PIN_UPDATE_BASE,
+            });
+
+      - name: Notify stale consumer PRs after scheduled refresh and dev push
+        id: stale_prs
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const harnessDir = process.env.HARNESS_DIR;
+            const { notifyStaleConsumerPrs } = require('./' + harnessDir + '/.github/scripts/notify-stale-consumer-prs.js');
+            await notifyStaleConsumerPrs({ github, context, core, currentHarnessSha: process.env.HARNESS_CURRENT_SHA });
 
       - name: Validate PR commit subjects
         id: commit_messages
@@ -188,11 +335,27 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          SYNCHRONIZATION_PR: ${{ steps.refresh.outputs.synchronization_pr }}
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
         run: |
           set -Eeuo pipefail
           mkdir -p "$RUNNER_TEMP/harness-ci"
           log="$RUNNER_TEMP/harness-ci/commit-check.log"
+          if [[ "$SYNCHRONIZATION_PR" == true ]]; then
+            printf '[harness-ci] commit subject validation exempt for exact configured synchronization PR; all other checks remain active\n' | tee "$log"
+            echo "result=sync-exempt" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           printf '[harness-ci] commit check mode=%s range=%s..%s\n' "$COMMIT_CHECK_MODE" "$PR_BASE_SHA" "$PR_HEAD_SHA"
+          if [[ "$PR_HEAD_REF" == automation/harness-pin-update-* ]]; then
+            bash "$HARNESS_DIR/tools/harness/utilities/check_generated_pin_pr.sh" \
+              --root "$GITHUB_WORKSPACE" --range "$PR_BASE_SHA..$PR_HEAD_SHA" --harness-dir "$HARNESS_DIR" \
+              --expected-harness-sha "$HARNESS_CURRENT_SHA" \
+              2>&1 | tee "$log"
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           set +e
           HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
             bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
@@ -227,7 +390,7 @@ jobs:
 
       - name: Validate Harness and target workflow definitions
         id: workflow_definitions
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success'
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
@@ -238,7 +401,7 @@ jobs:
 
       - name: Run Harness baseline checks
         id: baseline
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success'
         continue-on-error: true
         shell: bash
         env:
@@ -254,7 +417,7 @@ jobs:
 
       - name: Fast repetition review for the triggering commit
         id: fast_repetition
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success'
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
@@ -279,7 +442,7 @@ jobs:
 
       - name: Full target repetition inventory
         id: full_repetition
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
@@ -290,7 +453,7 @@ jobs:
 
       - name: Build target and Harness work context
         id: work_context
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success'
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
@@ -321,7 +484,7 @@ jobs:
 
       - name: Stage snapshot report in private evidence workspace
         id: evidence_stage
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success'
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
@@ -340,7 +503,7 @@ jobs:
 
       - name: Preserve Harness-owned evidence before target commands
         id: evidence
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: harness-evidence-${{ github.sha }}
@@ -360,7 +523,7 @@ jobs:
 
       - name: Remove Harness evidence workspace before target commands
         id: evidence_cleanup
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_stage.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_stage.outcome == 'success'
         shell: bash
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
@@ -378,7 +541,7 @@ jobs:
 
       - name: Run optional target checks in an isolated container
         id: overlay
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && steps.work_context.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success' && steps.work_context.outcome == 'success' && steps.evidence.outcome == 'success' && steps.evidence_cleanup.outcome == 'success'
         continue-on-error: true
         shell: bash
         env:
@@ -456,7 +619,7 @@ jobs:
 
       - name: Preserve target build artifacts
         id: target_artifacts
-        if: always() && steps.route.outputs.run == 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && inputs.target-artifact-paths != ''
+        if: always() && steps.route.outputs.run == 'true' && steps.route.outputs.scan_only != 'true' && steps.refresh.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && inputs.target-artifact-paths != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: target-build-${{ github.sha }}
@@ -471,6 +634,11 @@ jobs:
         env:
           ROUTE_OUTCOME: ${{ steps.route.outcome }}
           RUN_VALIDATION: ${{ steps.route.outputs.run }}
+          SCAN_ONLY: ${{ steps.route.outputs.scan_only }}
+          AUTO_UPDATE_PIN: ${{ inputs.auto-update-pin }}
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+          PIN_UPDATE_OUTCOME: ${{ steps.pin_update.outcome }}
+          STALE_SCAN_OUTCOME: ${{ steps.stale_prs.outcome }}
           CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           WORKFLOW_OUTCOME: ${{ steps.workflow_definitions.outcome }}
@@ -485,6 +653,7 @@ jobs:
           COMMIT_CHECK_MODE: ${{ inputs.commit-check-mode }}
           COMMIT_CHECK_OUTCOME: ${{ steps.commit_messages.outcome }}
           COMMIT_CHECK_RESULT: ${{ steps.commit_messages.outputs.result }}
+          SYNCHRONIZATION_PR: ${{ steps.refresh.outputs.synchronization_pr }}
         run: |
           set -Eeuo pipefail
           if [[ "$ROUTE_OUTCOME" != success ]]; then
@@ -495,12 +664,39 @@ jobs:
             echo "[harness-ci] duplicate push checks skipped; pull-request event owns validation"
             exit 0
           fi
+          if [[ "$SCAN_ONLY" == true ]]; then
+            failed=0
+            if [[ "$CHECKOUT_OUTCOME" == success && "$REFRESH_OUTCOME" == success && -n "$HARNESS_CURRENT_SHA" ]]; then
+              echo "[harness-ci] passed: stable Harness refresh"
+            else
+              echo "[harness-ci] failed or unavailable: stable Harness refresh ($CHECKOUT_OUTCOME, $REFRESH_OUTCOME)" >&2
+              failed=1
+            fi
+            if [[ "$AUTO_UPDATE_PIN" != true && "$PIN_UPDATE_OUTCOME" == skipped ]]; then
+              echo "[harness-ci] skipped: automatic Harness pin updates are disabled"
+            elif [[ "$PIN_UPDATE_OUTCOME" == success ]]; then
+              echo "[harness-ci] passed: stable Harness pin update"
+            else
+              echo "[harness-ci] failed or unavailable: stable Harness pin update ($PIN_UPDATE_OUTCOME)" >&2
+              failed=1
+            fi
+            if [[ "$STALE_SCAN_OUTCOME" == success ]]; then
+              echo "[harness-ci] passed: stale consumer PR scan"
+            else
+              echo "[harness-ci] failed or unavailable: stale consumer PR scan ($STALE_SCAN_OUTCOME)" >&2
+              failed=1
+            fi
+            exit "$failed"
+          fi
           if [[ "$CHECKOUT_OUTCOME" != success ]]; then
             echo "[harness-ci] target checkout failed: $CHECKOUT_OUTCOME" >&2
             exit 1
           fi
           failed=0
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            if [[ "$SYNCHRONIZATION_PR" == true && "$COMMIT_CHECK_RESULT" == sync-exempt ]]; then
+              echo "[harness-ci] passed: exact current main-to-dev synchronization commit-subject exemption; all other checks remain enforced"
+            else
             case "$COMMIT_CHECK_MODE" in
               ignore) echo "[harness-ci] commit subject policy explicitly ignored" ;;
               auto)
@@ -532,6 +728,7 @@ jobs:
                 fi
                 ;;
             esac
+            fi
           fi
           for result in "Harness refresh:$REFRESH_OUTCOME" "Workflow definitions:$WORKFLOW_OUTCOME" "Harness baseline:$BASELINE_OUTCOME" "Changed-file repetition:$FAST_REPETITION_OUTCOME" "Full repetition:$FULL_REPETITION_OUTCOME" "Work context:$WORK_CONTEXT_OUTCOME" "Harness evidence:$EVIDENCE_OUTCOME" "Evidence cleanup:$EVIDENCE_CLEANUP_OUTCOME" "Target overlay:$OVERLAY_OUTCOME" "Target artifacts:$TARGET_ARTIFACTS_OUTCOME"; do
             label="${result%%:*}"

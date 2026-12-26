@@ -258,3 +258,30 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - Ready-for-review CI [run 51595079549](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51595079549) passed PR commit validation, PR body validation, workflow checks, full repository checks and patch-applier contract.
 - Harness version validation [run 51595068532](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51595068532) passed.
 - The checker resolves missing-tree commits against current PR-head task history, warns on late resolution, accepts unresolved pre-integration commits only under warning policy, and keeps enforced unresolved ownership blocking with the full-SHA repair hint.
+
+
+## Follow-up finding — promotion-discovered historical task subject mapping
+
+**Finding (2026-12-26):** The first `dev` → `main` promotion validation found an older task-status commit whose subject omitted the required detail separator. The current task history contains one exact task/subtask owner, but the subject parser requires an explicit full-SHA mapping for this malformed historical subject.
+
+### Scope and constraints
+
+- Preserve the existing commit and all authored history; do not amend or rewrite it.
+- Use the existing `record_task_mapping.sh` contract; store each mapping in the README whose H1 matches its `Original task` field.
+- Map the exact task title and subtask label already recorded in the current task history.
+- Do not place a mapping in a different task's README; the checker resolves SHA mappings within their owning task record.
+- Do not weaken commit-subject validation or add warning-only exceptions.
+
+### Acceptance criteria
+
+- Each malformed historical status commit resolves to the original `Task and CI evidence` task and `Refresh exact-head validation record` subtask.
+- The PR-range checker accepts each affected commit through its own exact mapping stored in the original task's README.
+- The mapping repair passes the exact PR commit gate without rewriting the historical commit.
+
+### Subtasks
+
+- [x] Record historical mapping repair | Preserve the promotion finding, exact owner and append-only repair criteria.
+- [x] Add exact historical SHA mapping | Resolve the existing task-status commit without changing its subject.
+- [x] Correct mapping ownership | Place the SHA mapping in the README named by its original task title.
+- [x] Add remaining status mappings | Preserve each additional historical status commit with its own exact SHA mapping.
+
