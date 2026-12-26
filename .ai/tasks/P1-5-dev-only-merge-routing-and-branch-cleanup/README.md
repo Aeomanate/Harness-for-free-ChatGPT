@@ -73,7 +73,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 
 ## Follow-up finding — required check context casing
 
-**Finding (2026-12-26):** The active `MainProtect` ruleset now requires the exact status context `CI / Validate`, but the workflow job is named `validate`. GitHub therefore does not recognize the successful job as the required check and blocks an otherwise green PR merge.
+**Finding (2026-12-26):** The active `MainProtect` ruleset requires the exact status context `CI / Validate`, but the workflow job was named `validate`. GitHub therefore does not recognize the successful job as the required check and blocks an otherwise green PR merge.
 
 ### Scope and constraints
 
@@ -93,6 +93,6 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 ### Subtasks
 
 - [x] Capture required-check mismatch | Record exact ruleset and workflow context evidence.
-- [ ] Align required CI check name | Rename only the job display name and update canonical docs.
-- [ ] Guard required check context | Add a regression assertion for exact workflow/job naming.
+- [x] Align required CI check name | Rename only the job display name and update canonical docs.
+- [x] Guard required check context | Add a regression assertion for exact workflow/job naming.
 - [ ] Verify protected merge gate | Confirm GitHub reports `CI / Validate` successful on refreshed PRs.
