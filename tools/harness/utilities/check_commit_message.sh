@@ -206,11 +206,11 @@ TASK
   if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject mismatched task title' --history-root "$ambiguous_wrong_task" --commit "$ambiguous_sha" >/dev/null 2>&1; then fail 'Self-test accepted a mapping whose task title differs from its record heading'; fi
   ambiguous_conflict="$tmp/ambiguous-task-history-conflicting"
   cp -a "$ambiguous_history" "$ambiguous_conflict"
-  printf '%s\\n' '| 3333333333333333333333333333333333333333 | Different task title | Record current task | Conflicting owner must fail. |' >> "$ambiguous_conflict/.ai/tasks/01-canonical/README.md"
+  printf '%s\n' '| 3333333333333333333333333333333333333333 | Different task title | Record current task | Conflicting owner must fail. |' >> "$ambiguous_conflict/.ai/tasks/01-canonical/README.md"
   if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject conflicting SHA mapping' --history-root "$ambiguous_conflict" --commit "$ambiguous_sha" >/dev/null 2>&1; then fail 'Self-test accepted an additional conflicting mapping row for the same SHA'; fi
   ambiguous_duplicate_item="$tmp/ambiguous-task-history-duplicate-item"
   cp -a "$ambiguous_history" "$ambiguous_duplicate_item"
-  printf '%s\\n' '- [ ] Record current task | Duplicate item must make mapping ambiguous.' >> "$ambiguous_duplicate_item/.ai/tasks/01-canonical/README.md"
+  printf '%s\n' '- [ ] Record current task | Duplicate item must make mapping ambiguous.' >> "$ambiguous_duplicate_item/.ai/tasks/01-canonical/README.md"
   if bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Reject duplicate task items' --history-root "$ambiguous_duplicate_item" --commit "$ambiguous_sha" >/dev/null 2>&1; then fail 'Self-test accepted a mapping when its canonical subtask label appears more than once'; fi
   missing_request="$tmp/missing-original-request"
   mkdir -p "$missing_request/.ai/tasks/01-missing-request"
@@ -507,7 +507,7 @@ if (( BACKLOG_MATCHES > 1 )); then
           if (task == wanted_task && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found && item_matches == 1) valid_rows++
         }
       }
-      END { printf "%d %d\\n", mapping_rows+0, valid_rows+0 }
+      END { printf "%d %d\n", mapping_rows+0, valid_rows+0 }
     ' "$task_file")"
     read -r file_rows file_valid <<< "$mapping_result"
     SHA_MAPPING_ROWS=$((SHA_MAPPING_ROWS+file_rows))
