@@ -123,7 +123,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ## Pull-request allocation
 
-- PR #142: manual Harness refresh, immutable client pins and strict freshness enforcement.
+- PR #144: manual Harness refresh, immutable client pins and strict freshness enforcement.
 
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
 - PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Task 09.
