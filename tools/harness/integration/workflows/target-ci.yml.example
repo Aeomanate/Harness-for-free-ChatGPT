@@ -77,8 +77,10 @@ jobs:
     # Dev pushes and scheduled scans still notify every stale PR after the local gate fails.
     # Replace the all-zero example SHA with the exact current Harness dev commit.
     uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@0000000000000000000000000000000000000000
-    with:
-      harness-dir: .harness
-      commit-check-mode: auto
-      synchronization-head-ref: main
-      synchronization-base-ref: dev
+    # Optional inputs:
+    # with:
+    #   harness-dir: .harness
+    #   commit-check-mode: auto
+    # For a same-repository synchronization PR, exempt only its exact current source/base pair:
+    #   synchronization-head-ref: main
+    #   synchronization-base-ref: dev
