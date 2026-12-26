@@ -158,10 +158,10 @@ The full-repository repetition review found that `artefacts/verification-history
 ### Subtasks
 
 - [x] Capture the release-notes request and acceptance plan.
-- [ ] Resolve exact merged PR metadata for each counted dev merge and generate development release notes.
-- [ ] Resolve the stable promotion inventory and generate stable release notes from its merged dev PRs.
-- [ ] Preserve existing notes and fail safely on missing or inconsistent metadata.
-- [ ] Add behavioral regression coverage for release-note generation and idempotence.
-- [ ] Update release-flow documentation and workflow contract checks.
-- [ ] Run focused release lifecycle tests and full repository validation on the exact PR head.
-- [ ] Create a reviewable PR targeting `dev`.
+- [ ] Resolve development PR metadata and summaries.
+- [ ] Build stable summaries from promoted dev PRs.
+- [ ] Preserve notes and reject incomplete metadata.
+- [ ] Test release note behavior and idempotence.
+- [ ] Document release summaries and CI contract.
+- [ ] Validate release lifecycle and repository checks.
+- [ ] Create reviewable dev PR.
