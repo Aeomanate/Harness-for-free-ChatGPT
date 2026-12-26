@@ -265,3 +265,8 @@ Additional acceptance: When the base branch advances and is merged into a featur
 - [ ] Remove duplicate source-body validation | Keep task/commit checks independent from release-table membership.
 - [ ] Add focused regression tests | Verify summary freedom and retained merged-set safeguards.
 - [ ] Validate Harness workflows and CI | Run fast/full checks and version lifecycle validation on the exact PR head.
+
+
+### Clarification — description validation boundary
+
+The description column is editorial, not a second PR identity check. The checker may require a syntactically present, non-empty cell within the table's display-length limit, but it must not reject a row based on wording, word count, placeholder vocabulary, title similarity, source PR body structure or source task-table contents. The only semantic validation is whether the linked PR number belongs to the exact merged release window and appears once in merge order.
