@@ -129,6 +129,19 @@
       "required_paths": [
         "tools/harness/utilities/check_harness_freshness.sh"
       ]
+    },
+    {
+      "name": "Manual Harness refresh contract",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/workflows/consumer-ci.yml",
+        "tools/harness/integration/workflows/target-ci.yml.example"
+      ]
     }
   ],
   "full": [
@@ -255,6 +268,19 @@
       ],
       "required_paths": [
         "tools/harness/utilities/check_harness_freshness.sh"
+      ]
+    },
+    {
+      "name": "Manual Harness refresh contract",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/workflows/consumer-ci.yml",
+        "tools/harness/integration/workflows/target-ci.yml.example"
       ]
     }
   ],
