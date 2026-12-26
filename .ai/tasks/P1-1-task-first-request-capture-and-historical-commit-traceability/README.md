@@ -267,23 +267,20 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 ### Scope and constraints
 
 - Preserve the existing commit and all authored history; do not amend or rewrite it.
-- Use the existing `record_task_mapping.sh` contract and this task as the canonical owner of historical traceability mappings.
+- Use the existing `record_task_mapping.sh` contract; store each mapping in the README whose H1 matches its `Original task` field.
 - Map the exact task title and subtask label already recorded in the current task history.
+- Do not place a mapping in a different task's README; the checker resolves SHA mappings within their owning task record.
 - Do not weaken commit-subject validation or add warning-only exceptions.
 
 ### Acceptance criteria
 
 - The exact historical commit SHA resolves to the original `Task and CI evidence` task and `Refresh exact-head validation record` subtask.
-- The PR-range checker accepts the historical commit through one exact mapping.
+- The PR-range checker accepts the historical commit through one exact mapping stored in the original task's README.
 - The mapping repair passes the exact PR commit gate without rewriting the historical commit.
 
 ### Subtasks
 
 - [x] Record historical mapping repair | Preserve the promotion finding, exact owner and append-only repair criteria.
 - [x] Add exact historical SHA mapping | Resolve the existing task-status commit without changing its subject.
+- [x] Correct mapping ownership | Place the SHA mapping in the README named by its original task title.
 
-## Historical commit mappings
-
-| Commit SHA | Original task | Subtask label | Reason |
-|---|---|---|---|
-| db5aa7dc02237f2348b4be4e2b85780f2e3df72e | Task and CI evidence | Refresh exact-head validation record | Preserve the existing task-status commit; its subject omitted the required detail separator, while the exact task and subtask remain recorded in current history. |
