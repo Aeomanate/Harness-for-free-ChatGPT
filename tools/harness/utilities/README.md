@@ -8,9 +8,7 @@ These tools are optional; use them when their output is relevant to the task.
 - [`record_task_mapping.sh`](record_task_mapping.sh) — safely append one exact full-SHA task mapping for a commit whose subject omitted task metadata; validates unique task ownership, original request content, subtask label, SHA format and duplicate rows.
 - [`check_pr_body.sh`](check_pr_body.sh) — validate the standard Original task / Execution / Handoff section order and severity rows.
 - [`repeated_phrases.py`](repeated_phrases.py) — profile repeated prose and table-cell phrases in Markdown; defaults, scope and worker behavior are documented in [DOCUMENTATION_MAINTENANCE.md](../../../.ai/workflows/DOCUMENTATION_MAINTENANCE.md).
-- [`advance_stable_tag.sh`](advance_stable_tag.sh) — advance the mutable `stable` tag only after verifying the immutable non-prerelease GitHub Release for the current `main` commit; `--self-test` exercises movement, no-release, prerelease and divergent-history cases.
-- [`check_generated_pin_pr.sh`](check_generated_pin_pr.sh) — enforce the generated consumer pin PR's one-commit scope: the exact Harness gitlink plus all `consumer-ci` and `merge-deleter` caller refs changed to `@stable`, with no application edits.
-- [`check_harness_freshness.sh`](check_harness_freshness.sh) — fail older consumer PRs only when intervening Harness-owned instructions, nested agent entrypoints, tools or reusable-workflow caller paths changed in the consumer base or current stable Harness release; unrelated application changes remain allowed. Includes regression fixtures.
+- [`check_harness_freshness.sh`](check_harness_freshness.sh) — require the tested Harness revision to equal current Harness dev; exact same-repository synchronization PRs skip only target-base path comparison. Includes regression fixtures. Includes regression fixtures.
 - [`check_version_bump.sh`](check_version_bump.sh) — keep the historical `VERSION` baseline marker immutable; current releases are represented by tags, not protected-branch file commits.
 - [`publish_version.sh`](publish_version.sh) — derive `1.M.D-dev` pre-releases and `1.M.0` stable releases from first-parent merge counters; require each main-merge source to be reachable from `dev` and allow metadata-only merge commits when dev content matches the latest main source.
 - [`test_versioning.sh`](test_versioning.sh) — exercise merge-derived counters, integrated feature sources outside first-parent history, rejection of unintegrated main sources, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability.
@@ -19,3 +17,8 @@ These tools are optional; use them when their output is relevant to the task.
 ## Synchronization freshness
 
 The exact current configured same-repository synchronization PR skips only target-base path comparison after its head/base refs and SHAs match current remote refs. The tested Harness revision is still compared with current stable. `check_sync_pr_exemption.sh` owns exact-ref classification; `check_harness_freshness.sh --synchronization-pr` is called only after that classifier passes. `test_stale_pr_scanners.js` covers exact, stale and ordinary PRs in both scheduled scanners.
+
+
+## Manual consumer Harness refresh
+
+Consumers pin the exact current Harness dev commit in both the submodule gitlink and every reusable-workflow caller. CI fails on mismatch and never creates pin-update PRs or advances a mutable channel. After the freshness failure, manually update consumer dev and every open PR based on it, rebuild each exact-head work context, reread changed instructions/scripts and apply the new rules before resuming.

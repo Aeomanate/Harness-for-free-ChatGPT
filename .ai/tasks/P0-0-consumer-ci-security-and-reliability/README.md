@@ -227,11 +227,11 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 ### Ordered subtasks
 
 - [x] Capture manual refresh request | Record this exact request, scope, constraints and acceptance criteria before implementation.
-- [ ] Remove automatic client pin updates | Remove generated pin PRs and mutable stable-channel advancement.
-- [ ] Enforce exact current Harness dev pin | Require the gitlink and reusable workflow SHA to equal current Harness dev.
-- [ ] Preserve exact main-to-dev sync exception | Skip only target-base comparison for the exact current same-repository sync PR.
-- [ ] Add consumer-local freshness gate | Check live Harness dev before invoking the pinned reusable workflow.
-- [ ] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
+- [x] Remove automatic client pin updates | Remove generated pin PRs and mutable stable-channel advancement.
+- [x] Enforce exact current Harness dev pin | Require the gitlink and reusable workflow SHA to equal current Harness dev.
+- [x] Preserve exact main-to-dev sync exception | Skip only target-base comparison for the exact current same-repository sync PR.
+- [x] Add consumer-local freshness gate | Check live Harness dev before invoking the pinned reusable workflow.
+- [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
 - [ ] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.

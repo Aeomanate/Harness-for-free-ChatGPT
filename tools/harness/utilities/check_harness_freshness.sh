@@ -94,7 +94,7 @@ check_gate(){
   merge_base="$(git -C "$ROOT" merge-base "$TARGET_HEAD_SHA" "$CURRENT_BASE_SHA")" || fail 'cannot find the PR/base merge base; refresh the PR branch before validation'
   if [[ "$merge_base" != "$CURRENT_BASE_SHA" ]]; then
     if ((SYNCHRONIZATION_PR)); then
-      log 'exact current synchronization PR: skip target-base Harness-path comparison only; current stable Harness comparison remains active'
+      log 'exact current synchronization PR: skip target-base Harness-path comparison only; current Harness dev comparison remains active'
     else
       PATH_FROM="$merge_base"; PATH_TO="$CURRENT_BASE_SHA"
       target_paths="$(changed_paths "$ROOT" "$merge_base" "$CURRENT_BASE_SHA")" || fail 'cannot compare PR/base revisions'
@@ -109,15 +109,9 @@ check_gate(){
   fi
 
   if [[ "$HARNESS_TESTED_SHA" != "$HARNESS_CURRENT_SHA" ]]; then
-    git -C "$HARNESS_ROOT" merge-base --is-ancestor "$HARNESS_TESTED_SHA" "$HARNESS_CURRENT_SHA" || fail 'Harness stable ref was rewritten or diverged; rerun against the current stable release'
-    harness_paths="$(changed_paths "$HARNESS_ROOT" "$HARNESS_TESTED_SHA" "$HARNESS_CURRENT_SHA")" || fail 'cannot compare Harness revisions'
-    while IFS= read -r path; do
-      [[ -n "$path" ]] || continue
-      if is_harness_repo_path "$path"; then
-        log "BLOCK: Harness instructions or tooling changed since this PR run: $path"
-        found=1
-      fi
-    done <<< "$harness_paths"
+    git -C "$HARNESS_ROOT" merge-base --is-ancestor "$HARNESS_TESTED_SHA" "$HARNESS_CURRENT_SHA" || fail 'Harness dev revision was rewritten or diverged; rerun against the current dev commit'
+    log "BLOCK: tested Harness revision $HARNESS_TESTED_SHA differs from current dev $HARNESS_CURRENT_SHA"
+    found=1
   fi
 
   if ((found)); then
@@ -187,8 +181,8 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: unrelated Harness dev change passes'
-  check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$CURRENT_BASE_SHA"
-  log 'self-test: no-op stable release does not stale consumer PRs'
+  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$CURRENT_BASE_SHA"; then fail 'Harness dev advance passed consumer freshness gate'; fi
+  log 'self-test: any Harness dev advance blocks consumer PRs'
   printf 'task two\n' >> "$harness/.ai/tasks/task.md"
   git -C "$harness" commit -qam 'Harness task history change'
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
@@ -243,14 +237,14 @@ self_test(){
   git -C "$target" commit -qam 'unrelated workflow change'
   check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"
   log 'self-test: unrelated consumer workflow change passes'
-  printf 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable\n' >> "$target/.github/workflows/app-ci.yml"
+  printf 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@0000000000000000000000000000000000000000\n' >> "$target/.github/workflows/app-ci.yml"
   git -C "$target" commit -qam 'consumer Harness caller change'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness caller change passed'; fi
   log 'self-test: consumer Harness caller change blocks'
   git -C "$target" checkout "$base" -- .github/workflows/app-ci.yml
   git -C "$target" add .github/workflows/app-ci.yml
   git -C "$target" commit -qm 'restore consumer caller fixture'
-  printf 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@stable\n' > "$target/.github/workflows/merge-deleter.yml"
+  printf 'uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@0000000000000000000000000000000000000000\n' > "$target/.github/workflows/merge-deleter.yml"
   git -C "$target" add .github/workflows/merge-deleter.yml
   git -C "$target" commit -qm 'consumer merge-deleter caller change'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer merge-deleter caller change passed'; fi
@@ -272,7 +266,7 @@ self_test(){
   git -C "$harness" commit -qam 'Harness stable agent rule update'
   sync_harness_current="$(git -C "$harness" rev-parse HEAD)"
   if check_gate_with "$target" "$base" "$sync_base_sha" "$harness" "$sync_harness_tested" "$sync_harness_current" 1; then
-    fail 'exact sync PR bypassed a newer stable Harness instruction'
+    fail 'exact sync PR bypassed a newer Harness dev instruction'
   fi
   log 'self-test: exact sync PR still blocks newer stable Harness instructions'
   git -C "$target" checkout "$base" -- .ai/workflows/WORKFLOW.md
