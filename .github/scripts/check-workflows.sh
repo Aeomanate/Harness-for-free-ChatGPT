@@ -11,6 +11,7 @@ HARNESS_ROOT="$(cd "$HARNESS_ROOT" && pwd -P)" || fail "Cannot resolve Harness r
 TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root"
 [[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
+consumer_workflow="$HARNESS_ROOT/.github/workflows/consumer-ci.yml"
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
 for workflow in "$ci_workflow" "$consumer_workflow" "$release_workflow"; do
   if grep -Eq 'convertPullRequestToDraft|convertPullRequestToReadyForReview|pauseDevFeaturePullRequests' "$workflow"; then
