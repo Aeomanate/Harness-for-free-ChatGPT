@@ -35,7 +35,6 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - Tests cover dev push, scheduled scan, default-branch push, standalone feature push, feature push with same-repository open PR, fork PR, PR event, and API lookup failure.
 - The behavior tests run in both fast and full adapter suites.
 - Harness workflow-definition checks and exact-head CI pass.
-- Klawing PR #7 passes the reusable workflow after its gitlink and callers are manually refreshed to the new Harness dev SHA.
 
 ## Subtasks
 
@@ -44,9 +43,8 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - [x] Record PR allocation | Link the active draft PR before exact-head validation.
 - [x] Test complete event routing | Cover push, PR, schedule, fork and API failure behavior.
 - [x] Run event-router tests in CI | Include the new behavior suite in fast and full adapters.
-- [ ] Validate reusable workflow | Pass workflow checks and exact-head Harness validation.
-- [ ] Refresh Klawing consumer | Manually update PR #7 to the merged current Harness dev SHA.
-- [ ] Merge fix to dev | Merge only after all exact-head checks pass.
+- [x] Validate reusable workflow | Pass workflow checks and exact-head Harness validation.
+- [x] Merge fix to dev | Merge only after all exact-head checks pass.
 
 ## PR allocation
 
@@ -54,9 +52,14 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - Branch: `P0-1-fix-consumer-ci-event-routing`
 - Base: `dev`
 - PR: [#160](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/160)
-- Draft until exact-head validation passes.
+- Ready for review; exact-head full validation passed.
 
 
 ## Verification note
 
 - The fast adapter suite passed with the extracted event-routing helper and its mocked GitHub API behavior tests enabled. Workflow-definition validation and the exact-head snapshot also passed.
+
+
+## Verification note
+
+- Exact-head full validation passed, including workflow-definition checks, the full adapter suite with event-routing behavior tests, repetition review, patch-applier contract and evidence packaging.
