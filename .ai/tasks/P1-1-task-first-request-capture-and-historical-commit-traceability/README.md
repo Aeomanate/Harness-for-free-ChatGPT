@@ -274,8 +274,8 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 
 ### Acceptance criteria
 
-- The exact historical commit SHA resolves to the original `Task and CI evidence` task and `Refresh exact-head validation record` subtask.
-- The PR-range checker accepts the historical commit through one exact mapping stored in the original task's README.
+- Each malformed historical status commit resolves to the original `Task and CI evidence` task and `Refresh exact-head validation record` subtask.
+- The PR-range checker accepts each affected commit through its own exact mapping stored in the original task's README.
 - The mapping repair passes the exact PR commit gate without rewriting the historical commit.
 
 ### Subtasks
@@ -283,4 +283,5 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - [x] Record historical mapping repair | Preserve the promotion finding, exact owner and append-only repair criteria.
 - [x] Add exact historical SHA mapping | Resolve the existing task-status commit without changing its subject.
 - [x] Correct mapping ownership | Place the SHA mapping in the README named by its original task title.
+- [x] Add remaining status mappings | Preserve each additional historical status commit with its own exact SHA mapping.
 
