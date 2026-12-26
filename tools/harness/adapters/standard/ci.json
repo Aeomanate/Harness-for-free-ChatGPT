@@ -131,25 +131,15 @@
       ]
     },
     {
-      "name": "Generated Harness pin PR contract",
+      "name": "Consumer stale PR freshness behavior",
       "command": [
-        "bash",
-        "tools/harness/utilities/check_generated_pin_pr.sh",
-        "--self-test"
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
       ],
       "required_paths": [
-        "tools/harness/utilities/check_generated_pin_pr.sh"
-      ]
-    },
-    {
-      "name": "Stable Harness channel publication",
-      "command": [
-        "bash",
-        "tools/harness/utilities/advance_stable_tag.sh",
-        "--self-test"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/advance_stable_tag.sh"
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/scripts/notify-stale-consumer-prs.js"
       ]
     }
   ],
@@ -280,25 +270,15 @@
       ]
     },
     {
-      "name": "Generated Harness pin PR contract",
+      "name": "Consumer stale PR freshness behavior",
       "command": [
-        "bash",
-        "tools/harness/utilities/check_generated_pin_pr.sh",
-        "--self-test"
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
       ],
       "required_paths": [
-        "tools/harness/utilities/check_generated_pin_pr.sh"
-      ]
-    },
-    {
-      "name": "Stable Harness channel publication",
-      "command": [
-        "bash",
-        "tools/harness/utilities/advance_stable_tag.sh",
-        "--self-test"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/advance_stable_tag.sh"
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/scripts/notify-stale-consumer-prs.js"
       ]
     }
   ],

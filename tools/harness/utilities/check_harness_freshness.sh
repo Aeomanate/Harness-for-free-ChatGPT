@@ -103,22 +103,16 @@ check_gate(){
   fi
 
   if [[ "$HARNESS_TESTED_SHA" != "$HARNESS_CURRENT_SHA" ]]; then
-    git -C "$HARNESS_ROOT" merge-base --is-ancestor "$HARNESS_TESTED_SHA" "$HARNESS_CURRENT_SHA" || fail 'Harness stable ref was rewritten or diverged; rerun against the current stable release'
-    harness_paths="$(changed_paths "$HARNESS_ROOT" "$HARNESS_TESTED_SHA" "$HARNESS_CURRENT_SHA")" || fail 'cannot compare Harness revisions'
-    while IFS= read -r path; do
-      [[ -n "$path" ]] || continue
-      if is_harness_repo_path "$path"; then
-        log "BLOCK: Harness instructions or tooling changed since this PR run: $path"
-        found=1
-      fi
-    done <<< "$harness_paths"
+    git -C "$HARNESS_ROOT" merge-base --is-ancestor "$HARNESS_TESTED_SHA" "$HARNESS_CURRENT_SHA" || fail 'Harness dev ref was rewritten or diverged; stop and resolve the ref history before refreshing'
+    log "BLOCK: Harness dev advanced from $HARNESS_TESTED_SHA to $HARNESS_CURRENT_SHA; exact current revision is required"
+    found=1
   fi
 
   if ((found)); then
-    printf '[harness-freshness] FAIL: update the PR branch and regenerate its work context from the current Harness release\n' >&2
+    printf '%s\n' "[harness-freshness] FAIL: manually update the PR branch's Harness gitlink and immutable caller refs to current dev, rebuild the work context and reread changed instructions" >&2
     return 1
   fi
-  log 'PASS: no intervening Harness-owned changes; unrelated target changes do not stale this PR'
+  log 'PASS: exact current Harness dev revision is pinned; unrelated consumer application changes do not stale this PR'
 }
 
 
@@ -181,13 +175,16 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: unrelated Harness dev change passes'
-  check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$CURRENT_BASE_SHA"
-  log 'self-test: no-op stable release does not stale consumer PRs'
+  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$CURRENT_BASE_SHA"; then fail 'Harness dev advance passed consumer freshness'; fi
+  log 'self-test: any Harness dev advance blocks consumer PRs'
+  target_harness="$CURRENT_BASE_SHA"
   printf 'task two\n' >> "$harness/.ai/tasks/task.md"
   git -C "$harness" commit -qam 'Harness task history change'
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
-  log 'self-test: Harness task history change passes'
+  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$CURRENT_BASE_SHA"; then fail 'Harness task-history advance passed consumer freshness'; fi
+  log 'self-test: Harness task-history advance blocks consumer PRs'
+  target_harness="$CURRENT_BASE_SHA"
   mkdir -p "$harness/docs/agent"
   printf 'nested agent rules\n' > "$harness/docs/agent/AGENTS.md"
   git -C "$harness" add docs/agent/AGENTS.md
@@ -224,6 +221,7 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   if check_self_repository; then fail 'Harness tool rename passed self-repository gate'; fi
   log 'self-test: Harness tool rename blocks'
+  target_harness="$(git -C "$harness" rev-parse HEAD)"
   ROOT="$target"
   printf 'two\n' >> "$target/app/code.txt"
   git -C "$target" commit -qam 'unrelated target change'
@@ -260,6 +258,8 @@ self_test(){
   git -C "$target" commit -qm 'move consumer rule outside owned path'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule rename passed'; fi
   log 'self-test: consumer Harness rule rename blocks'
+  printf '\n# latest Harness dev revision\n' >> "$harness/tools/harness/core/check_syntax.sh"
+  git -C "$harness" commit -qam 'Harness dev freshness advance'
   if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$(git -C "$harness" rev-parse HEAD)"; then fail 'Harness tool change passed'; fi
   log 'self-test: Harness tool change blocks'
   log 'PASS'
