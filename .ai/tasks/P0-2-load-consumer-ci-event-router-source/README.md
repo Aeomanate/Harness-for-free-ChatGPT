@@ -38,6 +38,7 @@ A real Klawing PR run passes the local exact-current-dev gate and then fails wit
 ## Subtasks
 
 - [x] Capture source-loading failure | Record the missing-helper failure from the real consumer run.
+- [x] Record PR allocation | Link the active draft PR before exact-head validation.
 - [ ] Check out exact Harness workflow source | Fetch the Harness repository at `github.workflow_sha` before routing.
 - [ ] Load helper from pinned checkout | Require the event helper from the checked-out Harness source directory.
 - [ ] Validate helper and workflow | Pass behavior tests and workflow-definition checks.
@@ -49,5 +50,5 @@ A real Klawing PR run passes the local exact-current-dev gate and then fails wit
 - Title: `P0 - Load Harness event router from pinned workflow source`
 - Branch: `P0-2-load-consumer-ci-event-router-source`
 - Base: `dev`
-- PR: pending
+- PR: [#161](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/161)
 - Draft until exact-head validation passes.
