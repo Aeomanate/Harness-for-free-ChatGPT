@@ -55,6 +55,9 @@ BACKLOG
   bash "$0" --root "$tmp" --message-file "$tmp/message.txt" >/dev/null || fail 'Self-test rejected a valid message file'
   run_bad '[Original task] Backlog item: concise implementation detail' || fail 'Self-test accepted the raw template'
   run_ok '[Commit message validation] Commit subject checker: Reject placeholder-only request text' || fail 'Self-test rejected a descriptive hyphenated placeholder compound'
+  run_ok '[Commit message validation] Commit subject checker: Map the preserved historical placeholder subject' || fail 'Self-test rejected descriptive placeholder wording'
+  run_bad '[Commit message validation] Commit subject checker: Replace this placeholder' || fail 'Self-test accepted an unresolved placeholder phrase'
+  run_bad '[Commit message validation] Commit subject checker: Use placeholder text' || fail 'Self-test accepted generic placeholder text'
   run_bad '[Commit message validation] Commit subject checker: placeholder' || fail 'Self-test accepted a standalone placeholder token'
   run_bad '[Commit message validation] Unknown item: Add a checker' || fail 'Self-test accepted a missing backlog item'
   evidence_fixture="$tmp/validation-evidence-task"
@@ -372,7 +375,7 @@ TASK="${BASH_REMATCH[1]}"
 ITEM="${BASH_REMATCH[2]}"
 DETAIL="${BASH_REMATCH[3]}"
 NORMALIZED="$(tr '[:upper:]' '[:lower:]' <<< "$SUBJECT")"
-if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(original[[:space:]]+task|backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|placeholder|tbd|todo)([^[:alnum:]_-]|$) ]] || [[ "$SUBJECT" =~ \<[^\>]+\> ]]; then
+if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(original[[:space:]]+task|backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|tbd|todo)([^[:alnum:]_-]|$) ]] || [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])placeholder([[:space:]]*$|[[:space:]]+(text|value|content|here)$) ]] || [[ "$SUBJECT" =~ \<[^\>]+\> ]]; then
   fail 'Subject contains an unresolved template or placeholder'
 fi
 ITEM_WORDS="$(words "$ITEM")"

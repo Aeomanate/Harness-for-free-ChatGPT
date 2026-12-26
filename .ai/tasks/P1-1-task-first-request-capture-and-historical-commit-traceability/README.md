@@ -285,3 +285,29 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - [x] Correct mapping ownership | Place the SHA mapping in the README named by its original task title.
 - [x] Add remaining status mappings | Preserve each additional historical status commit with its own exact SHA mapping.
 
+## Follow-up finding — descriptive placeholder wording in commit subjects
+
+**Finding (2026-12-26):** The commit-subject validator rejects the ordinary descriptive word `placeholder` anywhere in a subject. A valid, task-mapped commit that describes a historical placeholder subject is rejected even though it contains no unresolved template or missing value. The affected user-authored commit must remain unchanged.
+
+### Scope and constraints
+
+- Preserve the existing commit and its exact SHA; do not rewrite user-authored history.
+- Keep rejecting unresolved placeholders, including standalone `placeholder`, `TODO`, `TBD`, angle-bracket templates and generic task/detail templates.
+- Allow descriptive prose that uses the word `placeholder` in a meaningful sentence, such as “Map the preserved historical placeholder subject”.
+- Keep the fix narrow; do not weaken task-title, subtask-label, separator or word-count validation.
+- Add positive and negative regression cases to the existing checker self-test.
+
+### Acceptance criteria
+
+- The affected historical descriptive subject passes the existing commit-message validator without changing its commit.
+- A subject whose detail is only `placeholder` remains rejected.
+- TODO/TBD and angle-bracket placeholders remain rejected.
+- Existing valid descriptive compounds such as `placeholder-only` remain valid.
+- The existing commit-message checker self-test and Harness CI pass.
+
+### Subtasks
+
+- [x] Record false-positive finding | Preserve exact evidence and the no-rewrite constraint.
+- [x] Narrow placeholder detection | Reject unresolved placeholder values without rejecting descriptive prose.
+- [x] Add regression coverage | Test the historical descriptive subject and existing negative cases.
+- [ ] Validate exact PR head | Run focused checker tests and full Harness CI.
