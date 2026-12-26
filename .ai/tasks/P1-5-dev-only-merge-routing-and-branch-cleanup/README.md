@@ -50,7 +50,8 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 
 ## Pull-request allocation
 
-- Documentation and CI enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
+- Initial branch-routing enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
+- Cleanup-sink and maintenance-merge clarifications: [PR #150](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/150), targeting `dev`.
 
 ## Follow-up finding — zero-file-diff cleanup sink PRs
 
