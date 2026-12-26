@@ -95,18 +95,27 @@ ensure_tag() {
   [[ "$remote_sha" == "$target_sha" ]] || fail "remote immutable tag $version points to $remote_sha, expected $target_sha"
   log "verified immutable tag $version -> $target_sha"
 }
+prepare_release_notes() {
+  local version="$1" prerelease="$2" channel="$3" source="$4" release_data
+  if release_data="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease --template '{{.tagName}} {{.isPrerelease}}' 2>/dev/null)"; then
+    [[ "$release_data" == "$version $prerelease" ]] || fail "GitHub Release $version has unexpected metadata: $release_data"
+    log "existing GitHub Release $version found; its notes will remain unchanged"
+    return
+  fi
+  case "$channel" in
+    dev) build_dev_notes "$source" ;;
+    stable) build_stable_notes "$source" ;;
+    *) fail "unsupported release-note channel: $channel" ;;
+  esac
+}
 ensure_release() {
-  local version="$1" prerelease="$2" channel="$3" source="$4" release_data notes
+  local version="$1" prerelease="$2" notes="$3" release_data
   if release_data="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease --template '{{.tagName}} {{.isPrerelease}}' 2>/dev/null)"; then
     [[ "$release_data" == "$version $prerelease" ]] || fail "GitHub Release $version has unexpected metadata: $release_data"
     log "verified existing GitHub Release $version; preserved its release notes"
     return
   fi
-  case "$channel" in
-    dev) notes="$(build_dev_notes "$source")" ;;
-    stable) notes="$(build_stable_notes "$source")" ;;
-    *) fail "unsupported release-note channel: $channel" ;;
-  esac
+  [[ -n "$notes" ]] || fail "release $version has no prepared summary"
   local args=(release create "$version" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$version" --notes "$notes")
   [[ "$prerelease" != true ]] || args+=(--prerelease)
   gh "${args[@]}" >/dev/null || fail "cannot create GitHub Release $version (prerelease=$prerelease)"
@@ -160,7 +169,7 @@ while IFS= read -r sha; do
   MAIN_COUNT_AT["$sha"]="$main_merge_count"
 done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
 publish_main_releases() {
-  local merge_sha second_parent count version
+  local merge_sha second_parent count version release_notes
   (("${#MAIN_MERGES[@]}" > 0)) || { log 'main has no release merge after baseline'; return; }
   ensure_tag "$BASELINE_VERSION" "$BASELINE_SHA"
   for merge_sha in "${MAIN_MERGES[@]}"; do
@@ -168,12 +177,13 @@ publish_main_releases() {
     git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$REMOTE_DEV" || fail "main merge $merge_sha has an unintegrated source (second parent $second_parent is not reachable from dev)"
     count="${MAIN_COUNT_AT[$merge_sha]}"
     version="$BASELINE_MAJOR.$((BASELINE_MINOR + count)).0"
+    release_notes="$(prepare_release_notes "$version" false stable "$second_parent")"
     ensure_tag "$version" "$merge_sha"
-    ensure_release "$version" false stable "$second_parent"
+    ensure_release "$version" false "$release_notes"
   done
 }
 publish_development_prereleases() {
-  local merge_sha second_parent current_main_merges=0 development_count=0 version
+  local merge_sha second_parent current_main_merges=0 development_count=0 version release_notes
   for merge_sha in "${DEV_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
@@ -184,8 +194,9 @@ publish_development_prereleases() {
     fi
     ((development_count += 1))
     version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+    release_notes="$(prepare_release_notes "$version" true dev "$merge_sha")"
     ensure_tag "$version" "$merge_sha"
-    ensure_release "$version" true dev "$merge_sha"
+    ensure_release "$version" true "$release_notes"
   done
 }
 if [[ "$TARGET_BRANCH" == main ]]; then
