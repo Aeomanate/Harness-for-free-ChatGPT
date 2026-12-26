@@ -143,7 +143,7 @@ build_stable_notes() {
       : > "$RELEASE_MERGE_LIST"
       log "stable release window reset at main-to-dev synchronization $merge_sha"
     else
-      printf '%s\\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
+      printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
     fi
   done
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" || fail "cannot build stable release notes for source $source_sha"
