@@ -109,7 +109,7 @@ check_gate(){
   fi
 
   if ((found)); then
-    printf '[harness-freshness] FAIL: manually update the PR branch's Harness gitlink and immutable caller refs to current dev, rebuild the work context and reread changed instructions\n' >&2
+    printf '%s\n' "[harness-freshness] FAIL: manually update the PR branch's Harness gitlink and immutable caller refs to current dev, rebuild the work context and reread changed instructions" >&2
     return 1
   fi
   log 'PASS: exact current Harness dev revision is pinned; unrelated consumer application changes do not stale this PR'
