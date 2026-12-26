@@ -487,8 +487,7 @@ if (( BACKLOG_MATCHES > 1 )); then
       /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
       in_history && /^##[[:space:]]+/ { in_history=0 }
       in_history && /^\|/ {
-        split($0, fields, "|")
-        sha=trim(fields[2]); mapped_task=trim(fields[3]); mapped_item=trim(fields[4]); reason=trim(fields[5])
+        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
         if (sha == wanted_sha && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found && item_found) matches++
       }
       END { if (matches == 1) exit 0; exit matches > 1 ? 2 : 1 }
