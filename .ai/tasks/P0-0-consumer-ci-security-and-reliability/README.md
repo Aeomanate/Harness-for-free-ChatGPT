@@ -192,3 +192,48 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - Exact-sync freshness, stale-scanner behavior and the stable-channel bootstrap documentation are complete.
 - The branch was refreshed from current `dev` after the branch-routing and behavior-focused test standards merged. The updated workflow and standards were reread; regression coverage is behavior-based.
+
+
+## Follow-up request — manual, context-first Harness refresh (2026-12-26)
+
+### Original request
+
+> The idea of auto-updating the harness on client is in blocking pr before the agent working on it updated its own context with new harness logic. Ensure the harness repo instructs to do exactly this. We don't need auto-silent harness updates. You must bump into the pr check fail before you manually update the harness on dev and all based on dev prs. It's a strict requirement to be updated with latest harness
+
+### Scope and constraints
+
+- Remove automatic consumer Harness gitlink/caller updates, generated pin-update PRs and mutable stable workflow-channel advancement.
+- Consumer .harness gitlinks and every Harness reusable-workflow caller must use the same exact immutable commit SHA.
+- Every consumer validation must compare its selected Harness workflow SHA and committed gitlink with the freshly fetched current Harness dev head; stale revisions fail closed.
+- Harness repository freshness checks trigger on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev, excluding only the exact configured main-to-dev synchronization PR.
+- Keep the exact configured same-repository main-to-dev synchronization exception narrow: it may skip only target-base path comparison when exact refs and SHAs match current remote refs. It must never bypass exact Harness dev freshness.
+- The canonical consumer workflow example must contain a local pin gate that checks current Harness dev independently of the pinned reusable workflow. Dev-push and scheduled scan-only runs must still notify every stale open PR when that local gate fails.
+- A freshness failure is a hard stop. Manually update consumer dev and every open PR based on it, rebuild exact-head work contexts, reread changed instructions/scripts, apply the new rules, and only then resume.
+- Do not mutate PR draft/ready state automatically. Review, readiness and merge remain user-controlled.
+- Do not change consumer repository pins or branches until the Harness policy is merged and the consumer migration is explicitly reviewed.
+
+### Acceptance criteria
+
+- No consumer CI step creates/updates a Harness pin PR or advances a mutable stable channel.
+- No generated pin-update branch, validation helper or release-time stable-tag advancement remains.
+- The reusable workflow and committed gitlink must match each other and the exact current Harness dev SHA.
+- The local consumer gate runs before the pinned reusable workflow and checks the merge candidate for PR events; the reusable workflow independently enforces current-dev freshness and exact-sync classification.
+- Exact synchronization PRs skip only the target-base comparison; a newer Harness dev revision still fails them.
+- A failed freshness check explains the manual update, context rebuild and instruction reread required.
+- Dev pushes and scheduled scans continue to publish stale-PR failures even when the local gate blocks normal validation.
+- Stale scanners are read-only with respect to PR draft/ready state.
+- Behavior tests cover stale/current revisions, exact sync, ordinary PRs, forks, notifications and fail-closed paths.
+- Consumer migration remains a separate reviewed follow-up after this Harness policy is merged.
+
+### Ordered subtasks
+
+- [x] Capture manual refresh request | Record this exact request, scope, constraints and acceptance criteria before implementation.
+- [ ] Remove automatic client pin updates | Remove generated pin PRs and mutable stable-channel advancement.
+- [ ] Enforce exact current Harness dev pin | Require the gitlink and reusable workflow SHA to equal current Harness dev.
+- [ ] Preserve exact main-to-dev sync exception | Skip only target-base comparison for the exact current same-repository sync PR.
+- [ ] Add consumer-local freshness gate | Check live Harness dev before invoking the pinned reusable workflow.
+- [ ] Trigger freshness on every dev PR event | Run on opened/synchronize/reopened for every non-sync PR targeting dev.
+- [ ] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
+- [ ] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
+- [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
+- [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
