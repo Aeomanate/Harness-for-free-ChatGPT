@@ -87,6 +87,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Capture repetition review finding | Record that the verification artefact duplicated the task README.
 - [x] Replace duplicated verification content | Keep only PR/run references, exact results and the local full-adapter review evidence.
 - [x] Recheck the top repetition clusters | Confirm the task README and verification artefact no longer duplicate their checklist content.
+- [ ] Align release-table policy owners | Remove the stale exact-title/source-body requirement from the canonical workflow.
 
 ## Pull-request allocation
 
@@ -103,6 +104,18 @@ P1 — Release completeness and traceability are required before a development b
 - Exact-head push CI and Harness version validation passed for PRs #115 and #107. The full standard adapter passed 16/16 checks on exact dev snapshot `12d912a81142f87829ac80e905ec7b3c046a5dc7`.
 - The latest dev merge passed CI, Harness release publication and version validation.
 - Full-repository repetition review on the exact follow-up snapshot scanned 120 files and 66 Markdown files; no identical file contents were found. The former duplicated task checklist no longer appears in the top clusters; remaining clusters are historical evidence or repeated policy safeguards in distinct contexts.
+
+## Follow-up finding — contradictory release-table policy (2026-12-26)
+
+The post-merge review found that `.ai/workflows/WORKFLOW.md` describes editorial release-table summaries and PR-identity-only validation, while `.ai/workflows/TASKS_AND_COMMITS.md` still requires exact normalized source-title equality and inspection of source PR bodies. The owning task's 2026-12-25 clarification explicitly supersedes that earlier behavior. The two canonical workflows must state the same current contract.
+
+Acceptance criteria:
+
+- Both workflow owners require only exact merged PR identity, release-window membership and table structure for release-table validation.
+- The `Change` description remains editorial, non-empty and within the documented 120-character display limit.
+- Neither workflow requires source-title equality or source PR-body inspection.
+- Task/commit traceability and the promotion PR's own body validation remain separate checks.
+- Existing checker and regression tests continue to enforce the task-record contract.
 
 ## Follow-up request — remove duplicated verification content (2026-12-25)
 
