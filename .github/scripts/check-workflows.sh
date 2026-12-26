@@ -165,6 +165,10 @@ format_gate_count="$(grep -Fc "$format_gate_condition" "$ci_workflow" || true)"
 grep -Fq "(github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)" "$ci_workflow" || fail 'Only body-only PR edits may skip full repository checks'
 grep -Fq "github.event.action == 'edited' && github.event.changes.body && !github.event.changes.title && !github.event.changes.base && 'success' || steps.full_checks.outcome" "$ci_workflow" || fail 'Body-only PR edits must not fail on the intentionally skipped full-check step'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
+refresh_merge_tree_helper="$HARNESS_ROOT/.github/scripts/should-skip-source-merge-tree-check.sh"
+[[ -f "$refresh_merge_tree_helper" ]] || fail 'Exact-dev refresh merge-tree classifier is missing'
+grep -Fq 'should-skip-source-merge-tree-check.sh' "$ci_workflow" || fail 'CI must use the exact-dev refresh merge-tree classifier'
+bash "$refresh_merge_tree_helper" --self-test
 merge_deleter="$HARNESS_ROOT/.github/workflows/merge-deleter.yml"
 merge_deleter_reusable="$HARNESS_ROOT/.github/workflows/merge-deleter-reusable.yml"
 merge_deleter_script="$HARNESS_ROOT/.github/scripts/merge-deleter.js"
