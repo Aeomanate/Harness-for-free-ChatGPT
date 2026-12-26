@@ -88,6 +88,14 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Replace duplicated verification content | Keep only PR/run references, exact results and the local full-adapter review evidence.
 - [x] Recheck the top repetition clusters | Confirm the task README and verification artefact no longer duplicate their checklist content.
 - [x] Align release-table policy owners | Remove the stale exact-title/source-body requirement from the canonical workflow.
+- [x] Capture release notes request and acceptance plan | Record the 2026-12-26 request and acceptance criteria.
+- [x] Resolve development PR metadata and summaries | Match each development merge to one merged PR and extract Problem/Impact.
+- [x] Build stable summaries from promoted dev PRs | Include the exact ordered development batch after the latest sync.
+- [x] Preserve notes and reject incomplete metadata | Preserve existing release notes and fail before tag creation on missing metadata.
+- [x] Test release note behavior and idempotence | Cover both channels, sync boundaries, reruns and missing metadata.
+- [x] Document release summaries and CI contract | Update the root release flow, utility docs and workflow checks.
+- [ ] Validate release lifecycle and repository checks | Complete exact-head fast and ready-only full validation.
+- [x] Create reviewable dev PR | Open draft PR #162 targeting dev.
 
 ## Pull-request allocation
 
@@ -155,13 +163,3 @@ The full-repository repetition review found that `artefacts/verification-history
 - Regression tests cover normal feature merges, multiple PR stable batches, sync boundaries, missing PR metadata, Markdown-special characters, reruns and protected-branch immutability.
 - Update canonical release-flow documentation and utility descriptions.
 
-### Subtasks
-
-- [x] Capture the release-notes request and acceptance plan.
-- [ ] Resolve development PR metadata and summaries.
-- [ ] Build stable summaries from promoted dev PRs.
-- [ ] Preserve notes and reject incomplete metadata.
-- [ ] Test release note behavior and idempotence.
-- [ ] Document release summaries and CI contract.
-- [ ] Validate release lifecycle and repository checks.
-- [ ] Create reviewable dev PR.
