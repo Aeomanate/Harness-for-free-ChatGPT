@@ -29,14 +29,23 @@ P1 — consumer Harness integration is blocked by task validation rejecting its 
 
 ## Subtasks
 
-- [ ] Capture task scope | Record the automation exemption boundary and negative case.
+- [x] Capture task scope | Record the automation exemption boundary and negative case.
 - [x] Exempt exact bot-owned one-shot commits | Identify bot author/committer and exact supported subjects before task parsing.
-- [ ] Test automation ownership boundary | Prove bot commits are skipped and user commits with identical subjects remain enforced.
-- [ ] Validate Harness CI | Run self-tests and normal Harness validation.
+- [x] Test automation ownership boundary | Prove bot commits are skipped and user commits with identical subjects remain enforced.
+- [x] Validate Harness CI | Run self-tests and normal Harness validation.
+- [x] Record verified completion | Mark the task complete with exact-head test evidence.
 
 ## Pull-request allocation
 
-- Unassigned
+- Implementation and negative-case regression: [PR #146](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/146), merged to `dev`.
+- Completion evidence: [PR #156](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/156), task-record reconciliation.
+
+## Verification
+
+- PR #146 merged into `dev`; its source branch was deleted by the close-event merge-deleter.
+- Exact PR-head CI passed on push run [51961793034](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51961793034): fast and full adapter suites, including `check_pr_commits.sh --self-test`.
+- The commit-range checker self-test reported 15 range/integration scenarios, 2 task-repair hint cases and 2 automation-identity cases passed. Both the bot-authored allowed case and the user-authored identical-subject rejection are covered.
+- The exact PR-head `validate` job passed; the later PR body-edit run is not used as full-validation evidence.
 
 ## Historical commit mappings
 
