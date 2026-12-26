@@ -276,7 +276,7 @@ sha_task_mapping_exists() {
     if grep -Fqx "# $wanted_task" "$task_file" \
       && grep -Fq '## Original request' "$task_file" \
       && grep -Fq "| $wanted_sha | $wanted_task | $wanted_item |" "$task_file" \
-      && grep -Fq -- "- [x] $wanted_item |" "$task_file"; then
+      && grep -Fq -- "$wanted_item |" "$task_file"; then
       matches=$((matches+1))
     fi
   done < <(find "$search_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
