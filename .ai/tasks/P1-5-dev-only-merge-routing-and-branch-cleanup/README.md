@@ -40,6 +40,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Clarify cleanup entrypoint | Link the canonical procedure from README and explain the complete safe branch workflow.
 - [x] Enforce dev-only feature merges | Reject PRs to main unless the source is the exact current dev head.
 - [x] Add routing regression tests | Cover allowed and forbidden PR base/head combinations.
+- [x] Correct stale-promotion fixture | Advance the fixture dev ref before asserting stale promotion rejection.
 - [x] Validate workflow contract | Require gate invocation and result aggregation for both protected targets.
 - [ ] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
 - [ ] Review and validate exact PR head | Fix all actionable issues and pass full validation.
@@ -47,4 +48,4 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 
 ## Pull-request allocation
 
-- Documentation and CI enforcement: PR pending.
+- Documentation and CI enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.

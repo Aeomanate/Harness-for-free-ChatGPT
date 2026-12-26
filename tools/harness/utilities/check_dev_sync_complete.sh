@@ -107,10 +107,6 @@ self_test() {
     fail 'stale main-named branch received the synchronization exemption'
   fi
   log 'self-test: stale main-named branch is not exempt'
-  if check_gate "$root" dev main "$base" refs/heads/main refs/heads/dev; then
-    fail 'stale dev promotion was accepted'
-  fi
-  log 'self-test: stale dev-to-main promotion rejected'
   if check_gate "$root" feature main "$main_before" refs/heads/main refs/heads/dev; then
     fail 'non-dev branch with current dev SHA was accepted for main'
   fi
@@ -122,6 +118,10 @@ self_test() {
   git -C "$root" checkout -q dev
   git -C "$root" merge --no-ff -qm 'sync main into dev' main
   dev_before="$(git -C "$root" rev-parse HEAD)"
+  if check_gate "$root" dev main "$base" refs/heads/main refs/heads/dev; then
+    fail 'stale dev promotion was accepted after dev advanced'
+  fi
+  log 'self-test: stale dev-to-main promotion rejected'
   check_gate "$root" feature dev "$base" refs/heads/main refs/heads/dev
   log 'self-test: feature PR accepted after synchronization'
   check_gate "$root" dev main "$dev_before" refs/heads/main refs/heads/dev
