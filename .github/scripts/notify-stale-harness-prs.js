@@ -5,6 +5,14 @@ function isHarnessPath(path) {
   if (path.startsWith('.ai/tasks/') || path.startsWith('.ai/artefacts/')) return false;
   return /^(?:INDEX\.md|README\.md|\.ai\/|\.github\/|tools\/harness\/)|(?:^|\/)(?:AGENTS|CLAUDE|GEMINI)\.md$/.test(path)
 }
+function isExactCurrentSyncPr(pr, owner, repo, mainSha, devSha) {
+  return pr.head.ref === 'main'
+    && pr.base.ref === 'dev'
+    && pr.head.repo
+    && pr.head.repo.full_name === owner + '/' + repo
+    && pr.head.sha === mainSha
+    && pr.base.sha === devSha;
+}
 async function changedHarnessPaths(github, owner, repo, prHead, devSha) {
   if (prHead === devSha) return [];
   const divergence = await github.rest.repos.compareCommits({ owner, repo, base: prHead, head: devSha });
@@ -50,12 +58,20 @@ async function publishCurrentHarnessPrCheck({ github, context, core, pr, outcome
 
 async function notifyStaleHarnessPrs({ github, context, core }) {
   const { owner, repo } = context.repo;
-  const dev = await github.rest.git.getRef({ owner, repo, ref: 'heads/dev' });
+  const [main, dev] = await Promise.all([
+    github.rest.git.getRef({ owner, repo, ref: 'heads/main' }),
+    github.rest.git.getRef({ owner, repo, ref: 'heads/dev' }),
+  ]);
+  const mainSha = main.data.object.sha;
   const devSha = dev.data.object.sha;
   const prs = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', base: 'dev', per_page: 100 });
   core.info('[harness-freshness] inspect ' + prs.length + ' open PRs targeting dev at ' + devSha);
   for (const pr of prs) {
-    if (!pr.head.repo || pr.head.repo.full_name !== owner + '/' + repo || pr.head.ref === 'main') continue;
+    if (!pr.head.repo || pr.head.repo.full_name !== owner + '/' + repo) continue;
+    if (isExactCurrentSyncPr(pr, owner, repo, mainSha, devSha)) {
+      core.info('[harness-freshness] skip exact current main-to-dev synchronization PR #' + pr.number);
+      continue;
+    }
     let paths = [];
     try {
       paths = await changedHarnessPaths(github, owner, repo, pr.head.sha, devSha);
@@ -77,4 +93,4 @@ async function notifyStaleHarnessPrs({ github, context, core }) {
     core.warning('[harness-freshness] PR #' + pr.number + ' requires update for Harness changes');
   }
 }
-module.exports = { notifyStaleHarnessPrs, publishCurrentHarnessPrCheck };
+module.exports = { notifyStaleHarnessPrs, publishCurrentHarnessPrCheck, isExactCurrentSyncPr };

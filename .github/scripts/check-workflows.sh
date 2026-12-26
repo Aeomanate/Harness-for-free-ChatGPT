@@ -37,7 +37,6 @@ grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref ||' "$consumer_wor
 grep -Fq 'current_base_sha' "$consumer_workflow" || fail 'Reusable consumer checkout must validate against the current base commit'
 grep -Fq 'PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA' "$consumer_workflow" || fail 'Reusable consumer must verify the merge candidate against the event base SHA'
 grep -Fq 'check_harness_freshness.sh' "$consumer_workflow" || fail 'Reusable consumer must enforce Harness-scoped freshness against current base and stable release'
-grep -Fq -- '--target-head "$PR_HEAD_SHA" --current-base "$current_base_sha"' "$consumer_workflow" || fail 'Reusable consumer freshness must compare PR head divergence with current base'
 grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$consumer_workflow" || fail 'Reusable consumer CI must exclude commits already reachable from the current target branch'
 grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
 grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'

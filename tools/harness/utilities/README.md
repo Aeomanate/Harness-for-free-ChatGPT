@@ -14,3 +14,8 @@ These tools are optional; use them when their output is relevant to the task.
 - [`check_version_bump.sh`](check_version_bump.sh) — keep the historical `VERSION` baseline marker immutable; current releases are represented by tags, not protected-branch file commits.
 - [`publish_version.sh`](publish_version.sh) — derive `1.M.D-dev` pre-releases and `1.M.0` stable releases from first-parent merge counters; require each main-merge source to be reachable from `dev` and allow metadata-only merge commits when dev content matches the latest main source.
 - [`test_versioning.sh`](test_versioning.sh) — exercise merge-derived counters, integrated feature sources outside first-parent history, rejection of unintegrated main sources, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability.
+
+
+## Synchronization freshness
+
+The exact current configured same-repository synchronization PR skips only target-base path comparison after its head/base refs and SHAs match current remote refs. The tested Harness revision is still compared with current stable. `check_sync_pr_exemption.sh` owns exact-ref classification; `check_harness_freshness.sh --synchronization-pr` is called only after that classifier passes. `test_stale_pr_scanners.js` covers exact, stale and ordinary PRs in both scheduled scanners.
