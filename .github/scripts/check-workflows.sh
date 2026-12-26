@@ -37,7 +37,17 @@ grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref ||' "$consumer_wor
 grep -Fq 'current_base_sha' "$consumer_workflow" || fail 'Reusable consumer checkout must validate against the current base commit'
 grep -Fq 'PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA' "$consumer_workflow" || fail 'Reusable consumer must verify the merge candidate against the event base SHA'
 grep -Fq 'check_harness_freshness.sh' "$consumer_workflow" || fail 'Reusable consumer must enforce Harness-scoped freshness against current base and stable release'
-grep -Fq -- '--target-head "$PR_HEAD_SHA" --current-base "$current_base_sha"' "$consumer_workflow" || fail 'Reusable consumer freshness must compare PR head divergence with current base'
+grep -Fq 'SYNC_HEAD_REF:' "$consumer_workflow" || fail 'Consumer stale scanner must receive the configured synchronization source ref'
+grep -Fq 'inputs.synchronization-head-ref' "$consumer_workflow" || fail 'Consumer stale scanner must use the configured synchronization source ref'
+grep -Fq 'syncHeadRef: process.env.SYNC_HEAD_REF' "$consumer_workflow" || fail 'Consumer stale scanner must validate the exact configured synchronization PR'
+grep -Fq 'isExactCurrentSyncPr' "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.js" || fail 'Consumer stale scanner must skip only an exact current synchronization PR'
+grep -Fq 'isExactCurrentSyncPr' "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.js" || fail 'Harness stale scanner must skip only an exact current synchronization PR'
+sync_classification_line="$(grep -nF 'check_sync_pr_exemption.sh' "$consumer_workflow" | head -n1 | cut -d: -f1 || true)"
+freshness_gate_line="$(grep -nF 'check_harness_freshness.sh' "$consumer_workflow" | head -n1 | cut -d: -f1 || true)"
+[[ -n "$sync_classification_line" && -n "$freshness_gate_line" ]] || fail 'Reusable consumer must classify synchronization PRs and run the freshness gate'
+(( sync_classification_line < freshness_gate_line )) || fail 'Exact synchronization PR classification must precede the freshness gate'
+grep -Fq 'freshness_args+=(--synchronization-pr)' "$consumer_workflow" || fail 'Exact current synchronization PRs must skip only the target-base freshness comparison'
+grep -Fq -- '--synchronization-pr' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Freshness utility must expose the narrow exact-sync option'
 grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$consumer_workflow" || fail 'Reusable consumer CI must exclude commits already reachable from the current target branch'
 grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
 grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
