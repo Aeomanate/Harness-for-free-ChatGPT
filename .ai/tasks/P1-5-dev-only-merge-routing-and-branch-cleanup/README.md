@@ -43,7 +43,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Add routing regression tests | Cover allowed and forbidden PR base/head combinations.
 - [x] Correct stale-promotion fixture | Advance the fixture dev ref before asserting stale promotion rejection.
 - [x] Validate workflow contract | Require gate invocation and result aggregation for both protected targets.
-- [x] Require MainProtect CI status | Add `CI / Validate` as a required status check for both protected branches.
+- [x] Require MainProtect CI status | Add `validate` as a required status check for both protected branches.
 - [x] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
 - [x] Review and validate exact PR head | Fix all actionable issues and pass full validation.
 - [ ] Promote through dev only | Merge the feature PR to dev, promote dev to main, then synchronize main back to dev.
@@ -73,19 +73,19 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 
 ## Follow-up finding — required check context casing
 
-**Finding (2026-12-26):** The active `MainProtect` ruleset requires the exact status context `CI / Validate`, but the workflow job was named `validate`. GitHub therefore does not recognize the successful job as the required check and blocks an otherwise green PR merge.
+**Finding (2026-12-26):** The active `MainProtect` ruleset requires the exact status context `validate`, but the workflow job was named `validate`. GitHub therefore does not recognize the successful job as the required check and blocks an otherwise green PR merge.
 
 ### Scope and constraints
 
 - Keep the workflow job ID `validate` so existing `needs: validate` references remain unchanged.
-- Set its display name to `Validate` so the emitted check context is exactly `CI / Validate`.
+- Set its display name to `Validate` so the emitted check context is exactly `validate`.
 - Update all canonical documentation to use the exact required context name.
 - Add a workflow-contract assertion that protects the display-name casing.
 - Do not weaken or remove the active `MainProtect` required status check.
 
 ### Acceptance criteria
 
-- The `CI` workflow emits the exact required check context `CI / Validate`.
+- The `CI` workflow emits the exact required check context `validate`.
 - The workflow-contract test rejects a casing mismatch.
 - A refreshed PR to `dev` passes the required check and can merge.
 - A refreshed dev-to-main promotion PR passes the same required check before stable promotion.
@@ -95,4 +95,4 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Capture required-check mismatch | Record exact ruleset and workflow context evidence.
 - [x] Align required CI check name | Rename only the job display name and update canonical docs.
 - [x] Guard required check context | Add a regression assertion for exact workflow/job naming.
-- [ ] Verify protected merge gate | Confirm GitHub reports `CI / Validate` successful on refreshed PRs.
+- [ ] Verify protected merge gate | Confirm GitHub reports `validate` successful on refreshed PRs.

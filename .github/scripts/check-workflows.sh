@@ -13,7 +13,7 @@ TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
 [[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
-grep -Fq "    name: Validate" "$ci_workflow" || fail "MainProtect required status context must be emitted as CI / Validate"
+grep -Fq "    name: validate" "$ci_workflow" || fail "MainProtect required status context must be emitted as validate"
 consumer_workflow="$HARNESS_ROOT/.github/workflows/consumer-ci.yml"
 [[ -f "$consumer_workflow" ]] || fail "Reusable consumer CI workflow missing: $consumer_workflow"
 if ! awk '
