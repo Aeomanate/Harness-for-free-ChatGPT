@@ -33,12 +33,12 @@ P1 — consumer Harness integration is blocked by task validation rejecting its 
 - [x] Exempt exact bot-owned one-shot commits | Identify bot author/committer and exact supported subjects before task parsing.
 - [x] Test automation ownership boundary | Prove bot commits are skipped and user commits with identical subjects remain enforced.
 - [x] Validate Harness CI | Run self-tests and normal Harness validation.
+- [x] Record verified completion | Mark the task complete with exact-head test evidence.
 
 ## Pull-request allocation
 
 - Implementation and negative-case regression: [PR #146](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/146), merged to `dev`.
-
-- [x] Record verified completion | Mark the task complete with exact-head test evidence.
+- Completion evidence: [PR #156](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/156), task-record reconciliation.
 
 ## Verification
 
