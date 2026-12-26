@@ -38,9 +38,11 @@ A real Klawing PR run passes the local exact-current-dev gate and then fails wit
 ## Subtasks
 
 - [x] Capture source-loading failure | Record the missing-helper failure from the real consumer run.
-- [x] Link draft PR #161 | Record the active PR allocation before exact-head validation.
 - [x] Check out exact Harness workflow source | Fetch the Harness repository at `github.workflow_sha` before routing.
 - [x] Load helper from pinned checkout | Require the event helper from the checked-out Harness source directory.
+- [x] Record PR allocation | Link the active draft PR before exact-head validation.
+- [x] Record exact task ownership | Add a SHA mapping for the ambiguous PR-allocation commit.
+- [x] Restore canonical PR allocation label | Keep the SHA mapping attached to an existing task item.
 - [ ] Validate helper and workflow | Pass behavior tests and workflow-definition checks.
 - [ ] Verify consumer route end to end | Confirm Klawing PR #7 reaches checkout and validation without module errors.
 - [ ] Merge fix to dev | Merge only after all exact-head checks pass.
@@ -52,9 +54,6 @@ A real Klawing PR run passes the local exact-current-dev gate and then fails wit
 - Base: `dev`
 - PR: [#161](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/161)
 - Draft until exact-head validation passes.
-
-
-- [x] Record exact task ownership | Add a SHA mapping for the ambiguous PR-allocation commit.
 
 ## Historical commit mappings
 
