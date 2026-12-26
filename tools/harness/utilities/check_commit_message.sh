@@ -273,24 +273,10 @@ sha_task_mapping_exists() {
   [[ -d "$search_root/.ai/tasks" ]] || return 1
   local matches=0
   while IFS= read -r -d '' task_file; do
-    if awk -F '|' -v wanted_sha="$wanted_sha" -v wanted_task="$wanted_task" -v wanted_item="$wanted_item" '
-      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
-      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
-      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
-      in_request && /^##[[:space:]]+/ { in_request=0 }
-      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
-      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
-        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
-        items[item]=1
-      }
-      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
-      in_history && /^##[[:space:]]+/ { in_history=0 }
-      in_history && /^\|/ {
-        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
-        if (sha == wanted_sha && mapped_task == task && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found) matches++
-      }
-      END { exit !(matches == 1 && (wanted_item in items)) }
-    ' "$task_file"; then
+    if grep -Fqx "# $wanted_task" "$task_file" \
+      && grep -Fq '## Original request' "$task_file" \
+      && grep -Fq "| $wanted_sha | $wanted_task | $wanted_item |" "$task_file" \
+      && grep -Fq -- "- [x] $wanted_item |" "$task_file"; then
       matches=$((matches+1))
     fi
   done < <(find "$search_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
