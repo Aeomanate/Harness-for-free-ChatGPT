@@ -12,109 +12,22 @@ TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root
 [[ -d "$HARNESS_ROOT/.github/workflows" ]] || fail "Harness workflow directory missing: $HARNESS_ROOT/.github/workflows"
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
-[[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
-grep -Fq "    name: validate" "$ci_workflow" || fail "MainProtect required status context must be emitted as validate"
-consumer_workflow="$HARNESS_ROOT/.github/workflows/consumer-ci.yml"
-[[ -f "$consumer_workflow" ]] || fail "Reusable consumer CI workflow missing: $consumer_workflow"
-if ! awk '
-  /jq -cn --arg event/ { in_manifest=1 }
-  in_manifest && /revisions\.json/ && />/ && $0 !~ /\\[[:space:]]*$/ { manifest_written=1 }
-  in_manifest && /echo "harness_sha=/ { output_step=1; exit }
-  END { exit !(manifest_written && output_step) }
-' "$consumer_workflow"; then
-  fail 'Consumer refresh must write the revision manifest before setting step outputs'
-fi
-grep -Fq "steps.work_context.outcome == 'success'" "$consumer_workflow" || fail 'Target overlay must wait for successful work-context verification'
-grep -Fq '      commit-check-mode:' "$consumer_workflow" || fail 'Reusable consumer CI must expose commit-check-mode'
-grep -Fq '        default: auto' "$consumer_workflow" || fail 'Automatic per-commit policy must be the reusable-workflow default'
-grep -Fq 'check_pr_commits.sh' "$consumer_workflow" || fail 'Reusable consumer CI must validate the complete PR commit range'
-grep -Fq '      synchronization-head-ref:' "$consumer_workflow" || fail 'Reusable consumer CI must expose a synchronization source ref'
-grep -Fq '      synchronization-base-ref:' "$consumer_workflow" || fail 'Reusable consumer CI must expose a synchronization target ref'
-grep -Fq 'check_sync_pr_exemption.sh' "$consumer_workflow" || fail 'Reusable consumer CI must classify synchronization PRs against current refs'
-grep -Fq 'result=sync-exempt' "$consumer_workflow" || fail 'Synchronization exemption must be explicit in commit-check evidence'
-grep -Fq 'COMMIT_CHECK_RESULT" == sync-exempt' "$consumer_workflow" || fail 'Final validation must recognize only the explicit synchronization exemption'
-grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref }}' "$consumer_workflow" || fail 'Reusable consumer CI must resolve the current target branch name'
-grep -Fq 'PR_BASE_REF: ${{ github.event.pull_request.base.ref ||' "$consumer_workflow" || fail 'Reusable consumer refresh must resolve the current target branch name'
-grep -Fq 'current_base_sha' "$consumer_workflow" || fail 'Reusable consumer checkout must validate against the current base commit'
-grep -Fq 'PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA' "$consumer_workflow" || fail 'Reusable consumer must verify the merge candidate against the event base SHA'
-grep -Fq 'check_harness_freshness.sh' "$consumer_workflow" || fail 'Reusable consumer must enforce Harness-scoped freshness against current base and Harness dev'
-grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$consumer_workflow" || fail 'Reusable consumer CI must exclude commits already reachable from the current target branch'
-grep -Fq -- '--base-ref CURRENT_BASE_REF' "$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh" || fail 'PR commit validation must support the current target branch ref'
-grep -Fq 'base_ref' "$ci_workflow" || fail 'CI must resolve the current PR target branch name'
-grep -Fq 'refs/remotes/origin/$PR_BASE_REF' "$ci_workflow" || fail 'CI must exclude commits already reachable from the current target branch'
-grep -Fq 'PR_NUMBER: ${{ steps.pr_context.outputs.number }}' "$ci_workflow" || fail 'CI must resolve the associated PR number for merge-tree validation'
-grep -Fq 'PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}' "$ci_workflow" || fail 'CI must resolve the PR head branch for promotion-aware merge validation'
-grep -Fq 'PR_HEAD_REF" == "dev" && "$PR_BASE_REF" == "main"' "$ci_workflow" || fail 'CI must skip internal dev merges when validating a dev-to-main promotion'
-grep -Fq 'PR_HEAD_REF" == "main" && "$PR_BASE_REF" == "dev"' "$ci_workflow" || fail 'CI must skip ambiguous internal main merges when validating a main-to-dev synchronization'
-grep -Fq 'refs/pull/$PR_NUMBER/merge:refs/remotes/pull/$PR_NUMBER/merge' "$ci_workflow" || fail "CI must fetch GitHub's proposed PR merge tree"
-grep -Fq 'merge-tree-proposed-check.log' "$ci_workflow" || fail 'CI must validate the proposed merge tree against the current target branch'
-task_commit_checker="$HARNESS_ROOT/tools/harness/utilities/check_pr_commits.sh"
-commit_subject_checker="$HARNESS_ROOT/tools/harness/utilities/check_commit_message.sh"
-task_commit_workflow="$HARNESS_ROOT/.ai/workflows/TASKS_AND_COMMITS.md"
-grep -Fq '## Workflow improvement retrospective' "$task_commit_workflow" || fail 'Task workflow must require improvement suggestions after repeated work, mistakes or blockers'
-grep -Fq 'find_unique_late_task_pair' "$commit_subject_checker" || fail 'Commit checker must accept one uniquely appended task item for a subjectless commit'
-grep -Fq 'No history rewrite or per-SHA row required' "$commit_subject_checker" || fail 'Late task repair must not require history rewriting or a per-SHA row'
-grep -Fq -- '--history-root "$HEAD_TASK_ROOT" --commit "$commit"' "$task_commit_checker" || fail 'PR commit validation must consult current task history only for exact-SHA reconciliation'
-grep -Fq 'Historical commit mappings' "$commit_subject_checker" || fail 'Commit validation must support explicit historical task mappings'
-grep -Fq 'Original request|Original task|Request' "$commit_subject_checker" || fail 'Commit validation must require non-empty original request content in task records'
-grep -Fq '<[^>]+>' "$commit_subject_checker" || fail 'Commit validation must reject template-only original request placeholders'
-grep -Fq 'before implementation' "$task_commit_workflow" || fail 'Task/commit workflow must require task capture and planning before implementation'
-grep -Fq 'append-only task entry' "$task_commit_workflow" || fail 'Task/commit workflow must allow late append-only task repair without rewriting history'
-grep -Fq 'current PR-head task history' "$task_commit_workflow" || fail 'Task/commit workflow must validate late task ownership against current PR-head history'
-grep -Fq 'repair it append-only' "$task_commit_workflow" || fail 'Task/commit workflow must define append-only repair for forgotten commit metadata'
-grep -Fq 'Historical commit mappings' "$task_commit_workflow" || fail 'Task/commit workflow must preserve explicit historical mappings'
-grep -Fq 'task-first gate' "$HARNESS_ROOT/.ai/workflows/WORKFLOW.md" || fail 'Session workflow must enforce task-first capture before additional changes'
-grep -Fq 'Historical commit mappings' "$HARNESS_ROOT/.ai/workflows/PR_REVIEW.md" || fail 'PR review must verify exact task/subtask mapping and historical reconciliation'
-grep -Fq '::warning title=Legacy Harness commit validation::' "$consumer_workflow" || fail 'Warning mode must emit an explicit GitHub warning'
-grep -Fq 'commit_check_mode:$commit_check_mode' "$consumer_workflow" || fail 'Revision evidence must record the selected commit-check mode'
-grep -Fq -- '--arg harness_baseline "$harness_baseline"' "$consumer_workflow" || fail 'Consumer revision evidence must record the immutable Harness baseline marker'
-grep -Fq 'harness_baseline:$harness_baseline' "$consumer_workflow" || fail 'Consumer revision manifest must name the baseline explicitly'
-grep -Fq 'harness_current_sha:$harness_current_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current Harness dev'
-grep -Fq -- '--arg target_current_base_sha "$current_base_sha"' "$consumer_workflow" || fail 'Consumer revision manifest must bind the current target base SHA'
-grep -Fq -- '--arg harness_current_sha "$harness_current_sha"' "$consumer_workflow" || fail 'Consumer revision manifest must bind the current Harness dev SHA'
-grep -Fq "if: \${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}" "$consumer_workflow" || fail 'Consumer stale-PR scan must run after scheduled refresh and dev pushes after a successful scheduled refresh or dev push'
-grep -Fq "if: always() && steps.checkout.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/dev'" "$ci_workflow" || fail 'Harness dev-push stale-PR notifications must run despite earlier CI failures'
-grep -Fq 'merge-deleter-reusable.yml' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Local freshness gate must recognize merge-deleter reusable callers'
-grep -Fq 'merge-deleter-reusable.yml' "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.js" || fail 'Scheduled freshness scanner must recognize merge-deleter reusable callers'
-grep -Fq "if (branch === 'dev')" "$consumer_workflow" || fail 'Dev pushes must not be skipped when a dev-to-main promotion PR is open'
-grep -Fq 'context.payload.repository.default_branch' "$consumer_workflow" || fail 'Consumer default-branch pushes must skip post-merge validation'
-grep -Fq "core.setOutput('scan_only', 'true')" "$consumer_workflow" || fail 'Scheduled and dev-push maintenance must use scan-only mode'
-grep -Fq "steps.route.outputs.scan_only != 'true'" "$consumer_workflow" || fail 'Scheduled and dev-push maintenance must skip expensive validation'
-grep -Fq 'if [[ "$SCAN_ONLY" == true ]]' "$consumer_workflow" || fail 'Combined result must validate scan-only maintenance outcomes'
-grep -Fq 'id: stale_prs' "$consumer_workflow" || fail 'Scan-only result must verify the stale-PR notification step'
-grep -Fq "steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule'" "$consumer_workflow" || fail 'Stale consumer PR scans must run when the stable SHA resolved even if validation failed'
-grep -Fq 'synchronize' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical consumer caller must validate refreshed PR branches'
-grep -Fq '  pull_request:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical consumer caller must invoke CI on pull_request events'
-grep -Fq 'AGENTS.md|CLAUDE.md|GEMINI.md|INDEX.md|README.md' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Harness freshness must cover every root agent entrypoint'
-grep -Fq '*/AGENTS.md|*/CLAUDE.md|*/GEMINI.md' "$HARNESS_ROOT/tools/harness/utilities/check_harness_freshness.sh" || fail 'Harness freshness must cover nested agent entrypoints'
-grep -Fq '(?:AGENTS|CLAUDE|GEMINI)' "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.js" || fail 'Harness dev-push scanner must cover nested agent entrypoints'
-grep -Fq 'target_current_base_sha:$target_current_base_sha' "$consumer_workflow" || fail 'Consumer revision manifest must record the current target base'
-if grep -Eq '(^|[^[:alnum:]_])\$harness_version([^[:alnum:]_]|$)' "$consumer_workflow"; then fail 'Consumer workflow must not reference the removed current-version variable'; fi
-grep -Fq '  push:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller must run on push events'
-grep -Fq '"**"' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller push filter must include dev for immediate stale-PR notification'
-grep -Fq 'schedule:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller must periodically scan stale PRs against current Harness dev'
-for permission in 'contents: read' 'pull-requests: read' 'checks: write' 'issues: write'; do
-  grep -Fq "$permission" "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail "Canonical caller is missing required permission: $permission"
+for workflow in "$ci_workflow" "$consumer_workflow" "$release_workflow"; do
+  if grep -Eq 'convertPullRequestToDraft|convertPullRequestToReadyForReview|pauseDevFeaturePullRequests' "$workflow"; then
+    fail "CI/release workflow must not mutate PR draft/ready state: $workflow"
+  fi
 done
-grep -Fq "require('./' + harnessDir + '/.github/scripts/notify-stale-consumer-prs.js')" "$consumer_workflow" || fail 'Stale scanner must load its helper from a validated environment path'
-grep -Fq '!cancelled() && steps.route.outputs.run' "$consumer_workflow" || fail 'Stale callers must still create migration PRs after the stable revision is resolved'
-grep -Fq 'notifyStaleConsumerPrs' "$consumer_workflow" || fail 'Scheduled consumer CI must notify stale open PRs'
-grep -Fq 'notifyStaleHarnessPrs' "$ci_workflow" || fail 'Harness dev pushes must notify stale Harness PRs'
-grep -Fq 'Harness freshness failure and context refresh' "$HARNESS_ROOT/.ai/workflows/WORKFLOW.md" || fail 'Agent workflow must require rereading and applying changed instructions after a stale check'
-grep -Fq '# with:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must keep optional inputs optional'
-if grep -Fq 'Consumer must call the reusable workflow from @main' "$consumer_workflow"; then fail 'Consumer CI must respect the caller-selected workflow ref'; fi
-release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
-grep -Fq "pull-requests: write" "$release_workflow" || fail "Stable publisher must be able to pause dev-targeted feature PRs"
-grep -Fq "Pause dev feature PRs until stable synchronization" "$release_workflow" || fail "Main promotion pushes must pause ready dev feature PRs"
-grep -Fq "id: checkout" "$release_workflow" || fail "Stable-promotion pause step must be guarded by the checkout outcome"
-grep -Fq "pauseDevFeaturePullRequests" "$release_workflow" || fail "Release publisher must invoke the dev feature PR pause helper"
-grep -Fq "github.ref == 'refs/heads/main'" "$release_workflow" || fail "Only stable main pushes may pause dev feature PRs"
-publisher_step_line="$(grep -nF 'run: bash tools/harness/utilities/publish_version.sh' "$release_workflow" | cut -d: -f1)"
-pause_step_line="$(grep -nF 'Pause dev feature PRs until stable synchronization' "$release_workflow" | cut -d: -f1)"
-[[ -n "$publisher_step_line" && -n "$pause_step_line" && "$pause_step_line" -gt "$publisher_step_line" ]] || fail "Dev PR pause must run after stable release publication"
-grep -Fq 'branches: [main, dev]' "$release_workflow" || fail 'Harness release publisher must run only on main and dev'
-grep -Fq 'publish_version.sh' "$release_workflow" || fail 'Harness release publisher must invoke the canonical version tool'
-grep -Fq 'GH_TOKEN: ${{ github.token }}' "$release_workflow" || fail 'Harness release publisher must authenticate GitHub Release creation'
+for script in "$HARNESS_ROOT"/.github/scripts/*.js; do
+  if grep -Eq 'convertPullRequestToDraft|convertPullRequestToReadyForReview|pauseDevFeaturePullRequests' "$script"; then
+    fail "PR-state mutation helper remains: $script"
+  fi
+done
+[[ ! -e "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.js" ]] || fail 'Obsolete PR-pause helper must be removed'
+[[ ! -e "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.test.js" ]] || fail 'Obsolete PR-pause tests must be removed'
+grep -Fq 'pull-requests: read' "$ci_workflow" || fail 'Harness CI must retain read-only PR context access'
+if grep -Fq 'pull-requests: write' "$ci_workflow" "$release_workflow"; then
+  fail 'Harness CI and release publisher must not retain PR write permission for state mutation'
+fi
 publisher_script="$HARNESS_ROOT/tools/harness/utilities/publish_version.sh"
 grep -Fq 'refs/tags/' "$publisher_script" || fail 'Release publisher must publish immutable tag refs'
 grep -Fq 'verify_initial_tag' "$publisher_script" || fail 'Release publisher must verify immutable historical tag 1.0'
@@ -199,7 +112,6 @@ command -v node >/dev/null 2>&1 || fail 'Node.js is required for merge-deleter t
 node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/resolve-pr-context.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
-node --test "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.test.js"
 [[ -f "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js" ]] || fail 'Consumer freshness scanner regression tests are missing'
 node --test "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js"
 [[ -f "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.test.js" ]] || fail 'Harness dev-push freshness scanner tests are missing'

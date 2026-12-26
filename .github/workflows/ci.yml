@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
   checks: write
   issues: write
 
@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: read
       checks: write
       issues: write
     steps:
@@ -320,20 +320,3 @@ jobs:
           done
           exit "$failed"
 
-      - name: Restore draft after failed full validation
-        if: always() && steps.validation_result.outcome == 'failure' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ github.token }}
-          script: |
-            const number = Number('${{ steps.pr_context.outputs.number }}');
-            const current = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
-            if (current.data.draft) {
-              core.info('[ci] PR #' + number + ' is already draft');
-            } else {
-              const result = await github.graphql(
-                'mutation($id: ID!) { convertPullRequestToDraft(input: { pullRequestId: $id }) { pullRequest { isDraft number } } }',
-                { id: current.data.node_id }
-              );
-              core.info('[ci] full validation failed; PR #' + result.convertPullRequestToDraft.pullRequest.number + ' restored to draft');
-            }
