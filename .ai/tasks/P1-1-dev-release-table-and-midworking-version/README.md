@@ -150,7 +150,7 @@ The full-repository repetition review found that `artefacts/verification-history
 - Every counted `1.M.D-dev` release has a useful summary for its corresponding merged-to-dev PR.
 - Every `1.M.0` stable release has a useful summary covering the exact merged-to-dev PR batch promoted by that release.
 - Main-to-dev synchronization merges do not create a development release or appear as feature changes.
-- Historical releases are not silently rewritten; reruns are idempotent and verify existing release metadata/content without replacing user-edited notes.
+- Historical releases are not silently rewritten; reruns verify existing release tag/channel metadata and leave existing release notes untouched.
 - Missing or ambiguous source PR metadata fails publication rather than publishing generic or incomplete notes.
 - Regression tests cover normal feature merges, multiple PR stable batches, sync boundaries, missing PR metadata, Markdown-special characters, reruns and protected-branch immutability.
 - Update canonical release-flow documentation and utility descriptions.
