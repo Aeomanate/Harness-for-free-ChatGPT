@@ -229,7 +229,8 @@ grep -Fq -- '--base-ref "refs/remotes/origin/$PR_BASE_REF"' "$ci_workflow" || fa
 bash "$merge_tree_checker" --self-test
 dev_sync_checker="$HARNESS_ROOT/tools/harness/utilities/check_dev_sync_complete.sh"
 [[ -f "$dev_sync_checker" ]] || fail 'Development synchronization gate is missing'
-grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the development synchronization gate'
+grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the dev-only merge-routing gate'
+grep -Fq 'name: Enforce dev-only merge routing and branch synchronization' "$ci_workflow" || fail 'CI must name the mandatory dev-only merge-routing gate'
 grep -Fq "(steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')" "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting both dev and main'
 grep -Fq 'DEV_SYNC_GATE_OUTCOME' "$ci_workflow" || fail 'Development synchronization gate must contribute to the final CI result'
 grep -Fq "(steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main') && steps.dev_sync_gate.outcome || 'success'" "$ci_workflow" || fail "The merge-routing gate must be aggregated for both protected PR bases"

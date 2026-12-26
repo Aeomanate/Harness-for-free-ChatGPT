@@ -68,7 +68,7 @@ jobs:
             core.setOutput('draft', String(pr.draft));
             core.setOutput('body_file', bodyFile);
 
-      - name: Enforce main-to-dev synchronization before feature merges
+      - name: Enforce dev-only merge routing and branch synchronization
         id: dev_sync_gate
         if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')
         shell: bash
@@ -322,7 +322,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           failed=0
-          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME" "Dev release PR header table:$DEV_RELEASE_TABLE_OUTCOME" "Main-to-dev synchronization gate:$DEV_SYNC_GATE_OUTCOME"; do
+          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME" "Dev release PR header table:$DEV_RELEASE_TABLE_OUTCOME" "Dev-only merge routing gate:$DEV_SYNC_GATE_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"
             if [[ "$outcome" == success ]]; then
