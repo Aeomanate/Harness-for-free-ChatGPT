@@ -37,14 +37,14 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 ## Subtasks
 
 - [x] Capture request and plan | Record scope, routing constraints and acceptance criteria.
-- [ ] Clarify cleanup entrypoint | Link the canonical procedure from README and explain the complete safe branch workflow.
-- [ ] Enforce dev-only feature merges | Reject PRs to main unless the source is the exact current dev head.
-- [ ] Add routing regression tests | Cover allowed and forbidden PR base/head combinations.
-- [ ] Validate workflow contract | Require gate invocation and result aggregation for both protected targets.
+- [x] Clarify cleanup entrypoint | Link the canonical procedure from README and explain the complete safe branch workflow.
+- [x] Enforce dev-only feature merges | Reject PRs to main unless the source is the exact current dev head.
+- [x] Add routing regression tests | Cover allowed and forbidden PR base/head combinations.
+- [x] Validate workflow contract | Require gate invocation and result aggregation for both protected targets.
 - [ ] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
 - [ ] Review and validate exact PR head | Fix all actionable issues and pass full validation.
 - [ ] Promote through dev only | Merge the feature PR to dev, promote dev to main, then synchronize main back to dev.
 
 ## Pull-request allocation
 
-- Documentation and CI enforcement: pending.
+- Documentation and CI enforcement: PR pending.

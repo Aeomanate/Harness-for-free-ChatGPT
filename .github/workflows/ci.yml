@@ -70,7 +70,7 @@ jobs:
 
       - name: Enforce main-to-dev synchronization before feature merges
         id: dev_sync_gate
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev'
+        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')
         shell: bash
         env:
           PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}
@@ -318,7 +318,7 @@ jobs:
           COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}
           PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}
           DEV_RELEASE_TABLE_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev' && steps.dev_release_table.outcome || 'success' }}
-          DEV_SYNC_GATE_OUTCOME: ${{ steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.dev_sync_gate.outcome || 'success' }}
+          DEV_SYNC_GATE_OUTCOME: ${{ steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main') && steps.dev_sync_gate.outcome || 'success' }}
         run: |
           set -Eeuo pipefail
           failed=0

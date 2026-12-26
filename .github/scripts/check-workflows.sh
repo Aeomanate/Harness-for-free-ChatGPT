@@ -230,9 +230,9 @@ bash "$merge_tree_checker" --self-test
 dev_sync_checker="$HARNESS_ROOT/tools/harness/utilities/check_dev_sync_complete.sh"
 [[ -f "$dev_sync_checker" ]] || fail 'Development synchronization gate is missing'
 grep -Fq 'check_dev_sync_complete.sh' "$ci_workflow" || fail 'CI must run the development synchronization gate'
-grep -Fq "steps.pr_context.outputs.base_ref == 'dev'" "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting dev'
+grep -Fq "(steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')" "$ci_workflow" || fail 'Development synchronization gate must run for PRs targeting both dev and main'
 grep -Fq 'DEV_SYNC_GATE_OUTCOME' "$ci_workflow" || fail 'Development synchronization gate must contribute to the final CI result'
-grep -Fq "steps.pr_context.outputs.base_ref == 'dev' && steps.dev_sync_gate.outcome || 'success'" "$ci_workflow" || fail "A skipped synchronization gate must be neutral outside dev-targeted PRs"
+grep -Fq "(steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main') && steps.dev_sync_gate.outcome || 'success'" "$ci_workflow" || fail "The merge-routing gate must be aggregated for both protected PR bases"
 grep -Fq 'PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}' "$ci_workflow" || fail 'Synchronization exemptions must verify the exact PR head SHA'
 grep -Fq -- '--head-sha "$PR_HEAD_SHA"' "$ci_workflow" || fail 'Synchronization gate must receive the exact PR head SHA'
 bash "$dev_sync_checker" --self-test
