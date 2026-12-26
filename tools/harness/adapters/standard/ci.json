@@ -200,6 +200,18 @@
         ".github/scripts/route-consumer-ci.js",
         ".github/scripts/route-consumer-ci.test.js"
       ]
+    },
+    {
+      "name": "Consumer CI event lookup behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/route-consumer-ci-event.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/route-consumer-ci-event.js",
+        ".github/scripts/route-consumer-ci-event.test.js"
+      ]
     }
   ],
   "full": [
@@ -397,6 +409,18 @@
       "required_paths": [
         ".github/scripts/route-consumer-ci.js",
         ".github/scripts/route-consumer-ci.test.js"
+      ]
+    },
+    {
+      "name": "Consumer CI event lookup behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/route-consumer-ci-event.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/route-consumer-ci-event.js",
+        ".github/scripts/route-consumer-ci-event.test.js"
       ]
     }
   ],
