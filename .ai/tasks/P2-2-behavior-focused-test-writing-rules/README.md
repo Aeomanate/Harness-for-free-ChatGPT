@@ -30,7 +30,7 @@ P2 — Improves the signal and reliability of tests without blocking current rel
 ## Subtasks
 
 - [x] Capture user request | Record the original request, constraints and acceptance criteria.
-- [ ] Define behavior-focused test policy | Add the canonical test-writing rule and explicit text-analysis exception.
+- [x] Define behavior-focused test policy | Add the canonical test-writing rule and explicit text-analysis exception.
 - [ ] Validate standards navigation | Check the updated standard and all affected links.
 - [ ] Review and hand off PR | Inspect the complete diff and report validation evidence.
 
