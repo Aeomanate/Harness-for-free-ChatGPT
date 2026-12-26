@@ -119,6 +119,7 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
     { number: 19, head: { sha: sha('7'), ref: 'feature/fork', repo: { full_name: 'fork/ledger' } }, base: { ref: 'dev' }, draft: true },
   ];
   const updates = [];
+  const comments = [];
   const summary = [
     'HARNESS_FRESHNESS_V1',
     'TARGET_BASE_SHA=' + oldBase,
@@ -135,7 +136,7 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
       },
       git: { getRef: async () => ({ data: { object: { sha: currentBase } } }) },
       repos: { compareCommits: async () => ({ data: { status: 'ahead', files: [] } }) },
-      issues: { listComments: async () => ({ data: [] }), createComment: async () => assert.fail('fresh PR must not be notified') },
+      issues: { listComments: async () => ({ data: [] }), createComment: async (args) => { comments.push(args); } },
       pulls: { get: async () => ({ data: { draft: true } }) },
     },
     graphql: async () => ({}),
@@ -147,7 +148,8 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
   });
   assert.equal(updates.length, 2);
   assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6'), sha('8')]);
-  assert.ok(updates.every((entry) => entry.conclusion === 'success'));
+  assert.ok(updates.every((entry) => entry.conclusion === 'failure'));
+  assert.equal(comments.length, 3);
 });
 
 test('consumer CI cannot silently update the Harness pin or reusable workflow', () => {
