@@ -37,3 +37,9 @@ P1 — consumer Harness integration is blocked by task validation rejecting its 
 ## Pull-request allocation
 
 - Unassigned
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 1da601fe60e864a9f041ede36e1dae7c7fbd3ea7 | Allow GitHub Actions snapshot commits | Exempt exact bot-owned one-shot commits | Preserve the existing implementation commit without rewriting history. |
