@@ -258,3 +258,32 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - Ready-for-review CI [run 51595079549](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51595079549) passed PR commit validation, PR body validation, workflow checks, full repository checks and patch-applier contract.
 - Harness version validation [run 51595068532](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51595068532) passed.
 - The checker resolves missing-tree commits against current PR-head task history, warns on late resolution, accepts unresolved pre-integration commits only under warning policy, and keeps enforced unresolved ownership blocking with the full-SHA repair hint.
+
+
+## Follow-up finding — promotion-discovered historical task subject mapping
+
+**Finding (2026-12-26):** The first `dev` → `main` promotion validation found an older task-status commit whose subject omitted the required detail separator. The current task history contains one exact task/subtask owner, but the subject parser requires an explicit full-SHA mapping for this malformed historical subject.
+
+### Scope and constraints
+
+- Preserve the existing commit and all authored history; do not amend or rewrite it.
+- Use the existing `record_task_mapping.sh` contract and this task as the canonical owner of historical traceability mappings.
+- Map the exact task title and subtask label already recorded in the current task history.
+- Do not weaken commit-subject validation or add warning-only exceptions.
+
+### Acceptance criteria
+
+- The exact historical commit SHA resolves to the original `Task and CI evidence` task and `Refresh exact-head validation record` subtask.
+- The PR-range checker accepts the historical commit through one exact mapping.
+- The mapping repair passes the exact PR commit gate without rewriting the historical commit.
+
+### Subtasks
+
+- [x] Record historical mapping repair | Preserve the promotion finding, exact owner and append-only repair criteria.
+- [x] Add exact historical SHA mapping | Resolve the existing task-status commit without changing its subject.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| db5aa7dc02237f2348b4be4e2b85780f2e3df72e | Task and CI evidence | Refresh exact-head validation record | Preserve the existing task-status commit; its subject omitted the required detail separator, while the exact task and subtask remain recorded in current history. |
