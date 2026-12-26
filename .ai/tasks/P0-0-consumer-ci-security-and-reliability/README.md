@@ -238,9 +238,12 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [x] Align event-specific PR gates | Keep freshness on opened/synchronize/reopened; run PR format checks on pushes, ready and edits.
 - [x] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
-- [ ] Resolve PR event number fallback | Use the payload number when the nested PR object is absent; keep push-branch lookup.
+- [x] Resolve PR event number fallback | Use the payload number when the nested PR object is absent; keep push-branch lookup.
 - [x] Keep PR readiness user-controlled | Remove CI/release automation that changes draft state; rely on required check gates only.
-- [ ] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
+- [x] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
+- [ ] Route dev pushes as scan-only | Keep stale-PR notifications and release-table validation; skip all post-merge repository validation on dev pushes.
+- [ ] Test dev push routing | Cover dev pushes, feature pushes, pull-request events and protected main pushes by behavior.
+- [ ] Align freshness wording with current dev | Remove stale stable-channel terminology from consumer freshness logs, tests and integration documentation.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
