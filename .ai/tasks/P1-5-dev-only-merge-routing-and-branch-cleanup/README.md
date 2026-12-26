@@ -44,10 +44,29 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Correct stale-promotion fixture | Advance the fixture dev ref before asserting stale promotion rejection.
 - [x] Validate workflow contract | Require gate invocation and result aggregation for both protected targets.
 - [ ] Require MainProtect CI status | Add `CI / validate` as a required status check for both protected branches.
-- [ ] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
-- [ ] Review and validate exact PR head | Fix all actionable issues and pass full validation.
+- [x] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
+- [x] Review and validate exact PR head | Fix all actionable issues and pass full validation.
 - [ ] Promote through dev only | Merge the feature PR to dev, promote dev to main, then synchronize main back to dev.
 
 ## Pull-request allocation
 
-- Documentation and CI enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
+- Initial branch-routing enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
+- Cleanup-sink and maintenance-merge clarifications: [PR #150](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/150), targeting `dev`.
+
+## Follow-up finding — zero-file-diff cleanup sink PRs
+
+**Finding (2026-12-26):** The final cleanup-sink step can be misunderstood when the sink tree matches the retained branch. GitHub accepts a PR with zero changed files when the sink still has a unique merge commit ahead of the retained branch; closing that PR unmerged triggers the close-event merge-deleter. This was verified with the refresh-helper cleanup.
+
+### Scope and constraints
+
+- Make the zero-file-diff case explicit in the canonical branch-cleanup procedure.
+- Require at least one real commit ahead of the retained branch; never manufacture a commit.
+- Close the final sink PR unmerged and verify that the close-event merge-deleter deletes the sink.
+- If no commit is ahead and GitHub refuses a PR, stop and report; do not delete refs directly.
+
+### Subtasks
+
+- [x] Capture zero-diff cleanup finding | Record verified behavior and the no-manufactured-commit constraint.
+- [x] Capture zero-diff cleanup behavior | Record the verified behavior under the exact authored commit label.
+- [x] Clarify zero-diff sink retirement | Explain the final sink PR when its file diff is empty.
+- [x] Clarify maintenance-only merge exceptions | Separate branch refresh merges and cleanup sinks from code integration.

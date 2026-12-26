@@ -232,10 +232,17 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Remove automatic client pin updates | Remove generated pin PRs and mutable stable-channel advancement.
 - [x] Enforce exact current Harness dev pin | Require the gitlink and reusable workflow SHA to equal current Harness dev.
 - [x] Preserve exact main-to-dev sync exception | Skip only target-base comparison for the exact current same-repository sync PR.
-- [ ] Trigger freshness on every dev PR event | Run on opened/synchronize/reopened for every non-sync PR targeting dev.
+- [x] Trigger freshness on every dev PR event | Run on opened/synchronize/reopened for every non-sync PR targeting dev.
 - [x] Add consumer-local freshness gate | Check live Harness dev before invoking the pinned reusable workflow.
 - [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
 - [ ] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
+
+
+### Freshness-gate evidence
+
+- PR #152 failed the required Harness freshness check against the newer dev base before this synchronization.
+- The failure was observed on the task branch push after PR allocation; no pin or work-context update was applied before the failure.
+- The newer dev instructions were reread before synchronization: the P1-5 branch-routing task, root README and workflow handoff rules.

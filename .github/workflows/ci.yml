@@ -6,7 +6,7 @@ on:
       - '**'
       - '!main'
   pull_request:
-    types: [ready_for_review, edited]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
@@ -85,7 +85,7 @@ jobs:
             --head-ref "$PR_HEAD_REF" \
             --base-ref "$PR_BASE_REF" \
             --head-sha "$PR_HEAD_SHA" 2>&1 | tee snapshot/dev-sync-gate.log
-      - name: Enforce Harness-owned dev freshness for feature PRs
+      - name: Enforce Harness-owned dev freshness for all dev-target PRs
         id: harness_freshness
         if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.pr_context.outputs.head_ref != 'main'
         shell: bash
