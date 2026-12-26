@@ -237,6 +237,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
 - [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [ ] Align event-specific PR gates | Keep freshness on opened/synchronize/reopened; run PR format checks on pushes, ready and edits.
+- [ ] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
@@ -252,3 +253,15 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - After the first synchronization, Harness dev advanced again. The dev-push stale scanner marked PR #155 Harness freshness failed before this second synchronization.
 - Read the new P1-2 task and updated PR commit-range validator; the merge preserves the exact GitHub Actions bot-owned one-shot commit exemption and user-authored negative case.
+
+
+## Follow-up finding — merged PR event revalidated after merge (2026-12-26)
+
+The stable-promotion PR #141 produced a delayed validation run after it had merged. The workflow reused the closed PR payload as active context, then the commit-range checker correctly rejected the now-empty range because all commits were already reachable from the updated base. This left the required `validate` check failing on the former `dev` head after successful promotion.
+
+Acceptance criteria:
+
+- Closed or merged PR payloads resolve to no active PR context and skip PR commit/body validation.
+- Open PR events retain the existing ready/edit gate behavior.
+- Branch pushes still resolve and validate an associated open PR.
+- Behavior tests cover open, closed, merged and push-associated PR contexts.
