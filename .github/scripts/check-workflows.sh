@@ -129,8 +129,10 @@ grep -Fq 'types: [ready_for_review]' "$version_workflow" || fail 'Version PR val
 grep -Fq "if: github.event_name == 'pull_request' || steps.pr_context.outputs.number != ''" "$version_workflow" || fail 'Baseline VERSION comparison must run on associated pushes and ready PR events'
 grep -Fq 'github.paginate(github.rest.pulls.list' "$version_workflow" || fail 'Version checks must resolve the associated PR on branch pushes'
 grep -Fq 'pull-requests: read' "$version_workflow" || fail 'Version PR resolution requires pull-request read permission'
-grep -Fq 'github.rest.pulls.list' "$ci_workflow" || fail 'Push validation must resolve its associated PR through the GitHub API'
-grep -Fq 'fs.writeFileSync(bodyFile' "$ci_workflow" || fail 'Push validation must retrieve the associated PR body'
+pr_context_helper="$HARNESS_ROOT/.github/scripts/resolve-pr-context.js"
+[[ -f "$pr_context_helper" ]] || fail 'PR context resolver helper is missing'
+grep -Fq 'resolvePrContext' "$ci_workflow" || fail 'CI must use the tested PR context resolver'
+
 grep -Fq 'check_pr_commits.sh --range "$PR_BASE_SHA..$PR_HEAD_SHA"' "$ci_workflow" || fail 'CI must validate the complete PR commit range'
 grep -Fq 'COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}' "$ci_workflow" || fail 'CI must aggregate commit-message validation outcome'
 grep -Fq 'PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}' "$ci_workflow" || fail 'CI must aggregate PR-body validation outcome'
