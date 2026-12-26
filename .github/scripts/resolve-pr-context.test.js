@@ -74,7 +74,7 @@ test('open PR event publishes its exact context and body file', async () => {
 
 test('closed PR event is ignored without writing a body file', async () => {
   const h = makeHarness();
-  const pr = makePr({ state: 'closed', merged: true });
+  const pr = makePr({ state: 'closed', merged: false });
   const result = await resolvePrContext({
     github: h.github,
     context: makeContext(pr),
