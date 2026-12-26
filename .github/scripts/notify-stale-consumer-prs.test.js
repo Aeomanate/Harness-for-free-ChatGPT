@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { notifyStaleConsumerPrs, refreshOne } = require('./notify-stale-consumer-prs');
 
 const sha = (digit) => digit.repeat(40);
@@ -146,4 +148,17 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
   assert.equal(updates.length, 2);
   assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6'), sha('8')]);
   assert.ok(updates.every((entry) => entry.conclusion === 'success'));
+});
+
+test('consumer CI cannot silently update the Harness pin or reusable workflow', () => {
+  const root = path.resolve(__dirname, '../..');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/consumer-ci.yml'), 'utf8');
+  const example = fs.readFileSync(path.join(root, 'tools/harness/integration/workflows/target-ci.yml.example'), 'utf8');
+  assert.doesNotMatch(workflow, /auto-update-pin|pin_update|refs\/tags\/stable|createHarnessPinUpdatePr/);
+  assert.match(workflow, /refs\/heads\/dev:refs\/remotes\/origin\/dev/);
+  assert.match(workflow, /HARNESS_WORKFLOW_SHA" == "\$pinned_sha"/);
+  assert.match(example, /harness-pin-freshness:/);
+  assert.match(example, /needs: harness-pin-freshness/);
+  assert.match(example, /refs\/heads\/dev/);
+  assert.match(example, /\.harness/);
 });
