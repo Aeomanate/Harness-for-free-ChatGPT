@@ -141,8 +141,8 @@ The full-repository repetition review found that `artefacts/verification-history
 - Extend the existing dev-release task; do not create a duplicate release-flow task.
 - Keep merge-derived immutable tags, version counters, stable/dev channel boundaries, synchronization resets and idempotence unchanged.
 - A development pre-release must describe the exact feature PR represented by its first-parent merge.
-- A stable release must describe the development PRs included since the preceding stable promotion, using the already validated promotion inventory as the source of PR identity and editorial descriptions.
-- Summaries must be generated from GitHub merged-PR metadata and the editorial promotion table; do not infer release notes from commit messages or change file names.
+- A stable release must describe the development PRs included in its promoted source since the latest main-to-dev synchronization, resolved from first-parent development merge history.
+- Resolve PR identity by exact merge commit SHA from GitHub merged-to-dev metadata; derive each summary from the source PR's Problem and Impact sections. The promotion-table checker independently validates the complete development batch before stable promotion.
 - Preserve deterministic ordering, exact repository/PR links and safe Markdown escaping. Do not overwrite an existing release's notes on reruns.
 
 ### Acceptance criteria
@@ -157,7 +157,7 @@ The full-repository repetition review found that `artefacts/verification-history
 
 ### Subtasks
 
-- [ ] Capture the release-notes request and acceptance plan.
+- [x] Capture the release-notes request and acceptance plan.
 - [ ] Resolve exact merged PR metadata for each counted dev merge and generate development release notes.
 - [ ] Resolve the stable promotion inventory and generate stable release notes from its merged dev PRs.
 - [ ] Preserve existing notes and fail safely on missing or inconsistent metadata.
