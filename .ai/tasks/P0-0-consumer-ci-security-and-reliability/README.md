@@ -57,6 +57,8 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Record real-consumer acceptance | Document the exact Resume Builder run, image digest, revision evidence and artifact outcomes.
 - [x] Exempt exact main-to-dev synchronization commits | Skip commit-subject revalidation only for the configured same-repository source/base pair when both PR SHAs exactly match current remote refs; retain every other CI gate.
 - [x] Record sync exemption implementation evidence | Preserve the exact-head fast-check, PR-check and version-validation results for this change.
+- [x] Document stable consumer migration | Specify one-time migration, generated pin PR contract, permissions, review and stale handling in the integration guide.
+- [x] Record legacy subject mapping | Map the historical overlength commit subject to the canonical documentation subtask without rewriting history.
 
 ## Verification note
 
@@ -103,3 +105,4 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 1be78485624f97c5cecdec4f354ea37c0949d719 | Consumer CI security and reliability | Record sync exemption implementation evidence | The evidence commit predates canonical task-linked subjects and has multiple possible late task owners; preserve its history and map it to the exact evidence-recording subtask. |
+| 346cbc35d42968cb4f2c2600f85c07f654b988ed | Consumer CI security and reliability | Document stable consumer migration | Preserve the historical overlength label; map it to the concise documentation item now recorded in this task. |
