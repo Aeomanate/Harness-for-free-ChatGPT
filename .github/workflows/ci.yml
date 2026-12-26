@@ -38,6 +38,18 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Route dev pushes as scan-only maintenance
+        id: validation_route
+        if: always() && steps.checkout.outcome == 'success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { shouldRunValidation } = require('./.github/scripts/should-run-validation.js');
+            const run = shouldRunValidation({ eventName: context.eventName, ref: context.ref });
+            core.setOutput('run_validation', String(run));
+            if (!run) core.info('[ci] protected long-lived branch push is scan-only; stale-PR and release-table checks remain active');
+
       - name: Resolve associated PR context
         id: pr_context
         if: always() && steps.checkout.outcome == 'success'
@@ -50,7 +62,7 @@ jobs:
 
       - name: Enforce dev-only merge routing and branch synchronization
         id: dev_sync_gate
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')
         shell: bash
         env:
           PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref }}
@@ -67,7 +79,7 @@ jobs:
             --head-sha "$PR_HEAD_SHA" 2>&1 | tee snapshot/dev-sync-gate.log
       - name: Enforce Harness-owned dev freshness for all dev-target PRs
         id: harness_freshness
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.pr_context.outputs.head_ref != 'main'
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.base_ref == 'dev' && steps.pr_context.outputs.head_ref != 'main'
         shell: bash
         env:
           PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha }}
@@ -122,7 +134,7 @@ jobs:
 
       - name: "Fast gate 1: PR commit-message validation"
         id: commit_messages
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && (github.event_name != 'pull_request' || github.event.action == 'ready_for_review' || github.event.action == 'edited')
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && (github.event_name != 'pull_request' || github.event.action == 'ready_for_review' || github.event.action == 'edited')
         shell: bash
         env:
           PR_BASE_SHA: ${{ steps.pr_context.outputs.base_sha }}
@@ -162,13 +174,13 @@ jobs:
 
       - name: Validate GitHub workflow definitions
         id: workflow_validation
-        if: always() && steps.checkout.outcome == 'success'
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true'
         shell: bash
         run: bash .github/scripts/check-workflows.sh
 
       - name: Fast repository checks
         id: fast_checks
-        if: always() && steps.checkout.outcome == 'success' && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push')
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push')
         shell: bash
         run: |
           mkdir -p snapshot
@@ -177,7 +189,7 @@ jobs:
 
       - name: Fast repetition review for the triggering commit
         id: fast_repetition
-        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'push')
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'pull_request' || github.event_name == 'push')
         shell: bash
         env:
           CHANGE_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
@@ -202,7 +214,7 @@ jobs:
 
       - name: Full repository checks
         id: full_checks
-        if: always() && steps.checkout.outcome == 'success' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && (github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && (github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)
         shell: bash
         run: |
           mkdir -p snapshot
@@ -210,12 +222,12 @@ jobs:
           bash tools/harness/core/run-adapter-checks.sh full tools/harness/adapters/standard/ci.json 2>&1 | tee snapshot/full-checks.log
 
       - name: ChatGPT-session patch applier contract
-        if: always() && steps.checkout.outcome == 'success'
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true'
         shell: bash
         run: bash tools/harness/session/test_apply_patch_bundle.sh
 
       - name: Upload fast validation report
-        if: always() && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push') && hashFiles('snapshot/fast-checks.log') != ''
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && ((steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true') || github.event_name == 'push') && hashFiles('snapshot/fast-checks.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-ci-report-${{ github.sha }}
@@ -224,7 +236,7 @@ jobs:
           retention-days: 14
 
       - name: Upload PR format validation report
-        if: always() && steps.pr_context.outputs.number != '' && hashFiles('snapshot/commit-message-check.log') != '' && hashFiles('snapshot/pr-body-check.log') != ''
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && hashFiles('snapshot/commit-message-check.log') != '' && hashFiles('snapshot/pr-body-check.log') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pr-format-report-${{ steps.pr_context.outputs.head_sha }}
@@ -235,7 +247,7 @@ jobs:
           retention-days: 14
 
       - name: Upload fast repetition review
-        if: always() && (github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md') != ''
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-repetition-report-${{ github.event.pull_request.head.sha || github.sha }}
@@ -246,7 +258,7 @@ jobs:
           retention-days: 14
 
       - name: Upload full validation report
-        if: always() && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false'
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: full-ci-report-${{ github.sha }}
@@ -258,7 +270,7 @@ jobs:
 
 
       - name: Build exact-head source snapshot
-        if: always() && steps.checkout.outcome == 'success' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true'))
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true'))
         shell: bash
         env:
           PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
@@ -282,7 +294,7 @@ jobs:
           fi
 
       - name: Upload source snapshot
-        if: always() && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/source.tar.gz') != ''
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/source.tar.gz') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repo-snapshot-${{ steps.pr_context.outputs.head_sha || github.sha }}
@@ -295,7 +307,7 @@ jobs:
 
       - name: Enforce full validation result
         id: validation_result
-        if: always() && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false'
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false'
         shell: bash
         env:
           WORKFLOW_OUTCOME: ${{ steps.workflow_validation.outcome }}

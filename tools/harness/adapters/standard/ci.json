@@ -164,6 +164,30 @@
         ".github/scripts/notify-stale-consumer-prs.test.js",
         ".github/scripts/notify-stale-consumer-prs.js"
       ]
+    },
+    {
+      "name": "PR event context resolution behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/resolve-pr-context.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/resolve-pr-context.js",
+        ".github/scripts/resolve-pr-context.test.js"
+      ]
+    },
+    {
+      "name": "Protected branch push routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/should-run-validation.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/should-run-validation.js",
+        ".github/scripts/should-run-validation.test.js"
+      ]
     }
   ],
   "full": [
@@ -325,6 +349,30 @@
       "required_paths": [
         ".github/scripts/notify-stale-consumer-prs.test.js",
         ".github/scripts/notify-stale-consumer-prs.js"
+      ]
+    },
+    {
+      "name": "PR event context resolution behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/resolve-pr-context.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/resolve-pr-context.js",
+        ".github/scripts/resolve-pr-context.test.js"
+      ]
+    },
+    {
+      "name": "Protected branch push routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/should-run-validation.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/should-run-validation.js",
+        ".github/scripts/should-run-validation.test.js"
       ]
     }
   ],

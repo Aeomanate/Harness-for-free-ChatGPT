@@ -67,7 +67,7 @@ jobs:
             if (context.eventName === 'schedule') {
               core.setOutput('run', 'true');
               core.setOutput('scan_only', 'true');
-              core.info('[harness-ci] scheduled refresh performs only stable pin maintenance and stale-PR scanning');
+              core.info('[harness-ci] scheduled scan checks current Harness dev and stale PRs only');
               return;
             }
             if (context.eventName !== 'push') {
@@ -222,7 +222,7 @@ jobs:
               printf '[harness-ci] exact current sync PR: target-base Harness changes are included in the merge candidate; Harness dev freshness remains enforced\n'
             fi
             bash "$HARNESS_ABS/tools/harness/utilities/check_harness_freshness.sh" "${freshness_args[@]}"
-            printf '[harness-ci] freshness verified against target base %s and Harness stable %s\n' "$current_base_sha" "$harness_current_sha"
+            printf '[harness-ci] freshness verified against target base %s and Harness dev %s\n' "$current_base_sha" "$harness_current_sha"
           fi
           mkdir -p "$RUNNER_TEMP/harness-ci"
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \

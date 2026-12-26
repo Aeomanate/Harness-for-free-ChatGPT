@@ -16,7 +16,7 @@ These tools are optional; use them when their output is relevant to the task.
 
 ## Synchronization freshness
 
-The exact current configured same-repository synchronization PR skips only target-base path comparison after its head/base refs and SHAs match current remote refs. The tested Harness revision is still compared with current stable. `check_sync_pr_exemption.sh` owns exact-ref classification; `check_harness_freshness.sh --synchronization-pr` is called only after that classifier passes. `test_stale_pr_scanners.js` covers exact, stale and ordinary PRs in both scheduled scanners.
+The exact current configured same-repository synchronization PR skips only target-base path comparison after its head/base refs and SHAs match current remote refs. The tested Harness revision is still compared with current Harness dev. `check_sync_pr_exemption.sh` owns exact-ref classification; `check_harness_freshness.sh --synchronization-pr` is called only after that classifier passes. `test_stale_pr_scanners.js` covers exact, stale and ordinary PRs in both scheduled scanners.
 
 
 ## Manual consumer Harness refresh

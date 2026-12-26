@@ -115,7 +115,7 @@ check_gate(){
   fi
 
   if ((found)); then
-    printf '[harness-freshness] FAIL: update the PR branch and regenerate its work context from the current Harness release\n' >&2
+    printf '[harness-freshness] FAIL: update the PR branch and regenerate its work context from the current Harness dev commit\n' >&2
     return 1
   fi
   log 'PASS: no intervening Harness-owned changes; unrelated target changes do not stale this PR'
@@ -152,7 +152,7 @@ self_test(){
   trap 'rm -rf -- "$tmp"' RETURN
   target="$tmp/target"; harness="$tmp/harness"
   git init -q --initial-branch=dev "$target"
-  git init -q --initial-branch=stable "$harness"
+  git init -q --initial-branch=dev "$harness"
   for repo in "$target" "$harness"; do
     git -C "$repo" config user.name 'Harness Freshness Test'
     git -C "$repo" config user.email 'harness-freshness@example.invalid'
@@ -262,13 +262,13 @@ self_test(){
     fail 'exact current sync PR was blocked by target-base Harness changes'
   fi
   sync_harness_tested="$(git -C "$harness" rev-parse HEAD)"
-  printf 'stable agent rule update\n' >> "$harness/AGENTS.md"
-  git -C "$harness" commit -qam 'Harness stable agent rule update'
+  printf 'dev agent rule update\n' >> "$harness/AGENTS.md"
+  git -C "$harness" commit -qam 'Harness dev instruction update'
   sync_harness_current="$(git -C "$harness" rev-parse HEAD)"
   if check_gate_with "$target" "$base" "$sync_base_sha" "$harness" "$sync_harness_tested" "$sync_harness_current" 1; then
     fail 'exact sync PR bypassed a newer Harness dev instruction'
   fi
-  log 'self-test: exact sync PR still blocks newer stable Harness instructions'
+  log 'self-test: exact sync PR still blocks newer Harness dev instructions'
   git -C "$target" checkout "$base" -- .ai/workflows/WORKFLOW.md
   git -C "$target" mv .ai/workflows/WORKFLOW.md app/WORKFLOW.md
   git -C "$target" commit -qm 'move consumer rule outside owned path'
