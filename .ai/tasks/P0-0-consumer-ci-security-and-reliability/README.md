@@ -179,6 +179,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 | 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | eda9e6341848e871d2ab484fe8f2628878d253ff | Consumer CI security and reliability | Enforce current Harness freshness | Preserve the exact branch commit; its subject contains placeholder wording, so permit it only through this explicit SHA mapping. |
+| 46ae19f349d1979396f65d4240416ed6b21e3d88 | Consumer CI security and reliability | Test stale and current revisions | Preserve this historical commit subject; its detail contains placeholder wording, so accept it only through this exact SHA mapping. |
 
 
 ## Follow-up request — manual, context-first Harness refresh
