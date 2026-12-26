@@ -59,6 +59,40 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Record sync exemption implementation evidence | Preserve the exact-head fast-check, PR-check and version-validation results for this change.
 - [x] Document stable consumer migration | Specify one-time migration, generated pin PR contract, permissions, review and stale handling in the integration guide.
 - [x] Record legacy subject mapping | Map the historical overlength commit subject to the canonical documentation subtask without rewriting history.
+- [x] Test stable tag advancement | Verify stable tag moves only to valid stable releases and rejects prerelease, no-op and divergent history.
+- [x] Record stable-tag test mapping | Preserve the historical test commit with an exact mapping to its canonical subtask.
+- [x] Test stable channel publication in adapter | verify release and tag advancement
+- [x] Document stable tag publisher test | describe release and ancestry safeguards
+- [x] Exempt task records from Harness freshness | avoid blocking unrelated task history changes
+- [x] Exempt consumer task records before shared instruction matching | keep unrelated task changes non-blocking
+- [x] Exempt consumer task records from scheduled freshness scans | avoid false stale notices
+- [x] Exempt Harness task records from stale-PR scans | keep task history non-blocking
+- [x] Test task-history exemptions | prove consumer and Harness task edits do not stale PRs
+- [x] Document task-history exclusion | clarify non-Harness task records do not stale PRs
+- [x] Fix stable publisher self-test variable expansion | execute the test mode and prerelease stub correctly
+- [x] Support multiple caller references per workflow | validate all ref replacements without permitting extra edits
+- [x] Require scheduled consumer refresh | reject callers that cannot automatically discover stable releases
+- [x] Verify scheduled consumer refresh contract | guard the automatic stable update trigger
+- [x] Create migration PRs from stale callers | run pin updater when stable revision was resolved
+- [x] Verify stale caller migration path | keep pin updater active after freshness failure
+- [x] Run migration PR creation after stale refresh failure | bypass implicit success condition
+- [x] Verify migration PR execution after refresh failure | require always-guarded pin update
+- [x] Avoid pin updates on cancellation | allow stale migration after failure but not canceled runs
+- [x] Verify non-canceled migration execution | keep failure recovery without canceled side effects
+- [x] Document stale caller migration recovery | create pin PR after stable resolution even when freshness fails
+- [x] Quote non-canceled migration condition | keep leading exclamation valid in YAML
+- [x] Verify quoted non-canceled migration condition | keep contract assertion YAML-compatible
+- [x] Quote workflow expression in shell assertion | avoid Bash parameter expansion
+- [x] Simplify migration contract assertion | avoid nested quoting in shell
+- [x] Clarify generated pin validator log | count caller workflow files rather than references
+- [x] Reject excluded dev push filters | cover negative branch patterns
+- [x] Record task mappings | map dev push-filter regression and tests
+- [x] Preserve stable migration after stale validation | create recovery PRs when stable SHA resolves
+- [x] Record migration recovery mappings | map stale validation pin and scan guards
+- [x] Skip consumer default-branch post-merge validation | retain PR pre-merge gate
+- [x] Identify current consumer base in stale notices | include revision-aware notification markers
+- [x] Document the one-time stable workflow migration | clarify the bootstrap boundary
+- [x] Record remaining historical mappings | Preserve each additional historical commit with an exact SHA mapping in this task record.
 
 ## Verification note
 
@@ -106,3 +140,39 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 |---|---|---|---|
 | 1be78485624f97c5cecdec4f354ea37c0949d719 | Consumer CI security and reliability | Record sync exemption implementation evidence | The evidence commit predates canonical task-linked subjects and has multiple possible late task owners; preserve its history and map it to the exact evidence-recording subtask. |
 | 346cbc35d42968cb4f2c2600f85c07f654b988ed | Consumer CI security and reliability | Document stable consumer migration | Preserve the historical overlength label; map it to the concise documentation item now recorded in this task. |
+| 6163e98bef065cda96e1fd4ccf270f81897b02d3 | Consumer CI security and reliability | Test stable tag advancement | Preserve the stable-tag regression test commit; map it to the canonical test subtask. |
+| b8914ace827c4e331069b2edf3d9458d804bacd5 | Consumer CI security and reliability | Test stable channel publication in adapter | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| c53beb956a09938948811ca612b09631e1d3fd21 | Consumer CI security and reliability | Document stable tag publisher test | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| b852f6980f423dc929b3a1e68d21707e0e7d1a96 | Consumer CI security and reliability | Exempt task records from Harness freshness | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| df8be7db0522cb4f82f028649ede4a614a0eeb25 | Consumer CI security and reliability | Exempt consumer task records before shared instruction matching | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| bada3f24e63e24333fe43252c53dd0826677cbc6 | Consumer CI security and reliability | Exempt consumer task records from scheduled freshness scans | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 6c74cbdaa16b3867c9f4dcbd2034f950da25988f | Consumer CI security and reliability | Exempt Harness task records from stale-PR scans | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 36f5c29687bfe49ba0ab3480564218aacbd9f13f | Consumer CI security and reliability | Test task-history exemptions | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| afe35f970d29f82302b651249256a4a7135bbc3e | Consumer CI security and reliability | Document task-history exclusion | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| c554844662c007d22f315cd2375ad9de7f9b89a5 | Consumer CI security and reliability | Fix stable publisher self-test variable expansion | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| bb267d956877d5f2eb4faaa38cbf4399841fd5dc | Consumer CI security and reliability | Support multiple caller references per workflow | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| d18e7dccaed939baa57b97d03eeff4e5ad28a4cd | Consumer CI security and reliability | Require scheduled consumer refresh | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 6029d067272095d8941a1c4687bc0e608966129f | Consumer CI security and reliability | Verify scheduled consumer refresh contract | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| e03b6dee8f0a6c8532eefd9994b7de5b8f6ce808 | Consumer CI security and reliability | Create migration PRs from stale callers | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| cf4d814109ed4d1a65577afc81dd0dab236df31c | Consumer CI security and reliability | Verify stale caller migration path | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| ce70829ae497982fd6d7ad2572cb54418d3db93e | Consumer CI security and reliability | Run migration PR creation after stale refresh failure | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 2f6975962403117929eba5fd8a4b1d5d1c67e3f1 | Consumer CI security and reliability | Verify migration PR execution after refresh failure | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 6a4a83a313be147425fddc805336ad73b7e7f701 | Consumer CI security and reliability | Avoid pin updates on cancellation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| d5b6afb84eb7d9263ce7b06680982449be6b42c3 | Consumer CI security and reliability | Verify non-canceled migration execution | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 6f325ddd80d34d7900468bd8f7e88ee580f0d133 | Consumer CI security and reliability | Document stale caller migration recovery | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 91e4e857037211d131466c7e58fbc825bed56bbb | Consumer CI security and reliability | Quote non-canceled migration condition | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 022f81c449e51d5bd5a1ae3eaad402bb7d94c216 | Consumer CI security and reliability | Verify quoted non-canceled migration condition | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 8c83d308960751bd9583721d35db0e71ca92a298 | Consumer CI security and reliability | Quote workflow expression in shell assertion | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| c645783018c56f190183a03b14d6c2728643f1bb | Consumer CI security and reliability | Simplify migration contract assertion | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| a27e800fd4ea80f0b4cb285d54b82739caae1821 | Consumer CI security and reliability | Clarify generated pin validator log | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 8e5ebf9c9f513b78e7470dc15b6f6fa26452b2c5 | Consumer CI security and reliability | Reject excluded dev push filters | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| debea96754a4406708a93247c214a24681129be2 | Consumer CI security and reliability | Reject excluded dev push filters | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 988fa6df28914176e2bc724138acb68480596ddb | Consumer CI security and reliability | Record task mappings | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| bcc002a6c15f1f46520b9e2421d5bdca66152551 | Consumer CI security and reliability | Preserve stable migration after stale validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 40c729101ebbcf23c9d61b6e559729a927d73c48 | Consumer CI security and reliability | Preserve stable migration after stale validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 6fc3bf12a0c9c2bdfe66974b05d8521a500e12e9 | Consumer CI security and reliability | Preserve stable migration after stale validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 7512d29a810ac0220e1ec714ef7c94aa00e7969a | Consumer CI security and reliability | Record migration recovery mappings | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 87233b4c387286d1d94fcd271856eb294f778a7f | Consumer CI security and reliability | Skip consumer default-branch post-merge validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| f9429fe02d0991811cf74a5453d3026aa42e074e | Consumer CI security and reliability | Skip consumer default-branch post-merge validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
