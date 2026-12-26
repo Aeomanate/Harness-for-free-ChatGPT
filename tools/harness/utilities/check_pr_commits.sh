@@ -289,7 +289,44 @@ TASK
   sync_head="$(printf 'Merge-only synchronization fixture\n' | git -C "$merge_only" commit-tree "$sync_tree" -p "$sync_base" -p "$sync_ancestor")"
   bash "$0" --root "$merge_only" --range "$sync_base..$sync_head" >/dev/null || fail 'Self-test rejected a merge-only synchronization range'
   if bash "$0" --root "$merge_only" --range "$sync_base..$sync_base" >/dev/null 2>&1; then fail 'Self-test accepted a genuinely empty commit range'; fi
-  printf '[commit-check] self-test passed (15 range/integration scenarios and 2 task-repair hint cases).\n'
+  automation="$tmp/github-actions-automation"
+  mkdir -p "$automation/.ai/tasks/01-automation-fixture"
+  cat > "$automation/.ai/tasks/01-automation-fixture/README.md" <<'TASK'
+# Automation fixture
+
+## Original request
+
+Verify the narrow exemption for CI-generated one-shot request commits.
+
+## Subtasks
+
+- [ ] Validate fixture | Keep a valid task tree for commit-range tests.
+TASK
+  git -C "$automation" init -q
+  git -C "$automation" config user.name 'Harness Test'
+  git -C "$automation" config user.email 'harness-test@example.invalid'
+  git -C "$automation" add .ai/tasks/01-automation-fixture/README.md
+  git -C "$automation" commit -q -m '[Automation fixture] Validate fixture: Create task history'
+  automation_base="$(git -C "$automation" rev-parse HEAD)"
+  GIT_AUTHOR_NAME='github-actions[bot]' \
+  GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com' \
+  GIT_COMMITTER_NAME='GitHub' \
+  GIT_COMMITTER_EMAIL='noreply@github.com' \
+    git -C "$automation" commit --allow-empty -q -m '[skip ci] ci: consume one-shot repository snapshot request'
+  GIT_AUTHOR_NAME='github-actions[bot]' \
+  GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com' \
+  GIT_COMMITTER_NAME='GitHub' \
+  GIT_COMMITTER_EMAIL='noreply@github.com' \
+    git -C "$automation" commit --allow-empty -q -m '[skip ci] ci: consume one-shot release archive trigger'
+  automation_output="$(bash "$0" --root "$automation" --range "$automation_base..HEAD" 2>&1)" || fail 'Self-test rejected exact GitHub Actions one-shot request commits'
+  grep -Fq 'skipped exact GitHub Actions one-shot request commit' <<< "$automation_output" || fail 'Self-test did not report the exact automation exemption'
+  automation_base="$(git -C "$automation" rev-parse HEAD)"
+  git -C "$automation" -c user.name='Human Author' -c user.email='human@example.invalid' \
+    commit --allow-empty -q -m '[skip ci] ci: consume one-shot repository snapshot request'
+  if bash "$0" --root "$automation" --range "$automation_base..HEAD" >/dev/null 2>&1; then
+    fail 'Self-test accepted a user-authored commit with the automation subject'
+  fi
+  printf '[commit-check] self-test passed (15 range/integration scenarios, 2 task-repair hints, and 2 automation-identity cases).\n'
   exit 0
 fi
 [[ -n "$RANGE" ]] || { usage >&2; fail '--range is required'; }
