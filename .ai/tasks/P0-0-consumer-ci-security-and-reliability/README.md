@@ -31,6 +31,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - That runtime run also verifies the ready-transfer repetition handoff tracked by the archived consumer CI lifecycle task.
 - Exact current `main` → `dev` synchronization PRs retain all validation except commit-subject checks for already-validated main history; stale/non-current synchronization heads are not exempt.
 - For that exact synchronization PR only, the target-base Harness-path freshness comparison is not applicable because the merge candidate already includes current `dev`; the selected Harness revision must still equal current stable, and every other validation remains active.
+- Scheduled stale-PR scanners must apply the same exact-ref rule: skip only a current same-repository configured synchronization PR; stale sync refs and ordinary feature PRs remain subject to freshness failures.
 
 ## Implementation
 
@@ -60,6 +61,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Exempt exact main-to-dev synchronization commits | Skip commit-subject revalidation only for the configured same-repository source/base pair when both PR SHAs exactly match current remote refs; retain every other CI gate.
 - [ ] Exempt exact sync from target freshness | Skip only target-base Harness diff for exact current main-to-dev PRs.
 - [ ] Skip exact sync in stale PR scans | Exclude only current same-repository synchronization PRs from target-base stale detection.
+- [ ] Implement sync freshness exception and bootstrap docs | Wire the validated classifier into freshness gates/scanners and document the safe first stable-channel migration.
 - [x] Record sync exemption implementation evidence | Preserve the exact-head fast-check, PR-check and version-validation results for this change.
 - [x] Document stable consumer migration | Specify one-time migration, generated pin PR contract, permissions, review and stale handling in the integration guide.
 - [x] Record legacy subject mapping | Map the historical overlength commit subject to the canonical documentation subtask without rewriting history.
