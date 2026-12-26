@@ -280,7 +280,7 @@ sha_task_mapping_exists() {
       in_request && /^##[[:space:]]+/ { in_request=0 }
       in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
       /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
-        item=$0; sub(/^-\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        item=$0; sub(/^-[[:space:]]\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
         items[item]=1
       }
       /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
