@@ -109,14 +109,14 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
     currentBaseSha = baseRef.data.object.sha;
     if (!marker) {
       conclusion = 'failure';
-      summary = 'No previous Harness freshness evidence exists for this PR. Current consumer base: ' + currentBaseSha + '. Current stable Harness: ' + currentHarnessSha + '. Update the branch from its current base, rerun CI, and reread the generated Harness/consumer work context.';
+      summary = 'No previous Harness freshness evidence exists for this PR. Current consumer base: ' + currentBaseSha + '. Current Harness dev: ' + currentHarnessSha + '. Update the branch from its current base, rerun CI, and reread the generated Harness/consumer work context.';
     } else {
       const targetFiles = await comparePaths(github, owner, repo, marker.CURRENT_BASE_SHA, currentBaseSha, () => true);
       const targetChanges = [];
       for (const path of targetFiles) {
         if (await isTargetHarnessPath(github, owner, repo, path, marker.CURRENT_BASE_SHA, currentBaseSha)) targetChanges.push(path);
       }
-      const harnessChanges = await comparePaths(github, HARNESS_OWNER, HARNESS_REPO, marker.CURRENT_HARNESS_SHA, currentHarnessSha, harnessPath);
+      const harnessChanges = marker.CURRENT_HARNESS_SHA === currentHarnessSha ? [] : ['Harness dev revision advanced from ' + marker.CURRENT_HARNESS_SHA + ' to ' + currentHarnessSha];
       changed = [...targetChanges.map((path) => 'consumer: ' + path), ...harnessChanges.map((path) => 'Harness: ' + path)];
       const evidenceBaseSha = changed.length ? marker.CURRENT_BASE_SHA : currentBaseSha;
       const evidenceHarnessSha = changed.length ? marker.CURRENT_HARNESS_SHA : currentHarnessSha;
@@ -127,7 +127,7 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
         'CURRENT_BASE_SHA=' + evidenceBaseSha,
         'CURRENT_HARNESS_SHA=' + evidenceHarnessSha,
       ].join('\n');
-      const currentRevisions = 'Current consumer base: ' + currentBaseSha + '. Current stable Harness: ' + currentHarnessSha + '.';
+      const currentRevisions = 'Current consumer base: ' + currentBaseSha + '. Current Harness dev: ' + currentHarnessSha + '.';
       if (changed.length) {
         conclusion = 'failure';
         summary = preservedEvidence + '\n\n' + currentRevisions + '\n\nHarness-owned instructions, scripts or integration changed after this PR was last validated. Update the PR branch from its current base, rerun CI to rebuild the work context, and reread both instruction sets before continuing.\n\nChanged paths:\n' + changed.map((path) => '- ' + path).join('\n');
@@ -137,7 +137,7 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
     }
   } catch (error) {
     conclusion = 'failure';
-    summary = 'Harness freshness comparison failed closed: ' + error.message + '. Current consumer base: ' + currentBaseSha + '. Current stable Harness: ' + currentHarnessSha + '. Refresh the PR branch and rerun CI.';
+    summary = 'Harness freshness comparison failed closed: ' + error.message + '. Current consumer base: ' + currentBaseSha + '. Current Harness dev: ' + currentHarnessSha + '. Refresh the PR branch and rerun CI.';
   }
   await writeCheck({ github, owner, repo, pr, conclusion, summary, previous });
   if (conclusion === 'failure') {
@@ -152,10 +152,10 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha }) 
   }
 }
 async function notifyStaleConsumerPrs({ github, context, core, currentHarnessSha }) {
-  if (!/^[0-9a-f]{40}$/.test(currentHarnessSha || '')) throw new Error('Current stable Harness SHA is required');
+  if (!/^[0-9a-f]{40}$/.test(currentHarnessSha || '')) throw new Error('Current Harness dev SHA is required');
   const { owner, repo } = context.repo;
   const prs = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
-  const eligible = prs.filter((pr) => pr.head.repo && pr.head.repo.full_name === owner + '/' + repo && !pr.head.ref.startsWith('automation/harness-pin-update-'));
+  const eligible = prs.filter((pr) => pr.head.repo && pr.head.repo.full_name === owner + '/' + repo);
   core.info('[harness-freshness] inspect ' + eligible.length + ' open consumer PRs');
   for (const pr of eligible) {
     await refreshOne({ github, core, owner, repo, pr, currentHarnessSha });
