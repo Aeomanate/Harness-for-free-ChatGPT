@@ -11,9 +11,9 @@ test('marks a PR stale when a nested Harness agent entrypoint changes on dev', a
     number: 23,
     head: { sha: sha('1'), ref: 'feature/example', repo: { full_name: 'Aeomanate/Harness-for-free-ChatGPT' } },
     base: { ref: 'dev' },
-    draft: true,
+    draft: false,
   };
-  const calls = { checks: [], comments: [] };
+  const calls = { checks: [], comments: [], graphql: 0 };
   let compareCount = 0;
   const github = {
     rest: {
@@ -36,7 +36,7 @@ test('marks a PR stale when a nested Harness agent entrypoint changes on dev', a
       },
     },
     paginate: async () => [pr],
-    graphql: async () => ({}),
+    graphql: async () => { calls.graphql += 1; throw new Error('Stale notifications must not mutate PR draft state'); },
   };
   const core = { info() {}, warning() {} };
   await notifyStaleHarnessPrs({ github, context: { repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' } }, core });
@@ -44,4 +44,5 @@ test('marks a PR stale when a nested Harness agent entrypoint changes on dev', a
   assert.equal(calls.checks[0].conclusion, 'failure');
   assert.match(calls.checks[0].output.summary, /docs\/AGENTS\.md/);
   assert.equal(calls.comments.length, 1);
+  assert.equal(calls.graphql, 0);
 });
