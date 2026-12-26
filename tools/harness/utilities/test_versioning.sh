@@ -216,6 +216,13 @@ if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.1-dev; then f
 log 'duplicate dev event reuses the exact tag and release'
 publish dev "$merge_three"
 assert_release 1.5.1-dev true
+log 'missing merged PR metadata fails before publishing a development tag'
+missing_merge="$(merge_feature feature/missing-pr missing.txt missing dev)"
+cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.backup"
+: > "$MOCK_GH_PR_DATA"
+if publish dev "$missing_merge"; then fail 'missing merged PR metadata unexpectedly published'; fi
+mv "$TMP/merged-prs.backup" "$MOCK_GH_PR_DATA"
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.1-dev; then fail 'missing PR metadata unexpectedly left a development tag'; fi
 log 'manual VERSION edits remain forbidden'
 git -C "$repo" fetch -q origin dev
 base_sha="$(git -C "$repo" rev-parse origin/dev)"
