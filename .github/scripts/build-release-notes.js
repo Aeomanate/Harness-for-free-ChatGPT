@@ -16,10 +16,18 @@ function sectionSummary(body, heading) {
   const paragraphs = content.join('\n').split(/\n\s*\n/).map((value) => value.replace(/\s+/g, ' ').trim()).filter(Boolean);
   return (paragraphs[0] || '').slice(0, 500);
 }
+function escapeMarkdownText(value) {
+  return String(value || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/([\x60*_{}\[\]()#+.!|>])/g, '\\$1')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 function summarizePr(pr) {
-  const summary = [sectionSummary(pr.body, 'Problem'), sectionSummary(pr.body, 'Impact')].filter(Boolean).join(' ');
-  if (!summary) throw new Error('Merged PR #' + pr.number + ' has no non-empty Problem or Impact summary');
-  return summary;
+  const problem = sectionSummary(pr.body, 'Problem');
+  const impact = sectionSummary(pr.body, 'Impact');
+  if (!problem || !impact) throw new Error('Merged PR #' + pr.number + ' requires non-empty Problem and Impact sections');
+  return [problem, impact].map(escapeMarkdownText).join(' ');
 }
 function buildReleaseNotes({ mode, mergeShas, prs }) {
   if (!['dev', 'stable'].includes(mode)) throw new Error('Unsupported release-note mode: ' + mode);
@@ -38,8 +46,15 @@ function buildReleaseNotes({ mode, mergeShas, prs }) {
     const matches = index.get(sha) || [];
     if (matches.length !== 1) throw new Error('Expected exactly one merged-to-dev PR for merge ' + sha + '; found ' + matches.length);
     const pr = matches[0];
-    if (!Number.isInteger(Number(pr.number)) || Number(pr.number) <= 0 || !pr.url || !pr.title) throw new Error('Merged PR metadata is incomplete for merge ' + sha);
-    return { number: Number(pr.number), title: cleanLinkText(pr.title), url: pr.url, summary: summarizePr(pr) };
+    const number = Number(pr.number);
+    const title = escapeMarkdownText(cleanLinkText(pr.title));
+    const url = String(pr.url || '');
+    if (!Number.isInteger(number) || number <= 0 || !title || !pr.title ||
+        !/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/pull\/\d+$/.test(url) ||
+        !url.endsWith('/pull/' + number)) {
+      throw new Error('Merged PR metadata is incomplete or unsafe for merge ' + sha);
+    }
+    return { number, title, url, summary: summarizePr(pr) };
   });
   const heading = mode === 'dev' ? '## Development change' : '## Changes included in this stable release';
   return [heading, '', ...entries.flatMap((entry) => [
