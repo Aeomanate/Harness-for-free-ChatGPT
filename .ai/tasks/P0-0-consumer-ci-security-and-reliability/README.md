@@ -238,6 +238,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [x] Align event-specific PR gates | Keep freshness on opened/synchronize/reopened; run PR format checks on pushes, ready and edits.
 - [x] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
+- [ ] Keep PR readiness user-controlled | Remove CI/release automation that changes draft state; rely on required check gates only.
 - [ ] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
