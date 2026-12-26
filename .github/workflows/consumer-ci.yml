@@ -253,7 +253,6 @@ jobs:
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           CURRENT_BASE_SHA: ${{ steps.refresh.outputs.current_base_sha }}
           HARNESS_TESTED_SHA: ${{ steps.refresh.outputs.harness_workflow_sha }}
-          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
         with:
           github-token: ${{ github.token }}
           script: |
@@ -309,7 +308,6 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
           SYNCHRONIZATION_PR: ${{ steps.refresh.outputs.synchronization_pr }}
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
         run: |
@@ -322,14 +320,6 @@ jobs:
             exit 0
           fi
           printf '[harness-ci] commit check mode=%s range=%s..%s\n' "$COMMIT_CHECK_MODE" "$PR_BASE_SHA" "$PR_HEAD_SHA"
-          if [[ "$PR_HEAD_REF" == automation/harness-pin-update-* ]]; then
-            bash "$HARNESS_DIR/tools/harness/utilities/check_generated_pin_pr.sh" \
-              --root "$GITHUB_WORKSPACE" --range "$PR_BASE_SHA..$PR_HEAD_SHA" --harness-dir "$HARNESS_DIR" \
-              --expected-harness-sha "$HARNESS_CURRENT_SHA" \
-              2>&1 | tee "$log"
-            echo "result=passed" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           set +e
           HARNESS_WORKSPACE_ROOT="$GITHUB_WORKSPACE" \
             bash "$HARNESS_DIR/tools/harness/utilities/check_pr_commits.sh" \
