@@ -63,6 +63,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [ ] Exempt exact sync from target freshness | Skip only target-base Harness diff for exact current main-to-dev PRs.
 - [ ] Skip exact sync in stale PR scans | Exclude only current same-repository synchronization PRs from target-base stale detection.
 - [ ] Implement sync freshness exception and bootstrap docs | Wire the validated classifier into freshness gates/scanners and document the safe first stable-channel migration.
+- Behavior tests exercise exact sync, stale sync and feature PR outcomes; no new source-literal presence assertions are used.
 - [x] Record sync exemption implementation evidence | Preserve the exact-head fast-check, PR-check and version-validation results for this change.
 - [x] Document stable consumer migration | Specify one-time migration, generated pin PR contract, permissions, review and stale handling in the integration guide.
 - [x] Record legacy subject mapping | Map the historical overlength commit subject to the canonical documentation subtask without rewriting history.
