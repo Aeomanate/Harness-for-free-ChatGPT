@@ -188,6 +188,18 @@
         ".github/scripts/should-run-validation.js",
         ".github/scripts/should-run-validation.test.js"
       ]
+    },
+    {
+      "name": "Consumer CI event routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/route-consumer-ci.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/route-consumer-ci.js",
+        ".github/scripts/route-consumer-ci.test.js"
+      ]
     }
   ],
   "full": [
@@ -373,6 +385,18 @@
       "required_paths": [
         ".github/scripts/should-run-validation.js",
         ".github/scripts/should-run-validation.test.js"
+      ]
+    },
+    {
+      "name": "Consumer CI event routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/route-consumer-ci.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/route-consumer-ci.js",
+        ".github/scripts/route-consumer-ci.test.js"
       ]
     }
   ],
