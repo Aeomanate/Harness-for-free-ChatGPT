@@ -365,12 +365,26 @@ trap 'rm -rf -- "$TASK_ROOT"; rm -f -- "$SEEN_SUBJECTS"' EXIT
 printf '[commit-check] validating %s authored commits in %s..%s (merge commits excluded)\n' "$COUNT" "$(cut -c1-12 <<< "$BASE")" "$(cut -c1-12 <<< "$HEAD")"
 ENFORCED=0
 WARNED=0
+AUTOMATED=0
 BASE_SUBJECTS="$(mktemp)"
 git -C "$ROOT" log "$BASE_REF_COMMIT" --format=%s > "$BASE_SUBJECTS" || fail 'Unable to inspect base commit subjects'
 while IFS= read -r commit; do
   subject="$(git -C "$ROOT" show -s --format=%s "$commit")"
   author_date="$(git -C "$ROOT" show -s --format=%aI "$commit")"
+  author_name="$(git -C "$ROOT" show -s --format=%an "$commit")"
+  author_email="$(git -C "$ROOT" show -s --format=%ae "$commit")"
+  committer_name="$(git -C "$ROOT" show -s --format=%cn "$commit")"
+  committer_email="$(git -C "$ROOT" show -s --format=%ce "$commit")"
   [[ -n "$subject" && -n "$author_date" ]] || fail "Commit $commit has an empty subject or author date"
+  if [[ "$author_name" == "github-actions[bot]" \
+    && "$author_email" == "41898282+github-actions[bot]@users.noreply.github.com" \
+    && "$committer_name" == "GitHub" \
+    && "$committer_email" == "noreply@github.com" \
+    && "$subject" =~ ^\[skip\ ci\]\ ci:\ consume\ one-shot\ (repository\ snapshot\ request|release\ archive\ trigger)$ ]]; then
+    AUTOMATED=$((AUTOMATED+1))
+    printf '[commit-check] skipped exact GitHub Actions one-shot request commit %s\n' "$(cut -c1-12 <<< "$commit")"
+    continue
+  fi
   is_legacy=0
   warning_only=0
   if [[ "$MODE" == warn ]]; then warning_only=1; fi
@@ -424,7 +438,7 @@ while IFS= read -r commit; do
 done <<< "$COMMITS"
 rm -f "$BASE_SUBJECTS"
 if ((WARNED)); then
-  printf '[commit-check] WARNING: %s commit(s) are warning-only; enforced=%s\n' "$WARNED" "$ENFORCED"
+  printf '[commit-check] WARNING: %s commit(s) are warning-only; enforced=%s automated=%s\n' "$WARNED" "$ENFORCED" "$AUTOMATED"
 else
-  printf '[commit-check] passed: %s authored commit subjects\n' "$ENFORCED"
+  printf '[commit-check] passed: %s authored commit subjects; automated=%s\n' "$ENFORCED" "$AUTOMATED"
 fi
