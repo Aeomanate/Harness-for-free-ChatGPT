@@ -73,6 +73,8 @@ jobs:
 
   harness:
     needs: harness-pin-freshness
+    if: ${{ needs.harness-pin-freshness.result == 'success' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') || github.event_name == 'schedule' }}
+    # Dev pushes and scheduled scans still notify every stale PR after the local gate fails.
     # Replace the all-zero example SHA with the exact current Harness dev commit.
     uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@0000000000000000000000000000000000000000
     # Optional inputs:
