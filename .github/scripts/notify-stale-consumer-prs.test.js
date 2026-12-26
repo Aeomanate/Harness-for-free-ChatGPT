@@ -159,6 +159,7 @@ test('consumer CI cannot silently update the Harness pin or reusable workflow', 
   assert.match(workflow, /HARNESS_WORKFLOW_SHA" == "\$pinned_sha"/);
   assert.match(example, /harness-pin-freshness:/);
   assert.match(example, /needs: harness-pin-freshness/);
+  assert.match(example, /github.event_name == 'push' && github.ref == 'refs\\/heads\\/dev'/);
   assert.match(example, /heads\/dev/);
   assert.match(example, /\.harness/);
 });
