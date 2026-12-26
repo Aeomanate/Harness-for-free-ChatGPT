@@ -119,7 +119,9 @@ Verify the final branch inventory and confirm that retained branch heads and tre
 
 The Harness uses `main <- dev <- feature/*`. This is a mandatory merge policy, not a naming convention.
 
-- All feature, task, maintenance, documentation and normal cleanup implementation PRs must target `dev`. Review and merge them there first.
+- All feature, task, maintenance, documentation and normal cleanup implementation PRs must target `dev`. Review and merge code changes there first.
+- A maintenance-only refresh may merge the exact current `dev` head into an existing feature PR branch so that the PR includes current instructions. This is a base-refresh operation, not a feature integration merge; the feature branch must still target `dev` and must never be promoted directly to `main`.
+- Disposable cleanup-sink merges are the other non-integration exception and are governed by the cleanup procedure below. No other merge target outside `dev` is permitted for implementation work.
 - No feature/task/maintenance PR may target `main`; do not merge a branch other than the exact current `dev` head into `main`. CI fails every PR targeting `main` unless its head branch is `dev` and its head SHA exactly matches the current remote `dev` head.
 - The only other permitted long-lived-branch PR is the exact current `main` → `dev` synchronization, whose head SHA must equal the current remote `main` head. Feature merges to `dev` remain blocked until this synchronization is complete.
 - Do not commit or push directly to `main` or `dev`; use protected branches and reviewed PRs. Stable release promotion is a `dev` → `main` PR, never a direct push.

@@ -68,3 +68,4 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Capture zero-diff cleanup finding | Record verified behavior and the no-manufactured-commit constraint.
 - [x] Capture zero-diff cleanup behavior | Record the verified behavior under the exact authored commit label.
 - [x] Clarify zero-diff sink retirement | Explain the final sink PR when its file diff is empty.
+- [x] Clarify maintenance-only merge exceptions | Separate branch refresh merges and cleanup sinks from code integration.
