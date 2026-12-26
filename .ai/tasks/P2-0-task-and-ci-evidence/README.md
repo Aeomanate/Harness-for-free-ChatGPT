@@ -30,3 +30,10 @@ Record the final known validation evidence in the owning task record without cha
 ## Subtasks
 
 - [x] Refresh exact-head validation record | Update the owning task record and preserve relevant historical CI evidence.
+
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| db5aa7dc02237f2348b4be4e2b85780f2e3df72e | Task and CI evidence | Refresh exact-head validation record | Preserve the existing task-status commit without rewriting it; its subject omits the required detail separator. |
