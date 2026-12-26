@@ -29,6 +29,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - Root README links directly to the canonical branch-cleanup procedure and states the allowed merge routes.
 - The canonical workflow gives a complete, repeatable procedure for branch inventory, ancestry/PR review, safe cleanup, disposable sinks, auto-delete verification and handling of unmerged branches.
 - CI rejects every PR targeting `main` unless it is from the exact current `dev` head; the exact current `main` → `dev` synchronization remains valid.
+- The active `MainProtect` ruleset requires the `CI / validate` status check for both `main` and `dev`, so a failed routing gate cannot be bypassed by merging.
 - Regression tests cover feature-to-main rejection, stale or non-current `dev` promotion rejection, exact-current `dev` promotion acceptance, exact-current `main` synchronization acceptance and normal feature-to-dev synchronization requirements.
 - Workflow contract checks require the gate to run on both `dev` and `main` PR bases and aggregate its outcome as a required CI result.
 - All authored changes are reviewed and fully validated on the exact PR head before promotion.
@@ -42,6 +43,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Add routing regression tests | Cover allowed and forbidden PR base/head combinations.
 - [x] Correct stale-promotion fixture | Advance the fixture dev ref before asserting stale promotion rejection.
 - [x] Validate workflow contract | Require gate invocation and result aggregation for both protected targets.
+- [ ] Require MainProtect CI status | Add `CI / validate` as a required status check for both protected branches.
 - [ ] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
 - [ ] Review and validate exact PR head | Fix all actionable issues and pass full validation.
 - [ ] Promote through dev only | Merge the feature PR to dev, promote dev to main, then synchronize main back to dev.
