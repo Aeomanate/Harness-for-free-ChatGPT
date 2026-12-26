@@ -73,7 +73,7 @@ jobs:
 
   harness:
     needs: harness-pin-freshness
-    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@<exact-Harness-dev-commit-SHA>
+    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@0000000000000000000000000000000000000000
     # Optional inputs:
     # with:
     #   harness-dir: .harness
