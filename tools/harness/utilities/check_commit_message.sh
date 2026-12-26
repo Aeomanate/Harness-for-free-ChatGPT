@@ -187,6 +187,42 @@ Preserve an existing commit with duplicate task rows.
 | 3333333333333333333333333333333333333333 | Duplicate task ownership | Record current task | Preserve the exact owner without rewriting history. |
 TASK
   bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Preserve the exact owner without rewriting history' --history-root "$ambiguous_history" --commit "$ambiguous_sha" >/dev/null || fail 'Self-test rejected an ambiguous prefixed subject with one exact SHA mapping'
+  pr161_sha=158e08dcebcb39fa9bfc9ab45722608f50134ea5
+  pr161_task='Load Harness event router from pinned workflow source'
+  pr161_item='Record PR allocation'
+  pr161_root="$tmp/pr161-original-commit-tree"
+  pr161_history="$tmp/pr161-current-task-history"
+  mkdir -p "$pr161_root/.ai/tasks/01-original" "$pr161_history/.ai/tasks/01-canonical"
+  cat > "$pr161_root/.ai/tasks/01-original/README.md" <<'TASK'
+# Load Harness event router from pinned workflow source
+
+## Original request
+
+Preserve the exact original consumer CI failure and fix.
+
+## Subtasks
+
+- [x] Record PR allocation | Link the active draft PR before exact-head validation.
+- [x] Record PR allocation | Link the active draft PR before exact-head validation.
+TASK
+  cat > "$pr161_history/.ai/tasks/01-canonical/README.md" <<'TASK'
+# Load Harness event router from pinned workflow source
+
+## Original request
+
+Preserve the exact original consumer CI failure and fix.
+
+## Subtasks
+
+- [x] Record PR allocation | Link the active draft PR before exact-head validation.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 158e08dcebcb39fa9bfc9ab45722608f50134ea5 | Load Harness event router from pinned workflow source | Record PR allocation | Preserve the original PR-allocation commit without rewriting history. |
+TASK
+  bash "$0" --root "$pr161_root" --subject '[Load Harness event router from pinned workflow source] Record PR allocation: link the active draft PR' --history-root "$pr161_history" --commit "$pr161_sha" >/dev/null || fail 'Self-test rejected the preserved PR #161 historical commit with its exact SHA mapping'
   ambiguous_missing="$tmp/ambiguous-task-history-missing"
   cp -a "$ambiguous_history" "$ambiguous_missing"
   awk '/^## Historical commit mappings[[:space:]]*$/ { exit } { print }' "$ambiguous_missing/.ai/tasks/01-canonical/README.md" > "$ambiguous_missing/task.tmp"
@@ -298,7 +334,7 @@ TASK
   git -C "$tmp" add .ai/tasks/01-commit-message-validation/README.md
   git -C "$tmp" commit -q -m '[Commit message validation] Optional commit hook: Initial fixture'
   run_ok '[Commit message validation] Optional commit hook: Initial fixture' || fail 'Self-test rejected a repeated subject with an exact task mapping'
-  printf 'Commit-message checker self-test passed (44 cases).\n'
+  printf 'Commit-message checker self-test passed (45 cases).\n'
   exit 0
 fi
 [[ -n "$SUBJECT" || -n "$MESSAGE_FILE" ]] || { usage >&2; exit 2; }
