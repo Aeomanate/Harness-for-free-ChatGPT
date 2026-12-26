@@ -1,5 +1,9 @@
 'use strict';
 
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createRequire } = require('node:module');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { routeConsumerCiEvent } = require('./route-consumer-ci-event.js');
@@ -31,6 +35,22 @@ function createHarness({ eventName, ref, defaultBranch = 'main', pullRequests = 
   };
   return { context, github, core, outputs, messages, calls };
 }
+
+test('consumer workspace loads the router from the exact Harness checkout path', () => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'consumer-harness-router-'));
+  try {
+    const sourceScripts = path.join(workspace, '.harness-workflow', '.github', 'scripts');
+    fs.mkdirSync(sourceScripts, { recursive: true });
+    fs.copyFileSync(path.join(__dirname, 'route-consumer-ci-event.js'), path.join(sourceScripts, 'route-consumer-ci-event.js'));
+    fs.copyFileSync(path.join(__dirname, 'route-consumer-ci.js'), path.join(sourceScripts, 'route-consumer-ci.js'));
+    const consumerRequire = createRequire(path.join(workspace, 'consumer-entry.js'));
+    const loaded = consumerRequire('./.harness-workflow/.github/scripts/route-consumer-ci-event.js');
+    assert.equal(typeof loaded.routeConsumerCiEvent, 'function');
+    assert.equal(fs.existsSync(path.join(workspace, '.github', 'scripts')), false);
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
+});
 
 test('dev pushes run scan-only without querying open PRs', async () => {
   const h = createHarness({ eventName: 'push', ref: 'refs/heads/dev' });
