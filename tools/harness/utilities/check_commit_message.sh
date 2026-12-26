@@ -110,6 +110,7 @@ Test an explicit historical task mapping.
 | 0000000000000000000000000000000000000000 | Historical mapping validation | Canonical historical mapping item | Preserve an existing commit's original task reference. |
 TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a valid SHA-specific historical mapping'
+  bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Canonical historical mapping item: Preserve placeholder wording without rewriting history' --history-root "$historical" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a placeholder subject with an exact SHA-specific mapping'
   invalid_mapping="$tmp/invalid-canonical-item"
   cp -a "$historical" "$invalid_mapping"
   sed -i 's/^| 0000000000000000000000000000000000000000 | Historical mapping validation | Canonical historical mapping item |/| 0000000000000000000000000000000000000000 | Historical mapping validation | Missing canonical task item |/' "$invalid_mapping/.ai/tasks/01-history/README.md"
@@ -267,6 +268,35 @@ if [[ -n "$HISTORY_ROOT" ]]; then
 elif [[ -n "$COMMIT_SHA" ]]; then
   fail '--commit requires --history-root'
 fi
+sha_task_mapping_exists() {
+  local search_root="$1" wanted_sha="$2" wanted_task="$3" wanted_item="$4" task_file
+  [[ -d "$search_root/.ai/tasks" ]] || return 1
+  local matches=0
+  while IFS= read -r -d '' task_file; do
+    if awk -F '|' -v wanted_sha="$wanted_sha" -v wanted_task="$wanted_task" -v wanted_item="$wanted_item" '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      FNR==1 && /^#[[:space:]]+/ { task=$0; sub(/^#[[:space:]]+/, "", task) }
+      /^##[[:space:]]+(Original request|Original task|Request)[[:space:]]*$/ { in_request=1; next }
+      in_request && /^##[[:space:]]+/ { in_request=0 }
+      in_request && $0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*<[^>]+>[[:space:]]*$/ && tolower($0) !~ /^[[:space:]]*(todo|tbd)([[:space:]:]|$)/ { original_found=1 }
+      /^-[[:space:]]\[[ xX]\][[:space:]]+[^|]+\|/ {
+        item=$0; sub(/^-\[[ xX]\][[:space:]]+/, "", item); sub(/[[:space:]]*\|.*/, "", item)
+        items[item]=1
+      }
+      /^##[[:space:]]+Historical commit mappings[[:space:]]*$/ { in_history=1; next }
+      in_history && /^##[[:space:]]+/ { in_history=0 }
+      in_history && /^\|/ {
+        sha=trim($2); mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
+        if (sha == wanted_sha && mapped_task == task && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found) matches++
+      }
+      END { exit !(matches == 1 && (wanted_item in items)) }
+    ' "$task_file"; then
+      matches=$((matches+1))
+    fi
+  done < <(find "$search_root/.ai/tasks" -mindepth 2 -maxdepth 4 -type f -name README.md ! -path '*/artefacts/*' -print0)
+  [[ "$matches" -eq 1 ]]
+}
+
 task_pair_exists() {
   local search_root="$1" wanted_task="$2" wanted_item="$3" task_file
   [[ -d "$search_root/.ai/tasks" ]] || return 1
@@ -373,7 +403,11 @@ ITEM="${BASH_REMATCH[2]}"
 DETAIL="${BASH_REMATCH[3]}"
 NORMALIZED="$(tr '[:upper:]' '[:lower:]' <<< "$SUBJECT")"
 if [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(original[[:space:]]+task|backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|placeholder|tbd|todo)([^[:alnum:]_-]|$) ]] || [[ "$SUBJECT" =~ \<[^\>]+\> ]]; then
-  fail 'Subject contains an unresolved template or placeholder'
+  if [[ -n "$HISTORY_ROOT" && "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] && sha_task_mapping_exists "$HISTORY_ROOT" "$COMMIT_SHA" "$TASK" "$ITEM"; then
+    printf 'WARNING: historical placeholder subject accepted through one exact SHA-specific task mapping; history preserved.\\n'
+  else
+    fail 'Subject contains an unresolved template or placeholder'
+  fi
 fi
 ITEM_WORDS="$(words "$ITEM")"
 DETAIL_WORDS="$(words "$DETAIL")"
