@@ -42,6 +42,8 @@ grep -Fq 'inputs.synchronization-head-ref' "$consumer_workflow" || fail 'Consume
 grep -Fq 'syncHeadRef: process.env.SYNC_HEAD_REF' "$consumer_workflow" || fail 'Consumer stale scanner must validate the exact configured synchronization PR'
 grep -Fq 'isExactCurrentSyncPr' "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.js" || fail 'Consumer stale scanner must skip only an exact current synchronization PR'
 grep -Fq 'isExactCurrentSyncPr' "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.js" || fail 'Harness stale scanner must skip only an exact current synchronization PR'
+grep -Fq 'check_sync_pr_exemption.sh' "$HARNESS_ROOT/tools/harness/adapters/standard/ci.json" || fail 'Standard adapter must run exact synchronization classifier self-tests'
+grep -Fq 'test_stale_pr_scanners.js' "$HARNESS_ROOT/tools/harness/adapters/standard/ci.json" || fail 'Standard adapter must run stale scanner exact-sync regression tests'
 grep -Fq 'synchronization_pr=false' "$consumer_workflow" || fail 'Consumer refresh must default synchronization classification to false for non-PR events'
 grep -Fq 'check_sync_pr_exemption.sh' "$HARNESS_ROOT/tools/harness/adapters/standard/ci.json" || fail 'Standard adapter must run exact synchronization classifier self-tests'
 grep -Fq 'test_stale_pr_scanners.js' "$HARNESS_ROOT/tools/harness/adapters/standard/ci.json" || fail 'Standard adapter must run stale scanner exact-sync regression tests'

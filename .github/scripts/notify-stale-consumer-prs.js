@@ -67,7 +67,7 @@ async function isExactCurrentSyncPr({ github, owner, repo, pr, syncHeadRef, sync
   return source.data.object.sha === pr.head.sha && pr.base.sha === currentBaseSha;
 }
 
-async function writeCheck({ github, owner, repo, pr, conclusion, summary, previous })
+async function writeCheck({ github, owner, repo, pr, conclusion, summary, previous }) {
   const output = { title: conclusion === 'success' ? 'Harness context is current' : 'Harness context must be refreshed', summary };
   if (previous) {
     await github.rest.checks.update({

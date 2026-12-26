@@ -75,7 +75,7 @@ function mockGitHub({ prs, refs, previousChecks = false }) {
           };
         },
         getContent: async () => ({
-          data: { type: 'file', encoding: 'base64', content: Buffer.from('name: application workflow\\n').toString('base64') },
+          data: { type: 'file', encoding: 'base64', content: Buffer.from('name: application workflow').toString('base64') },
         }),
       },
       issues: {
@@ -142,10 +142,10 @@ async function testHarnessScanner() {
 async function main() {
   await testConsumerScanner();
   await testHarnessScanner();
-  process.stdout.write('[harness-freshness] exact synchronization PR scanner tests passed\\n');
+  process.stdout.write('[harness-freshness] exact synchronization PR scanner tests passed\n');
 }
 
 main().catch((error) => {
-  process.stderr.write('[harness-freshness] scanner test failed: ' + error.stack + '\\n');
+  process.stderr.write('[harness-freshness] scanner test failed: ' + error.stack + '\n');
   process.exitCode = 1;
 });
