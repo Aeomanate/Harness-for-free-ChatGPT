@@ -13,6 +13,10 @@ mkdir -p "$mock_bin" "$mock_releases"
 cat > "$mock_bin/gh" <<'MOCK'
 #!/usr/bin/env bash
 set -Eeuo pipefail
+if [[ "$1" == pr && "$2" == list ]]; then
+  node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];process.stdout.write(JSON.stringify(rows));"
+  exit 0
+fi
 [[ "$1" == release ]] || exit 2
 case "$2" in
   view)
@@ -36,6 +40,8 @@ MOCK
 chmod +x "$mock_bin/gh"
 export PATH="$mock_bin:$PATH"
 export MOCK_GH_DIR="$mock_releases"
+export MOCK_GH_PR_DATA="$TMP/merged-prs.jsonl"
+: > "$MOCK_GH_PR_DATA"
 export GH_TOKEN="test-token"
 export GITHUB_REPOSITORY="example/harness"
 git init --bare --quiet "$remote"
@@ -79,7 +85,12 @@ merge_feature() {
   git -C "$repo" checkout -q "$target"
   git -C "$repo" merge --no-ff -qm "Merge $branch" "$branch"
   git -C "$repo" push -q origin "$target"
-  git -C "$repo" rev-parse HEAD
+  local merge_sha
+  merge_sha="$(git -C "$repo" rev-parse HEAD)"
+  if [[ "$target" == dev ]]; then
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n## Impact\\n\\nImproves the Harness workflow.';const pr={number:n,title,url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
+  fi
+  printf '%s' "$merge_sha"
 }
 assert_tag() {
   local tag="$1" expected="$2" actual
@@ -93,6 +104,11 @@ assert_release() {
   [[ "$actual" == "$expected" ]] || fail "GitHub Release $tag prerelease=$actual; expected $expected"
   log "verified GitHub Release $tag prerelease=$expected"
 }
+assert_release_notes() {
+  local tag="$1" expected="$2"
+  grep -Fq -- "$expected" "$mock_releases/$tag.notes" || fail "GitHub Release $tag notes do not contain: $expected"
+  log "verified GitHub Release $tag notes contain expected PR summary"
+}
 log 'every dev merge publishes a mid-working tag and GitHub pre-release, but never the stable baseline'
 merge_one="$(merge_feature feature/one .github/workflows/publish-version.yml 'name: test publisher' dev)"
 publish dev "$merge_one"
@@ -100,11 +116,13 @@ assert_tag 1.0 "$initial_sha"
 assert_tag 1.4.1-dev "$merge_one"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
 assert_release 1.4.1-dev true
+assert_release_notes 1.4.1-dev 'Implements feature/one.'
 log 'second dev merge advances D and publishes its own pre-release immediately'
 merge_two="$(merge_feature feature/two two.txt two dev)"
 publish dev "$merge_two"
 assert_tag 1.4.2-dev "$merge_two"
 assert_release 1.4.2-dev true
+assert_release_notes 1.4.2-dev 'Implements feature/two.'
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
 log 'dev-to-main promotion publishes the stable release and verifies existing dev pre-releases'
 git -C "$repo" fetch -q origin main dev
@@ -119,6 +137,8 @@ assert_tag 1.5.0 "$main_merge"
 assert_tag 1.4.1-dev "$merge_one"
 assert_tag 1.4.2-dev "$merge_two"
 assert_release 1.5.0 false
+assert_release_notes 1.5.0 'Implements feature/one.'
+assert_release_notes 1.5.0 'Implements feature/two.'
 assert_release 1.4.1-dev true
 assert_release 1.4.2-dev true
 log 'main publication is idempotent and does not create branch commits'
@@ -138,6 +158,7 @@ merge_three="$(merge_feature feature/three three.txt three dev)"
 publish dev "$merge_three"
 assert_tag 1.5.1-dev "$merge_three"
 assert_release 1.5.1-dev true
+assert_release_notes 1.5.1-dev 'Implements feature/three.'
 log 'main accepts an integrated feature source outside dev first-parent history'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
@@ -151,6 +172,7 @@ git -C "$repo" checkout -q dev
 git -C "$repo" merge --no-ff -qm 'Merge feature source into dev' "$integrated_source"
 git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
 assert_tag 1.5.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
@@ -161,6 +183,8 @@ integrated_main_merge="$(git -C "$repo" rev-parse HEAD)"
 publish main "$integrated_main_merge"
 assert_tag 1.6.0 "$integrated_main_merge"
 assert_release 1.6.0 false
+assert_release_notes 1.6.0 'Implements feature/three.'
+assert_release_notes 1.6.0 'Integrates a feature source.'
 assert_release 1.5.2-dev true
 log 'main-to-dev synchronization resets D after the integrated-source merge'
 git -C "$repo" fetch -q origin main dev
