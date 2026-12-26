@@ -18,9 +18,10 @@ Usage:
                              [--main-ref REF] [--dev-ref REF]
   check_dev_sync_complete.sh --self-test
 
-Feature PRs targeting dev are blocked until the current main head is an
-ancestor of the current dev head. Main-to-dev synchronization and dev-to-main
-promotion PRs are exempt.
+Feature PRs may target dev only after the current main head is an ancestor of
+current dev. PRs targeting main are rejected unless they come from the exact
+current dev head. Exact main-to-dev synchronization is the only other long-lived
+branch PR exemption.
 USAGE
 }
 while (($#)); do
@@ -49,16 +50,20 @@ check_gate() {
     printf '[dev-sync-gate] ERROR: main-to-dev exemption requires the exact current main head (%s); PR head is %s\n' "$main_sha" "${head_sha:-missing}" >&2
     return 1
   fi
-  if [[ "$head_ref" == dev && "$base_ref" == main ]]; then
-    dev_sha="$(git -C "$root" rev-parse --verify "$dev_ref^{commit}")" || fail "cannot resolve current dev ref: $dev_ref"
-    if [[ -n "$head_sha" && "$head_sha" == "$dev_sha" ]]; then
-      log "PASS: exact current dev head $dev_sha is the promotion PR source"
-      return 0
+  if [[ "$base_ref" == main ]]; then
+    if [[ "$head_ref" == dev ]]; then
+      dev_sha="$(git -C "$root" rev-parse --verify "$dev_ref^{commit}")" || fail "cannot resolve current dev ref: $dev_ref"
+      if [[ -n "$head_sha" && "$head_sha" == "$dev_sha" ]]; then
+        log "PASS: exact current dev head $dev_sha is the only permitted main promotion source"
+        return 0
+      fi
+      printf '[dev-sync-gate] ERROR: dev-to-main promotion requires the exact current dev head (%s); PR head is %s\n' "$dev_sha" "${head_sha:-missing}" >&2
+      return 1
     fi
-    printf '[dev-sync-gate] ERROR: dev-to-main exemption requires the exact current dev head (%s); PR head is %s\n' "$dev_sha" "${head_sha:-missing}" >&2
+    printf '[dev-sync-gate] ERROR: PRs targeting main must come from the exact current dev head; merge feature work into dev first (head branch: %s)\n' "$head_ref" >&2
     return 1
   fi
-  [[ "$base_ref" == dev ]] || { log "PASS: PR base '$base_ref' is outside the dev release window"; return 0; }
+  [[ "$base_ref" == dev ]] || { log "PASS: PR base '$base_ref' is outside the protected integration/release branches"; return 0; }
   main_sha="$(git -C "$root" rev-parse --verify "$main_ref^{commit}")" || fail "cannot resolve current main ref: $main_ref"
   dev_sha="$(git -C "$root" rev-parse --verify "$dev_ref^{commit}")" || fail "cannot resolve current dev ref: $dev_ref"
   if git -C "$root" merge-base --is-ancestor "$main_sha" "$dev_sha"; then
@@ -70,7 +75,7 @@ check_gate() {
 }
 
 self_test() {
-  local tmp root base main_before dev_before feature_sync feature_wait
+  local tmp root base main_before dev_before
   tmp="$(mktemp -d)"
   trap 'rm -rf -- "$tmp"' RETURN
   root="$tmp/repo"
@@ -85,6 +90,10 @@ self_test() {
   git -C "$root" branch feature "$base"
   check_gate "$root" feature dev "$base" refs/heads/main refs/heads/dev
   log 'self-test: synchronized feature PR accepted'
+  if check_gate "$root" feature main "$base" refs/heads/main refs/heads/dev; then
+    fail 'feature PR targeting main was accepted'
+  fi
+  log 'self-test: feature-to-main PR rejected'
   printf 'stable promotion\n' >> "$root/file"
   git -C "$root" add file
   git -C "$root" commit -qm 'stable promotion'
@@ -94,12 +103,14 @@ self_test() {
   fi
   log 'self-test: unsynchronized feature PR blocked'
   check_gate "$root" main dev "$main_before" refs/heads/main refs/heads/dev
-  check_gate "$root" dev main "$base" refs/heads/main refs/heads/dev
   if check_gate "$root" main dev "$base" refs/heads/main refs/heads/dev; then
-    fail 'stale branch named main received the synchronization exemption'
+    fail 'stale main-named branch received the synchronization exemption'
   fi
   log 'self-test: stale main-named branch is not exempt'
-  log 'self-test: synchronization and promotion PRs exempt'
+  if check_gate "$root" feature main "$main_before" refs/heads/main refs/heads/dev; then
+    fail 'non-dev branch with current dev SHA was accepted for main'
+  fi
+  log 'self-test: only the dev branch may promote to main'
   if "$0" --root "$root" --head-ref feature --base-ref dev --head-sha "$base" --main-ref refs/heads/missing-main --dev-ref refs/heads/dev >/dev/null 2>&1; then
     fail 'missing main ref did not fail closed'
   fi
@@ -107,8 +118,14 @@ self_test() {
   git -C "$root" checkout -q dev
   git -C "$root" merge --no-ff -qm 'sync main into dev' main
   dev_before="$(git -C "$root" rev-parse HEAD)"
+  if check_gate "$root" dev main "$base" refs/heads/main refs/heads/dev; then
+    fail 'stale dev promotion was accepted after dev advanced'
+  fi
+  log 'self-test: stale dev-to-main promotion rejected'
   check_gate "$root" feature dev "$base" refs/heads/main refs/heads/dev
   log 'self-test: feature PR accepted after synchronization'
+  check_gate "$root" dev main "$dev_before" refs/heads/main refs/heads/dev
+  log 'self-test: exact current dev promotion accepted'
   [[ "$main_before" != "$dev_before" ]] || fail 'test setup did not create a synchronization merge'
   log 'PASS'
 }

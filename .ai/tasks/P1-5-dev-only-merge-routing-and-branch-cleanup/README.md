@@ -1,0 +1,53 @@
+# Dev-only merge routing and branch cleanup
+
+## Original request
+
+"Ensure the latest `main` clearly documents the existing flow for deleting stale and merged branches, so I do not need to repeat the procedure. Verify every branch's commits are already merged and that deletion is safe. If work is not merged, review the branch, create a PR to `dev`, and fix issues until none remain. Make the same procedure obvious in the Harness. Also prohibit feature merges directly into `main`; all implementation merges must go through `dev`."
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 — Prevents bypass of the integration branch and makes routine branch cleanup safe and repeatable.
+
+## Context and constraints
+
+- Harness topology is `main <- dev <- feature branches`.
+- All implementation, maintenance and cleanup PRs target `dev`; no feature or task branch may target `main`.
+- The only permitted PR into `main` is a release-promotion PR whose head is the exact current `dev` head. The separate exact-current `main` → `dev` synchronization PR remains permitted.
+- No direct commits or pushes to `main` or `dev`; long-lived branches remain protected.
+- Preserve every unmerged or uncertain branch. Never delete a branch based on age, inactivity or naming.
+- Use the existing disposable-sink PR plus GitHub delete-after-merge and merge-deleter lifecycle. Never manufacture commits or delete refs directly.
+- If a branch has no commits unique against `dev`, choose a disposable sink base at a real ancestor before the branch's historical commits, so the cleanup PR has a real commit range without changing retained branches.
+- Do not merge cleanup sink contents into `main` or `dev`.
+- Follow the repository's mandatory task-first, commit, PR and validation workflows.
+
+## Acceptance criteria
+
+- Root README links directly to the canonical branch-cleanup procedure and states the allowed merge routes.
+- The canonical workflow gives a complete, repeatable procedure for branch inventory, ancestry/PR review, safe cleanup, disposable sinks, auto-delete verification and handling of unmerged branches.
+- CI rejects every PR targeting `main` unless it is from the exact current `dev` head; the exact current `main` → `dev` synchronization remains valid.
+- The active `MainProtect` ruleset requires the `CI / validate` status check for both `main` and `dev`, so a failed routing gate cannot be bypassed by merging.
+- Regression tests cover feature-to-main rejection, stale or non-current `dev` promotion rejection, exact-current `dev` promotion acceptance, exact-current `main` synchronization acceptance and normal feature-to-dev synchronization requirements.
+- Workflow contract checks require the gate to run on both `dev` and `main` PR bases and aggregate its outcome as a required CI result.
+- All authored changes are reviewed and fully validated on the exact PR head before promotion.
+- The change reaches `main` only through a `dev` → `main` release-promotion PR, followed by `main` → `dev` synchronization.
+
+## Subtasks
+
+- [x] Capture request and plan | Record scope, routing constraints and acceptance criteria.
+- [x] Clarify cleanup entrypoint | Link the canonical procedure from README and explain the complete safe branch workflow.
+- [x] Enforce dev-only feature merges | Reject PRs to main unless the source is the exact current dev head.
+- [x] Add routing regression tests | Cover allowed and forbidden PR base/head combinations.
+- [x] Correct stale-promotion fixture | Advance the fixture dev ref before asserting stale promotion rejection.
+- [x] Validate workflow contract | Require gate invocation and result aggregation for both protected targets.
+- [ ] Require MainProtect CI status | Add `CI / validate` as a required status check for both protected branches.
+- [ ] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
+- [ ] Review and validate exact PR head | Fix all actionable issues and pass full validation.
+- [ ] Promote through dev only | Merge the feature PR to dev, promote dev to main, then synchronize main back to dev.
+
+## Pull-request allocation
+
+- Documentation and CI enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
