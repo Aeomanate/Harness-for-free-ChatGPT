@@ -13,6 +13,7 @@ TARGET_ROOT="$(cd "$TARGET_ROOT" && pwd -P)" || fail "Cannot resolve target root
 ci_workflow="$HARNESS_ROOT/.github/workflows/ci.yml"
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
 [[ -f "$ci_workflow" ]] || fail "Harness CI workflow missing: $ci_workflow"
+grep -Fq "    name: validate" "$ci_workflow" || fail "MainProtect required status context must be emitted as validate"
 consumer_workflow="$HARNESS_ROOT/.github/workflows/consumer-ci.yml"
 [[ -f "$consumer_workflow" ]] || fail "Reusable consumer CI workflow missing: $consumer_workflow"
 if ! awk '
@@ -103,7 +104,7 @@ grep -Fq 'Harness freshness failure and context refresh' "$HARNESS_ROOT/.ai/work
 grep -Fq '# with:' "$HARNESS_ROOT/tools/harness/integration/workflows/target-ci.yml.example" || fail 'Canonical caller example must keep optional inputs optional'
 if grep -Fq 'Consumer must call the reusable workflow from @main' "$consumer_workflow"; then fail 'Consumer CI must respect the caller-selected workflow ref'; fi
 release_workflow="$HARNESS_ROOT/.github/workflows/publish-version.yml"
-grep -Fq "pull-requests: write" "$release_workflow" || fail "Stable publisher must be able to pause dev-targeted all dev-target PRs"
+grep -Fq "pull-requests: write" "$release_workflow" || fail "Stable publisher must be able to pause dev-targeted feature PRs"
 grep -Fq "Pause dev feature PRs until stable synchronization" "$release_workflow" || fail "Main promotion pushes must pause ready dev feature PRs"
 grep -Fq "id: checkout" "$release_workflow" || fail "Stable-promotion pause step must be guarded by the checkout outcome"
 grep -Fq "pauseDevFeaturePullRequests" "$release_workflow" || fail "Release publisher must invoke the dev feature PR pause helper"
@@ -159,7 +160,7 @@ grep -Fq "github.event_name == 'push'" "$ci_workflow" || fail 'Fast repository c
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push')" "$ci_workflow" || fail 'Changed-file repetition review must run on push events'
 grep -Fq "github.event_name == 'push') && hashFiles('snapshot/fast-checks.log')" "$ci_workflow" || fail 'Fast validation report must be uploaded on push events'
 grep -Fq "(github.event_name == 'pull_request' || github.event_name == 'push') && hashFiles('snapshot/fast-repetition-report.md')" "$ci_workflow" || fail 'Fast repetition report must be uploaded on push events'
-grep -Fq 'types: [opened, synchronize, reopened, ready_for_review, edited]' "$ci_workflow" || fail 'PR format validation must run on ready-for-review and edited events only'
+grep -Fq 'types: [ready_for_review, edited]' "$ci_workflow" || fail 'PR format validation must run on ready-for-review and edited events only'
 grep -Fq "(github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)" "$ci_workflow" || fail 'Only body-only PR edits may skip full repository checks'
 grep -Fq "github.event.action == 'edited' && github.event.changes.body && !github.event.changes.title && !github.event.changes.base && 'success' || steps.full_checks.outcome" "$ci_workflow" || fail 'Body-only PR edits must not fail on the intentionally skipped full-check step'
 grep -Fq "if: github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref == 'main' || github.event.pull_request.head.ref == 'dev'" "$ci_workflow" || fail 'Skip duplicate synchronize jobs only when a matching push run exists; preserve main/dev PR synchronization and fork coverage'
@@ -194,10 +195,9 @@ node --test "$HARNESS_ROOT/.github/scripts/merge-deleter.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/check-dev-release-table.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.test.js"
 [[ -f "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js" ]] || fail 'Consumer freshness scanner regression tests are missing'
+node --test "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js"
 [[ -f "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.test.js" ]] || fail 'Harness dev-push freshness scanner tests are missing'
 node --test "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.test.js"
-node --test "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js"
-node --test "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js"
 merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_preserves_base.sh"
 [[ -f "$merge_tree_checker" ]] || fail 'Merge-tree preservation checker is missing'
 grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against the current target tree'

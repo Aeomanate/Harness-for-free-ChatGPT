@@ -239,3 +239,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
+
+
+### Freshness-gate evidence
+
+- PR #155 failed Harness freshness on its opened event because its branch did not yet include the latest dev instructions.
+- The updated P1-5 task, root README and workflow handoff were reread before synchronizing the branch.

@@ -66,18 +66,20 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 
 ## Harness freshness failure and context refresh
 
-The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current stable. Stale/fork synchronization PRs and ordinary feature PRs receive the normal freshness gate.
+The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current Harness dev. Stale/fork synchronization PRs and all ordinary PRs targeting dev—including task, maintenance and documentation branches—receive the normal freshness gate.
 
-A failed \`Harness freshness\` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
+A failed `Harness freshness` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
 
 1. Read the failing check and its changed-path list. Determine whether the change is in the Harness repository, the consumer repository or both.
-2. Update the PR branch with the current target integration branch. Manually set the consumer gitlink and every reusable-workflow caller to the exact current Harness `dev` commit in a reviewed change. CI must not mutate these refs or create a pin-update PR.
-3. Rebuild the work-context ZIP from the exact PR head and exact selected Harness commit. Verify the generated manifest's target head, current target base, selected Harness workflow SHA and committed gitlink all identify the intended revisions.
-4. Read the generated package index and manifest first. Then reread the Harness and consumer root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Complete both repositories' mandatory reading sets if their shared instruction roots changed.
-5. Compare the existing implementation and active task plan against the new requirements. Record any changed decisions/subtasks in the owning task, then revise the implementation so it follows the updated rules. A reread without applying the changed requirements is not completion.
-6. Rerun the freshness check and relevant fast validation. Resume implementation only after the freshness check passes. Full validation remains the pre-merge gate for a non-draft PR.
+2. Update the PR branch with the current target integration branch. For consumer work, manually set the .harness gitlink and every reusable-workflow caller to the exact current Harness dev commit in a reviewed change. Do not use a generated pin-update PR or mutable channel.
+3. Update the consumer dev branch first, then update every open PR based on that dev branch. Preserve each branch's implementation and commit history; do not rewrite commits.
+4. Rebuild the work-context ZIP from each exact PR head and exact selected Harness commit. Verify the generated manifest's target head, current target base, selected Harness workflow SHA, current Harness dev SHA and committed gitlink.
+5. Read the generated package index and manifest first. Then reread the Harness and consumer root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Complete both repositories' mandatory reading sets if their shared instruction roots changed.
+6. Compare the existing implementation and active task plan against the new requirements. Record any changed decisions/subtasks in the owning task, then revise the implementation so it follows the updated rules. A reread without applying the changed requirements is not completion.
+7. Rerun the freshness check and relevant fast validation. Resume implementation only after the freshness check passes. Full validation remains the pre-merge gate for a non-draft PR.
 
-Do not refresh a PR merely because unrelated application files changed on its base. If the failing check reports a comparison or ownership error, treat it as a real blocker and resolve the comparison; never override or ignore it. When a PR is returned to draft, keep it draft until the refresh, reread, corrections and required validation are complete. The user retains review, ready-for-review and merge authority.
+Do not refresh a PR merely because unrelated application files changed on its base. If the failing check reports a comparison or ownership error, treat it as a real blocker and resolve the comparison; never override or ignore it. Stale notifications must not change PR draft/ready state; the user retains review, ready-for-review and merge authority.
+
 
 ## Git and handoff
 
@@ -125,7 +127,7 @@ The Harness uses `main <- dev <- feature/*`. This is a mandatory merge policy, n
 - No feature/task/maintenance PR may target `main`; do not merge a branch other than the exact current `dev` head into `main`. CI fails every PR targeting `main` unless its head branch is `dev` and its head SHA exactly matches the current remote `dev` head.
 - The only other permitted long-lived-branch PR is the exact current `main` → `dev` synchronization, whose head SHA must equal the current remote `main` head. Feature merges to `dev` remain blocked until this synchronization is complete.
 - Do not commit or push directly to `main` or `dev`; use protected branches and reviewed PRs. Stable release promotion is a `dev` → `main` PR, never a direct push.
-- Before treating this policy as enforced, inspect the active `MainProtect` ruleset and require the `CI / validate` status check for both the default branch (`main`) and `dev`. A failing CI gate does not prevent merge unless GitHub requires that check. If it is absent, stop all merges to the protected branches and ask the repository owner to add it; do not claim that the PR gate alone enforces the policy.
+- Before treating this policy as enforced, inspect the active `MainProtect` ruleset and require the `validate` status check for both the default branch (`main`) and `dev`. A failing CI gate does not prevent merge unless GitHub requires that check. If it is absent, stop all merges to the protected branches and ask the repository owner to add it; do not claim that the PR gate alone enforces the policy.
 - Disposable cleanup-sink PRs are a narrow retirement mechanism only. They may merge a fully integrated source branch into a disposable sink to trigger automatic source-branch deletion, but their merge commits must never be promoted or merged into either retained branch. See [Redundant branch cleanup](#redundant-branch-cleanup).
 
 The root [README](../../README.md#branch-routing-and-cleanup) is the quick entrypoint; this workflow owns the complete procedure.
@@ -139,7 +141,7 @@ The root [README](../../README.md#branch-routing-and-cleanup) is the quick entry
 - A push to `dev` checks the open promotion PR table; moving the promotion PR to `ready_for_review` checks it again as part of full validation. Do not rely on initial PR-open validation; it is intentionally not triggered.
 - The checker uses merged-PR metadata and merge-commit reachability from the exact `dev` head. It must not fetch or inspect source PR titles, bodies, `Original task` sections or severity tables. Missing, extra, duplicate, stale, malformed, wrong-base, wrong-order or unreachable PR rows fail.
 - The consumer release-table checker follows the same identity boundary: validate the linked PR number and merged status; keep its description editorial.
-- Create pull requests as drafts. The initial `opened` event is intentionally not validated; pushes run fast checks and associated-PR gates, while `ready_for_review` runs the full validation before review. Do not create a non-draft PR directly.
+- Create pull requests as drafts. The `opened`, `synchronize` and `reopened` events run Harness freshness and associated-PR gates; `ready_for_review` runs full validation before review. The release-table checker retains its separate ready-for-review policy. Do not create a non-draft PR directly.
 
 
 ## Development release-window synchronization gate
@@ -152,5 +154,5 @@ A stable promotion advances `main` before the matching main-to-dev synchronizati
 - The main-to-dev synchronization PR (`main` → `dev`) is exempt only when its PR head SHA exactly equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt. The stable promotion PR (`dev` → `main`) is exempt only when its head SHA equals current `dev`.
 - The synthetic proposed merge-tree check remains mandatory. The synchronization gate does not replace merge-tree preservation validation.
 - A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
-- The gate runs on the existing PR validation events (ready-for-review and body/title/base edits); initial PR opening remains intentionally unvalidated.
+- The Harness freshness gate runs on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev except the exact main-to-dev synchronization PR. The release-table checker retains its separate ready-for-review policy.
 - After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.
