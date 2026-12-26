@@ -32,6 +32,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - Exact current `main` → `dev` synchronization PRs retain all validation except commit-subject checks for already-validated main history; stale/non-current synchronization heads are not exempt.
 - For that exact synchronization PR only, the target-base Harness-path freshness comparison is not applicable because the merge candidate already includes current `dev`; the selected Harness revision must still equal current stable, and every other validation remains active.
 - Scheduled stale-PR scanners must apply the same exact-ref rule: skip only a current same-repository configured synchronization PR; stale sync refs and ordinary feature PRs remain subject to freshness failures.
+- Clarification: the exact sync PR still validates the current merge candidate and stable Harness revision; only the target-base path-diff check is inapplicable because that PR's purpose is to bring the current target branch into the merge candidate.
 
 ## Implementation
 
