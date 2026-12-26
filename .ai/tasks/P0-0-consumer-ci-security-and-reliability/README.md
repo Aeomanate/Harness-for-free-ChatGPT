@@ -245,3 +245,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - PR #155 failed Harness freshness on its opened event because its branch did not yet include the latest dev instructions.
 - The updated P1-5 task, root README and workflow handoff were reread before synchronizing the branch.
+
+
+### Subsequent freshness-gate evidence
+
+- After the first synchronization, Harness dev advanced again. The dev-push stale scanner marked PR #155 Harness freshness failed before this second synchronization.
+- Read the new P1-2 task and updated PR commit-range validator; the merge preserves the exact GitHub Actions bot-owned one-shot commit exemption and user-authored negative case.
