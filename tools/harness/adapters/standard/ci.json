@@ -154,25 +154,51 @@
       ]
     },
     {
-      "name": "Generated Harness pin PR contract",
+      "name": "Consumer stale PR freshness behavior",
       "command": [
-        "bash",
-        "tools/harness/utilities/check_generated_pin_pr.sh",
-        "--self-test"
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
       ],
       "required_paths": [
-        "tools/harness/utilities/check_generated_pin_pr.sh"
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/scripts/notify-stale-consumer-prs.js"
       ]
     },
     {
-      "name": "Stable Harness channel publication",
+      "name": "PR event context resolution behavior",
       "command": [
-        "bash",
-        "tools/harness/utilities/advance_stable_tag.sh",
-        "--self-test"
+        "node",
+        "--test",
+        ".github/scripts/resolve-pr-context.test.js"
       ],
       "required_paths": [
-        "tools/harness/utilities/advance_stable_tag.sh"
+        ".github/scripts/resolve-pr-context.js",
+        ".github/scripts/resolve-pr-context.test.js"
+      ]
+    },
+    {
+      "name": "Protected branch push routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/should-run-validation.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/should-run-validation.js",
+        ".github/scripts/should-run-validation.test.js"
+      ]
+    },
+    {
+      "name": "Consumer CI event routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/route-consumer-ci.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/route-consumer-ci.js",
+        ".github/scripts/route-consumer-ci.test.js"
       ]
     }
   ],
@@ -326,25 +352,51 @@
       ]
     },
     {
-      "name": "Generated Harness pin PR contract",
+      "name": "Consumer stale PR freshness behavior",
       "command": [
-        "bash",
-        "tools/harness/utilities/check_generated_pin_pr.sh",
-        "--self-test"
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
       ],
       "required_paths": [
-        "tools/harness/utilities/check_generated_pin_pr.sh"
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/scripts/notify-stale-consumer-prs.js"
       ]
     },
     {
-      "name": "Stable Harness channel publication",
+      "name": "PR event context resolution behavior",
       "command": [
-        "bash",
-        "tools/harness/utilities/advance_stable_tag.sh",
-        "--self-test"
+        "node",
+        "--test",
+        ".github/scripts/resolve-pr-context.test.js"
       ],
       "required_paths": [
-        "tools/harness/utilities/advance_stable_tag.sh"
+        ".github/scripts/resolve-pr-context.js",
+        ".github/scripts/resolve-pr-context.test.js"
+      ]
+    },
+    {
+      "name": "Protected branch push routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/should-run-validation.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/should-run-validation.js",
+        ".github/scripts/should-run-validation.test.js"
+      ]
+    },
+    {
+      "name": "Consumer CI event routing behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/route-consumer-ci.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/route-consumer-ci.js",
+        ".github/scripts/route-consumer-ci.test.js"
       ]
     }
   ],

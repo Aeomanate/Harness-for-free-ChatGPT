@@ -15,10 +15,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      pull-requests: write
     steps:
       - name: Checkout pushed revision
-        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -33,20 +31,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash tools/harness/utilities/publish_version.sh
 
-      - name: Advance the mutable stable consumer channel after a published release
-        if: success() && github.ref == 'refs/heads/main'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_SHA: ${{ github.sha }}
-        run: bash tools/harness/utilities/advance_stable_tag.sh
-
-      - name: Pause dev feature PRs until stable synchronization
-        if: always() && steps.checkout.outcome == 'success' && github.ref == 'refs/heads/main'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ github.token }}
-          script: |
-            const { pauseDevFeaturePullRequests } = require('./.github/scripts/pause-dev-feature-prs.js');
-            await pauseDevFeaturePullRequests({ github, context, core });

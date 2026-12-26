@@ -30,9 +30,9 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - A real consuming repository successfully exercises the non-draft full-validation lifecycle defined by the [consumer CI contract](../../../tools/harness/integration/README.md#reusable-target-ci) before merge; no post-merge CI run is required.
 - That runtime run also verifies the ready-transfer repetition handoff tracked by the archived consumer CI lifecycle task.
 - Exact current `main` → `dev` synchronization PRs retain all validation except commit-subject checks for already-validated main history; stale/non-current synchronization heads are not exempt.
-- For that exact synchronization PR only, the target-base Harness-path freshness comparison is not applicable because the merge candidate already includes current `dev`; the selected Harness revision must still equal current stable, and every other validation remains active.
+- For that exact synchronization PR only, the target-base Harness-path freshness comparison is not applicable because the merge candidate already includes current `dev`; the selected Harness revision must still equal current Harness dev, and every other validation remains active.
 - Scheduled stale-PR scanners must apply the same exact-ref rule: skip only a current same-repository configured synchronization PR; stale sync refs and ordinary feature PRs remain subject to freshness failures.
-- Clarification: the exact sync PR still validates the current merge candidate and stable Harness revision; only the target-base path-diff check is inapplicable because that PR's purpose is to bring the current target branch into the merge candidate.
+- Clarification: the exact sync PR still validates the current merge candidate and current Harness dev revision; only the target-base path-diff check is inapplicable because that PR's purpose is to bring the current target branch into the merge candidate.
 
 ## Implementation
 
@@ -47,7 +47,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Preserve pinned dependencies | Initialize nested submodules at recorded gitlink revisions and verify their status.
 - [x] Correct validation triggers | Select full checks for non-draft PR events; document the caller event set, including `synchronize`.
 - [x] Avoid duplicate consumer runs | Route branch pushes away when an open PR owns validation.
-- [x] Scope draft restoration | Restore draft only after the final validation gate fails on a non-draft PR.
+- [x] Remove draft restoration | Keep failed validation as a required-check failure; leave PR readiness under user control.
 - [x] Bind reports to tested revisions | Pass the refresh step's exact Harness SHA to the work-context builder; verify target commit, Harness main commit and pinned gitlink against the revision manifest.
 - [x] Persist revision evidence before target execution | Write `revisions.json` before step outputs and require successful work-context packaging and verification before running the target overlay.
 - [x] Preserve draft fast checks | Run the fast Harness adapter suite on every draft PR update; reserve full validation for non-draft PRs.
@@ -104,7 +104,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 ## Verification note
 
-- Current consumer PR #16 confirms the remaining gap: after its source/target pair is verified as exact `main` → `dev`, `check_harness_freshness.sh` still compares the intentionally older `main` head against newer `dev` and blocks on `.harness` / consumer caller changes. The merge candidate is based on current `dev`; this exception must skip only that target-base path comparison while retaining the selected-Harness-vs-current-stable check and all PR validation.
+- Current consumer PR #16 confirms the remaining gap: after its source/target pair is verified as exact `main` → `dev`, `check_harness_freshness.sh` still compares the intentionally older `main` head against newer `dev` and blocks on `.harness` / consumer caller changes. The merge candidate is based on current `dev`; this exception must skip only that target-base path comparison while retaining the selected-Harness-vs-current-dev check and all PR validation.
 
 - Docs PR #16 exposed a consumer sync-PR failure: 39 commits already present on `main` were revalidated as new commits when synchronizing `main` into `dev`; the commit-subject gate failed while the other consumer checks passed. Evidence: [Docs PR #16 run 51607043059](https://github.com/Aeonancefi/Docs/actions/runs/51607043059). The fix must exempt only the exact current `main` → `dev` synchronization, never ordinary feature PRs or stale/fork heads.
 - Exact-head fast validation for the new classifier, workflow contract, and self-tests passed: [run 51608733060](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51608733060). Harness version validation passed: [run 51608733070](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51608733070). Full validation remains pending the user-controlled ready-for-review transition.
@@ -136,6 +136,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - PR #2: original reusable consumer-CI implementation; depends on PR #1.
 - PR #7: revision-manifest persistence and work-context evidence gate; hosted revalidation follows Task 09.
 - PR #10: remote credential redaction on the intended -v2 branch; supersedes PR #8.
+- Manual Harness refresh and strict consumer freshness: [PR #155](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/155), targeting `dev`.
 - PR #9: owns the Task 09 recovery plan and implementation; CI restoration and real-consumer acceptance are complete. Owner-only draft recovery and required-check settings remain tracked in Task 09.
 
 ## Verification status
@@ -192,3 +193,140 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 
 - Exact-sync freshness, stale-scanner behavior and the stable-channel bootstrap documentation are complete.
 - The branch was refreshed from current `dev` after the branch-routing and behavior-focused test standards merged. The updated workflow and standards were reread; regression coverage is behavior-based.
+
+
+## Follow-up request — manual, context-first Harness refresh (2026-12-26)
+
+### Original request
+
+> The idea of auto-updating the harness on client is in blocking pr before the agent working on it updated its own context with new harness logic. Ensure the harness repo instructs to do exactly this. We don't need auto-silent harness updates. You must bump into the pr check fail before you manually update the harness on dev and all based on dev prs. It's a strict requirement to be updated with latest harness
+
+### Scope and constraints
+
+- Remove automatic consumer Harness gitlink/caller updates, generated pin-update PRs and mutable stable workflow-channel advancement.
+- Consumer .harness gitlinks and every Harness reusable-workflow caller must use the same exact immutable commit SHA.
+- Every consumer validation must compare its selected Harness workflow SHA and committed gitlink with the freshly fetched current Harness dev head; stale revisions fail closed.
+- Harness repository freshness checks trigger on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev, excluding only the exact configured main-to-dev synchronization PR.
+- Keep the exact configured same-repository main-to-dev synchronization exception narrow: it may skip only target-base path comparison when exact refs and SHAs match current remote refs. It must never bypass exact Harness dev freshness.
+- The canonical consumer workflow example must contain a local pin gate that checks current Harness dev independently of the pinned reusable workflow. Dev-push and scheduled scan-only runs must still notify every stale open PR when that local gate fails.
+- A freshness failure is a hard stop. Manually update consumer dev and every open PR based on it, rebuild exact-head work contexts, reread changed instructions/scripts, apply the new rules, and only then resume.
+- Do not mutate PR draft/ready state automatically. Review, readiness and merge remain user-controlled.
+- Do not change consumer repository pins or branches until the Harness policy is merged and the consumer migration is explicitly reviewed.
+
+### Acceptance criteria
+
+- No consumer CI step creates/updates a Harness pin PR or advances a mutable stable channel.
+- No generated pin-update branch, validation helper or release-time stable-tag advancement remains.
+- The reusable workflow and committed gitlink must match each other and the exact current Harness dev SHA.
+- The local consumer gate runs before the pinned reusable workflow and checks the merge candidate for PR events; the reusable workflow independently enforces current-dev freshness and exact-sync classification.
+- Exact synchronization PRs skip only the target-base comparison; a newer Harness dev revision still fails them.
+- A failed freshness check explains the manual update, context rebuild and instruction reread required.
+- Dev pushes and scheduled scans continue to publish stale-PR failures even when the local gate blocks normal validation.
+- Stale scanners are read-only with respect to PR draft/ready state.
+- Behavior tests cover stale/current revisions, exact sync, ordinary PRs, forks, notifications and fail-closed paths.
+- Consumer migration remains a separate reviewed follow-up after this Harness policy is merged.
+
+### Ordered subtasks
+
+- [x] Capture manual refresh request | Record this exact request, scope, constraints and acceptance criteria before implementation.
+- [x] Remove automatic client pin updates | Remove generated pin PRs and mutable stable-channel advancement.
+- [x] Enforce exact current Harness dev pin | Require the gitlink and reusable workflow SHA to equal current Harness dev.
+- [x] Preserve exact main-to-dev sync exception | Skip only target-base comparison for the exact current same-repository sync PR.
+- [x] Add consumer-local freshness gate | Check live Harness dev before invoking the pinned reusable workflow.
+- [x] Trigger freshness on every dev PR event | Run on opened/synchronize/reopened for every non-sync PR targeting dev.
+- [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
+- [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
+- [x] Align event-specific PR gates | Keep freshness on opened/synchronize/reopened; run PR format checks on pushes, ready and edits.
+- [x] Skip post-merge PR validation | Treat closed or merged PR payloads as no active PR context.
+- [x] Resolve PR event number fallback | Use the payload number when the nested PR object is absent; keep push-branch lookup.
+- [x] Keep PR readiness user-controlled | Remove CI/release automation that changes draft state; rely on required check gates only.
+- [x] Allow exact-dev maintenance refreshes | Skip source-head merge-tree validation only for exact current dev into a feature base; retain proposed-tree validation.
+- [x] Route dev pushes as scan-only | Keep stale-PR notifications and release-table validation; skip all post-merge repository validation on dev pushes.
+- [x] Harden exact-dev refresh classifier | Require full matching SHAs and a nonempty feature base; print normal newline diagnostics.
+- [x] Test dev push routing | Cover dev pushes, feature pushes, pull-request events and protected main pushes by behavior.
+- [x] Align freshness wording with current dev | Remove stale stable-channel terminology from consumer freshness logs, tests and integration documentation.
+- [x] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
+- [x] Record PR allocation | Link the active draft PR before running its stale-context gate.
+- [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
+
+
+### Freshness-gate evidence
+
+- PR #155 failed Harness freshness on its opened event because its branch did not yet include the latest dev instructions.
+- The updated P1-5 task, root README and workflow handoff were reread before synchronizing the branch.
+
+
+### Subsequent freshness-gate evidence
+
+- After the first synchronization, Harness dev advanced again. The dev-push stale scanner marked PR #155 Harness freshness failed before this second synchronization.
+- Read the new P1-2 task and updated PR commit-range validator; the merge preserves the exact GitHub Actions bot-owned one-shot commit exemption and user-authored negative case.
+
+
+## Follow-up finding — merged PR event revalidated after merge (2026-12-26)
+
+The stable-promotion PR #141 produced a delayed validation run after it had merged. The workflow reused the closed PR payload as active context, then the commit-range checker correctly rejected the now-empty range because all commits were already reachable from the updated base. This left the required `validate` check failing on the former `dev` head after successful promotion.
+
+Acceptance criteria:
+
+- Closed or merged PR payloads resolve to no active PR context and skip PR commit/body validation.
+- Open PR events retain the existing ready/edit gate behavior.
+- Branch pushes still resolve and validate an associated open PR.
+- Behavior tests cover open, closed, merged and push-associated PR contexts.
+
+
+Verification — post-merge PR context:
+
+- Exact-head push CI [run 51964693052](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51964693052) passed, including workflow-definition validation, PR-context behavior tests, fast repository checks, repetition review and exact-head snapshot creation.
+- Full repository validation was skipped because PR #155 remains a draft; it runs after the user marks the PR ready.
+
+
+## Follow-up finding — exact-dev maintenance refresh rejected by source-head merge-tree check (2026-12-26)
+
+The manual refresh PR #158 uses the exact current `dev` head as its source and the existing P0 feature branch as its target. The source head is itself a `main` → `dev` merge commit; it is not a merge into the feature target, so the source-head merge-tree checker cannot identify a target-side parent and rejects the refresh. The GitHub proposed merge candidate is a separate merge into the feature branch and must remain checked.
+
+Acceptance criteria:
+
+- Skip source-head merge-tree validation only when the PR head SHA equals the freshly fetched current `dev` head and the base is neither `main` nor `dev`.
+- Continue validating the proposed merge tree against the exact feature base for every PR.
+- Preserve source-head merge-tree validation for all other feature PRs and existing cross-branch promotion/synchronization behavior.
+- Behavior tests cover exact current-dev refreshes, stale source heads and protected base branches.
+
+
+## Follow-up finding — PR readiness must remain user-controlled (2026-12-26)
+
+The Harness CI workflow converts a ready PR back to draft after full validation fails. The reusable consumer CI workflow does the same, and the stable release publisher converts ready dev-target PRs to draft while waiting for main-to-dev synchronization. These automated state mutations override the user's review decision and rely on PR write permission; the CI log already showed the mutation failing because the integration lacks that permission.
+
+Acceptance criteria:
+
+- Remove all CI/release workflow steps and helper scripts that change PR draft/ready state.
+- Remove the unused stable-promotion PR-pause helper and its tests.
+- Reduce PR permissions that were needed only for draft-state mutation.
+- Keep failed validation as a failing required check; keep the dev synchronization gate as the merge blocker.
+- Workflow contract checks fail if PR-state mutation is reintroduced.
+- Update the session workflow to state that the user owns readiness transitions and CI/release workflows never change them.
+
+
+Verification — PR readiness ownership:
+
+- Exact-head push CI [run 51965954413](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51965954413) passed, including workflow-definition validation and fast repository checks.
+- Full validation was skipped because PR #155 remains draft; no workflow changed its draft/ready state.
+
+
+## Follow-up finding — PR event payload omitted the nested pull-request object (2026-12-26)
+
+The refresh PR #158 validation event reached the workflow without `context.payload.pull_request`. The resolver treated `context.ref` (`refs/pull/158/merge`) as a branch name, searched for an open PR with that head ref, and returned no PR context. As a result, the commit/body/merge-tree gates were skipped even though the PR was open.
+
+Acceptance criteria:
+
+- For PR events with no nested pull-request object, resolve the PR through the root payload `number` and the read-only Pull Requests API.
+- For push events, continue resolving an associated open PR from the pushed branch name.
+- Do not treat `refs/pull/*` as a branch name.
+- Closed/merged PRs still resolve to no active PR context.
+- Behavior tests cover nested payload, root-number fallback, push lookup and closed/merged cases.
+
+
+### Verification — scan-only routing and exact-dev refresh (2026-12-26)
+
+- Exact-head push run [51969970966](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970966) passed workflow-definition validation, fast and full adapter suites, behavior tests for PR context and both event routers, merge-tree classifier self-tests, repetition review, patch-applier contract and exact-head snapshot creation.
+- Harness version lifecycle validation [51969970975](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970975) passed.
+- Dev pushes now run stale-PR notification and release-table checks only; repository validation steps are skipped on protected long-lived branch pushes.
