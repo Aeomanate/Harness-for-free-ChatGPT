@@ -197,6 +197,7 @@ node --test "$HARNESS_ROOT/.github/scripts/pause-dev-feature-prs.test.js"
 [[ -f "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.test.js" ]] || fail 'Harness dev-push freshness scanner tests are missing'
 node --test "$HARNESS_ROOT/.github/scripts/notify-stale-harness-prs.test.js"
 node --test "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js"
+node --test "$HARNESS_ROOT/.github/scripts/notify-stale-consumer-prs.test.js"
 merge_tree_checker="$HARNESS_ROOT/tools/harness/utilities/check_merge_tree_preserves_base.sh"
 [[ -f "$merge_tree_checker" ]] || fail 'Merge-tree preservation checker is missing'
 grep -Fq 'check_merge_tree_preserves_base.sh' "$ci_workflow" || fail 'CI must validate merge commits against the current target tree'

@@ -152,6 +152,18 @@
         ".github/scripts/notify-stale-harness-prs.js",
         "tools/harness/utilities/test_stale_pr_scanners.js"
       ]
+    },
+    {
+      "name": "Consumer stale PR freshness behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/scripts/notify-stale-consumer-prs.js"
+      ]
     }
   ],
   "full": [
@@ -301,6 +313,18 @@
         ".github/scripts/notify-stale-consumer-prs.js",
         ".github/scripts/notify-stale-harness-prs.js",
         "tools/harness/utilities/test_stale_pr_scanners.js"
+      ]
+    },
+    {
+      "name": "Consumer stale PR freshness behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/notify-stale-consumer-prs.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/notify-stale-consumer-prs.test.js",
+        ".github/scripts/notify-stale-consumer-prs.js"
       ]
     }
   ],

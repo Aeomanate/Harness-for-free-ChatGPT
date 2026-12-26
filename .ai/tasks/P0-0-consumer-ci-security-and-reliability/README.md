@@ -234,6 +234,6 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Add consumer-local freshness gate | Check live Harness dev before invoking the pinned reusable workflow.
 - [x] Trigger freshness on every dev PR event | Run on opened/synchronize/reopened for every non-sync PR targeting dev.
 - [x] Update context-first recovery guidance | Require manual refresh of consumer dev and every open PR based on it.
-- [ ] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
+- [x] Test stale and current revisions | Exercise behavior, exact sync, stale PR notifications and fail-closed paths.
 - [ ] Validate exact-head CI | Pass commit, workflow, fast and full PR checks on the final exact head.
 - [ ] Migrate consumer integration | Update consumer pins and open dev-based PRs only after this Harness policy is merged and reviewed.
