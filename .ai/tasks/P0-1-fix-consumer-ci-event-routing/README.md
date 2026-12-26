@@ -48,15 +48,16 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - [x] Resume final push validation | Wait for the superseded concurrent run to finish before validating the latest task-record head.
 - [x] Separate push and PR concurrency groups | Prevent same-repository PR synchronize events from cancelling commit-owned push validation.
 - [x] Merge fix to dev | Merge only after all exact-head checks pass.
-- [ ] Load reusable workflow source before event routing | Make the helper available before target checkout in consumer workspaces.
+- [x] Load reusable workflow source before event routing | Make the helper available before target checkout in consumer workspaces.
 
 ## PR allocation
 
 - Title: `P0 - Fix consumer CI event routing`
 - Branch: `P0-1-fix-consumer-ci-event-routing`
 - Base: `dev`
-- PR: [#160](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/160)
-- Ready for review; exact-head full validation passed.
+- PR #160: [initial event-router implementation](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/160).
+- PR #163: [load helper from the exact Harness checkout](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/163).
+- Exact-head full validation passed before the task-status update.
 
 
 
