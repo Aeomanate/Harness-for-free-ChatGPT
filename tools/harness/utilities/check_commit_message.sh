@@ -503,11 +503,17 @@ if (( BACKLOG_MATCHES > 1 )); then
         sha=trim($2)
         if (sha == wanted_sha) {
           mapping_rows++
-          mapped_task=trim($3); mapped_item=trim($4); reason=trim($5)
-          if (task == wanted_task && mapped_task == wanted_task && mapped_item == wanted_item && reason != "" && original_found && item_matches == 1) valid_rows++
+          mapped_tasks[mapping_rows]=trim($3)
+          mapped_items[mapping_rows]=trim($4)
+          reasons[mapping_rows]=trim($5)
         }
       }
-      END { printf "%d %d\n", mapping_rows+0, valid_rows+0 }
+      END {
+        for (i=1; i<=mapping_rows; i++) {
+          if (task == wanted_task && mapped_tasks[i] == wanted_task && mapped_items[i] == wanted_item && reasons[i] != "" && original_found && item_matches == 1) valid_rows++
+        }
+        printf "%d %d\n", mapping_rows+0, valid_rows+0
+      }
     ' "$task_file")"
     read -r file_rows file_valid <<< "$mapping_result"
     SHA_MAPPING_ROWS=$((SHA_MAPPING_ROWS+file_rows))
