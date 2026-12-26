@@ -39,6 +39,7 @@ This blocks PR #161 because an earlier task-record commit accidentally contained
 ## Subtasks
 
 - [x] Capture checker contradiction | Record the mismatch between the repair hint and prefixed-subject validation.
+- [x] Link PR #164 | Record the active draft PR before exact-head validation.
 - [ ] Resolve ambiguous prefixed ownership | Consult exact SHA mappings before rejecting duplicate task/subtask matches.
 - [ ] Test ambiguous mapping behavior | Cover valid, absent, duplicate and mismatched mappings.
 - [ ] Run checker self-tests in CI | Validate the new cases in fast and full adapter suites.
@@ -50,5 +51,5 @@ This blocks PR #161 because an earlier task-record commit accidentally contained
 - Title: `P0 - Resolve ambiguous historical commit ownership by SHA`
 - Branch: `P0-3-resolve-ambiguous-commit-task-mapping`
 - Base: `dev`
-- PR: pending
+- PR: [#164](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/164)
 - Draft until exact-head validation passes.
