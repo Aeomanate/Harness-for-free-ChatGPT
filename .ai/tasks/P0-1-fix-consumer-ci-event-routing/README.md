@@ -41,6 +41,7 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 
 - [x] Capture event-router failure | Record the exact consumer CI syntax failure and scope.
 - [ ] Extract event routing helper | Move branch parsing and PR lookup out of inline workflow script.
+- [x] Record PR allocation | Link the active draft PR before exact-head validation.
 - [ ] Test complete event routing | Cover push, PR, schedule, fork and API failure behavior.
 - [ ] Run event-router tests in CI | Include the new behavior suite in fast and full adapters.
 - [ ] Validate reusable workflow | Pass workflow checks and exact-head Harness validation.
@@ -52,5 +53,5 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 - Title: `P0 - Fix consumer CI event routing`
 - Branch: `P0-1-fix-consumer-ci-event-routing`
 - Base: `dev`
-- PR: pending
+- PR: [#160](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/160)
 - Draft until exact-head validation passes.
