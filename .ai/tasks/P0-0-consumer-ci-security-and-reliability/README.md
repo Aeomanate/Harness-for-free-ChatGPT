@@ -59,6 +59,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - [x] Record real-consumer acceptance | Document the exact Resume Builder run, image digest, revision evidence and artifact outcomes.
 - [x] Exempt exact main-to-dev synchronization commits | Skip commit-subject revalidation only for the configured same-repository source/base pair when both PR SHAs exactly match current remote refs; retain every other CI gate.
 - [ ] Exempt exact sync from target freshness | Skip only target-base Harness diff for exact current main-to-dev PRs.
+- [ ] Skip exact sync in stale PR scans | Exclude only current same-repository synchronization PRs from target-base stale detection.
 - [x] Record sync exemption implementation evidence | Preserve the exact-head fast-check, PR-check and version-validation results for this change.
 - [x] Document stable consumer migration | Specify one-time migration, generated pin PR contract, permissions, review and stale handling in the integration guide.
 - [x] Record legacy subject mapping | Map the historical overlength commit subject to the canonical documentation subtask without rewriting history.
