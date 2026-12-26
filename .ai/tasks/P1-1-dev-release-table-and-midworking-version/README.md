@@ -88,6 +88,18 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Replace duplicated verification content | Keep only PR/run references, exact results and the local full-adapter review evidence.
 - [x] Recheck the top repetition clusters | Confirm the task README and verification artefact no longer duplicate their checklist content.
 - [x] Align release-table policy owners | Remove the stale exact-title/source-body requirement from the canonical workflow.
+- [x] Capture release notes request and acceptance plan | Record the 2026-12-26 request and acceptance criteria.
+- [x] Resolve development PR metadata and summaries | Match each development merge to one merged PR and extract Problem/Impact.
+- [x] Build stable summaries from promoted dev PRs | Include the exact ordered development batch after the latest sync.
+- [x] Preserve notes and reject incomplete metadata | Preserve existing release notes and fail before tag creation on missing metadata.
+- [x] Test release note behavior and idempotence | Cover both channels, sync boundaries, reruns and missing metadata.
+- [x] Document release summaries and CI contract | Update the root release flow, utility docs and workflow checks.
+- [x] Require both release summary sections | Reject source PRs missing either Problem or Impact.
+- [x] Escape untrusted summary Markdown | Prevent PR-body Markdown or HTML from injecting release-note content.
+- [x] Match stable summaries to included dev PR sources | Require both merge parents to be reachable from the promoted source.
+- [x] Replace string-presence workflow assertions | Keep release-note tests behavioral and rely on workflow validation.
+- [ ] Validate release lifecycle and repository checks | Complete exact-head fast and ready-only full validation.
+- [x] Create reviewable dev PR | Open draft PR #162 targeting dev.
 
 ## Pull-request allocation
 
@@ -130,3 +142,28 @@ The full-repository repetition review found that `artefacts/verification-history
 | 595ccfb4f0883c71421760c3d8cf9a477fcf74bc | Dev release table and mid-working version | Replace duplicated verification content | Replaces the duplicated task README copy with an evidence-only verification artefact. |
 | 046d40e11ffb99dbd200dc30831e6e15c7b2bfe3 | Dev release table and mid-working version | Replace duplicated verification content | Adds the exact SHA mapping for the evidence-only artefact implementation commit. |
 | 52b25604367cb74a2a98f21040457faa135d9306 | Dev release table and mid-working version | Recheck the top repetition clusters | Records the full-repository repetition review and confirms the duplicated checklist was removed. |
+
+
+## Follow-up request — release notes from merged development PRs (2026-12-26)
+
+> Investigate harness repo release flow. I don't see any summary based on merged to dev prs in the releases. And I don't see any summary for merged prs into dev for dev releases. Fix that and create a pr for it.
+
+### Scope and constraints
+
+- Extend the existing dev-release task; do not create a duplicate release-flow task.
+- Keep merge-derived immutable tags, version counters, stable/dev channel boundaries, synchronization resets and idempotence unchanged.
+- A development pre-release must describe the exact feature PR represented by its first-parent merge.
+- A stable release must describe the development PRs included in its promoted source since the latest main-to-dev synchronization, resolved from first-parent development merge history.
+- Resolve PR identity by exact merge commit SHA from GitHub merged-to-dev metadata; derive each summary from the source PR's Problem and Impact sections. The promotion-table checker independently validates the complete development batch before stable promotion.
+- Preserve deterministic ordering, exact repository/PR links and safe Markdown escaping. Do not overwrite an existing release's notes on reruns.
+
+### Acceptance criteria
+
+- Every counted `1.M.D-dev` release has a useful summary for its corresponding merged-to-dev PR.
+- Every `1.M.0` stable release has a useful summary covering the exact merged-to-dev PR batch promoted by that release.
+- Main-to-dev synchronization merges do not create a development release or appear as feature changes.
+- Historical releases are not silently rewritten; reruns verify existing release tag/channel metadata and leave existing release notes untouched.
+- Missing or ambiguous source PR metadata fails publication rather than publishing generic or incomplete notes.
+- Regression tests cover normal feature merges, multiple PR stable batches, sync boundaries, missing PR metadata, Markdown-special characters, reruns and protected-branch immutability.
+- Update canonical release-flow documentation and utility descriptions.
+
