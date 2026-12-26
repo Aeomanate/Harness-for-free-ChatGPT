@@ -30,7 +30,7 @@ P1 — consumer Harness integration is blocked by task validation rejecting its 
 ## Subtasks
 
 - [ ] Capture task scope | Record the automation exemption boundary and negative case.
-- [ ] Exempt exact GitHub Actions one-shot commits | Identify bot author/committer and exact supported subjects before task parsing.
+- [x] Exempt exact bot-owned one-shot commits | Identify bot author/committer and exact supported subjects before task parsing.
 - [ ] Test automation ownership boundary | Prove bot commits are skipped and user commits with identical subjects remain enforced.
 - [ ] Validate Harness CI | Run self-tests and normal Harness validation.
 
