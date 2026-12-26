@@ -62,41 +62,30 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
-            core.setOutput('run', 'false');
-            core.setOutput('scan_only', 'false');
-            if (context.eventName === 'schedule') {
-              core.setOutput('run', 'true');
-              core.setOutput('scan_only', 'true');
-              core.info('[harness-ci] scheduled scan checks current Harness dev and stale PRs only');
-              return;
-            }
-            if (context.eventName !== 'push') {
-              core.setOutput('run', 'true');
-              return;
-            }
-            const branch = context.ref.replace(/^refs\/heads\//, '');
-            if (branch === 'dev') {
-              core.setOutput('run', 'true');
-              core.setOutput('scan_only', 'true');
-              core.info('[harness-ci] dev pushes always run lightweight stale-PR scanning even while a dev-to-main promotion PR is open');
-              return;
-            }
+            const { routeConsumerCi } = require('./.github/scripts/route-consumer-ci.js');
+            const branch = context.ref.replace(/^refs\\/heads\\//, '');
             const defaultBranch = context.payload.repository && context.payload.repository.default_branch;
-            if (defaultBranch && branch === defaultBranch) {
-              core.info('[harness-ci] skip protected default-branch push; its PR candidate was validated before merge');
-              return;
+            let associatedPullRequest = false;
+            if (context.eventName === 'push' && branch !== 'dev' && (!defaultBranch || branch !== defaultBranch)) {
+              const owner = context.repo.owner;
+              const repository = owner + '/' + context.repo.repo;
+              const { data: pullRequests } = await github.rest.pulls.list({
+                owner, repo: context.repo.repo, state: 'open',
+                head: owner + ':' + branch, per_page: 100,
+              });
+              associatedPullRequest = pullRequests.some(pr =>
+                pr.head.ref === branch && pr.head.repo && pr.head.repo.full_name === repository
+              );
             }
-            const owner = context.repo.owner;
-            const repository = owner + '/' + context.repo.repo;
-            const { data: pullRequests } = await github.rest.pulls.list({
-              owner, repo: context.repo.repo, state: 'open',
-              head: owner + ':' + branch, per_page: 100,
+            const route = routeConsumerCi({
+              eventName: context.eventName,
+              ref: context.ref,
+              defaultBranch,
+              associatedPullRequest,
             });
-            const associated = pullRequests.some(pr =>
-              pr.head.ref === branch && pr.head.repo && pr.head.repo.full_name === repository
-            );
-            core.setOutput('run', associated ? 'false' : 'true');
-            if (associated) core.info('[harness-ci] skip duplicate push checks; pull-request event owns validation');
+            core.setOutput('run', String(route.run));
+            core.setOutput('scan_only', String(route.scanOnly));
+            core.info(route.message);
 
       - name: Checkout target with recorded submodules
         id: checkout
