@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
+HARNESS_SCRIPT_ROOT="$ROOT"
 BASELINE_SHA="14637c9871b1c8b66a225bf6ea73c335c7ad9b32"
 INITIAL_RELEASE_SHA="ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222"
 TARGET_BRANCH="${GITHUB_REF:-}"
@@ -116,10 +117,10 @@ gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base dev --limit 1000 --
 node -e "const fs=require('node:fs');const value=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(!Array.isArray(value))process.exit(2);" "$RELEASE_PR_DATA" || fail 'merged-to-dev PR metadata is not a JSON array'
 build_dev_notes() {
   local merge_sha="$1"
-  node "$ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" || fail "cannot build development release notes for merge $merge_sha"
+  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" || fail "cannot build development release notes for merge $merge_sha"
 }
 build_stable_notes() {
-  local source_sha="$1" merge_sha second_parent
+  local source_sha="$1" merge_sha first_parent second_parent
   : > "$RELEASE_MERGE_LIST"
   for merge_sha in "${DEV_MERGES[@]}"; do
     first_parent="$(git -C "$ROOT" rev-parse "$merge_sha^1")"
