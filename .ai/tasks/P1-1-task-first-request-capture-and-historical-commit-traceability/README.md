@@ -308,6 +308,6 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 ### Subtasks
 
 - [x] Record false-positive finding | Preserve exact evidence and the no-rewrite constraint.
-- [ ] Narrow placeholder detection | Reject unresolved placeholder values without rejecting descriptive prose.
-- [ ] Add regression coverage | Test the historical descriptive subject and existing negative cases.
+- [x] Narrow placeholder detection | Reject unresolved placeholder values without rejecting descriptive prose.
+- [x] Add regression coverage | Test the historical descriptive subject and existing negative cases.
 - [ ] Validate exact PR head | Run focused checker tests and full Harness CI.
