@@ -62,10 +62,10 @@ test('passes only when the validated Harness revision equals current dev', async
   const currentSummary = [
     'HARNESS_FRESHNESS_V1',
     'TARGET_BASE_SHA=' + f.oldBase,
-    'HARNESS_TESTED_SHA=' + f.testedHarness,
+    'HARNESS_TESTED_SHA=' + f.currentHarness,
     'CURRENT_BASE_SHA=' + f.oldBase,
     'CURRENT_HARNESS_SHA=' + f.currentHarness,
-  ].join('\\n');
+  ].join('\n');
   f.github.rest.checks.listForRef = async () => ({ data: { check_runs: [{ id: 7, name: 'Harness freshness', output: { summary: currentSummary } }] } });
   await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
   assert.equal(f.calls.updated.conclusion, 'success');
@@ -146,8 +146,8 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
     github, context: { repo: { owner: 'consumer', repo: 'ledger' } }, core,
     currentHarnessSha: sha('4'),
   });
-  assert.equal(updates.length, 2);
-  assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6'), sha('8')]);
+  assert.equal(updates.length, 3);
+  assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6')]);
   assert.ok(updates.every((entry) => entry.conclusion === 'failure'));
   assert.equal(comments.length, 3);
 });
@@ -161,7 +161,7 @@ test('consumer CI cannot silently update the Harness pin or reusable workflow', 
   assert.match(workflow, /HARNESS_WORKFLOW_SHA" == "\$pinned_sha"/);
   assert.match(example, /harness-pin-freshness:/);
   assert.match(example, /needs: harness-pin-freshness/);
-  assert.match(example, /github.event_name == 'push' && github.ref == 'refs\\/heads\\/dev'/);
+  assert.match(example, /github.event_name == 'push' && github.ref == 'refs\/heads\/dev'/);
   assert.match(example, /heads\/dev/);
   assert.match(example, /\.harness/);
 });
