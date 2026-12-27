@@ -150,22 +150,29 @@ build_dev_notes() {
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build development release notes for merge $merge_sha"
 }
 build_stable_notes() {
-  local source_sha="$1" allow_legacy="${2:-false}" merge_sha first_parent second_parent
+  local source_sha="$1" allow_legacy="${2:-false}" merge_sha second_parent candidate candidate_source
+  local -a in_window=() retained=()
   load_release_pr_data
   load_release_promotion_data
-  : > "$RELEASE_MERGE_LIST"
   for merge_sha in "${DEV_MERGES[@]}"; do
-    first_parent="$(git -C "$ROOT" rev-parse "$merge_sha^1")"
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
-    git -C "$ROOT" merge-base --is-ancestor "$first_parent" "$source_sha" || continue
     git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$source_sha" || continue
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
-      : > "$RELEASE_MERGE_LIST"
-      printf '[version-publish] stable release window reset at main-to-dev synchronization %s\n' "$merge_sha" >&2
-    else
-      printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
+      retained=()
+      for candidate in "${in_window[@]}"; do
+        candidate_source="$(git -C "$ROOT" rev-parse "$candidate^2")"
+        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate_source" "$second_parent"; then
+          retained+=("$candidate")
+        fi
+      done
+      in_window=("${retained[@]}")
+      printf '[version-publish] main-to-dev synchronization %s removed only PR sources already reachable from main; retained %s outstanding dev PR(s)\n' "$merge_sha" "${#in_window[@]}" >&2
+      continue
     fi
+    in_window+=("$merge_sha")
   done
+  : > "$RELEASE_MERGE_LIST"
+  if (( ${#in_window[@]} > 0 )); then printf '%s\n' "${in_window[@]}" > "$RELEASE_MERGE_LIST"; fi
   if [[ ! -s "$RELEASE_MERGE_LIST" ]]; then
     if [[ "$allow_legacy" == true ]]; then
       printf '[version-publish] historical stable release source %s has no merged development PRs; leaving its description unchanged\n' "$source_sha" >&2
@@ -188,6 +195,17 @@ while IFS= read -r sha; do
   MAIN_FIRST_PARENT["$sha"]=1
   MAIN_COUNT_AT["$sha"]="$main_merge_count"
 done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
+declare -A DEV_MERGE_SET=()
+for dev_merge_sha in "${DEV_MERGES[@]}"; do DEV_MERGE_SET["$dev_merge_sha"]=1; done
+declare -A EXISTING_DEV_TAG_FOR_SHA=()
+while IFS= read -r existing_dev_tag; do
+  [[ -n "$existing_dev_tag" ]] || continue
+  existing_dev_sha="$(git -C "$ROOT" rev-parse --verify "$existing_dev_tag^{commit}")" || fail "cannot resolve existing dev tag $existing_dev_tag"
+  if [[ -n "${EXISTING_DEV_TAG_FOR_SHA[$existing_dev_sha]:-}" ]]; then
+    fail "multiple immutable development tags point to merge $existing_dev_sha: ${EXISTING_DEV_TAG_FOR_SHA[$existing_dev_sha]} and $existing_dev_tag"
+  fi
+  EXISTING_DEV_TAG_FOR_SHA["$existing_dev_sha"]="$existing_dev_tag"
+done < <(git -C "$ROOT" tag --list '1.*.*-dev')
 publish_main_releases() {
   local merge_sha second_parent count version release_notes
   (("${#MAIN_MERGES[@]}" > 0)) || { log 'main has no release merge after baseline'; return; }
@@ -203,19 +221,55 @@ publish_main_releases() {
   done
 }
 publish_development_prereleases() {
-  local merge_sha second_parent current_main_merges=0 development_count=0 version release_notes
+  local merge_sha second_parent candidate candidate_source existing_version existing_sha legacy_version legacy_owner_sha current_main_merges=0 development_count=0 legacy_development_count=0 version release_notes
+  local -a unpromoted_dev_merges=() retained=()
   for merge_sha in "${DEV_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
       current_main_merges="${MAIN_COUNT_AT[$second_parent]}"
-      development_count=0
-      log "main-to-dev synchronization merge $merge_sha resets D at M=$((BASELINE_MINOR + current_main_merges))"
+      retained=()
+      for candidate in "${unpromoted_dev_merges[@]}"; do
+        candidate_source="$(git -C "$ROOT" rev-parse "$candidate^2")"
+        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate_source" "$second_parent"; then
+          retained+=("$candidate")
+        fi
+      done
+      unpromoted_dev_merges=("${retained[@]}")
+      development_count="${#unpromoted_dev_merges[@]}"
+      legacy_development_count=0
+      log "main-to-dev synchronization merge $merge_sha updates M=$((BASELINE_MINOR + current_main_merges)) and retains D=$development_count unpromoted dev PR(s)"
       continue
     fi
-    ((development_count += 1))
-    version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+    unpromoted_dev_merges+=("$merge_sha")
+    development_count="${#unpromoted_dev_merges[@]}"
+    ((legacy_development_count += 1))
+    legacy_version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$legacy_development_count-dev"
+    existing_version="${EXISTING_DEV_TAG_FOR_SHA[$merge_sha]:-}"
+    if [[ -n "$existing_version" ]]; then
+      version="$existing_version"
+      log "preserve immutable development tag $version for its existing merge"
+    else
+      if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$legacy_version"; then
+        legacy_owner_sha="$(git -C "$ROOT" rev-parse --verify "$legacy_version^{commit}")" || fail "cannot resolve legacy immutable tag $legacy_version"
+        if [[ "$legacy_owner_sha" != "$merge_sha" && ( "${DEV_MERGE_SET[$legacy_owner_sha]:-}" != 1 || "${EXISTING_DEV_TAG_FOR_SHA[$legacy_owner_sha]:-}" != "$legacy_version" ) ]]; then
+          fail "legacy immutable tag $legacy_version was moved: it points to $legacy_owner_sha, expected $merge_sha"
+        fi
+      fi
+      version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+      while git -C "$ROOT" show-ref --verify --quiet "refs/tags/$version"; do
+        existing_sha="$(git -C "$ROOT" rev-parse --verify "$version^{commit}")" || fail "cannot resolve colliding immutable tag $version"
+        [[ "$existing_sha" == "$merge_sha" ]] && break
+        if [[ "${DEV_MERGE_SET[$existing_sha]:-}" != 1 || "${EXISTING_DEV_TAG_FOR_SHA[$existing_sha]:-}" != "$version" ]]; then
+          fail "immutable tag $version was moved: it points to $existing_sha, expected $merge_sha"
+        fi
+        ((development_count += 1))
+        version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+        log "version name was already assigned to another dev merge; advanced D to $development_count"
+      done
+    fi
     release_notes="$(prepare_release_notes "$version" true dev "$merge_sha")"
     ensure_tag "$version" "$merge_sha"
+    EXISTING_DEV_TAG_FOR_SHA["$merge_sha"]="$version"
     ensure_release "$version" true "$release_notes"
   done
 }
@@ -232,9 +286,9 @@ backfill_existing_release_notes() {
   while IFS='|' read -r version prerelease; do
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
     current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
-    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v2;source=[a-z]+ -->' | head -n 1 || true)"
-    if [[ "$marker" == '<!-- harness-release-notes:v2;source=table -->' ]]; then
-      log "historical release $version already has a completed v2 description"
+    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v3;source=[a-z]+ -->' | head -n 1 || true)"
+    if [[ "$marker" == '<!-- harness-release-notes:v3;source=table -->' ]]; then
+      log "historical release $version already has a completed v3 description"
       continue
     fi
     tag_sha="$(git -C "$ROOT" rev-parse --verify "refs/tags/$version^{commit}" 2>/dev/null)" || fail "release $version has no locally fetched immutable tag"
@@ -250,7 +304,7 @@ backfill_existing_release_notes() {
     fi
     if [[ "$current_body" != "$generated_notes" ]]; then
       gh release edit "$version" --repo "$GITHUB_REPOSITORY" --notes "$generated_notes" >/dev/null || fail "cannot backfill release description: $version"
-      log "backfilled $version with PR, problem, change and author rows"
+      log "backfilled $version with PR, severity, problem, change and author rows"
     else
       log "historical release $version already matches its generated description"
     fi

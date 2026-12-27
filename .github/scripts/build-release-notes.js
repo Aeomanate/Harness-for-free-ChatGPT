@@ -137,6 +137,22 @@ function promotionRowIndex(promotions, options = {}) {
   // fallback only and must not hide a later Problem/Change row.
   return new Map([...legacyRows, ...modernRows]);
 }
+function taskSeverity(body) {
+  const lines = String(body || '').replace(/\r/g, '').split('\n');
+  const headers = lines.map((line, index) => ({ line: line.trim(), index }))
+    .filter((entry) => entry.line === '| Severity | Original tasks |');
+  if (headers.length !== 1) return 'Unspecified';
+  const rows = new Map();
+  for (let index = headers[0].index + 2; index < lines.length && lines[index].trim().startsWith('|'); index += 1) {
+    const match = lines[index].trim().match(/^\|\s*\*\*(Substantial|Additive|Fixes)\*\*\s*\|\s*(.*?)\s*\|$/);
+    if (!match || rows.has(match[1])) return 'Unspecified';
+    const taskText = match[2].replace(/<[^>]*>/g, ' ').replace(/&mdash;/gi, '—').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+    rows.set(match[1], taskText);
+  }
+  if (rows.size !== 3 || !['Substantial', 'Additive', 'Fixes'].every((value) => rows.has(value))) return 'Unspecified';
+  return ['Substantial', 'Additive', 'Fixes'].find((value) =>
+    rows.get(value).replace(/[—–-]/g, '').trim().length > 0) || 'Unspecified';
+}
 function summarizePr(pr, tableRow, mode, allowLegacy) {
   if (mode === 'stable' && (!tableRow || !tableRow.problem || !tableRow.change) && !allowLegacy) {
     throw new Error('Stable release PR #' + pr.number + ' is missing its authoritative Problem/Change row in the dev promotion table');
@@ -151,6 +167,7 @@ function summarizePr(pr, tableRow, mode, allowLegacy) {
     (pr.user && pr.user.login) || '';
   if (!author) throw new Error('Merged PR #' + pr.number + ' has no author metadata');
   return {
+    severity: taskSeverity(pr.body),
     problem: shorten(problem),
     change: shorten(change),
     author: cleanLinkText(author),
@@ -193,18 +210,21 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
   });
   const entries = resolved.map(({ pr, number, url }) => {
     const summary = summarizePr(pr, tableRows.get(number), mode, allowLegacy);
-    return { number, url, problem: escapeMarkdownText(summary.problem), change: escapeMarkdownText(summary.change),
+    return { number, url, severity: summary.severity, problem: escapeMarkdownText(summary.problem), change: escapeMarkdownText(summary.change),
       author: escapeMarkdownText('@' + summary.author), source: summary.source };
+  }).sort((left, right) => {
+    const order = { Substantial: 0, Additive: 1, Fixes: 2, Unspecified: 3 };
+    return order[left.severity] - order[right.severity];
   });
   const heading = mode === 'dev' ? '## Development change' : '## Changes included in this stable release';
   const source = entries.some((entry) => entry.source !== 'table')
     ? (mode === 'dev' ? 'interim' : 'legacy') : 'table';
   return [
-    '<!-- harness-release-notes:v2;source=' + source + ' -->',
+    '<!-- harness-release-notes:v3;source=' + source + ' -->',
     heading, '',
-    '| PR | Problem | Change | Author |',
-    '|---|---|---|---|',
-    ...entries.map((entry) => '| [#' + entry.number + '](' + entry.url + ') | ' + entry.problem + ' | ' +
+    '| PR | Severity | Problem | Change | Author |',
+    '|---|---|---|---|---|',
+    ...entries.map((entry) => '| [#' + entry.number + '](' + entry.url + ') | ' + entry.severity + ' | ' + entry.problem + ' | ' +
       entry.change + ' | ' + entry.author + ' |')
   ].join('\n') + '\n';
 }
@@ -233,4 +253,4 @@ if (require.main === module) {
     process.exitCode = 2;
   }
 }
-module.exports = { buildReleaseNotes, parsePromotionRows, promotionRowIndex, summarizePr };
+module.exports = { buildReleaseNotes, parsePromotionRows, promotionRowIndex, summarizePr, taskSeverity };
