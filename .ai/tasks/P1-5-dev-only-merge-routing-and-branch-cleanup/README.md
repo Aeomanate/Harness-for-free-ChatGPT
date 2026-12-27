@@ -170,6 +170,23 @@ The GitHub Connector can close a cleanup PR without starting either the `pull_re
 
 ### Subtasks
 
+- [x] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
+- [x] Plan explicit branch deletion trigger | Capture the connector-triggered cleanup fallback before implementation.
+- [x] Delete closed-PR heads only on trusted request | Implement exact-command and trusted-author checks before deletion.
+- [x] Require newly created trusted command comments | Ignore edited comments and require owner/member/collaborator association.
+- [x] Cover edited-comment no-op | Verify edited comments never initiate deletion.
+- [x] Wire issue-comment trigger and validate consumer setup | Add the trigger to the Harness caller and consumer example.
+- [x] Group event conditions explicitly | Make the reusable workflow event guard unambiguous.
+- [x] Match close-event guard check to implementation | Align the workflow contract with the event guard.
+- [x] Restrict reusable cache access for issue comments | Set the low-trust reusable-workflow cache mode to none.
+- [x] Capture explicit comment fallback plan | Record the acceptance criteria and cleanup lifecycle.
+- [x] Remove duplicate cache restriction | Keep one cache-mode declaration in the consumer example.
+- [x] Keep behavior tests authoritative | Remove source-text presence checks; rely on behavior tests and actionlint.
+- [x] Refresh branch with latest dev | Merge the exact current dev head without overlapping file changes.
+- [ ] Validate cleanup command behavior and caller workflow | Pass focused behavior tests, actionlint, workflow contract and full CI on the current dev base.
+- [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
+- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
+
 - [ ] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
 - [ ] Validate cleanup command behavior and caller workflow | Pass focused behavior tests, actionlint, workflow contract and full CI on the current dev base.
 - [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
