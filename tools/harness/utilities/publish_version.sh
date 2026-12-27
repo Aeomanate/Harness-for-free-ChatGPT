@@ -237,7 +237,8 @@ publish_development_prereleases() {
     ensure_tag "$version" "$merge_sha"
     ensure_release "$version" true "$release_notes"
   done
-}backfill_existing_release_notes() {
+}
+backfill_existing_release_notes() {
   [[ "$GITHUB_REPOSITORY" == "Aeomanate/Harness-for-free-ChatGPT" ]] || {
     log 'historical release backfill skipped outside the canonical Harness repository'
     return
