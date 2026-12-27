@@ -36,7 +36,7 @@ One dev release can contain repeated PRs for the same defect. The repository acc
 
 ## Subtasks
 
-- [x] Capture task-first plan | Record the one-problem/one-PR rule and mandatory comparison set.
+- [x] Capture duplicate-work review plan | Record the one-problem/one-PR rule and mandatory comparison set.
 - [x] Update task-first ownership procedure | Require comparison against active and recently merged dev work.
 - [x] Update PR review and Handoff contract | Require a semantic overlap review and consolidation decision.
 - [x] Update post-merge dev procedure | Re-audit all remaining PRs and active branches after every merge.
