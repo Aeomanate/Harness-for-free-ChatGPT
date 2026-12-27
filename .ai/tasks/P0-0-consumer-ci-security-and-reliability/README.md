@@ -435,7 +435,15 @@ The publisher updates the same completed check-run in place across repeated PR e
 
 ### Ordered subtasks
 
-- [ ] Publish a fresh check run per validation attempt | Create a new uniquely identified check-run instead of updating a completed prior-suite run.
-- [ ] Validate exact Harness PR head | Run focused behavior tests, fast CI, workflow validation and ready-only full validation.
-- [ ] Verify real consumer required check | Confirm the newest check-run satisfies Klawing `MainProtect` on the exact PR head.
-- [ ] Merge fix to Harness dev | Merge only after exact-head validation and the real consumer gate both pass.
+- [x] Publish a fresh check run per validation attempt | Create a new uniquely identified check-run instead of updating a completed prior-suite run.
+- [x] Validate exact Harness PR head | Run focused behavior tests, fast CI, workflow validation and ready-only full validation.
+- [ ] Verify real consumer required check | Confirm the newest check-run satisfies Klawing `MainProtect` on the exact PR head after the Harness dev refresh is consumed.
+- [ ] Merge fix to Harness dev | Merge after exact-head validation; then refresh Klawing dev to the merged Harness SHA and verify the consumer gate before any Harness main promotion.
+
+### Current PR allocation
+
+- PR #205: https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/205 — fresh required check-run per PR validation attempt.
+
+### Consumer-verification sequencing
+
+The new publisher cannot be exercised by Klawing while it remains only on this Harness feature branch: Klawing's freshness gate requires the exact current Harness `dev` SHA. Merge this validated fix to Harness `dev`, then immediately refresh Klawing `dev` and verify PR #28's real required-check acceptance. Do not promote Harness to `main` until that consumer verification passes.
