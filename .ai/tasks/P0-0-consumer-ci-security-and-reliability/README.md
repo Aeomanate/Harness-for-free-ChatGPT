@@ -187,6 +187,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 | f9429fe02d0991811cf74a5453d3026aa42e074e | Consumer CI security and reliability | Skip consumer default-branch post-merge validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 98bfe80951051afb3c4350de41bf117888911461 | Consumer CI security and reliability | Record PR allocation | Preserve the PR-allocation update commit after its temporary duplicate task label was removed. |
 
 
 ## Progress
