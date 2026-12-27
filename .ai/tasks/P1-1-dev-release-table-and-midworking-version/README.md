@@ -427,3 +427,36 @@ Record each corrected historical conflict in the ledger as a resolved conflict w
 - [ ] Reconcile historical duplicates | Backfill 1.6.0, 1.8.0 and 1.20.0 without changing tags; record resolved conflicts in the ledger.
 - [ ] Add transactional/idempotent recovery tests | Failed publication or asset upload must not consume PRs or create duplicate releases.
 - [ ] Verify all stable ledger entries and release tables | Confirm one stable assignment per PR, severity ordering, author attribution and unchanged tags.
+
+
+## Follow-up decision — derive stable uniqueness from Git history (2026-12-27)
+
+The persistent `release-ledger.json` asset is not required and is removed from this task's implementation plan. Git history and the immutable stable version tags are the authoritative record; a second cumulative state store would duplicate information and introduce synchronization/recovery failure modes.
+
+### Updated design
+
+- Reconstruct the stable PR assignment set from immutable stable tags, first-parent merge history and the exact merged development-promotion PR inventories. Use merged PR metadata to resolve identities; do not infer assignments from dev pre-release appearances.
+- Before preparing a stable candidate, calculate all PRs already assigned to earlier stable releases and reject any candidate that assigns one again. Report excluded/already-assigned PRs explicitly.
+- Keep the existing owner boundary: automation may prepare and validate a promotion candidate from the exact current `dev` head, but must not approve, enable auto-merge, merge or publish it. The repository owner performs the stable promotion merge.
+- Make publication idempotent by deriving whether a stable tag/release already exists and completing only missing release-description work on retry. Do not introduce a separate ledger asset or mutable assignment database.
+- Correct the four historical duplicate assignments by preserving the earliest stable assignment and removing the duplicate rows from later generated release descriptions. Correct PR #177's source inventory to contain #175 only; for older promotion PRs #23 and #27, derive the correction from the verified stable release history because they have no authoritative inventory table.
+- Preserve stable tags and release metadata. Update generated release descriptions only, and verify the historical result against the reconstructed first-parent promotion history.
+
+### Revised acceptance criteria
+
+- Stable PR uniqueness is derived deterministically from immutable stable tags, first-parent merge history and merged promotion PR inventories; no `release-ledger.json` asset is created or required.
+- Stable candidate validation rejects a PR already assigned to an earlier stable release and reports the existing assignment.
+- Candidate preparation remains automated, while approval, merge and stable publication remain owner-controlled.
+- Historical stable descriptions no longer repeat #19, #24, #168 or #170; their earliest assignments remain unchanged. PR #177's inventory contains #175 only.
+- Retry behavior is idempotent when a stable tag or release already exists; no duplicate tag/release is created and no separate state asset must be repaired.
+- Behavioral tests cover stable-window reconstruction, duplicate assignment detection, missing/ambiguous promotion metadata, owner-only publication boundary, historical corrections, retry/idempotence and immutable tag preservation.
+
+### Revised subtasks
+
+- [ ] Replace ledger asset with Git-history uniqueness | Reconstruct prior stable assignments from immutable tags and promotion history.
+- [ ] Repair duplicate historical release rows | Keep earliest assignments and correct later release descriptions and PR #177 inventory.
+- [ ] Keep stable publication owner-controlled | Prepare exact-current-dev candidates automatically; require owner merge.
+- [ ] Test history-derived publication recovery | Cover duplicate detection, missing metadata, retries and immutable tags.
+- [ ] Verify historical stable release assignments | Audit all stable releases for unique PR membership and correct notes.
+
+The earlier ledger-asset subtasks are superseded by this decision and must not be implemented.
