@@ -383,13 +383,13 @@ A persistent release ledger must prevent a development PR from being assigned to
 
 ### Acceptance criteria
 
-- No automated workflow creates, approves, marks ready, enables auto-merge, merges or publishes a stable promotion before the owner manually merges the exact-current-dev promotion PR.
+- Automation may create or update a draft stable-promotion candidate and mark it ready after all release checks pass. It must never approve the candidate, enable auto-merge, merge it or publish the stable release. Only the repository owner may manually merge the exact-current-dev promotion PR.
 - Development PR checks and development pre-release publication remain automatic and independent of stable approval.
-- Stable candidate preparation verifies exact dev ancestry, complete PR membership, unique PR identities, source severity, promotion-table descriptions and author attribution.
-- The candidate excludes every PR already assigned to a published stable release; a duplicate, missing, ambiguous or out-of-window PR blocks candidate validation.
+- Stable candidate preparation verifies exact dev ancestry, complete PR membership, unique stable assignments, source severity, promotion-table descriptions and author attribution. The promotion inventory is `PR | Severity | Problem | Change`, sorted Substantial → Additive → Fixes, preserving merge order within each severity; stable release notes add Author from PR metadata.
+- The candidate excludes every PR already assigned to a published stable release and reports those exclusions explicitly. A duplicate stable assignment, missing, ambiguous or out-of-window new PR blocks candidate validation.
 - The ledger asset records schema version, stable tag, promotion PR, publication timestamp and the exact ordered development PR identities for every stable release.
 - The ledger is appended only after the stable GitHub Release is successfully published. Failed publication or failed ledger upload is retryable and idempotent; an existing stable release must not be duplicated.
-- Historical ledger bootstrap reconstructs prior releases from immutable tags, merged promotion PRs and authoritative inventories. Existing duplicate assignments are reported explicitly and cannot be silently treated as clean history.
+- Historical ledger bootstrap reconstructs prior releases from immutable tags, merged promotion PRs and authoritative inventories. It preserves the earliest stable assignment, removes later duplicate rows from generated stable notes, and records each resolved historical conflict in the ledger without changing tags.
 - Tests cover exact-current-dev promotion, owner-only merge boundary, duplicate PR across stable releases, missing/incomplete inventory, failed publication, retry after release creation, ledger idempotence, historical bootstrap and immutable tag preservation.
 - Root README and canonical release workflow explain the owner-approval boundary, candidate preparation, ledger location and recovery behavior.
 
@@ -413,7 +413,14 @@ Record each corrected historical conflict in the ledger as a resolved conflict w
 
 - [x] Capture approval and inventory requirements | Record owner-controlled stable promotion and ledger acceptance criteria.
 - [x] Audit historical stable release duplicates | Identify the exact repeated PR assignments across stable releases, excluding dev prereleases.
-- [ ] Correct historical promotion inventory | Remove #168 and #170 from PR #177's source table; preserve #175 as the only new batch item.
+- [x] Clarify candidate readiness and severity inventory | Allow automated candidate creation/readiness while reserving approval and merge to the owner; require severity-sorted promotion inventory.
+- [ ] Correct historical promotion inventory | Correct PR #177's stable-release inventory so #168 and #170 remain assigned to 1.19.0 and #175 is the only new PR in 1.20.0.
+
+- [ ] Add severity to promotion inventory and checker | Require PR, Severity, Problem and Change columns; validate source severity and severity/merge ordering.
+- [ ] Prepare owner-controlled stable candidate PR | Create or update a draft dev-to-main candidate from exact current dev; report readiness after checks; never approve or merge.
+- [ ] Enforce owner-only stable publication | Require the exact dev promotion PR and repository owner as the manual merge actor before publishing.
+- [ ] Build cumulative stable release ledger asset | Attach deterministic release-ledger.json snapshots to every stable release and use the latest snapshot for candidates.
+- [ ] Deduplicate stable notes during historical backfill | Keep earliest stable assignments, remove later duplicate rows, and record resolved conflicts.
 - [ ] Build cumulative stable release ledger | Attach a versioned release-ledger.json cumulative snapshot to each stable release.
 - [ ] Enforce stable candidate uniqueness | Reject any PR already assigned to an earlier stable release.
 - [ ] Make stable publication owner-controlled | Keep candidate preparation automatic but require the owner to merge the exact-current-dev PR manually.
