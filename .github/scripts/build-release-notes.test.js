@@ -113,8 +113,8 @@ test('development notes use the earliest later promotion inventory containing th
 
 test('development notes prefer the earliest modern row over an earlier legacy row', () => {
   const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
-    body: '### Changes included in this development release\\n\\n| PR | Change |\\n|---|---|\\n' +
-      '| [#12](https://github.com/example/harness/pull/12) | Legacy change wording |\\n' };
+    body: '### Changes included in this development release\n\n| PR | Change |\n|---|---|\n' +
+      '| [#12](https://github.com/example/harness/pull/12) | Legacy change wording |\n' };
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
     promotions: [legacy, promotion] });
   assert.match(notes, /Stops stale routing/);
