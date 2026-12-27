@@ -29,12 +29,12 @@ const prs = [
   source(53, 'Require explicit PR problem and impact sections', '2026-12-20T10:45:00Z', 'merge-53', { base: { ref: 'task/stacked' } })
 ];
 const tableRows = [
-  '| PR | Change |', '|---|---|',
-  `| [#51](https://github.com/${repository}/pull/51) | Security hardening | `,
-  `| [#45](https://github.com/${repository}/pull/45) | Portable patch distribution | `,
-  `| [#47](https://github.com/${repository}/pull/47) | Reviewer workflow | `,
-  `| [#49](https://github.com/${repository}/pull/49) | Task record cleanup | `,
-  `| [#52](https://github.com/${repository}/pull/52) | Priority and folder migration | `
+  '| PR | Problem | Change |', '|---|---|---|',
+  `| [#51](https://github.com/${repository}/pull/51) | Prevents target-controlled runner access | Security hardening |`,
+  `| [#45](https://github.com/${repository}/pull/45) | Makes patch application portable | Portable patch distribution |`,
+  `| [#47](https://github.com/${repository}/pull/47) | Standardizes PR review ownership | Reviewer workflow |`,
+  `| [#49](https://github.com/${repository}/pull/49) | Prevents ambiguous completed task records | Task record cleanup |`,
+  `| [#52](https://github.com/${repository}/pull/52) | Clarifies task priority and organization | Priority and folder migration |`
 ].map((line) => line.trimEnd());
 const rows = tableRows.join('\n');
 const promotion = {
@@ -154,31 +154,36 @@ test('accepts editorial summaries that differ from source titles and source bodi
 test('accepts one-word and placeholder-like editorial summaries', () => {
   const body = promotion.body.replace(
     tableRows[2],
-    `| [#51](https://github.com/${repository}/pull/51) | N/A | `
+    `| [#51](https://github.com/${repository}/pull/51) | N/A | N/A | `
   );
   assert.doesNotThrow(() => parseHeaderTable(body, repository));
 });
 
-test('rejects empty and overlong Change cells only', () => {
+test('rejects empty and overlong Problem and Change cells', () => {
   const empty = promotion.body.replace(
     tableRows[2],
-    `| [#51](https://github.com/${repository}/pull/51) |    | `
+    `| [#51](https://github.com/${repository}/pull/51) | valid problem |    | `
   );
   assert.throws(() => parseHeaderTable(empty, repository), /Change must be non-empty/);
+  const emptyProblem = promotion.body.replace(tableRows[2], `| [#51](https://github.com/${repository}/pull/51) |    | valid change |`);
+  assert.throws(() => parseHeaderTable(emptyProblem, repository), /Problem must be non-empty/);
   const long = 'x'.repeat(121);
   const overlong = promotion.body.replace(
     tableRows[2],
-    `| [#51](https://github.com/${repository}/pull/51) | ${long} | `
+    `| [#51](https://github.com/${repository}/pull/51) | valid problem | ${long} | `
   );
-  assert.throws(() => parseHeaderTable(overlong, repository), /at most 120 characters/);
+  assert.throws(() => parseHeaderTable(overlong, repository), /Change must be at most 120 characters/);
+  const longProblem = 'x'.repeat(121);
+  const overlongProblem = promotion.body.replace(tableRows[2], `| [#51](https://github.com/${repository}/pull/51) | ${longProblem} | valid change |`);
+  assert.throws(() => parseHeaderTable(overlongProblem, repository), /Problem must be at most 120 characters/);
 });
 
 test('rejects malformed links and wrong repository links', () => {
-  const malformed = promotion.body.replace(tableRows[2], '| #51 | useful summary |');
+  const malformed = promotion.body.replace(tableRows[2], '| #51 | useful problem | useful summary |');
   assert.throws(() => parseHeaderTable(malformed, repository), /Malformed development release header row/);
   const wrongRepo = promotion.body.replace(
     tableRows[2],
-    '| [#51](https://github.com/other/repo/pull/51) | Editorial summary |'
+    '| [#51](https://github.com/other/repo/pull/51) | Problem summary | Editorial summary |'
   );
   assert.throws(() => parseHeaderTable(wrongRepo, repository), /must link to its exact/);
 });
@@ -189,9 +194,9 @@ test('rejects a missing merged dev PR', async () => {
 });
 
 test('rejects PR-link rows hidden outside the single release inventory table', () => {
-  const hidden = promotion.body + '\n\n| [#999](https://github.com/' + repository + '/pull/999) | Hidden release entry |';
+  const hidden = promotion.body + '\n\n| [#999](https://github.com/' + repository + '/pull/999) | Hidden problem | Hidden release entry |';
   assert.throws(() => parseHeaderTable(hidden, repository), /outside its single release inventory table/);
-  const malformedHidden = promotion.body + '\n\n| [#999] | Hidden malformed release entry |';
+  const malformedHidden = promotion.body + '\n\n| [#999] | Hidden problem | Hidden malformed release entry |';
   assert.throws(() => parseHeaderTable(malformedHidden, repository), /outside its single release inventory table/);
 });
 
@@ -205,7 +210,7 @@ test('rejects duplicate release-table headings', () => {
 test('rejects duplicate, unexpected and out-of-order PR numbers', async () => {
   const duplicate = promotion.body.replace(tableRows[6], `${tableRows[5]}\n${tableRows[6]}`);
   await assert.rejects(fixture({ pullRequest: { ...promotion, body: duplicate } }).run(), /duplicate PR numbers/);
-  const extra = promotion.body.replace(tableRows[6], tableRows[6] + `\n| [#53](https://github.com/${repository}/pull/53) | Stacked PR | `);
+  const extra = promotion.body.replace(tableRows[6], tableRows[6] + `\n| [#53](https://github.com/${repository}/pull/53) | Stacked problem | Stacked PR | `);
   await assert.rejects(fixture({ pullRequest: { ...promotion, body: extra } }).run(), /not in the current dev release window: #53/);
   const reordered = promotion.body.replace(tableRows[2], 'TEMP').replace(tableRows[3], tableRows[2]).replace('TEMP', tableRows[3]);
   await assert.rejects(fixture({ pullRequest: { ...promotion, body: reordered } }).run(), /must follow merge order/);
