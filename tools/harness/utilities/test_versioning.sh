@@ -15,7 +15,7 @@ cat > "$mock_bin/gh" <<'MOCK'
 set -Eeuo pipefail
 if [[ "$1" == pr && "$2" == list ]]; then
   if [[ " $* " == *" --base main "* ]]; then
-    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];const table=['| PR | Problem | Change |','|---|---|---|',...rows.map(r=>{const problem=(r.body.split('## Problem\\n\\n')[1]||r.title).split('\\n\\n')[0];const execution=(r.body.split('## Execution / implementation\\n\\n')[1]||'').split('\\n').find(x=>/^[-*] /.test(x))||r.title;return '| [#'+r.number+']('+r.url+') | '+problem+' | '+execution.replace(/^[-*] /,'')+' |';})].join('\\n');process.stdout.write(JSON.stringify([{baseRefName:'main',headRefName:'dev',body:'### Changes included in this development release\\n\\n'+table}]));"
+    cat "$MOCK_GH_PROMOTION_DATA"
   else
     node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];process.stdout.write(JSON.stringify(rows));"
   fi
@@ -74,8 +74,10 @@ chmod +x "$mock_bin/gh"
 export PATH="$mock_bin:$PATH"
 export MOCK_GH_DIR="$mock_releases"
 export MOCK_GH_PR_DATA="$TMP/merged-prs.jsonl"
+export MOCK_GH_PROMOTION_DATA="$TMP/promotions.json"
 export MOCK_GH_EDIT_LOG="$TMP/release-edits.log"
 : > "$MOCK_GH_PR_DATA"
+printf '%s\n' '[]' > "$MOCK_GH_PROMOTION_DATA"
 : > "$MOCK_GH_EDIT_LOG"
 export GH_TOKEN="test-token"
 export GITHUB_REPOSITORY="example/harness"
@@ -127,6 +129,9 @@ merge_feature() {
   fi
   printf '%s' "$merge_sha"
 }
+write_promotion_table() {
+  node -e "const fs=require('node:fs');const prs=fs.readFileSync(process.env.MOCK_GH_PR_DATA,'utf8').split('\\n').filter(Boolean).map(JSON.parse);const selected=process.argv.slice(1).map(Number);const rows=selected.map(number=>{const pr=prs.find(item=>item.number===number);if(!pr)throw new Error('missing fixture PR #'+number);const problem=(pr.body.split('## Problem\\n\\n')[1]||pr.title).split('\\n\\n')[0];const execution=(pr.body.split('## Execution / implementation\\n\\n')[1]||'').split('\\n').find(line=>/^[-*] /.test(line))||pr.title;return '| [#'+number+']('+pr.url+') | '+problem+' | '+execution.replace(/^[-*] /,'')+' |';});const promotions=JSON.parse(fs.readFileSync(process.env.MOCK_GH_PROMOTION_DATA,'utf8'));const table=['| PR | Problem | Change |','|---|---|---|',...rows].join('\\n');promotions.push({number:1000+promotions.length,baseRefName:'main',headRefName:'dev',mergedAt:new Date(Date.UTC(2026,11,26+promotions.length,10,0,0)).toISOString(),body:'## Original task\\n\\n### Changes included in this development release\\n\\n'+table});fs.writeFileSync(process.env.MOCK_GH_PROMOTION_DATA,JSON.stringify(promotions));" "$@"
+}
 assert_tag() {
   local tag="$1" expected="$2" actual
   actual="$(git --git-dir="$remote" rev-parse "refs/tags/$tag^{commit}")"
@@ -168,6 +173,7 @@ git -C "$repo" reset --hard -q origin/main
 git -C "$repo" merge --no-ff -qm 'Promote dev release' origin/dev
 git -C "$repo" push -q origin main
 main_merge="$(git -C "$repo" rev-parse HEAD)"
+write_promotion_table 1 2
 publish main "$main_merge"
 assert_tag 1.4.0 "$baseline_sha"
 assert_tag 1.5.0 "$main_merge"
@@ -220,6 +226,7 @@ git -C "$repo" reset --hard -q origin/main
 git -C "$repo" merge --no-ff -qm 'Merge integrated feature source into main' "$integrated_source"
 git -C "$repo" push -q origin main
 integrated_main_merge="$(git -C "$repo" rev-parse HEAD)"
+write_promotion_table 3 4
 publish main "$integrated_main_merge"
 assert_tag 1.6.0 "$integrated_main_merge"
 assert_release 1.6.0 false
