@@ -226,37 +226,26 @@ jobs:
         if: always() && steps.route.outputs.run == 'true' && github.event_name == 'pull_request'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          HARNESS_DIR: ${{ inputs.harness-dir }}
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           CURRENT_BASE_SHA: ${{ steps.refresh.outputs.current_base_sha }}
           HARNESS_TESTED_SHA: ${{ steps.refresh.outputs.harness_workflow_sha }}
+          HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
         with:
           github-token: ${{ github.token }}
           script: |
+            const { publishHarnessFreshnessCheck } = require('./' + process.env.HARNESS_DIR + '/.github/scripts/publish-harness-freshness.js');
             const { owner, repo } = context.repo;
-            const pr = context.payload.pull_request;
-            const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
-            const previous = checks.data.check_runs
-              .filter((run) => run.name === 'Harness freshness')
-              .sort((a, b) => new Date(b.completed_at || b.started_at) - new Date(a.completed_at || a.started_at))[0];
-            const marker = (previous && previous.output && previous.output.summary || '').split(/\\r?\\n/).filter((line) => line === 'HARNESS_FRESHNESS_V1' || /^(TARGET_BASE_SHA|HARNESS_TESTED_SHA|CURRENT_BASE_SHA|CURRENT_HARNESS_SHA)=/.test(line));
-            const outcome = process.env.REFRESH_OUTCOME;
-            const successful = outcome === 'success';
-            const fields = successful ? [
-              'HARNESS_FRESHNESS_V1',
-              'TARGET_BASE_SHA=' + process.env.CURRENT_BASE_SHA,
-              'HARNESS_TESTED_SHA=' + process.env.HARNESS_TESTED_SHA,
-              'CURRENT_BASE_SHA=' + process.env.CURRENT_BASE_SHA,
-              'CURRENT_HARNESS_SHA=' + process.env.HARNESS_CURRENT_SHA,
-            ] : marker;
-            const narrative = successful
-              ? 'Harness and consumer instruction context passed the freshness gate.'
-              : 'Harness refresh or freshness validation failed. Update the PR branch from its current base, regenerate the work context and reread changed instructions.';
-            const output = { title: successful ? 'Harness context is current' : 'Harness context must be refreshed', summary: fields.concat(['', narrative]).join('\\n') };
-            if (previous) {
-              await github.rest.checks.update({ owner, repo, check_run_id: previous.id, status: 'completed', conclusion: successful ? 'success' : 'failure', completed_at: new Date().toISOString(), output });
-            } else {
-              await github.rest.checks.create({ owner, repo, name: 'Harness freshness', head_sha: pr.head.sha, status: 'completed', conclusion: successful ? 'success' : 'failure', completed_at: new Date().toISOString(), external_id: 'harness-freshness-pr-' + pr.number, output });
-            }
+            await publishHarnessFreshnessCheck({
+              github,
+              owner,
+              repo,
+              pr: context.payload.pull_request,
+              refreshOutcome: process.env.REFRESH_OUTCOME,
+              currentBaseSha: process.env.CURRENT_BASE_SHA,
+              harnessTestedSha: process.env.HARNESS_TESTED_SHA,
+              currentHarnessSha: process.env.HARNESS_CURRENT_SHA,
+            });
 
       - name: Notify stale consumer PRs after scheduled refresh and dev push
         id: stale_prs
