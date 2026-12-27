@@ -52,6 +52,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 
 - Initial branch-routing enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
 - Connector-driven cleanup event support: [PR #170](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/170), targeting `dev`.
+- Trusted connector cleanup fallback: [PR #193](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/193), merged to `dev`, promoted by [PR #195](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/195), then synchronized by [PR #196](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/196).
 - Cleanup-sink and maintenance-merge clarifications: [PR #150](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/150), targeting `dev`.
 
 ## Follow-up finding — zero-file-diff cleanup sink PRs
