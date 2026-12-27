@@ -114,7 +114,7 @@ grep -Fq 'github.rest.git.deleteRef' "$merge_deleter_script" || fail 'Merge dele
 grep -Fq 'head.sha' "$merge_deleter_script" || fail 'Merge deleter must compare current and closed-PR heads'
 grep -Fq 'headRepo.id !== baseRepo.id' "$merge_deleter_script" || fail 'Merge deleter must skip fork-owned branches'
 grep -Fq 'default_branch' "$merge_deleter_script" || fail 'Merge deleter must protect the default branch'
-grep -Fq 'context.payload.action !== "closed"' "$merge_deleter_script" || fail 'Merge deleter must reject non-close events'
+grep -Fq "context.payload.action !== 'closed'" "$merge_deleter_script" || fail 'Merge deleter must reject non-close events'
 merge_deleter_example="$HARNESS_ROOT/tools/harness/integration/workflows/merge-deleter.yml.example"
 [[ -f "$merge_deleter_example" ]] || fail 'Consumer merge-deleter example is missing'
 grep -Fq 'types: [closed]' "$merge_deleter_example" || fail 'Consumer merge-deleter example must listen for normal PR closure'
