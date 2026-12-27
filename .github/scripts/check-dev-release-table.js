@@ -26,14 +26,14 @@ function parseHeaderTable(body, repository) {
   while (tableIndex < lines.length && !lines[tableIndex].trim()) tableIndex += 1;
   const headerIndexes = lines.map((line, index) => line.trim() === '| PR | Problem | Change |' ? index : -1).filter((index) => index >= 0);
   if (headerIndexes.length !== 1 || headerIndexes[0] !== tableIndex ||
-      !/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[tableIndex + 1] || '')) {
+      !/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[tableIndex + 1] || '')) {
     throw new Error('Development release header table must use exactly the columns: PR, Problem, Change');
   }
   const rows = [];
   let index = tableIndex + 2;
   while (index < lines.length && lines[index].trim().startsWith('|')) {
     const line = lines[index].trim();
-    const match = line.match(/^\|\s*\[#(\d+)\]\((https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+))\)\s*\|\s*([^|]+?)\s*\|$/);
+    const match = line.match(/^\|\s*\[#(\d+)\]\((https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+))\)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/);
     if (!match) throw new Error('Malformed development release header row ' + (index + 1) + ': ' + line);
     const number = Number(match[1]);
     if (Number(match[3]) !== number || !match[2].startsWith('https://github.com/' + repository + '/pull/')) {
