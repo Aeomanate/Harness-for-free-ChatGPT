@@ -326,11 +326,11 @@ The following is the first-pass target classification under the corrected policy
 |---|---|
 | **Substantial** | #198, #175, #168, #155, #136, #115, #110, #108, #106, #105, #95, #94, #90, #89, #56, #55, #52, #51, #49, #36, #17, #24, #19 |
 | **Additive** | #193, #185, #170, #164, #162, #150, #146, #135, #114, #111, #102, #99, #47, #45, #38, #28 |
-| **Fixes** | #194, #192, #186, #182, #181, #166, #163, #153, #143, #140, #132, #131, #128, #126, #124, #122, #119, #117, #116, #107, #97, #91, #40, #34 |
+| **Fixes** | #194, #192, #186, #182, #181, #166, #163, #160, #156, #153, #143, #140, #132, #131, #128, #126, #124, #122, #119, #117, #116, #107, #97, #91, #40, #34 |
 
 ### Acceptance and order
 
-- Audit every source PR represented in the 84 current releases; include the four earliest PRs that are not present in the first page of the closed-PR listing.
+- Audit every source PR represented in the 84 current releases; include the four earliest PRs that are not present in the first page of the closed-PR listing. The complete inventory includes #160 and #156, which were missing from the first-pass severity grouping.
 - Reclassify only from the original request and implementation diff; retain valid Substantial classifications and correct context-inflated classifications.
 - Keep preservation constraints, tests, acceptance criteria and implementation safeguards out of higher-severity rows unless they are themselves requested outcomes.
 - Preserve multiple categories only when the PR truly contains multiple inseparable requested outcomes; generated release severity is the highest such category.
