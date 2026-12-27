@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildReleaseNotes, parsePromotionRows, promotionRowIndex } = require('./build-release-notes');
+const { buildReleaseNotes, parsePromotionRows, promotionRowIndex, taskSeverity } = require('./build-release-notes');
 
 function pr(number, sha, overrides = {}) {
   return {
@@ -34,7 +34,7 @@ test('development notes render a four-column row from the promotion inventory an
   assert.match(notes, /Stops stale routing/);
   assert.match(notes, /Adds exact routing/);
   assert.match(notes, /@author12/);
-  assert.match(notes, /harness-release-notes:v3;source=table/);
+  assert.match(notes, /harness-release-notes:v4;source=table/);
 });
 test('unpromoted development release uses a concise interim summary and author', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] });
@@ -192,4 +192,34 @@ test('release rows sort by severity and preserve merge order within each severit
   const numbers = [...notes.matchAll(/\[#(\d+)\]/g)].map((match) => Number(match[1]));
   assert.deepEqual(numbers, [23, 22, 24, 21, 25]);
   assert.match(notes, /\| \[#25\]\([^)]*\) \| Unspecified \|/);
+});
+
+
+test('release generation fails closed when a merged PR has no severity table', () => {
+  const legacy = pr(26, 'm-no-severity', {
+    body: '## Problem\\n\\nLegacy problem.\\n\\n## Execution / implementation\\n\\n- Legacy change.'
+  });
+  assert.throws(
+    () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-no-severity'], prs: [legacy] }),
+    /exactly one Severity \/ Original tasks table/
+  );
+});
+
+test('release generation rejects a severity table with no actual original task', () => {
+  const body = '## Problem\\n\\nProblem.\\n\\n' +
+    '| Severity | Original tasks |\\n|---|---|\\n' +
+    '| **Substantial** | — |\\n| **Additive** | — |\\n| **Fixes** | — |\\n\\n' +
+    '## Execution / implementation\\n\\n- Change.';
+  assert.throws(
+    () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-empty-severity'], prs: [pr(27, 'm-empty-severity', { body })] }),
+    /no actual original task/
+  );
+});
+
+test('severity selection uses the highest category among actual requested outcomes', () => {
+  const body = '| Severity | Original tasks |\\n|---|---|\\n' +
+    '| **Substantial** | Changes an established contract. |\\n' +
+    '| **Additive** | Adds a distinct capability. |\\n' +
+    '| **Fixes** | Repairs an existing defect. |';
+  assert.equal(taskSeverity(body), 'Substantial');
 });
