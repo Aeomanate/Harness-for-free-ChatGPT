@@ -17,6 +17,10 @@ function matchesProtectedBranch(branch, patterns) {
 
 async function resolveClosedPullRequest({ github, context, core }) {
   if (context.eventName === 'issue_comment') {
+    if (context.payload.action !== 'created') {
+      core.info('[merge-deleter] skipped: cleanup command must be a newly created comment');
+      return { pr: null, reason: 'not-created-comment' };
+    }
     const issue = context.payload.issue;
     if (!issue || !issue.pull_request) {
       core.info('[merge-deleter] skipped: comment is not on a pull request');
