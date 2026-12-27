@@ -169,3 +169,28 @@ The full-repository repetition review found that `artefacts/verification-history
 - Regression tests cover normal feature merges, multiple PR stable batches, sync boundaries, missing PR metadata, Markdown-special characters, reruns and protected-branch immutability.
 - Update canonical release-flow documentation and utility descriptions.
 
+
+
+## Follow-up request — table-driven release notes and historical backfill (2026-12-27)
+
+Release descriptions must be concise PR-by-PR tables with four columns: PR number, short problem case, short change description, and PR author. The problem and change values come from the corresponding row in the dev-to-main promotion inventory; the author is the GitHub PR author. The existing generator incorrectly uses long Problem/Impact paragraphs and omits authors. The existing promotion inventory has only PR/Change columns and must gain a short Problem column.
+
+### Acceptance criteria
+
+- Promotion inventory schema is exactly `PR | Problem | Change`; each text field is non-empty and at most 120 characters. The checker validates table structure and exact PR membership/order, not editorial wording.
+- Release descriptions render a readable table with `PR | Problem | Change | Author`, preserving merge order and canonical PR links.
+- Stable releases use the exact dev promotion table rows for the included merge window; PR authors come from merged PR metadata.
+- Development pre-releases use the matching row when a promoted inventory exists. For the current unpromoted development window, generate an interim row from the source PR's concise Problem and implementation summary, then replace it with the authoritative promotion row when that batch is promoted.
+- Add a safe, idempotent one-time backfill script that updates existing generated GitHub Release bodies from immutable tags, merged PR metadata and promotion tables. It must preserve tag refs and release metadata, and fail closed on missing/ambiguous PR or row data.
+- Backfill every existing dev/stable release with a verifiable PR batch; report any release that cannot be reconstructed instead of inventing data.
+- Behavior tests cover row parsing, author attribution, ordering, missing/duplicate rows, interim dev notes, stable windows, Markdown escaping and idempotent backfill.
+- Document the release table and historical backfill behavior in the root README and release utility guide.
+
+### Subtasks
+
+- [ ] Expand dev promotion table to Problem and Change | Keep exact PR inventory and merge order.
+- [ ] Generate four-column release descriptions | Resolve PR identity and author; use authoritative table rows.
+- [ ] Implement historical release backfill | Rebuild each existing release from immutable tags and verified PR batches.
+- [ ] Add behavior-focused tests | Cover both channels, table data, author attribution and safe update behavior.
+- [ ] Update release documentation | Explain the source of each displayed field and the backfill command.
+- [ ] Validate and merge release fix first | Run full checks on exact PR head and merge only into dev.
