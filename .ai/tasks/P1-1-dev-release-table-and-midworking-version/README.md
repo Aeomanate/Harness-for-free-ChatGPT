@@ -263,7 +263,7 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 
 ### Subtask
 
-- [ ] Preserve existing immutable dev tag assignments | Reuse each existing dev tag for its exact merge; allocate unused D values for untagged merges without collisions.
+- [x] Preserve existing immutable dev tag assignments | Reuse each existing dev tag for its exact merge; allocate unused D values for untagged merges without collisions.
 
 ## Historical commit mappings
 
