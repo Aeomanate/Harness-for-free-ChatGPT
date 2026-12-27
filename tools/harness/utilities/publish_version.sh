@@ -355,11 +355,18 @@ backfill_existing_release_notes() {
 
 if [[ "$TARGET_BRANCH" == main ]]; then
   if (("${#MAIN_MERGES[@]}" > 0)); then
+    load_release_promotion_data
     latest_main_merge="${MAIN_MERGES[${#MAIN_MERGES[@]}-1]}"
     latest_release_source="$(git -C "$ROOT" rev-parse "$latest_main_merge^2")"
-    if ! git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV"; then
-      git -C "$ROOT" merge-base --is-ancestor "$latest_release_source" "$REMOTE_DEV" || fail 'dev does not contain the latest main release source; synchronize main before publishing'
-      git -C "$ROOT" diff --quiet "$latest_release_source" "$REMOTE_DEV" || fail 'dev has content changes beyond the latest main release source; promote or reconcile them before publishing'
+    if is_dev_promotion_merge "$latest_main_merge"; then
+      if ! git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV"; then
+        git -C "$ROOT" merge-base --is-ancestor "$latest_release_source" "$REMOTE_DEV" || fail 'dev does not contain the latest dev-promotion source; synchronize main before publishing'
+        git -C "$ROOT" diff --quiet "$latest_release_source" "$REMOTE_DEV" || fail 'dev has content changes beyond the latest dev-promotion source; promote or reconcile them before publishing'
+      fi
+    else
+      promotion_status=$?
+      (( promotion_status == 1 )) || fail "multiple main PR records map to merge $latest_main_merge"
+      log "latest main merge $latest_main_merge is not a dev promotion; stable-source synchronization check skipped"
     fi
   fi
   publish_main_releases
