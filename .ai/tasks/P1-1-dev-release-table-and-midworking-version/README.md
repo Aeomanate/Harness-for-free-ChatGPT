@@ -188,6 +188,7 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 
 ### Subtasks
 
+- [x] Capture table-driven release request and plan | Record the four-column release contract and historical backfill acceptance criteria.
 - [x] Expand dev promotion table to Problem and Change | Keep exact PR inventory and merge order.
 - [x] Generate four-column release descriptions | Resolve PR identity and author; use authoritative table rows.
 - [ ] Implement historical release backfill | Rebuild each existing release from immutable tags and verified PR batches.
@@ -196,3 +197,25 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [x] Update release documentation | Explain the source of each displayed field and the backfill command.
 - [ ] Return stable release notes from builder | Invoke the table-note generator for stable publication and historical backfill.
 - [ ] Validate and merge release fix first | Run full checks on exact PR head and merge only into dev.
+- [x] Record exact-SHA commit mappings | Map authored implementation commits to the canonical follow-up subtasks.
+
+
+## Historical commit mappings — table-driven release follow-up
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| c971aba1c6383196d095a42068ba26b95dad037a | Dev release table and mid-working version | Capture table-driven release request and plan | Records the complete follow-up request and acceptance plan before implementation. |
+| 6ab887df14ae303eb6d4cda73558279bcf660533 | Dev release table and mid-working version | Generate four-column release descriptions | Adds the table-driven release-note generator and behavior tests. |
+| cf8f2dff24325040d026f34bd8cf54dbc90bb370 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Updates the checker to validate the three-column promotion inventory. |
+| 61fe125726e11514d002ec3d7eb358b1bbd6c189 | Dev release table and mid-working version | Add behavior-focused tests | Corrects the promotion-table regression fixtures. |
+| 88cb70d21cb59c4374af89dd2cd0437b8ec78c6a | Dev release table and mid-working version | Implement historical release backfill | Adds the release-history backfill flow to the publisher. |
+| b98507b3fa6539012ccae94f62eb5f77316d7a59 | Dev release table and mid-working version | Update release documentation | Updates release lifecycle and utility documentation. |
+| 557368029d20077e30566e981a6c14186f8b7de3 | Dev release table and mid-working version | Implement historical release backfill | Repairs the backfill loop structure. |
+| 125537e0437e21562d439f8b497ad146ffc834e1 | Dev release table and mid-working version | Implement historical release backfill | Corrects temporary paths and release tag matching. |
+| 427e47090590609076898d5e37f7511277e19af1 | Dev release table and mid-working version | Add behavior-focused tests | Adds validation for promotion-table cells and fixtures. |
+| 14a42b9fd6dd46c0b9c954252ee365d42cfe13ed | Dev release table and mid-working version | Add behavior-focused tests | Corrects the severity-table fixture after expanding the release inventory. |
+| 4a3a266f0e1fb631022fa1cf884a0af691fa1e16 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Ensures empty editorial cells produce focused validation failures. |
+| 2fe18aad8e868b60827635ff361a3c75b3959709 | Dev release table and mid-working version | Generate four-column release descriptions | Requires authoritative promotion rows for new stable releases. |
+| 31b65b54f38bf303f06e3754e0736c612396f6fd | Dev release table and mid-working version | Generate four-column release descriptions | Corrects stable note-builder argument handling. |
+| 4db6dafc91f81c32816749b758cfd52ece7f4898 | Dev release table and mid-working version | Add behavior-focused tests | Adds author attribution and promotion inventory data to publisher fixtures. |
+| eb8a3b6df0222d9fe9f991d5735af4fe33f857f8 | Dev release table and mid-working version | Update release documentation | Aligns the canonical workflow and root documentation with the four-column release contract. |
