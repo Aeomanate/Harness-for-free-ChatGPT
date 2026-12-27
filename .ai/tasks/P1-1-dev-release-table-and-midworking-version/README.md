@@ -394,12 +394,12 @@ All 65 source PRs represented across the 86 releases were reviewed against their
 - Publisher run #209: 85 historical descriptions regenerated, one already-correct v4 description retained, zero unreconstructable releases.
 - Independent release API audit: 86 releases and 135 PR rows. Every release has the v4 marker and `PR | Severity | Problem | Change | Author` header. Every row has five populated cells, a valid severity and author; severity is ordered Substantial → Additive → Fixes. No malformed rows, `Unspecified` severities or duplicate PR identities within an individual release.
 - Verified stable release 1.23.0: #193 is Additive; #192 and #194 are Fixes. The table matches the corrected source PR metadata.
-- Four cross-release duplicates across stable releases were identified and transferred to the ledger migration task: #19 (1.5.0/1.6.0), #24 (1.7.0/1.8.0), #168 and #170 (1.19.0/1.20.0). Development prereleases are excluded from stable uniqueness.
-- The publisher performed notes-only updates; stable tags were preserved. Cross-release duplicate assignments remain tracked for correction under the owner-approved ledger task, not claimed as resolved here.
+- Four repeated assignments were identified: #19 (1.5.0/1.6.0), #24 (1.7.0/1.8.0), and #168/#170 (1.19.0/1.20.0). The publisher correction below owns the fix; no ledger migration or second assignment store is used.
+- Earlier backfill changed release descriptions only and preserved stable tags. The corrected publisher now derives each batch from the preceding stable source; the canonical post-merge backfill must still be verified.
 
 ## Release-note uniqueness and historical reconciliation (2026-12-27)
 
-Stable promotion remains owner-approved and owner-merged. Development PR validation and development pre-release publication remain automatic. The publisher must derive release membership from Git merge history; promotion PR inventories supply descriptive Problem/Change text only.
+Stable promotion remains owner-approved and owner-merged. Development PR validation and development pre-release publication remain automatic. A stable release is published only for a merged PR from dev to main. Its PR batch is the development-merge delta since the preceding stable release's source commit; main-to-dev synchronization still removes sources already reachable from main. Promotion inventories supply Problem/Change wording only.
 
 ### Confirmed publisher defect
 
@@ -410,10 +410,12 @@ The immediate correction is to regenerate the expected description from the immu
 ### Required generator invariants
 
 - A dev prerelease corresponds to exactly one merged-to-dev PR and contains exactly that one PR row.
-- A stable release contains the unique set of dev PR merges in its promotion window. Every PR number occurs once in that release.
+- A stable release contains only dev PR merges reachable from its source and not already reachable from the preceding stable source. Every PR number occurs once in the release.
+- Main merges whose merged PR head branch is not dev do not publish stable releases.
+- A historical stable tag with development merges but no new PRs gets an explicit empty table; a pre-feature release with no reconstructable dev merges retains its legacy description.
 - Reject duplicate PR identities even if separate merge SHAs resolve to the same PR number.
-- Release membership comes from validated Git merge windows, never from promotion-table membership. Promotion inventories provide wording only.
-- Correct any actual window-boundary defect only when behavioral tests reproduce it; do not add a persistent release ledger or a second assignment database.
+- Release membership comes from validated Git merge history, never from promotion-table membership. Promotion inventories provide wording only.
+- No persistent release ledger or second assignment database is created.
 
 ### Historical correction
 
@@ -426,7 +428,7 @@ The previous audit identified these repeated PR assignments across stable releas
 | #168 | 1.19.0 | 1.20.0 | #176 → #177 |
 | #170 | 1.19.0 | 1.20.0 | #176 → #177 |
 
-Verify these assignments against immutable tags and promotion merge history before editing. Preserve the earliest assignment, remove only the later duplicate rows, and correct PR #177's source inventory to contain #175 only. PRs #23 and #27 have no authoritative inventory table; use the verified release merge windows rather than inventing missing promotion metadata. Preserve all immutable tags.
+Preserve the earliest assignments: #19 in 1.5.0, #24 in 1.7.0, and #168/#170 in 1.19.0. PRs #23 and #27 are main-only merges, not dev promotions; their 1.6.0 and 1.8.0 descriptions must not carry forward earlier dev PR rows. PR #177's corrected inventory contains #175 only, so 1.20.0 contains #175 and not #168/#170. Preserve all immutable tags.
 
 ### Acceptance criteria
 
@@ -434,8 +436,9 @@ Verify these assignments against immutable tags and promotion merge history befo
 - A v4/table-marked release containing a duplicate PR row is repaired by historical backfill.
 - Re-running after repair makes no additional release edits.
 - Dev release generation rejects zero, ambiguous or multiple PR identities for its single merge.
-- Stable release generation rejects duplicate PR numbers and emits the exact PR set for its validated merge window.
-- Behavioral tests cover stale v4 backfill, duplicate PR identities on distinct merge SHAs, promotion-table wording reuse without membership reuse, synchronization boundaries, consecutive promotions and idempotent retries.
+- Stable release generation emits the exact dev-merge delta since the preceding stable source and rejects duplicate PR numbers.
+- Non-dev main merges do not create stable releases; unintegrated dev promotions still fail closed.
+- Behavioral tests cover stale v4 backfill, duplicate PR identities on distinct merge SHAs, promotion-table wording reuse without membership reuse, previous-source deltas, main-only merges, synchronization boundaries, consecutive promotions and idempotent retries.
 - Historical stable descriptions contain no repeated PR assignments; earliest assignments and immutable tags remain unchanged.
 - Stable candidate approval, merge and publication remain owner-controlled. This task must not merge dev into main or publish a stable release.
 
@@ -444,8 +447,8 @@ Verify these assignments against immutable tags and promotion merge history befo
 - [x] Remove the v4 marker short-circuit from historical backfill.
 - [x] Reject duplicate PR identities mapped to distinct development merge SHAs.
 - [x] Add regression fixtures for stale v4 descriptions and duplicate PR identities.
-- [ ] Run and fix the complete release-note generator and publisher integration tests.
-- [ ] Verify the stable merge-window calculation against consecutive promotions and synchronization cases; fix only reproducible membership defects.
+- [x] Run and fix the complete release-note generator and publisher integration tests.
+- [x] Verify the stable merge-window calculation against consecutive promotions and synchronization cases; fix only reproducible membership defects.
 - [x] Prevent stable PR carry-forward across releases | Build each stable release from the dev-merge delta since the preceding stable tag and ignore non-promotion main merges.
 - [ ] Regenerate the four affected historical stable descriptions and verify unique PR membership.
 - [x] Correct PR #177's inventory to contain #175 only.
