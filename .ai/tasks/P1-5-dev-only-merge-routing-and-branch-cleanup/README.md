@@ -131,17 +131,79 @@ The new `issues.closed` trigger calls a reusable workflow with write permissions
 
 ## Follow-up finding — connector-driven PR closure (2026-12-27)
 
-Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must also handle issue-close events for pull requests, while ignoring ordinary issues and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.
+Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must retain its issue-close support and add an explicit `/delete-branch` comment fallback for connector-driven closures, while ignoring ordinary issues, unrecognized comments and untrusted authors and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.
 
 ### Subtasks
 
 - [x] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
 - [x] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
-- [ ] Retire final cleanup sinks | Close the sinks and verify exact refs are removed by merge-deleter.
+ > [x] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
+- [ ] Retire final cleanup sinks | Close the sinks, issue the explicit command if needed and verify exact refs are removed by merge-deleter.
 
+
+
+## Follow-up finding — connector closure needs an explicit cleanup trigger (2026-12-27)
+
+Closing a cleanup PR through the GitHub Connector records the issue as closed but does not dispatch the `pull_request.closed` workflow event; the existing `issues.closed` trigger also did not start a run for the closed PR. Keep automatic deletion on normal PR-close events, and add a guarded owner/member slash-command fallback for connector-driven cleanup.
+
+### Acceptance criteria
+
+- A trusted repository collaborator can comment exactly `/delete-branch` on a closed PR to request the same guarded branch deletion.
+- Ordinary issue comments, unrecognized commands, unauthorized commenters, and open PRs never delete branches.
+- Existing same-repository, protected-branch, open-PR, exact-head and already-absent safeguards remain unchanged.
+- The workflow can be triggered by `issue_comment.created` and the command is covered by behavior tests.
+
+### Subtask
+
+> [x] Add guarded connector cleanup command | Handle `/delete-branch` comments on closed PRs with trusted-author and existing deletion safeguards.
 
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 2eb232e01ac15153e1514067ab1dc304d5774d5b | Dev-only merge routing and branch cleanup | Restrict issue-close cache access | The implementation commit omitted task-linked subject metadata; preserve it without rewriting history. |
+| 23439dd67d1a4dc9dd6d7232354307b07814ac7f | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| ab8866cf4a7f6e8abb6f4d91778f515f5c351cc7 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 5fd40fba5f46332e57d016f73bc3dd57ff66e572 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 60d4f2c29360424b40e42c4fe23a8c7e75d72650 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 2e7893ac0f19d6b56618285fa313a4b10f771c6e | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 67636d58223e9261b194d7add78534343eb6378c | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| b22b634f4b6a497627a2d64e6263853d4deda820 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 83c3c60a7ca0eb3add9b995529cb0a7faf7ae973 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| e2cf62c8fcaf2ef61ce4252847986ebc0056781f | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 90b9f487d94f2b414f3cd95a1cc62b7e73617d11 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 205311a4ac0178768550d7a478f2ec656072f55c | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 1e27ac45b3cf0e7e8615ccf9b6e3d50146dce6d7 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| bef33526c1bd410775f3f82f489c54dcc1a5994b | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| c5e7d52110575fb6962ffdb43ffd4f43cc21943b | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 598b542d9a12fcd43d17701a3371b0c781783107 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| a31cc83555aa7610f71322c9194b18a2bcad34d6 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 8640106416115890466122e443e40a59590e4edb | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 53059c22172efb441a13f5e3263f2f99dd38bd5f | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 292064740c81f96e0eeb7a43aa7caf94e0b8f050 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| 072f1c38b608a0f49c5d3408a1eb728bb99962fc | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+
+
+## Follow-up finding — explicit connector cleanup command (2026-12-27)
+
+The GitHub Connector can close a cleanup PR without starting either the `pull_request.closed` or `issues.closed` cleanup workflow. A trusted collaborator therefore needs an explicit, auditable fallback on the already-closed PR. Accept only an exact newly-created `/delete-branch` comment from an owner, member or collaborator; resolve the PR again and run the same protected-branch, same-repository, open-PR and exact-head safeguards. Ordinary/edited comments, untrusted authors, ordinary issues and open PRs must not delete anything.
+
+### Subtasks
+
+- [x] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
+- [x] Plan explicit branch deletion trigger | Capture the connector-triggered cleanup fallback before implementation.
+- [x] Delete closed-PR heads only on trusted request | Implement exact-command and trusted-author checks before deletion.
+- [x] Require newly created trusted command comments | Ignore edited comments and require owner/member/collaborator association.
+- [x] Cover edited-comment no-op | Verify edited comments never initiate deletion.
+- [x] Wire issue-comment trigger and validate consumer setup | Add the trigger to the Harness caller and consumer example.
+- [x] Group event conditions explicitly | Make the reusable workflow event guard unambiguous.
+- [x] Match close-event guard check to implementation | Align the workflow contract with the event guard.
+- [x] Restrict reusable cache access for issue comments | Set the low-trust reusable-workflow cache mode to none.
+- [x] Capture explicit comment fallback plan | Record the acceptance criteria and cleanup lifecycle.
+- [x] Remove duplicate cache restriction | Keep one cache-mode declaration in the consumer example.
+- [x] Keep behavior tests authoritative | Remove source-text presence checks; rely on behavior tests and actionlint.
+- [x] Refresh branch with latest dev | Merge the exact current dev head without overlapping file changes.
+- [ ] Validate cleanup command behavior and caller workflow | Pass focused behavior tests, actionlint, workflow contract and full CI on the current dev base.
+- [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
+- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
+

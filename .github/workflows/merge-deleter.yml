@@ -5,6 +5,8 @@ on:
     types: [closed]
   issues:
     types: [closed]
+  issue_comment:
+    types: [created]
 
 permissions: {}
 
