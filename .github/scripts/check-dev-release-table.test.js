@@ -54,7 +54,7 @@ Promote the validated development history.
 Consumers need a traceable stable promotion.
 
 | Severity | Original tasks |
-|---|---|---|
+|---|---|
 | **Substantial** | Promote the validated development history. |
 | **Additive** | — |
 | **Fixes** | — |
