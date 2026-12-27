@@ -276,6 +276,7 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 | 419afd0adfbe204499266fc02511a1fecc38b56f | Dev release table and mid-working version | Regenerate historical release descriptions | The v4 schema marker makes existing generated notes eligible for the audited source-metadata backfill. |
 | 08e22cbc86abbd0fae7ba5b7a4961751475416ad | Dev release table and mid-working version | Regenerate historical release descriptions | Update the lifecycle fixture to verify the v4 schema marker upgrades historical release descriptions. |
 | 8529bc0105a2df1283a3379755b29704146943f7 | Dev release table and mid-working version | Regenerate historical release descriptions | Cover legacy v2 and completed-table v3 release bodies in the schema-v4 historical backfill test. |
+| d9e33b0cd1f189429926133ac379137fdb3d7497 | Dev release table and mid-working version | Bump release-note schema marker for severity audit | Preserve the intermediate mapping repair through the final canonical severity-audit task item. |
 
 ## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
 
@@ -351,6 +352,7 @@ The following is the first-pass target classification under the corrected policy
 - [x] Complete source PR inventory | Include the remaining historical release rows in the audited source set.
 - [x] Bump release-note schema marker for severity audit | Make corrected source severity classifications trigger historical notes regeneration.
 - [x] Record legacy fixture mapping | Preserve the historical v2 legacy backfill test commit through an exact SHA mapping.
+- [x] Record historical schema mapping repair | Preserve the intermediate schema-marker mapping commit without rewriting it.
 - [ ] Regenerate severity-audited historical descriptions | Bump the schema marker and run the publisher's complete backfill.
 - [ ] Verify all release batches | Check all 84 release bodies, sorting, provenance, and immutable tags.
 
