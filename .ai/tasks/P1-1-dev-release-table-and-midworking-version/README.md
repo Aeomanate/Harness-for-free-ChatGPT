@@ -267,6 +267,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - If historical stable release has only a legacy table, use its change cell and derive the missing problem from source PR metadata only in the explicit legacy-backfill mode.
 - A new stable release without an exact authoritative promotion table fails closed.
 - Preserve deterministic selection by promotion merge time, exact PR merge order, author attribution, safe Markdown and idempotent notes-only backfill.
+- Revisit `source=legacy` release descriptions on later runs; upgrade them when an exact modern promotion row becomes available, while keeping unchanged legacy fallbacks idempotent.
 
 ### Subtasks
 
@@ -289,6 +290,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [ ] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
+- [ ] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
 - [ ] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
 - [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
