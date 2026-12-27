@@ -238,9 +238,14 @@ tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objec
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
 edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
-[[ "$edits_after" -eq "$((edits_before + 1))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 1))"
+[[ "$edits_after" -eq "$((edits_before + 5))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 5))"
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 '| PR | Problem | Change | Author |'
+for tag in 1.4.1-dev 1.4.2-dev 1.5.1-dev 1.5.2-dev; do
+  assert_release_notes "$tag" '| PR | Problem | Change | Author |'
+done
+assert_release_notes 1.5.1-dev 'Implements feature/three.'
+assert_release_notes 1.5.2-dev 'Integrates a feature source.'
 tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 [[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
