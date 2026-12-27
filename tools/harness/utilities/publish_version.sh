@@ -222,7 +222,7 @@ backfill_existing_release_notes() {
   local release_list version prerelease tag_sha source_sha current_body generated_notes marker
   release_list="$(mktemp "${TMPDIR:-/tmp}/harness-release-list.XXXXXX")"
   gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease > "$release_list" || fail 'cannot enumerate existing GitHub Releases for historical backfill'
-  while IFS="$(printf '\\t')" read -r version prerelease; do
+  while IFS='|' read -r version prerelease; do
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
     current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
     marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v2;source=[a-z]+ -->' | head -n 1 || true)"
@@ -244,7 +244,7 @@ backfill_existing_release_notes() {
     else
       log "historical release $version already matches its generated description"
     fi
-  done < <(node -e "const fs=require('node:fs');for(const r of JSON.parse(fs.readFileSync(process.argv[1],'utf8')))console.log(r.tagName+'\\t'+r.isPrerelease)" "$release_list")
+  done < <(node -e "const fs=require('node:fs');for(const r of JSON.parse(fs.readFileSync(process.argv[1],'utf8')))console.log(r.tagName+'|'+r.isPrerelease)" "$release_list")
   rm -f -- "$release_list"
 }
 
