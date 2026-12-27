@@ -119,6 +119,15 @@ Repository safeguards were checked: `delete_branch_on_merge` is enabled; active 
 - [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
 
 
+## Follow-up finding — low-trust issue-close cache access (2026-12-27)
+
+The new `issues.closed` trigger calls a reusable workflow with write permissions. Actionlint correctly rejects the caller while its cache access remains unrestricted for this low-trust event. Explicitly disable cache access on the caller job; retain the existing least-privilege token permissions and deletion safeguards.
+
+### Subtasks
+
+- [ ] Restrict issue-close cache access | Disable cache access for the low-trust issue-close caller.
+- [ ] Revalidate workflow and deletion behavior | Pass actionlint and both PR-close/issue-close behavior tests.
+
 ## Follow-up finding — connector-driven PR closure (2026-12-27)
 
 Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must also handle issue-close events for pull requests, while ignoring ordinary issues and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.

@@ -18,5 +18,6 @@ jobs:
       contents: write
       pull-requests: read
     uses: ./.github/workflows/merge-deleter-reusable.yml
+    cache-mode: none
     with:
       protected_branches: main,dev
