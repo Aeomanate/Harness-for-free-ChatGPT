@@ -230,7 +230,7 @@ while IFS= read -r existing_dev_tag; do
 done < <(git -C "$ROOT" tag --list '1.*.*-dev')
 is_dev_promotion_merge() {
   local merge_sha="$1"
-  node -e 'const fs=require("node:fs");const rows=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const sha=process.argv[2];const matches=rows.filter(row=>row.mergeCommit&&row.mergeCommit.oid===sha);if(matches.length>1)process.exit(2);if(matches.length===1&&matches[0].baseRefName==="main"&&matches[0].headRefName==="dev")process.exit(0);process.exit(1);' "$RELEASE_PROMOTION_DATA" "$merge_sha"
+  node -e 'const fs=require("node:fs");const rows=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const sha=process.argv[2];const matches=rows.filter(row=>row.mergeCommit&&row.mergeCommit.oid===sha&&row.baseRefName==="main");const valid=matches.some(row=>row.headRefName==="dev"||/^release\\/harness-[0-9]+\\.[0-9]+\\.[0-9]+-stable-promotion$/.test(row.headRefName||""));process.exit(valid?0:1);' "$RELEASE_PROMOTION_DATA" "$merge_sha"
 }
 publish_main_releases() {
   local merge_sha second_parent count version release_notes previous_source_sha status
