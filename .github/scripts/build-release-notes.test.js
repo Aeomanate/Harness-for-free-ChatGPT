@@ -100,7 +100,7 @@ test('development notes use the earliest later promotion inventory containing th
 
 test('duplicate PR rows inside one promotion table fail closed', () => {
   const duplicate = { ...promotion, body: promotion.body +
-    '| [#12](https://github.com/example/harness/pull/12) | Duplicate row | Duplicate change |\\n' };
+    '| [#12](https://github.com/example/harness/pull/12) | Duplicate row | Duplicate change |\n' };
   assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
     prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [duplicate] }), /Duplicate promotion table row/);
 });
