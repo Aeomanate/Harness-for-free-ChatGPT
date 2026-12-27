@@ -295,3 +295,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
 - [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
 
+
+| 6ad90950d250be672cfe603932f368449c6fe85f | Dev release table and mid-working version | Align follow-up task labels with authored commits | Adds exact SHA mappings for earlier implementation commits. |
+| 37b5432e40da34bcfb445a661753d5c5e21d3347 | Dev release table and mid-working version | Upgrade legacy-marked releases when modern rows appear | Adds the requirement to revisit legacy-marked releases after modern promotion rows become available. |
+| d8e0f338b00fd224d06e0540fbda63a6be7d373c | Dev release table and mid-working version | Upgrade legacy-marked releases when modern rows appear | Updates the publisher to rebuild legacy-marked release bodies when better authoritative rows become available. |
