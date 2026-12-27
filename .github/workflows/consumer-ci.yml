@@ -403,7 +403,7 @@ jobs:
           set -Eeuo pipefail
           mkdir -p "$RUNNER_TEMP/harness-ci"
           bash "$HARNESS_DIR/tools/harness/core/create_work_context.sh" \
-            --harness-dir "$HARNESS_DIR" --harness-commit "$HARNESS_SHA" --output "$RUNNER_TEMP/harness-ci/work-context.zip"
+            --harness-dir "$HARNESS_DIR" --harness-ref dev --harness-commit "$HARNESS_SHA" --output "$RUNNER_TEMP/harness-ci/work-context.zip"
           unzip -p "$RUNNER_TEMP/harness-ci/work-context.zip" manifest.json > "$RUNNER_TEMP/harness-ci/work-context-manifest.json"
           tested_target_sha="$(jq -er '.tested_target_sha' "$RUNNER_TEMP/harness-ci/revisions.json")"
           context_target_sha="$(jq -er '.target.commit' "$RUNNER_TEMP/harness-ci/work-context-manifest.json")"

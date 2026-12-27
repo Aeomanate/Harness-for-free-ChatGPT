@@ -365,8 +365,8 @@ Acceptance criteria:
 - [x] Capture dev-first refresh and provenance | Record this clarification, the metadata defect, owners, dependencies and acceptance criteria.
 - [x] Correct dev-first refresh order | Update the canonical session and consumer integration procedures.
 - [x] Clarify required check ownership | Require consumer freshness only; keep Harness `validate` as its own required gate.
-- [ ] Add Harness source-ref metadata | Record the actual selected ref in work-context manifest and index.
-- [ ] Pass dev ref from consumer CI | Pair `--harness-ref dev` with the exact selected workflow SHA.
+- [x] Add Harness source-ref metadata | Record the actual selected ref in work-context manifest and index.
+- [x] Pass dev ref from consumer CI | Pair `--harness-ref dev` with the exact selected workflow SHA.
 - [ ] Test work-context provenance | Cover default main, explicit dev and an unlabelled exact commit by behavior.
 - [ ] Validate exact PR head | Run focused tests, full Harness CI, workflow checks and version lifecycle.
 
