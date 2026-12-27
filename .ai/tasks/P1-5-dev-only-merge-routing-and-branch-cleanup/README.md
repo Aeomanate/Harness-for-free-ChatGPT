@@ -117,3 +117,14 @@ Repository safeguards were checked: `delete_branch_on_merge` is enabled; active 
 - [ ] Retire superseded source branches | Merge each verified source into its disposable sink.
 - [ ] Retire cleanup sinks | Close final sink PRs unmerged and verify merge-deleter deletion.
 - [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
+
+
+## Follow-up finding — connector-driven PR closure (2026-12-27)
+
+Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must also handle issue-close events for pull requests, while ignoring ordinary issues and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.
+
+### Subtasks
+
+- [ ] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
+- [ ] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
+- [ ] Retire final cleanup sinks | Close the sinks and verify exact refs are removed by merge-deleter.
