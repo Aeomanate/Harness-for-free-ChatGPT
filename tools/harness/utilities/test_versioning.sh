@@ -233,7 +233,8 @@ assert_release 1.6.0 false
 assert_release_notes 1.6.0 'Implements feature/three.'
 assert_release_notes 1.6.0 'Integrates a feature source.'
 log 'historical backfill updates only release notes and is idempotent'
-printf 'legacy stable description\n' > "$mock_releases/1.6.0.notes"
+printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy stable description\n' > "$mock_releases/1.6.0.notes"
+printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.2-dev.notes"
 tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
