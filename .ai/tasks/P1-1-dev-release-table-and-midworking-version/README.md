@@ -258,6 +258,9 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Model separate promotion windows in release lifecycle tests | Give each stable batch its own authoritative promotion table and verify historical backfill chooses the matching batch.
 - [ ] Assert all interim dev releases are backfilled | Verify every interim development release is refreshed once when its authoritative promotion row becomes available.
 - [ ] Record interim dev backfill coverage | Keep the task checklist aligned with the exact behavior tests and commit labels.
+- [x] Diagnose unmatched stable release batches: Show expected and available inventories | Report the expected ordered PR set and available promotion batches when no exact modern batch exists.
+- [ ] Preserve legacy fallback when no exact historical batch exists | Allow explicit legacy backfill to derive missing rows from source PR metadata when no exact table is available.
+- [ ] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [ ] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
