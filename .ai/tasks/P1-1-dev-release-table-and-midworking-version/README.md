@@ -259,7 +259,7 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 - Existing `1.M.D-dev` tags remain authoritative for the exact merge commit they already reference.
 - A historical merge without a tag may receive a new tag only when the version name is unused.
 - When the outstanding-PR count proposes a version name already owned by another merge, advance D to the next unused value; never move, overwrite or reuse an immutable tag.
-- Add lifecycle coverage for a pre-sync unpromoted merge followed by post-sync merges whose legacy tags already exist.
+- Add lifecycle coverage for an occupied version candidate, preservation of its owning merge's immutable tag, collision-free D allocation, and rejection of moved tags.
 
 ### Subtask
 
