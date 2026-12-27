@@ -23,7 +23,7 @@ P1 — Release completeness and traceability are required before a development b
 - Harness uses `main <- dev <- feature/*` with merge commits on both long-lived branches.
 - The latest release-window boundary is the most recent reachable PR merged from `main` into `dev`.
 - Only PRs whose base is `dev` count as direct development integrations. A PR merged into a stacked feature branch is represented by the final PR that merges that branch into `dev`.
-- Preserve the merge-derived version model: each counted feature merge into `dev` produces `1.M.D-dev`; main-to-dev synchronization resets `D` without creating a development release; direct commits do not advance `D`.
+- Preserve the merge-derived version model: each counted feature merge into `dev` produces `1.M.D-dev`; main-to-dev synchronization removes only PR sources already reachable from main from the outstanding `D` count; unpromoted PRs remain counted, and the sync itself creates no development release; direct commits do not advance `D`.
 - Keep the existing main-only stable publication boundary and current push/ready/body-edit validation events.
 - The release-window synchronization gate is owned by the P0 consumer-CI task; do not duplicate that implementation here.
 
