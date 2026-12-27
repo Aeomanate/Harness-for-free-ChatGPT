@@ -252,6 +252,9 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [x] Select promotion inventory by exact release batch | Match stable releases to the exact ordered PR set in their own promotion.
 - [x] Test release-window-specific promotion selection | Cover historical and current stable batches plus development pre-release selection.
 - [x] Correct duplicate-row behavior fixture | Ensure duplicate rows are detected as duplicates, not malformed Markdown.
+- [ ] Model exact promotion batches in release lifecycle tests | Build distinct authoritative promotion inventories for each stable batch.
+- [ ] Assert interim dev release backfill | Verify a later promotion refreshes an earlier development pre-release exactly once.
+- [ ] Align follow-up task labels with authored commits | Keep each implementation commit mapped to a canonical subtask label.
 - [ ] Model separate promotion windows in release lifecycle tests | Give each stable batch its own authoritative promotion table and verify historical backfill chooses the matching batch.
 - [ ] Assert all interim dev releases are backfilled | Verify every interim development release is refreshed once when its authoritative promotion row becomes available.
 - [ ] Record interim dev backfill coverage | Keep the task checklist aligned with the exact behavior tests and commit labels.
