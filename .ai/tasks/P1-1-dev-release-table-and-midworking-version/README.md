@@ -302,6 +302,7 @@ The stable release 1.23.0 contains severity classifications that do not consiste
 
 ### Subtask
 
+- [x] Correct release severity classifications | Preserve the initial plan commit's exact task/subtask metadata.
 - [x] Preserve original planning subtask label | Keep the initial plan commit's exact label as a completed item for its historical SHA mapping.
 - [x] Repair historical mapping table placement | Place the original plan commit mapping under the canonical table header.
 - [ ] Correct severity assignment policy | Define severity from the actual requested change and distinguish contract changes from implementation fixes.
