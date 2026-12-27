@@ -98,7 +98,7 @@ P1 — Release completeness and traceability are required before a development b
 - [x] Escape untrusted summary Markdown | Prevent PR-body Markdown or HTML from injecting release-note content.
 - [x] Match stable summaries to included dev PR sources | Require both merge parents to be reachable from the promoted source.
 - [x] Replace string-presence workflow assertions | Keep release-note tests behavioral and rely on workflow validation.
-- [ ] Validate release lifecycle and repository checks | Complete exact-head fast and ready-only full validation.
+- [x] Validate release lifecycle and repository checks | Full repository validation and release lifecycle passed on Ready for review (run #52075231081 and #52075231076).
 - [x] Create reviewable dev PR | Open draft PR #162 targeting dev.
 
 ## Pull-request allocation
