@@ -402,9 +402,9 @@ A real Klawing PR #26 validation run published a green required `Harness freshne
 
 ### Ordered subtasks
 
-- [ ] Capture freshness-check evidence defect | Record the missing environment value, false-success path and real consumer merge rejection.
-- [ ] Fix freshness check revision evidence | Pass current Harness SHA and fail closed on missing or inconsistent evidence.
-- [ ] Add behavior tests | Cover valid, missing-SHA, failed-refresh and existing-check update paths.
+- [x] Capture freshness-check evidence defect | Record the missing environment value, false-success path and real consumer merge rejection.
+- [x] Fix and test freshness check evidence | Pass current Harness SHA and fail closed on missing or inconsistent revision evidence; add behavior coverage.
+
 - [ ] Validate exact Harness PR head | Run focused tests, fast CI, workflow checks and ready-only full CI.
 - [ ] Verify real consumer required check | Confirm the published check is recognized by Klawing MainProtect on the exact PR head.
 - [ ] Merge fix to Harness dev | Merge only after exact-head validation and consumer gate verification.
