@@ -68,13 +68,13 @@ test('new stable releases fail when a PR has no authoritative promotion-table ro
 
 test('new stable releases reject a promotion table for a different PR batch with diagnostics', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
-    promotions: [laterPromotion] }), /No promotion table matches stable release batch \\[#12\\]; available batches: \\[#12, #13, #14\\]/);
+    promotions: [laterPromotion] }), /No promotion table matches stable release batch \[#12\]; available batches: \[#12, #13, #14\]/);
 });
 
 test('legacy backfill ignores later promotion tables when no exact historical batch exists', () => {
   const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
     promotions: [laterPromotion], allowLegacy: true });
-  assert.match(notes, /Fixes problem 12\\./);
+  assert.match(notes, /Fixes problem 12\./)
   assert.doesNotMatch(notes, /Updated stale routing/);
   assert.match(notes, /source=legacy/);
 });
