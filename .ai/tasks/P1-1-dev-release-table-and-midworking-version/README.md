@@ -208,9 +208,9 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [x] Test historical release backfill | Verify notes-only updates, idempotence and fail-closed missing metadata.
 - [x] Update release documentation | Explain the source of each displayed field and the backfill command.
 - [x] Return stable release notes from builder | Invoke the table-note generator for stable publication and historical backfill.
-- [ ] Execute historical release backfill | Verify every existing release has a four-column description after the dev publisher runs.
+- [x] Execute historical release backfill | Publisher run #52162701358 completed; all 90 release descriptions were audited.
 - [x] Validate release fix | Push checks, version lifecycle tests and full repository checks passed on the exact PR head.
-- [ ] Validate and merge release fix first | Merge only into dev after the final PR review gate passes.
+- [x] Validate and merge release fix first | PR #204 passed the final review gate and merged to dev.
 
 
 ## Verification — release-note implementation
@@ -254,12 +254,12 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [x] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
 - [x] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
 - [x] Remove superseded duplicate-PR mapping noise | Drop SHA mappings for unmerged PR #179 commits after consolidating the implementation into PR #181.
-- [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
+- [x] Run exact-head full CI and release lifecycle checks | PR #204 full validation and release lifecycle checks passed.
 - [x] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
 - [x] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
 - [x] Prefer modern stable inventory over legacy exact batch | Choose modern rows when the same ordered stable batch also has a two-column legacy inventory.
-- [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
-- [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
+- [x] Execute and verify historical release backfill | All 90 releases have v4 five-column tables; affected stable tags remain unchanged.
+- [x] Merge the generator fix to dev | PR #204 merged to dev; stable main promotion remains owner-approved and was not triggered.
 
 
 
@@ -451,8 +451,48 @@ Preserve the earliest assignments: #19 in 1.5.0, #24 in 1.7.0, and #168/#170 in 
 - [x] Run and fix the complete release-note generator and publisher integration tests.
 - [x] Verify the stable merge-window calculation against consecutive promotions and synchronization cases; fix only reproducible membership defects.
 - [x] Prevent stable PR carry-forward across releases | Build each stable release from the dev-merge delta since the preceding stable tag and ignore non-promotion main merges.
-- [ ] Regenerate the four affected historical stable descriptions and verify unique PR membership.
+- [x] Regenerate affected historical stable descriptions and verify unique PR membership | 1.6.0 and 1.8.0 now have empty tables; 1.20.0 contains #175 only.
 - [x] Correct PR #177's inventory to contain #175 only.
 - [x] Verify owner-only stable promotion behavior and immutable tag preservation.
 
 Do not create `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The publisher and immutable Git history remain the source of truth.
+
+
+## Post-merge verification — release publisher correction (2026-12-27)
+
+| Check | Result |
+|---|---|
+| Publisher run | #52162701358 — success |
+| Release descriptions | 90 audited: 19 stable and 71 dev; every body has the v4 marker and exactly one five-column header |
+| Stable membership | 64 PR rows across 19 stable releases; no duplicate PR identity within or across stable releases |
+| Dev prereleases | 71 releases, exactly one PR row each; no repeated PR identity across dev prereleases |
+| Historical corrections | 1.6.0 and 1.8.0 have explicit empty tables; 1.20.0 contains #175 only |
+| Preserved stable assignments | 1.5.0: #19; 1.7.0: #24; 1.19.0: #168 and #170 |
+| Immutable tags | Tags 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.19.0 and 1.20.0 still point to their original promotion merge commits |
+| Stable publication | No stable promotion or tag was created; owner approval remains required |
+
+## Proposed stable-release consolidation map
+
+This is a proposal only. No GitHub Release objects or tags are deleted by this map. If approved, merge the listed PR rows into the retained release description, then delete only the redundant GitHub Release objects; keep every immutable version tag and its commit.
+
+| Group | Retain | Merge notes from | Delete release objects | PR membership | Confidence / reason |
+|---|---|---|---|---|---|
+| Empty main-only releases | — | — | 1.6.0, 1.8.0 | None | High — both descriptions are now explicitly empty; neither represents a new dev PR batch. |
+| CI and branch-protection flow | 1.10.0 | 1.9.0 | 1.9.0 | #28, #36, #17, #38, #34, #40 | High — branch protection, single CI entrypoint, post-merge CI and branch cleanup are one workflow story. |
+| Harness workflow governance and traceability | 1.14.0 | 1.11.0, 1.12.0, 1.13.0 | 1.11.0, 1.12.0, 1.13.0 | #51, #49, #52, #89, #56, #55, #90, #45, #47, #91, #94, #95, #97, #99, #102 | High — PR/CI policy, sync gating and task-first traceability form one broader Harness workflow release. |
+| Release-table policy follow-up | 1.15.0 | 1.16.0 | 1.16.0 | #105, #106, #110, #108, #115, #111, #114, #107, #116, #117, #119, #122, #124, #126, #128, #131, #132 | High — 1.16 contains only policy-owner and completion follow-ups to the release-table and workflow work in 1.15. |
+| Consumer CI and Harness integration | 1.18.0 | 1.17.0 | 1.17.0 | #136, #135, #150, #146, #140, #143, #153, #156, #155, #164, #162, #160, #163, #166 | Medium — branch policy, behavior tests, consumer CI security, event routing and freshness are related, but the scope is broad. |
+| Release-publisher reliability | 1.23.0 | 1.20.0, 1.21.0, 1.22.0 | 1.20.0, 1.21.0, 1.22.0 | #175, #181, #182, #185, #186, #193, #192, #194 | High — release-table generation, exact batch selection, historical backfill, tag assignment and freshness/cleanup reliability belong together. |
+
+### Keep as standalone releases
+
+- 1.5.0 — #19, the initial stable version/tag flow.
+- 1.7.0 — #24, consumer workflow selection and Harness refresh.
+- 1.19.0 — #168 and #170, work-context provenance and cleanup-sink handling.
+
+### Proposed result
+
+- Retain 8 stable GitHub Releases: 1.5.0, 1.7.0, 1.10.0, 1.14.0, 1.15.0, 1.18.0, 1.19.0 and 1.23.0.
+- Delete 11 redundant GitHub Release objects: 1.6.0, 1.8.0, 1.9.0, 1.11.0, 1.12.0, 1.13.0, 1.16.0, 1.17.0, 1.20.0, 1.21.0 and 1.22.0.
+- Preserve all 19 version tags and their commit targets. The retained release descriptions become cumulative across each approved group.
+- [ ] Apply approved stable release consolidation | Update retained release descriptions and delete redundant GitHub Release objects only after owner approval; preserve immutable tags.
