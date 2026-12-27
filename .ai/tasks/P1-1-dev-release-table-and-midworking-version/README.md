@@ -1,4 +1,4 @@
-# Dev release table and mid-working version
+- [x] Add severity to release-note tables |- [x] Preserve unpromoted dev merges across main-to-dev syncs |- [x] Skip and report unreconstructable pre-PR stable releases |# Dev release table and mid-working version
 
 ## Original request
 
@@ -252,6 +252,8 @@ The stable publisher failed after PR #177 because the release-note generator mer
 ## Superseded implementation history
 
 - PR #179 was closed as a duplicate and replaced by PR #181. Its unmerged implementation commits were consolidated into this task branch; no merged history was rewritten, so their obsolete SHA mappings are not retained here.
+- [x] Record implementation and verification status | Mark completed release-window and severity subtasks after hosted lifecycle and CI validation.
+
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
