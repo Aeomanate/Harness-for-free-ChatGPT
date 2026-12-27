@@ -11,7 +11,7 @@ The builder emits:
 | `manifest.json` | Generated from both Git trees | Machine-readable revisions and file-integrity records |
 | `INDEX.md` | Generated from packaged files | Mandatory navigation and reading order |
 
-The manifest distinguishes three revisions: the target's Harness gitlink SHA, the selected Harness source SHA, and the target commit. The builder does not move the checked-out submodule revision.
+The manifest distinguishes the target commit, the target's Harness gitlink SHA, and the selected Harness source SHA. Its `harness.branch` records the selected `main` or `dev` ref when supplied; it is null when an explicit commit is selected without a source ref. The builder does not move the checked-out submodule revision.
 
 Tracked symbolic links in either archived source tree are rejected before inventory generation. They are never silently omitted from the manifest. The output parent must already exist, the output must be outside the target working tree, and existing outputs are never overwritten.
 

@@ -187,6 +187,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 | f9429fe02d0991811cf74a5453d3026aa42e074e | Consumer CI security and reliability | Skip consumer default-branch post-merge validation | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
+| 98bfe80951051afb3c4350de41bf117888911461 | Consumer CI security and reliability | Record PR allocation | Preserve the PR-allocation update commit after its temporary duplicate task label was removed. |
 
 
 ## Progress
@@ -330,3 +331,56 @@ Acceptance criteria:
 - Exact-head push run [51969970966](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970966) passed workflow-definition validation, fast and full adapter suites, behavior tests for PR context and both event routers, merge-tree classifier self-tests, repetition review, patch-applier contract and exact-head snapshot creation.
 - Harness version lifecycle validation [51969970975](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970975) passed.
 - Dev pushes now run stale-PR notification and release-table checks only; repository validation steps are skipped on protected long-lived branch pushes.
+
+
+## Follow-up request — dev-first refresh and accurate work-context provenance (2026-12-27)
+
+### Original request
+
+> Automatically update the Harness pin in consumer dev first. Then observe the CI failure and read the new instructions from the updated Harness. Correct?
+
+### Scope and constraints
+
+- The agent proactively refreshes the consumer `dev` branch first when Harness `dev` advances. Create a focused, reviewed consumer PR that updates the gitlink and every reusable-workflow caller to the exact current Harness `dev` SHA; do not wait for an existing feature PR to fail before refreshing consumer `dev`.
+- This is agent-managed dev-first maintenance, not a CI-driven pin updater. Do not silently mutate pins, generate pin-update PRs from CI, or use mutable refs.
+- After the consumer dev pin PR merges, the consumer dev-push stale-PR scan must expose failures on feature PRs still carrying the old Harness context. Do not refresh those feature branches before their freshness failure is observed.
+- After each feature PR fails, stop implementation, read the failure and changed paths, rebuild its exact-head work-context package, read the package index/manifest and all changed Harness/consumer instructions, then refresh that PR branch and rerun validation.
+- The consumer repository requires `Harness freshness` for PRs targeting `dev`. Harness itself requires only `validate` on `main` and `dev`; its own `Harness freshness` scan is advisory, not a required status check.
+- Work-context packaging must identify the actual selected Harness source ref. CI selects the exact current `dev` commit, but the current manifest and package index hardcode `main` even when that exact commit is from `dev`.
+- Preserve the exact selected commit and pinned gitlink fields. If an explicit commit is supplied without a source ref, do not falsely label it as `main`.
+
+### Acceptance criteria
+
+- The canonical session workflow and consumer integration guide specify the dev-first refresh sequence above.
+- The guides distinguish required status-check ownership: consumer `Harness freshness`; Harness `validate` only.
+- `create_work_context.sh` accepts an explicit Harness source ref and records it accurately in the manifest and generated package index.
+- Consumer CI passes `dev` with its exact selected Harness workflow SHA.
+- Manual default packaging still selects `origin/main`.
+- An explicit commit with no supplied source ref is represented without a false branch claim.
+- Behavior tests cover default-main, explicit-dev and explicit-commit-without-ref packages, including manifest and index metadata.
+- The exact consumer work-context artifact reports Harness `dev` when the selected workflow SHA is current dev.
+- Harness fast/full checks, workflow validation, work-context tests and version lifecycle checks pass on the exact PR head.
+
+### Ordered subtasks
+
+- [x] Capture dev-first refresh and provenance | Record this clarification, the metadata defect, owners, dependencies and acceptance criteria.
+- [x] Correct dev-first refresh order | Update the canonical session and consumer integration procedures.
+- [x] Clarify required check ownership | Require consumer freshness only; keep Harness `validate` as its own required gate.
+- [x] Add Harness source-ref metadata | Record the actual selected ref in work-context manifest and index.
+- [x] Pass dev ref from consumer CI | Pair `--harness-ref dev` with the exact selected workflow SHA.
+- [x] Test work-context provenance | Cover default main, explicit dev and an unlabelled exact commit by behavior.
+- [ ] Validate exact PR head | Run focused tests, full Harness CI, workflow checks and version lifecycle.
+
+### Evidence at discovery
+
+- Klawing PR #7 used Harness workflow/gitlink commit `c7d15abc3cee4a905927ead3d385c970916a27ed`, equal to current Harness `dev`.
+- Its generated work-context manifest recorded the correct target commit, selected Harness commit and pinned gitlink, but hardcoded `harness.branch = main`.
+- Harness `main` was `00c976356f1d42c354ca5ee7bdce1910238c4edf`, while `dev` was `c7d15abc3cee4a905927ead3d385c970916a27ed`; the label was therefore objectively wrong.
+- The current integration guide and session workflow say to wait for a consumer freshness failure before updating consumer `dev`; this follow-up clarification supersedes that ordering.
+- The current integration guide also says Harness itself must require `Harness freshness`; this conflicts with the owner decision that Harness requires only `validate`.
+
+### PR allocation
+
+- Branch: `P0-4-work-context-provenance-and-dev-first-refresh`
+- Base: `dev`
+- PR #168 targets `dev` from `P0-4-work-context-provenance-and-dev-first-refresh`; keep it Draft until exact-head full validation passes.

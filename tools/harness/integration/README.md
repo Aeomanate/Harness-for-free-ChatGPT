@@ -293,14 +293,15 @@ This release policy applies only to Harness. Consumers independently choose thei
 
 ## Post-integration Harness refresh
 
-Harness client updates are manual, explicit and reviewed. No mutable `stable` channel or generated pin-update PR exists.
+Harness pin changes are explicit and reviewed. The agent owns the dev-first refresh sequence; CI never mutates pins or creates pin-update PRs. No mutable `stable` channel or generated pin-update PR exists.
 
-1. Wait for the consumer's `Harness freshness` check to fail when Harness `dev` advances. Do not update pins silently or bypass the failure.
-2. Manually update the consumer's `.harness` gitlink and every reusable-workflow caller to the exact same current Harness `dev` commit SHA in a reviewed PR.
-3. Update the consumer `dev` branch first, then update every open PR based on that `dev` branch. Preserve branch work and review history; do not rewrite commits.
-4. Rebuild the work-context ZIP from each exact PR head and selected Harness commit. Verify target head, target base, Harness workflow SHA, current Harness dev SHA and committed gitlink in the manifest.
-5. Read the generated package index and manifest first. Reread both repositories' root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Apply the changed rules to the implementation before resuming.
-6. Rerun the freshness check and fast validation. Keep the PR blocked until the exact current Harness dev pin and work context are verified. Full validation remains the pre-merge gate.
+1. When Harness `dev` advances, proactively create a focused PR to the consumer's `dev` branch. Update `.harness` and every reusable-workflow caller to the exact same current Harness `dev` commit SHA. Do not wait for a feature PR to fail before refreshing consumer `dev`.
+2. Validate and integrate the consumer-dev refresh through the consumer's normal owner-controlled PR process. Do not update feature PR branches as part of this dev refresh.
+3. After the dev refresh merges, let the consumer's dev-push scan publish `Harness freshness` failures for open feature PRs that still carry the old Harness context. Do not refresh those feature branches before their failure is observed.
+4. After each feature PR fails, stop implementation on that PR. Read the failing check and changed paths, then update that branch's `.harness` gitlink and every reusable-workflow caller to the exact current Harness `dev` SHA without rewriting its implementation history.
+5. Rebuild the work-context ZIP from the exact PR head and selected Harness commit. Verify target head, target base, Harness workflow SHA, current Harness dev SHA and committed gitlink in the manifest.
+6. Read the generated package index and manifest first. Reread both repositories' root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Apply the changed rules to the implementation before resuming.
+7. Rerun the freshness check and fast validation. Keep each PR blocked until its exact current Harness dev pin and work context are verified. Full validation remains the pre-merge gate.
 
 The exact configured same-repository `main` → `dev` synchronization PR may skip only target-base path comparison after its refs and SHAs match current remote refs. It must still use the exact current Harness `dev` revision. The canonical local gate checks the PR merge candidate so this narrow exception does not hide a stale ordinary feature PR.
 
@@ -315,11 +316,11 @@ An open PR does not become stale merely because application code changes on its 
 - Unrelated application changes and unrelated consumer workflows do not block the PR.
 - Renames and deletions are checked using both old and new paths. Unclassifiable GitHub integration changes, missing comparison objects and rewritten/diverged refs fail closed.
 - Affected PRs receive a failing `Harness freshness` check and an actionable comment identifying the changed paths. The scanner does not change PR draft/ready state; the user controls readiness and merge.
-- Make the check a merge blocker: each consumer's branch ruleset for PRs targeting `dev` must require the `Harness freshness` status check. The Harness repository's `dev` ruleset must require the same check. Without this required-check rule, the failure remains visible but GitHub may still permit merging.
+- Make `Harness freshness` a required check in each consumer's branch ruleset for PRs targeting `dev`. Harness itself requires only its own `validate` check on `main` and `dev`; its `Harness freshness` scan is advisory and must not be added as a required status check.
 - The Harness repository scans open PRs immediately after a `dev` push. Consumer repositories scan open PRs on schedule and immediately after a push to `dev`; the check is also enforced on each PR validation event.
 - Scheduled and `dev`-push events run scan-only stale-PR checks after resolving current Harness dev, even if the local pin gate fails. They never update pins, create PRs or change PR state.
 
-After a freshness failure, stop implementation work. Manually update consumer `dev` and every open PR based on it with the exact current Harness dev gitlink and caller SHA, rebuild the exact work-context package, verify its manifest revisions, reread both repositories' changed instructions/scripts and reconcile the active task plan before continuing. Do not blindly merge unrelated application changes merely to satisfy the check. The agent's mandatory reread procedure is owned by [the session workflow](../../../.ai/workflows/WORKFLOW.md#harness-freshness-failure-and-context-refresh).
+When Harness `dev` advances, the agent first refreshes consumer `dev` through a focused reviewed PR. After that PR merges, stale feature PRs must fail `Harness freshness`; only then refresh each affected feature branch. After each failure, stop implementation, rebuild and verify that PR's exact work-context package, reread changed instructions/scripts in both repositories and reconcile the active task plan before continuing. Do not blindly merge unrelated application changes merely to satisfy the check. The mandatory sequence is owned by [the session workflow](../../../.ai/workflows/WORKFLOW.md#harness-freshness-failure-and-context-refresh).
 
 This gate is path-scoped, not a blanket requirement to merge every non-Harness change from `dev`. The canonical ownership patterns and regression fixtures live in `check_harness_freshness.sh`.
 

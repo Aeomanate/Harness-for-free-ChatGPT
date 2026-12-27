@@ -95,6 +95,10 @@ git -C "$TMP/harness-seed" add README.md
 git -C "$TMP/harness-seed" commit -qm "Advance Harness main"
 git -C "$TMP/harness-seed" push -q origin main
 LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --output "$TMP/work-context-default-main.zip"
+unzip -p "$TMP/work-context-default-main.zip" manifest.json > "$TMP/default-main-manifest.json"
+jq -e --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" '.harness.branch=="main" and .harness.commit==$latest and .harness.pinned_commit==$pinned' "$TMP/default-main-manifest.json" >/dev/null
+unzip -p "$TMP/work-context-default-main.zip" INDEX.md | grep -Fq 'Snapshot of Harness `main` at `'"$LATEST_SHA"'`'
 git -C "$TMP/target/.harness" fetch -q origin main
 FETCHED_V2_SHA="$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)"
 [[ "$FETCHED_V2_SHA" == "$LATEST_SHA" ]] || { echo "Harness v2 fetch SHA mismatch" >&2; exit 1; }
@@ -103,8 +107,17 @@ git -C "$TMP/harness-seed" add README-link.md
 git -C "$TMP/harness-seed" commit -qm "Add tracked symlink fixture"
 git -C "$TMP/harness-seed" push -q origin main
 SYMLINK_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
+git -C "$TMP/harness-seed" checkout -q -b dev "$LATEST_SHA"
+printf 'Harness dev v1\n' > "$TMP/harness-seed/README.md"
+git -C "$TMP/harness-seed" add README.md
+git -C "$TMP/harness-seed" commit -qm "Advance Harness dev"
+git -C "$TMP/harness-seed" push -q -u origin dev
+DEV_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
+git -C "$TMP/harness-seed" checkout -q main
 git -C "$TMP/target/.harness" fetch -q origin main
 [[ "$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)" == "$SYMLINK_SHA" ]] || { echo "Harness symlink fixture fetch SHA mismatch" >&2; exit 1; }
+git -C "$TMP/target/.harness" fetch -q origin dev
+[[ "$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)" == "$DEV_SHA" ]] || { echo "Harness dev fixture fetch SHA mismatch" >&2; exit 1; }
 
 HARNESS_WORKSPACE_ROOT="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" \
   bash "$TMP/target/.harness/tools/harness/core/build_snapshot.sh"
@@ -124,16 +137,31 @@ rm "$TMP/target/snapshot/files.jsonl"
 printf 'untracked submodule content\n' > "$TMP/target/.harness/untracked.txt"
 
 [[ "$(git -C "$TMP/target/.harness" rev-parse HEAD)" == "$PINNED_SHA" ]] || { echo 'submodule did not retain expected pinned revision' >&2; exit 1; }
-if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$SYMLINK_SHA" --output "$TMP/symlink-context.zip" >/dev/null 2>&1; then echo "work-context builder accepted a tracked symlink" >&2; exit 1; fi
+if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$SYMLINK_SHA" --output "$TMP/symlink-context.zip" >/dev/null 2>&1; then echo "work-context builder accepted a tracked symlink" >&2; exit 1; fi
 [[ ! -e "$TMP/symlink-context.zip" ]] || { echo "work-context builder published a partial symlink package" >&2; exit 1; }
-if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/target/context.zip" >/dev/null 2>&1; then echo "work-context builder allowed output inside target tree" >&2; exit 1; fi
+if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$LATEST_SHA" --output "$TMP/target/context.zip" >/dev/null 2>&1; then echo "work-context builder allowed output inside target tree" >&2; exit 1; fi
 [[ ! -e "$TMP/target/context.zip" ]] || { echo "work-context builder created target-tree output" >&2; exit 1; }
-HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context.zip"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref dev --harness-commit "$DEV_SHA" --output "$TMP/work-context-dev.zip"
+unzip -p "$TMP/work-context-dev.zip" manifest.json > "$TMP/dev-manifest.json"
+jq -e --arg dev "$DEV_SHA" --arg pinned "$PINNED_SHA" '.harness.branch=="dev" and .harness.commit==$dev and .harness.pinned_commit==$pinned' "$TMP/dev-manifest.json" >/dev/null
+unzip -p "$TMP/work-context-dev.zip" INDEX.md | grep -Fq 'Snapshot of Harness `dev` at `'"$DEV_SHA"'`'
+unzip -p "$TMP/work-context-dev.zip" harness/README.md | grep -qx 'Harness dev v1'
+
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-exact.zip"
+unzip -p "$TMP/work-context-exact.zip" manifest.json > "$TMP/exact-manifest.json"
+jq -e --arg latest "$LATEST_SHA" '.harness.branch==null and .harness.commit==$latest' "$TMP/exact-manifest.json" >/dev/null
+unzip -p "$TMP/work-context-exact.zip" INDEX.md | grep -Fq 'Exact selected Harness commit `'"$LATEST_SHA"'`; source ref not supplied.'
+
+if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref invalid --harness-commit "$LATEST_SHA" --output "$TMP/work-context-invalid-ref.zip" >/dev/null 2>&1; then
+  echo 'builder accepted an unsupported Harness ref' >&2; exit 1
+fi
+
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$LATEST_SHA" --output "$TMP/work-context.zip"
 
 unzip -tq "$TMP/work-context.zip"
 unzip -p "$TMP/work-context.zip" manifest.json > "$TMP/manifest.json"
 ! grep -q 'secret' "$TMP/manifest.json"
-jq -e --arg target "$TARGET_SHA" --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" --arg nested "$NESTED_SHA" '.target.commit==$target and .target.repository=="https://example.invalid/acme/target.git" and any(.target.submodules[]; .path==".harness" and .commit==$pinned) and .harness.commit==$latest and .harness.pinned_commit==$pinned and any(.harness.submodules[]; .path=="vendor/nested" and .commit==$nested) and .file_count>0' "$TMP/manifest.json" >/dev/null
+jq -e --arg target "$TARGET_SHA" --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" --arg nested "$NESTED_SHA" '.target.commit==$target and .target.repository=="https://example.invalid/acme/target.git" and any(.target.submodules[]; .path==".harness" and .commit==$pinned) and .harness.branch=="main" and .harness.commit==$latest and .harness.pinned_commit==$pinned and any(.harness.submodules[]; .path=="vendor/nested" and .commit==$nested) and .file_count>0' "$TMP/manifest.json" >/dev/null
 unzip -p "$TMP/work-context.zip" target/README.md | grep -qx 'Target fixture'
 unzip -p "$TMP/work-context.zip" target/AGENTS.md | grep -qx 'Target-specific instructions'
 unzip -p "$TMP/work-context.zip" 'target/docs/sub dir/guide note.md' | grep -qx 'A path containing spaces.'
@@ -186,7 +214,7 @@ git -C "$TMP/target" rm -q INDEX.md
 git -C "$TMP/target" commit -qm "Remove target index for fallback fixture"
 git -C "$TMP/target" remote set-url origin "ssh://target-user:target-secret@example.invalid/acme/target.git"
 git -C "$TMP/target/.harness" remote set-url origin "ssh://harness-user:harness-secret@example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"
-HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-no-index.zip"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$LATEST_SHA" --output "$TMP/work-context-no-index.zip"
 unzip -p "$TMP/work-context-no-index.zip" manifest.json > "$TMP/ssh-manifest.json"
 jq -e '.target.repository=="ssh://example.invalid/acme/target.git" and .harness.repository=="ssh://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/ssh-manifest.json" >/dev/null
 ! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/ssh-manifest.json"
@@ -197,23 +225,23 @@ unzip -p "$TMP/work-context-no-index.zip" target/.ai/standards/README.md | grep 
 unzip -p "$TMP/work-context-no-index.zip" target/.ai/workflows/README.md | grep -qx '# Target workflows'
 git -C "$TMP/target" remote set-url origin "git+ssh://target-user:target-secret@example.invalid/acme/target.git"
 git -C "$TMP/target/.harness" remote set-url origin "git+ssh://harness-user:harness-secret@example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"
-HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-git-ssh.zip"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$LATEST_SHA" --output "$TMP/work-context-git-ssh.zip"
 unzip -p "$TMP/work-context-git-ssh.zip" manifest.json > "$TMP/git-ssh-manifest.json"
 jq -e '.target.repository=="git+ssh://example.invalid/acme/target.git" and .harness.repository=="git+ssh://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/git-ssh-manifest.json" >/dev/null
 ! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/git-ssh-manifest.json"
 unzip -tq "$TMP/work-context-git-ssh.zip"
 git -C "$TMP/target" remote set-url origin "target-user@example.invalid:acme/target.git"
 git -C "$TMP/target/.harness" remote set-url origin "harness-user@example.invalid:Aeomanate/Harness-for-free-ChatGPT.git"
-HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-scp.zip"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$LATEST_SHA" --output "$TMP/work-context-scp.zip"
 unzip -p "$TMP/work-context-scp.zip" manifest.json > "$TMP/scp-manifest.json"
 jq -e '.target.repository=="example.invalid:acme/target.git" and .harness.repository=="example.invalid:Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/scp-manifest.json" >/dev/null
 ! grep -Eq 'target-user|harness-user|target-secret|harness-secret' "$TMP/scp-manifest.json"
 unzip -tq "$TMP/work-context-scp.zip"
 git -C "$TMP/target" remote set-url origin "https://example.invalid/acme/target.git"
 git -C "$TMP/target/.harness" remote set-url origin "https://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"
-HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-clean.zip"
+HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$LATEST_SHA" --output "$TMP/work-context-clean.zip"
 unzip -p "$TMP/work-context-clean.zip" manifest.json > "$TMP/clean-manifest.json"
 jq -e '.target.repository=="https://example.invalid/acme/target.git" and .harness.repository=="https://example.invalid/Aeomanate/Harness-for-free-ChatGPT.git"' "$TMP/clean-manifest.json" >/dev/null
 unzip -tq "$TMP/work-context-clean.zip"
 printf '[work-context-test] PASS target-without-index fallback=verified; URI and SCP credential redaction=verified\n'
-printf '[work-context-test] PASS target=%s harness_main=%s harness_pin=%s output-safety=verified\n' "$TARGET_SHA" "$LATEST_SHA" "$PINNED_SHA"
+printf '[work-context-test] PASS target=%s harness_main=%s harness_dev=%s harness_pin=%s output-safety=verified\n' "$TARGET_SHA" "$LATEST_SHA" "$DEV_SHA" "$PINNED_SHA"
