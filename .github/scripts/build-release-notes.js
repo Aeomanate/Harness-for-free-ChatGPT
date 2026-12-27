@@ -113,12 +113,14 @@ function promotionRowIndex(promotions, options = {}) {
       }
       return new Map();
     }
-    const signatures = new Set(exact.map((candidate) =>
+    const modernExact = exact.filter((candidate) => candidate.rows.every((row) => row.problem));
+    const authoritative = modernExact.length > 0 ? modernExact : exact;
+    const signatures = new Set(authoritative.map((candidate) =>
       JSON.stringify(candidate.rows.map((row) => [row.number, row.problem, row.change]))));
     if (signatures.size > 1) {
       throw new Error('Conflicting exact promotion tables for stable release batch: ' + expectedNumbers.map((n) => '#' + n).join(', '));
     }
-    return new Map(exact[exact.length - 1].rows.map((row) => [row.number, row]));
+    return new Map(authoritative[authoritative.length - 1].rows.map((row) => [row.number, row]));
   }
 
   // A development pre-release can reuse the first promotion inventory that later

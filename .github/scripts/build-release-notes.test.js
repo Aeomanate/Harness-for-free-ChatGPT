@@ -103,6 +103,23 @@ test('stable backfill selects the promotion table whose PR set exactly matches t
   assert.match(later, /source=table/);
 });
 
+test('stable exact batch prefers modern rows over an earlier legacy inventory', () => {
+  const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
+    body: '### Changes included in this development release\\n\\n| PR | Change |\\n|---|---|\\n' +
+      '| [#12](https://github.com/example/harness/pull/12) | Legacy change 12 |\\n' +
+      '| [#13](https://github.com/example/harness/pull/13) | Legacy change 13 |\\n' };
+  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [legacy, promotion], allowLegacy: true });
+  assert.match(notes, /Stops stale routing/);
+  assert.match(notes, /Adds exact routing/);
+  assert.doesNotMatch(notes, /Legacy change/);
+  assert.match(notes, /source=table/);
+  const conflictingLegacy = { ...legacy, body: legacy.body.replace('Legacy change 12', 'Different legacy change') };
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [legacy, conflictingLegacy], allowLegacy: true }),
+  /Conflicting exact promotion tables/);
+});
+
 test('development notes use the earliest later promotion inventory containing their PR', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
     promotions: [laterPromotion, promotion] });
