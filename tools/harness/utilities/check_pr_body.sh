@@ -98,7 +98,7 @@ BODY
   sed '/^- Reviewed:/d' "$tmp/body.md" > "$tmp/empty-overlap.md"
   invalid_output="$(bash "$0" --file "$tmp/empty-overlap.md" 2>&1)" && fail 'Self-test accepted an incomplete overlap review'
   grep -Fq 'Reviewed' <<< "$invalid_output" || fail 'Incomplete overlap-review failure omitted the missing field'
-  sed 's#- Related work: none found with the same root problem.#- Related work: PR #42 addressed the same root problem; its useful changes were moved into this broader PR.#; s#- Outcome: this PR delivers one independently reviewable requested behavior.#- Outcome: consolidated into PR #42 so one PR owns the shared fix.#' "$tmp/body.md" > "$tmp/consolidated-overlap.md"
+  sed 's@- Related work: none found with the same root problem.@- Related work: PR #42 addressed the same root problem; its useful changes were moved into this broader PR.@; s@- Outcome: this PR delivers one independently reviewable requested behavior.@- Outcome: consolidated into PR #42 so one PR owns the shared fix.@' "$tmp/body.md" > "$tmp/consolidated-overlap.md"
   bash "$0" --file "$tmp/consolidated-overlap.md" || fail 'Self-test rejected an explicit consolidation disposition'
   printf 'PR body checker self-test passed (problem/impact sections, severity rows, Handoff overlap review and HTML list nesting).\n'
   exit 0
