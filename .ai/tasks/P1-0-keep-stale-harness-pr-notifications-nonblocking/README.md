@@ -72,4 +72,5 @@ The consumer scanner must keep check creation/update mandatory and fail-closed, 
 
 - Branch: `P1-0-consumer-stale-comment-permissions`
 - Base: `dev`
-- PR: pending creation.
+- [x] Record consumer notification PR allocation | Link PR #192 and its canonical Problem/Impact/Original task/Execution/Handoff body structure.
+- PR: [#192](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/192).
