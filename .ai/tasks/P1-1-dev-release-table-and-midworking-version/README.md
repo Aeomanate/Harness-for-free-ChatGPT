@@ -267,10 +267,10 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 
 ## Historical commit mappings
 
-| f1c2be376a41b4f0daf1a929631fb379fd2dc41f | Dev release table and mid-working version | Correct release severity classifications | The initial planning commit used this earlier subtask label before the policy-first sequence was clarified. |
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
+| f1c2be376a41b4f0daf1a929631fb379fd2dc41f | Dev release table and mid-working version | Correct release severity classifications | The initial planning commit used this earlier subtask label before the policy-first sequence was clarified. |
 | e54272f49569c95e80c01c2bf04840083382b06b | Dev release table and mid-working version | Skip and report unreconstructable pre-PR stable releases | Preserve the plan commit's earlier shortened label without rewriting history. |
 
 ## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
@@ -302,6 +302,7 @@ The stable release 1.23.0 contains severity classifications that do not consiste
 
 ### Subtask
 
+- [x] Repair historical mapping table placement | Place the original plan commit mapping under the canonical table header.
 - [ ] Correct severity assignment policy | Define severity from the actual requested change and distinguish contract changes from implementation fixes.
 - [ ] Correct source PR severity classifications | Update merged PR #192 to Fixes and #193 to Additive; retain #194 as Substantial.
 - [ ] Regenerate historical release descriptions | Bump the release-note schema marker and run publisher backfill for all existing releases.
