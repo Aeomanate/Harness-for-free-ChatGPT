@@ -66,6 +66,19 @@ test('new stable releases fail when a PR has no authoritative promotion-table ro
   assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] }), /missing its authoritative Problem\/Change row/);
 });
 
+test('new stable releases reject a promotion table for a different PR batch with diagnostics', () => {
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
+    promotions: [laterPromotion] }), /No promotion table matches stable release batch \\[#12\\]; available batches: \\[#12, #13, #14\\]/);
+});
+
+test('legacy backfill ignores later promotion tables when no exact historical batch exists', () => {
+  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
+    promotions: [laterPromotion], allowLegacy: true });
+  assert.match(notes, /Fixes problem 12\\./);
+  assert.doesNotMatch(notes, /Updated stale routing/);
+  assert.match(notes, /source=legacy/);
+});
+
 test('parses a three-column promotion inventory', () => {
   assert.deepEqual(parsePromotionRows(promotion.body), [
     { number: 12, problem: 'Stops stale routing', change: 'Adds exact routing' },
