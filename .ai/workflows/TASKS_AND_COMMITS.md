@@ -57,13 +57,17 @@ When work on an active pull request reveals an actionable task outside that PR's
 
 ## Severity
 
-Assign exactly one severity to each general original task. Severity describes the kind of change, not urgency, effort, risk or line count.
+Assign severity from the actual requested outcome and the behavior or structure changed by the implementation. Severity describes the kind of change—not urgency, effort, risk, line count, the importance of the surrounding system, or the breadth of the PR's context.
 
-- Substantial: changes the structure or meaning of an existing item, established contract or ownership boundary. Includes schemas, interfaces, lifecycle/persistence semantics, architecture, authoritative workflows and migrations.
-- Additive: adds a distinct capability, content, document, integration, test or tool while leaving existing structure, meaning, ownership and contracts intact.
-- Fixes: corrects a defect or makes a minor adjustment within the existing intended structure and meaning, including broken links, stale values, formatting and bug fixes.
-- Split genuinely independent outcomes when each can be reviewed separately; otherwise use the highest applicable severity: Substantial > Additive > Fixes.
-- The pull-request Original task section uses exactly three severity rows—Substantial, Additive and Fixes—and lists actual user-requested tasks under them.
+- **Substantial**: the requested change itself alters the structure, meaning, compatibility, lifecycle or ownership of an established item or contract. Examples include a changed schema or interface, changed persistence/lifecycle semantics, an architectural or ownership-boundary change, a changed authoritative workflow/merge/release contract, or a migration required by one of those changes.
+- **Additive**: the requested change adds a distinct capability, integration, document, test suite or tool while leaving existing behavior, structure, meaning, compatibility, ownership and contracts intact. A new fallback or optional path is additive when it supplements the existing contract rather than replacing or redefining it.
+- **Fixes**: the requested change repairs incorrect, missing, unreliable or incomplete implementation of an existing intended behavior or contract, or makes a minor adjustment within that behavior. This includes bug fixes, permission/error handling, missing data bindings, validation corrections, robustness fixes, stale values, broken links and formatting.
+- **Classify the delta, not the subject matter**: working on a critical workflow, security boundary, release process or established contract does not by itself make a change Substantial. Repairing code that incorrectly implements an unchanged contract is Fixes. Adding a separate capability around an unchanged contract is Additive. Only changing the contract itself is Substantial.
+- **Do not inflate severity with context**: preservation requirements, compatibility constraints, tests, acceptance criteria, implementation safeguards, impact statements and statements that an existing contract must remain unchanged are not separate Substantial tasks. Do not place them in a higher-severity row unless the user explicitly requested a change to that contract and the implementation actually changes it.
+- **Use evidence**: compare the original request and before/after behavior or structure. The task record should state the concrete contract/structure changed for Substantial, the new independent capability for Additive, or the defect repaired for Fixes. If no existing contract or structure is demonstrably changed, do not classify the task as Substantial.
+- Split genuinely independent outcomes when each can be reviewed separately. For one cohesive PR containing multiple inseparable requested outcomes, classify each actual original task in its appropriate row; the PR's generated release severity is the highest severity among those actual tasks: Substantial > Additive > Fixes.
+- The pull-request Original task section uses exactly three severity rows—Substantial, Additive and Fixes. Put only actual user-requested outcomes in those rows. Use an em dash for an empty row; never fill a higher row with preservation context or implementation details to influence release ordering.
+- The release-note generator reads this explicit source classification and selects the highest non-empty row. It does not infer semantic severity from PR titles, labels, file paths, diff size or wording. Reviewers/agents must classify the actual requested change using this policy; CI validates the metadata shape and completeness, not subjective correctness.
 
 ## Task records
 

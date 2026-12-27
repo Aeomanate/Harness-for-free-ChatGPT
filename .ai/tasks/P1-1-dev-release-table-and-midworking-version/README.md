@@ -267,8 +267,10 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 
 ## Historical commit mappings
 
+
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
+| f1c2be376a41b4f0daf1a929631fb379fd2dc41f | Dev release table and mid-working version | Correct release severity classifications | The initial planning commit used this earlier subtask label before the policy-first sequence was clarified. |
 | e54272f49569c95e80c01c2bf04840083382b06b | Dev release table and mid-working version | Skip and report unreconstructable pre-PR stable releases | Preserve the plan commit's earlier shortened label without rewriting history. |
 
 ## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
@@ -287,3 +289,26 @@ Historical backfill stopped at stable release `1.9.0`: its source ended at a mai
 
 - [x] Add severity to release-note tables | Add a Severity column immediately after PR, derive each row's highest non-empty original-task severity from the source PR body, sort rows by severity descending (Substantial, Additive, Fixes), and preserve merge order within each severity.
 - [x] Record implementation and verification status | Mark completed release-window and severity subtasks after hosted lifecycle and CI validation.
+
+
+## Follow-up request — correct release severity classification (2026-12-27)
+
+The stable release 1.23.0 contains severity classifications that do not consistently describe the actual requested changes. The existing policy does not sufficiently distinguish changing an established contract from implementing, protecting or repairing behavior within that contract. Correct the policy first; only then reclassify source PRs #192, #193, #194 and every other affected PR based on its actual diff and original request. Do not pre-assign severity before the corrected rule is approved.
+
+- Correct and test the severity assignment policy before changing any source PR descriptions.
+- Reclassify every affected source PR from its actual requested outcome and implementation diff, without rewriting merge history.
+- Bump the generated release-note schema marker so historical release backfill regenerates descriptions from corrected source metadata.
+- Verify the publisher reconstructs every release from immutable tags, merged PR metadata and promotion tables; report any release that cannot be reconstructed rather than fabricating rows.
+
+### Subtask
+
+- [x] Correct release severity classifications | Preserve the initial plan commit's exact task/subtask metadata.
+- [x] Record initial plan commit mapping | Preserve the exact task label used by the first mapping-repair commit.
+- [x] Preserve original plan task label | Keep the exact label used by the follow-up task-label repair commit.
+- [x] Repair historical commit task mappings | Retain exact task items for the assistant-authored plan and mapping repairs.
+- [x] Preserve original planning subtask label | Keep the initial plan commit's exact label as a completed item for its historical SHA mapping.
+- [x] Repair historical mapping table placement | Place the original plan commit mapping under the canonical table header.
+- [ ] Correct severity assignment policy | Define severity from the actual requested change and distinguish contract changes from implementation fixes.
+- [ ] Correct source PR severity classifications | Update merged PR #192 to Fixes and #193 to Additive; retain #194 as Substantial.
+- [ ] Regenerate historical release descriptions | Bump the release-note schema marker and run publisher backfill for all existing releases.
+- [ ] Verify generated severity output | Assert 1.23.0 rows are sorted Substantial, Additive, Fixes and verify all historical releases.
