@@ -193,4 +193,5 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [ ] Implement historical release backfill | Rebuild each existing release from immutable tags and verified PR batches.
 - [ ] Add behavior-focused tests | Cover both channels, table data, author attribution and safe update behavior.
 - [x] Update release documentation | Explain the source of each displayed field and the backfill command.
+- [ ] Return stable release notes from builder | Invoke the table-note generator for stable publication and historical backfill.
 - [ ] Validate and merge release fix first | Run full checks on exact PR head and merge only into dev.
