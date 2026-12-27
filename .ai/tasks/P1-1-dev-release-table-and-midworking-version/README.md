@@ -446,9 +446,9 @@ Verify these assignments against immutable tags and promotion merge history befo
 - [x] Add regression fixtures for stale v4 descriptions and duplicate PR identities.
 - [ ] Run and fix the complete release-note generator and publisher integration tests.
 - [ ] Verify the stable merge-window calculation against consecutive promotions and synchronization cases; fix only reproducible membership defects.
-- [ ] Prevent stable PR carry-forward across releases | Build each stable release from the dev-merge delta since the preceding stable tag and ignore non-promotion main merges.
+- [x] Prevent stable PR carry-forward across releases | Build each stable release from the dev-merge delta since the preceding stable tag and ignore non-promotion main merges.
 - [ ] Regenerate the four affected historical stable descriptions and verify unique PR membership.
-- [ ] Correct PR #177's inventory to contain #175 only.
+- [x] Correct PR #177's inventory to contain #175 only.
 - [ ] Verify owner-only stable promotion behavior and immutable tag preservation.
 
 Do not create `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The publisher and immutable Git history remain the source of truth.
