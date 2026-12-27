@@ -1,0 +1,51 @@
+# Keep stale Harness PR notifications non-blocking
+
+## Original request
+
+> Continue automatically. Fix CI failures and keep working until no actionable issues remain.
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 — A missing optional PR-comment permission must not fail the required Harness freshness scan on a protected dev push.
+
+## Problem and evidence
+
+After PR #164 merged to dev, the stale-Harness-PR scanner correctly published a failing `Harness freshness` check for older PRs, then failed the overall `CI / validate` job when GitHub rejected `issues.createComment` with `Resource not accessible by integration`.
+
+The freshness check is the required, machine-readable blocker. A PR comment is supplemental notification and must not turn a correctly published check into a failed dev-push scan.
+
+## Scope and constraints
+
+- Keep freshness check creation/update mandatory and fail-closed.
+- Make only the optional PR comment best-effort when the token lacks comment permission.
+- Warn with the PR number and permission limitation; do not hide unrelated API failures.
+- Do not broaden token permissions or add write-capable credentials.
+- Keep behavior tests, workflow validation and exact-head CI.
+
+## Acceptance criteria
+
+- A 403/permission-denied error from listing or creating PR comments does not fail the stale-PR scan after the freshness check is published.
+- The scanner emits a warning identifying the PR and the missing comment permission.
+- Non-permission API errors still fail the scan.
+- The `Harness freshness` check remains failed for stale PRs.
+- Regression tests cover comment permission denial and non-permission failures.
+- Exact-head fast and ready-only full validation pass.
+
+## Subtasks
+
+- [x] Capture permission failure | Record the dev-push failure and distinguish the required check from optional comment.
+- [ ] Make comment notification best-effort | Ignore only permission-denied comment API errors and emit a warning.
+- [ ] Add behavior tests | Cover list/create permission denial and propagate unrelated failures.
+- [ ] Validate exact head | Pass workflow-definition, fast and full adapter checks.
+- [ ] Merge to dev | Merge only after exact-head validation passes.
+
+## PR allocation
+
+- Branch: `P1-0-keep-stale-harness-pr-notifications-nonblocking`
+- Base: `dev`
+- PR: pending.
+- Draft until exact-head validation passes.
