@@ -125,7 +125,7 @@ merge_feature() {
   local merge_sha
   merge_sha="$(git -C "$repo" rev-parse HEAD)"
   if [[ "$target" == dev ]]; then
-    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Execution / implementation\\n\\n- Implements '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+title+' |\\n| **Additive** | — |\\n| **Fixes** | — |\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Execution / implementation\\n\\n- Implements '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
   fi
   printf '%s' "$merge_sha"
 }
@@ -158,7 +158,7 @@ if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 
 assert_release 1.4.1-dev true
 assert_release_notes 1.4.1-dev 'Implements feature/one.'
 assert_release_notes 1.4.1-dev '@test-author'
-assert_release_notes 1.4.1-dev '| PR | Problem | Change | Author |'
+assert_release_notes 1.4.1-dev '| PR | Severity | Problem | Change | Author |'
 log 'second dev merge advances D and publishes its own pre-release immediately'
 merge_two="$(merge_feature feature/two two.txt two dev)"
 publish dev "$merge_two"
@@ -182,7 +182,7 @@ assert_tag 1.4.2-dev "$merge_two"
 assert_release 1.5.0 false
 assert_release_notes 1.5.0 'Implements feature/one.'
 assert_release_notes 1.5.0 '@test-author'
-assert_release_notes 1.5.0 '| PR | Problem | Change | Author |'
+assert_release_notes 1.5.0 '| PR | Severity | Problem | Change | Author |'
 assert_release_notes 1.5.0 'Implements feature/two.'
 assert_release 1.4.1-dev true
 assert_release 1.4.2-dev true
@@ -249,9 +249,9 @@ edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 [[ "$edits_after" -eq "$((edits_before + 5))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 5))"
 [[ "$(cat "$mock_releases/1.3.0.notes")" == 'legacy pre-feature description' ]] || fail 'unreconstructable pre-feature release description was overwritten'
 assert_release 1.6.0 false
-assert_release_notes 1.6.0 '| PR | Problem | Change | Author |'
+assert_release_notes 1.6.0 '| PR | Severity | Problem | Change | Author |'
 for tag in 1.4.1-dev 1.4.2-dev 1.5.1-dev 1.5.2-dev; do
-  assert_release_notes "$tag" '| PR | Problem | Change | Author |'
+  assert_release_notes "$tag" '| PR | Severity | Problem | Change | Author |'
 done
 assert_release_notes 1.5.1-dev 'Implements feature/three.'
 assert_release_notes 1.5.2-dev 'Integrates a feature source.'
