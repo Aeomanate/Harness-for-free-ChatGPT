@@ -195,6 +195,8 @@ while IFS= read -r sha; do
   MAIN_FIRST_PARENT["$sha"]=1
   MAIN_COUNT_AT["$sha"]="$main_merge_count"
 done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
+declare -A DEV_MERGE_SET=()
+for dev_merge_sha in "${DEV_MERGES[@]}"; do DEV_MERGE_SET["$dev_merge_sha"]=1; done
 declare -A EXISTING_DEV_TAG_FOR_SHA=()
 while IFS= read -r existing_dev_tag; do
   [[ -n "$existing_dev_tag" ]] || continue
@@ -249,7 +251,7 @@ publish_development_prereleases() {
     else
       if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$legacy_version"; then
         legacy_owner_sha="$(git -C "$ROOT" rev-parse --verify "$legacy_version^{commit}")" || fail "cannot resolve legacy immutable tag $legacy_version"
-        if [[ "$legacy_owner_sha" != "$merge_sha" && "${EXISTING_DEV_TAG_FOR_SHA[$legacy_owner_sha]:-}" != "$legacy_version" ]]; then
+        if [[ "$legacy_owner_sha" != "$merge_sha" && ( "${DEV_MERGE_SET[$legacy_owner_sha]:-}" != 1 || "${EXISTING_DEV_TAG_FOR_SHA[$legacy_owner_sha]:-}" != "$legacy_version" ) ]]; then
           fail "legacy immutable tag $legacy_version was moved: it points to $legacy_owner_sha, expected $merge_sha"
         fi
       fi
@@ -257,7 +259,7 @@ publish_development_prereleases() {
       while git -C "$ROOT" show-ref --verify --quiet "refs/tags/$version"; do
         existing_sha="$(git -C "$ROOT" rev-parse --verify "$version^{commit}")" || fail "cannot resolve colliding immutable tag $version"
         [[ "$existing_sha" == "$merge_sha" ]] && break
-        if [[ "${EXISTING_DEV_TAG_FOR_SHA[$existing_sha]:-}" != "$version" ]]; then
+        if [[ "${DEV_MERGE_SET[$existing_sha]:-}" != 1 || "${EXISTING_DEV_TAG_FOR_SHA[$existing_sha]:-}" != "$version" ]]; then
           fail "immutable tag $version was moved: it points to $existing_sha, expected $merge_sha"
         fi
         ((development_count += 1))
