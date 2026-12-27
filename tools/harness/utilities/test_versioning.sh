@@ -370,6 +370,7 @@ git -C "$repo" checkout -q main
 git -C "$repo" merge --no-ff -qm 'Merge unintegrated source into main' "$unintegrated_source"
 git -C "$repo" push -q origin main
 unintegrated_merge="$(git -C "$repo" rev-parse HEAD)"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PROMOTION_DATA;const rows=JSON.parse(fs.readFileSync(p,'utf8'));rows.push({number:2999,baseRefName:'main',headRefName:'dev',mergeCommit:{oid:process.argv[1]},mergedAt:'2026-12-26T12:00:00Z',body:'Unintegrated dev promotion fixture.'});fs.writeFileSync(p,JSON.stringify(rows));" "$unintegrated_merge"
 if publish main "$unintegrated_merge" >/dev/null 2>&1; then fail 'unintegrated main source unexpectedly passed'; fi
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.7.0; then fail 'unintegrated main source unexpectedly published stable tag 1.7.0'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.8.0; then fail 'unintegrated main source unexpectedly published stable tag 1.8.0'; fi
 log 'PASS: merge-derived counters, ancestry validation, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability'
