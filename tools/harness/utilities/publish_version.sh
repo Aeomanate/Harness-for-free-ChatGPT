@@ -218,28 +218,10 @@ backfill_existing_release_notes() {
   load_release_pr_data
   load_release_promotion_data
   local release_list version prerelease tag_sha source_sha current_body generated_notes marker
-  release_list="$(mktemp "${TMPDIR:-/tmp}/harness-release-list.XXXXXX")"
+  release_list="$(mktemp "\${TMPDIR:-/tmp}/harness-release-list.XXXXXX")"
   gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease > "$release_list" || fail 'cannot enumerate existing GitHub Releases for historical backfill'
-  while IFS=
-  if (("${#MAIN_MERGES[@]}" > 0)); then
-    latest_main_merge="${MAIN_MERGES[${#MAIN_MERGES[@]}-1]}"
-    latest_release_source="$(git -C "$ROOT" rev-parse "$latest_main_merge^2")"
-    if ! git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV"; then
-      git -C "$ROOT" merge-base --is-ancestor "$latest_release_source" "$REMOTE_DEV" || fail 'dev does not contain the latest main release source; synchronize main before publishing'
-      git -C "$ROOT" diff --quiet "$latest_release_source" "$REMOTE_DEV" || fail 'dev has content changes beyond the latest main release source; promote or reconcile them before publishing'
-    fi
-  fi
-  publish_main_releases
-  publish_development_prereleases
-else
-  log "publish development channel from origin/dev at $REMOTE_DEV"
-  publish_development_prereleases
-fi
-backfill_existing_release_notes
-[[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ]] || fail 'publisher unexpectedly modified the working tree'
-log "PASS: $TARGET_BRANCH release metadata published; protected branch refs were not modified"
-\t' read -r version prerelease; do
-    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
+  while IFS="$(printf '\\t')" read -r version prerelease; do
+    [[ "$version" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+(-dev)?$ ]] || continue
     current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
     marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v2;source=[a-z]+ -->' | head -n 1 || true)"
     if [[ "$marker" == '<!-- harness-release-notes:v2;source=table -->' || "$marker" == '<!-- harness-release-notes:v2;source=legacy -->' ]]; then
@@ -279,5 +261,6 @@ else
   log "publish development channel from origin/dev at $REMOTE_DEV"
   publish_development_prereleases
 fi
+backfill_existing_release_notes
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ]] || fail 'publisher unexpectedly modified the working tree'
 log "PASS: $TARGET_BRANCH release metadata published; protected branch refs were not modified"
