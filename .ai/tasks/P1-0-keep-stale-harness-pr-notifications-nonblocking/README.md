@@ -38,14 +38,16 @@ The freshness check is the required, machine-readable blocker. A PR comment is s
 ## Subtasks
 
 - [x] Capture permission failure | Record the dev-push failure and distinguish the required check from optional comment.
-- [ ] Make comment notification best-effort | Ignore only permission-denied comment API errors and emit a warning.
-- [ ] Add behavior tests | Cover list/create permission denial and propagate unrelated failures.
-- [ ] Validate exact head | Pass workflow-definition, fast and full adapter checks.
+- [x] Make comment notification best-effort | Ignore only permission-denied comment API errors and emit a warning.
+- [x] Add behavior tests | Cover list/create permission denial and propagate unrelated failures.
+- [x] Validate exact head | Workflow definitions, fast adapter checks and version lifecycle passed on exact head 7c2a7f5.
 - [ ] Merge to dev | Merge only after exact-head validation passes.
 
 ## PR allocation
 
 - Branch: `P1-0-keep-stale-harness-pr-notifications-nonblocking`
 - Base: `dev`
-- PR: pending.
-- Draft until exact-head validation passes.
+- PR: [#166](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/166).
+- Exact-head fast CI: [run #52076283861](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076283861).
+- Version lifecycle: [run #52076283791](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076283791).
+- Draft until ready-only full validation passes.
