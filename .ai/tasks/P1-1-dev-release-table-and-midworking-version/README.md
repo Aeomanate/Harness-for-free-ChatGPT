@@ -164,7 +164,7 @@ The full-repository repetition review found that `artefacts/verification-history
 - Every counted `1.M.D-dev` release has a useful summary for its corresponding merged-to-dev PR.
 - Every `1.M.0` stable release has a useful summary covering the exact merged-to-dev PR batch promoted by that release.
 - Main-to-dev synchronization merges do not create a development release or appear as feature changes.
-- Historical releases are not silently rewritten; reruns verify existing release tag/channel metadata and leave existing release notes untouched.
+- Existing generated releases receive one idempotent notes-only v2 backfill; immutable tags and release metadata remain unchanged. After backfill, table/legacy notes are preserved, while interim dev notes are refreshed when their authoritative promotion row appears.
 - Missing or ambiguous source PR metadata fails publication rather than publishing generic or incomplete notes.
 - Regression tests cover normal feature merges, multiple PR stable batches, sync boundaries, missing PR metadata, Markdown-special characters, reruns and protected-branch immutability.
 - Update canonical release-flow documentation and utility descriptions.
@@ -191,12 +191,14 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [x] Capture table-driven release request and plan | Record the four-column release contract and historical backfill acceptance criteria.
 - [x] Expand dev promotion table to Problem and Change | Keep exact PR inventory and merge order.
 - [x] Generate four-column release descriptions | Resolve PR identity and author; use authoritative table rows.
-- [ ] Implement historical release backfill | Rebuild each existing release from immutable tags and verified PR batches.
-- [ ] Add behavior-focused tests | Cover both channels, table data, author attribution and safe update behavior.
-- [ ] Test historical release backfill | Verify notes-only updates, idempotence and fail-closed missing metadata.
+- [x] Implement historical release backfill | Rebuild each existing release from immutable tags and verified PR batches.
+- [x] Add behavior-focused tests | Cover both channels, table data, author attribution and safe update behavior.
+- [x] Test historical release backfill | Verify notes-only updates, idempotence and fail-closed missing metadata.
 - [x] Update release documentation | Explain the source of each displayed field and the backfill command.
-- [ ] Return stable release notes from builder | Invoke the table-note generator for stable publication and historical backfill.
-- [ ] Validate and merge release fix first | Run full checks on exact PR head and merge only into dev.
+- [x] Return stable release notes from builder | Invoke the table-note generator for stable publication and historical backfill.
+- [ ] Execute historical release backfill | Verify every existing release has a four-column description after the dev publisher runs.
+- [x] Validate release fix | Push checks, version lifecycle tests and full repository checks passed on the exact PR head.
+- [ ] Validate and merge release fix first | Merge only into dev after the final PR review gate passes.
 - [x] Record exact-SHA commit mappings | Map authored implementation commits to the canonical follow-up subtasks.
 
 
@@ -219,3 +221,11 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 | 31b65b54f38bf303f06e3754e0736c612396f6fd | Dev release table and mid-working version | Generate four-column release descriptions | Corrects stable note-builder argument handling. |
 | 4db6dafc91f81c32816749b758cfd52ece7f4898 | Dev release table and mid-working version | Add behavior-focused tests | Adds author attribution and promotion inventory data to publisher fixtures. |
 | eb8a3b6df0222d9fe9f991d5735af4fe33f857f8 | Dev release table and mid-working version | Update release documentation | Aligns the canonical workflow and root documentation with the four-column release contract. |
+
+
+## Verification — release-note implementation
+
+- Promotion-table checker and release-note behavior tests passed in the full repository CI run after the final implementation changes.
+- Release lifecycle tests passed, including author attribution, authoritative stable rows, notes-only historical backfill, immutable tag preservation, idempotence and failure on missing author metadata.
+- The exact PR head passed the push CI and version lifecycle workflows; PR-ready full CI also passed.
+- Historical release bodies are not considered backfilled until the publisher runs from the merged `dev` head and each GitHub Release body is inspected.
