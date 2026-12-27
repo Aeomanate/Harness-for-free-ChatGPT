@@ -51,6 +51,8 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - Before each commit, update the owning task record's progress and verify the exact task title/subtask label. Preserve task history; never silently rename or remove a label already used by a commit.
 - Prefer small, reviewable changes with one canonical owner per rule, procedure and executable entry point.
 - For every PR, complete the requested implementation and acceptance criteria, then perform a basic self-review before handoff.
+- Before opening or continuing a PR, complete the semantic uniqueness comparison in [Tasks and commits](TASKS_AND_COMMITS.md#one-root-problem-one-pr) and [PR review](PR_REVIEW.md#pr-uniqueness-and-consolidation). Do not continue in a narrower new PR when the same root problem belongs in a broader related PR; move the useful work there.
+- After every merge into `dev`, re-audit every remaining open dev PR and unmerged task branch against the newly merged outcome and the current development release window. Consolidate duplicate work before marking any remaining PR ready.
 - When self-review or CI finds a defect, record its evidence, impact, smallest correction and acceptance condition; fix it when it is in scope and authorized. Do not stop at reporting an issue that can be safely corrected.
 - After each fix, inspect the updated full diff, rerun relevant checks and repeat review. Continue until no actionable in-scope defect remains.
 - Stop only for a genuine decision boundary: user intent/approval, external repository or owner action, missing permission/infrastructure, or a risk that cannot be resolved safely. Explain the issue, evidence, recommended solution and why it needs that decision; continue independent work.
