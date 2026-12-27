@@ -33,7 +33,7 @@ function parseHeaderTable(body, repository) {
   let index = tableIndex + 2;
   while (index < lines.length && lines[index].trim().startsWith('|')) {
     const line = lines[index].trim();
-    const match = line.match(/^\|\s*\[#(\d+)\]\((https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+))\)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/);
+    const match = line.match(/^\|\s*\[#(\d+)\]\((https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+))\)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|$/);
     if (!match) throw new Error('Malformed development release header row ' + (index + 1) + ': ' + line);
     const number = Number(match[1]);
     if (Number(match[3]) !== number || !match[2].startsWith('https://github.com/' + repository + '/pull/')) {
