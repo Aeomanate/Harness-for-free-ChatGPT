@@ -168,6 +168,7 @@ build_stable_notes() {
   done
   local note_args=(--mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA")
   [[ "$allow_legacy" != true ]] || note_args+=(--allow-legacy true)
+  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" "${note_args[@]}" || fail "cannot build stable release notes for source $source_sha"
 }
 declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
 for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
