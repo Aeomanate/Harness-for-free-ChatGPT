@@ -135,6 +135,7 @@ Acceptance criteria:
 The full-repository repetition review found that `artefacts/verification-history.md` is a copy of this task README. It duplicates the complete task scope and subtask checklist instead of preserving hosted-run evidence. Keep this README as the sole owner of scope/progress and make the artefact evidence-only.
 
 ## Historical commit mappings
+| e8c8a22e58fe162f04ddaaa9c38df195c6c8a9f9 | Dev release table and mid-working version | Validate release lifecycle and repository checks | The verification-evidence commit used a descriptive subject label; preserve its exact SHA and map it to the canonical release-validation subtask. |
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
