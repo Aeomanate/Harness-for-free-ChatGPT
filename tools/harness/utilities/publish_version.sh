@@ -219,7 +219,7 @@ publish_main_releases() {
   done
 }
 publish_development_prereleases() {
-  local merge_sha second_parent candidate candidate_source existing_version existing_sha current_main_merges=0 development_count=0 version release_notes
+  local merge_sha second_parent candidate candidate_source existing_version existing_sha legacy_version legacy_owner_sha current_main_merges=0 development_count=0 legacy_development_count=0 version release_notes
   local -a unpromoted_dev_merges=() retained=()
   for merge_sha in "${DEV_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
@@ -234,27 +234,40 @@ publish_development_prereleases() {
       done
       unpromoted_dev_merges=("${retained[@]}")
       development_count="${#unpromoted_dev_merges[@]}"
+      legacy_development_count=0
       log "main-to-dev synchronization merge $merge_sha updates M=$((BASELINE_MINOR + current_main_merges)) and retains D=$development_count unpromoted dev PR(s)"
       continue
     fi
     unpromoted_dev_merges+=("$merge_sha")
     development_count="${#unpromoted_dev_merges[@]}"
+    ((legacy_development_count += 1))
+    legacy_version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$legacy_development_count-dev"
     existing_version="${EXISTING_DEV_TAG_FOR_SHA[$merge_sha]:-}"
     if [[ -n "$existing_version" ]]; then
       version="$existing_version"
       log "preserve immutable development tag $version for its existing merge"
     else
+      if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$legacy_version"; then
+        legacy_owner_sha="$(git -C "$ROOT" rev-parse --verify "$legacy_version^{commit}")" || fail "cannot resolve legacy immutable tag $legacy_version"
+        if [[ "$legacy_owner_sha" != "$merge_sha" && "${EXISTING_DEV_TAG_FOR_SHA[$legacy_owner_sha]:-}" != "$legacy_version" ]]; then
+          fail "legacy immutable tag $legacy_version was moved: it points to $legacy_owner_sha, expected $merge_sha"
+        fi
+      fi
       version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
       while git -C "$ROOT" show-ref --verify --quiet "refs/tags/$version"; do
         existing_sha="$(git -C "$ROOT" rev-parse --verify "$version^{commit}")" || fail "cannot resolve colliding immutable tag $version"
         [[ "$existing_sha" == "$merge_sha" ]] && break
+        if [[ "${EXISTING_DEV_TAG_FOR_SHA[$existing_sha]:-}" != "$version" ]]; then
+          fail "immutable tag $version was moved: it points to $existing_sha, expected $merge_sha"
+        fi
         ((development_count += 1))
         version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
-        log "version name was already assigned to another merge; advanced D to $development_count"
+        log "version name was already assigned to another dev merge; advanced D to $development_count"
       done
     fi
     release_notes="$(prepare_release_notes "$version" true dev "$merge_sha")"
     ensure_tag "$version" "$merge_sha"
+    EXISTING_DEV_TAG_FOR_SHA["$merge_sha"]="$version"
     ensure_release "$version" true "$release_notes"
   done
 }
