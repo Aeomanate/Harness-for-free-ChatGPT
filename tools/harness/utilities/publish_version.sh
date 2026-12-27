@@ -150,7 +150,7 @@ build_dev_notes() {
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build development release notes for merge $merge_sha"
 }
 build_stable_notes() {
-  local source_sha="$1" merge_sha first_parent second_parent
+  local source_sha="$1" allow_legacy="${2:-false}" merge_sha first_parent second_parent
   load_release_pr_data
   load_release_promotion_data
   : > "$RELEASE_MERGE_LIST"
@@ -166,7 +166,8 @@ build_stable_notes() {
       printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
     fi
   done
-  local note_args=(--mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA")\n  [[ "$allow_legacy" != true ]] || note_args+=(--allow-legacy true)\n  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" "${note_args[@]}" || fail "cannot build stable release notes for source $source_sha"
+  local note_args=(--mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA")
+  [[ "$allow_legacy" != true ]] || note_args+=(--allow-legacy true)
 }
 declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
 for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
