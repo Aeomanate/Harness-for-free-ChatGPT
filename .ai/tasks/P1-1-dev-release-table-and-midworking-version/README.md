@@ -23,7 +23,7 @@ P1 — Release completeness and traceability are required before a development b
 - Harness uses `main <- dev <- feature/*` with merge commits on both long-lived branches.
 - The latest release-window boundary is the most recent reachable PR merged from `main` into `dev`.
 - Only PRs whose base is `dev` count as direct development integrations. A PR merged into a stacked feature branch is represented by the final PR that merges that branch into `dev`.
-- Preserve the merge-derived version model: each counted feature merge into `dev` produces `1.M.D-dev`; main-to-dev synchronization resets `D` without creating a development release; direct commits do not advance `D`.
+- Preserve the merge-derived version model: each counted feature merge into `dev` produces `1.M.D-dev`; main-to-dev synchronization removes only PR sources already reachable from main from the outstanding `D` count; unpromoted PRs remain counted, and the sync itself creates no development release; direct commits do not advance `D`.
 - Keep the existing main-only stable publication boundary and current push/ready/body-edit validation events.
 - The release-window synchronization gate is owned by the P0 consumer-CI task; do not duplicate that implementation here.
 
@@ -32,12 +32,18 @@ P1 — Release completeness and traceability are required before a development b
 - A `dev` → `main` promotion PR places a `### Changes included in this development release` table at the start of `## Original task`, before its severity table, using exact `PR` and `Change` columns.
 - The table contains exactly every PR merged directly into `dev` after the latest reachable main-to-dev synchronization, in merge order. Each PR number links to the exact Harness repository PR.
 - Reject missing, extra, duplicate, malformed, stale, non-merged, wrong-base, wrong-order or unreachable PR rows.
-- The `Change` cell is editorial: require only a syntactically present, non-empty value within the display limit of 120 characters. Do not validate wording, word count, placeholder vocabulary, similarity to the source title, source PR body structure, source `Original task` content or source severity tables.
+- The `Change` cell is editorial: require only a syntactically present, non-empty value within the display limit of 120 characters. Generated release-description rows add the highest non-empty source-PR severity immediately after the PR number and sort by `Substantial`, `Additive`, `Fixes`, then `Unspecified`, preserving merge order within each severity. Bump the release-note schema marker so v2 descriptions are regenerated during historical backfill. Do not validate wording, word count, placeholder vocabulary, similarity to the source title, source PR body structure, source `Original task` content or source severity tables.
 - The development release-table checker must use merged-PR metadata for identity and release-window membership; it must not fetch or inspect source PR titles or bodies.
 - The promotion PR's own body structure and its own severity table remain validated independently.
 - The consumer release-table checker validates the linked PR number's repository membership and merged status only; its description is editorial. The existing consumer checker and tests already meet this contract, so no consumer-code change is required.
 - Keep the current event contract: no validation on initial PR opening; validate on branch pushes, `ready_for_review` and applicable promotion-body edits.
 - Keep the existing `1.M.D-dev` publisher and main-only stable release behavior unchanged.
+
+## Follow-up request (2026-12-27)
+
+> Add a severity column immediately after PR# in release notes, and sort the release table by severity.
+
+Interpretation: order severity from highest to lowest using the required task categories: Substantial, Additive, Fixes. Preserve merge order for rows with equal severity.
 
 ## Subtasks
 
@@ -241,7 +247,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 
 
 
-- [ ] Skip and report unreconstructable pre-PR stable releases | Historical backfill skips stable tags whose source window predates all merged development PRs, while normal stable publication and non-empty windows still fail closed.
+- [x] Skip and report unreconstructable pre-PR stable releases | Historical backfill skips stable tags whose source window predates all merged development PRs, while normal stable publication and non-empty windows still fail closed.
 
 ## Superseded implementation history
 
@@ -251,3 +257,20 @@ The stable publisher failed after PR #177 because the release-note generator mer
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | e54272f49569c95e80c01c2bf04840083382b06b | Dev release table and mid-working version | Skip and report unreconstructable pre-PR stable releases | Preserve the plan commit's earlier shortened label without rewriting history. |
+
+## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
+
+Historical backfill stopped at stable release `1.9.0`: its source ended at a main-to-dev sync, and the publisher discarded dev PRs that were not present in the sync's main parent. The development version counter also reset unconditionally, which could reuse a D number while unpromoted dev work remained.
+
+- A main-to-dev sync removes only dev PR merges whose source commit (the merge's second parent) is already reachable from that sync's main parent; other dev PRs remain in the release window.
+- A stable promotion after the sync includes pre-sync dev PRs that the sync did not promote to main.
+- The development D counter counts outstanding dev PR merges and resets only for PRs whose source commits are already included in main; no pre-sync unpromoted work may cause a version-tag collision.
+- The dev promotion-table checker and stable publisher use the same ordered PR-set rule.
+- Historical backfill handles stable tags at sync boundaries and continues through all reconstructable releases.
+
+### Subtask
+
+- [x] Preserve unpromoted dev merges across main-to-dev syncs | Keep only PRs not already reachable from the sync's main parent in the stable batch and D counter.
+
+- [x] Add severity to release-note tables | Add a Severity column immediately after PR, derive each row's highest non-empty original-task severity from the source PR body, sort rows by severity descending (Substantial, Additive, Fixes), and preserve merge order within each severity.
+- [x] Record implementation and verification status | Mark completed release-window and severity subtasks after hosted lifecycle and CI validation.

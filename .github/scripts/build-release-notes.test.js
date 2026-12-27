@@ -8,7 +8,7 @@ function pr(number, sha, overrides = {}) {
     number, title: 'Feature ' + number, url: 'https://github.com/example/harness/pull/' + number,
     author: { login: 'author' + number },
     baseRefName: 'dev', mergedAt: '2026-12-26T10:00:00Z', mergeCommit: { oid: sha },
-    body: '## Problem\n\nFixes problem ' + number + '.\n\n## Execution / implementation\n\n- Changes behavior ' + number + '.',
+    body: '## Problem\n\nFixes problem ' + number + '.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Substantial task ' + number + ' |\n| **Additive** | — |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Changes behavior ' + number + '.',
     ...overrides
   };
 }
@@ -30,11 +30,11 @@ const laterPromotion = {
 
 test('development notes render a four-column row from the promotion inventory and source author', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [promotion] });
-  assert.match(notes, /\| PR \| Problem \| Change \| Author \|/);
+  assert.match(notes, /\| PR \| Severity \| Problem \| Change \| Author \|/);
   assert.match(notes, /Stops stale routing/);
   assert.match(notes, /Adds exact routing/);
   assert.match(notes, /@author12/);
-  assert.match(notes, /source=table/);
+  assert.match(notes, /harness-release-notes:v3;source=table/);
 });
 test('unpromoted development release uses a concise interim summary and author', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] });
@@ -174,4 +174,22 @@ test('Markdown and HTML in source data are escaped', () => {
   assert.ok(notes.includes('\\[unsafe\\]'));
   assert.ok(notes.includes('&lt;img src=x&gt;'));
   assert.ok(notes.includes('\\*formatting\\*'));
+});
+
+test('release rows sort by severity and preserve merge order within each severity', () => {
+  const make = (number, sha, severity) => {
+    const body = '## Problem\n\nProblem ' + number + '.\n\n' +
+      '| Severity | Original tasks |\n|---|---|\n' +
+      '| **Substantial** | ' + (severity === 'Substantial' ? 'S' : '—') + ' |\n' +
+      '| **Additive** | ' + (severity === 'Additive' ? 'A' : '—') + ' |\n' +
+      '| **Fixes** | ' + (severity === 'Fixes' ? 'F' : '—') + ' |\n\n' +
+      '## Execution / implementation\n\n- Change ' + number + '.';
+    return pr(number, sha, { body });
+  };
+  const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['m-fix', 'm-add-a', 'm-sub', 'm-add-b', 'm-unknown'],
+    prs: [make(21, 'm-fix', 'Fixes'), make(22, 'm-add-a', 'Additive'), make(23, 'm-sub', 'Substantial'),
+      make(24, 'm-add-b', 'Additive'), pr(25, 'm-unknown', { body: '## Problem\n\nLegacy problem.\n\n## Execution / implementation\n\n- Legacy change.' })] });
+  const numbers = [...notes.matchAll(/\[#(\d+)\]/g)].map((match) => Number(match[1]));
+  assert.deepEqual(numbers, [23, 22, 24, 21, 25]);
+  assert.match(notes, /\| \[#25\]\([^)]*\) \| Unspecified \|/);
 });
