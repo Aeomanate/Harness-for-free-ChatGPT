@@ -274,3 +274,18 @@ Historical backfill stopped at stable release `1.9.0`: its source ended at a mai
 
 - [x] Add severity to release-note tables | Add a Severity column immediately after PR, derive each row's highest non-empty original-task severity from the source PR body, sort rows by severity descending (Substantial, Additive, Fixes), and preserve merge order within each severity.
 - [x] Record implementation and verification status | Mark completed release-window and severity subtasks after hosted lifecycle and CI validation.
+
+
+## Follow-up finding — immutable dev tags must survive D-counter migration (2026-12-27)
+
+The unpromoted-window implementation merged in PR #185 is valid new behavior, not stale branch content: a main-to-dev sync must remove only dev PR sources already reachable from main, while preserving unpromoted PRs in the outstanding D count. PR #185 also adds severity extraction and stable severity ordering to release notes.
+
+Hosted CI for PR #185 passed, but its post-merge `Publish Harness releases` run #52105970351 failed while replaying historical dev merges. The revised counter expected tag `1.11.2-dev` to point at `0ac6259ad3d8013e9b83a9cb9386647f3d8deab4`, but that immutable tag already points at `f49c1aa91ae1c382d340085bffb3d83528d5622e`; the same earlier merge already owns `1.11.1-dev`. Recomputing old version names retroactively is invalid. The publisher must discover and preserve an existing dev tag by its target merge commit, while still counting that merge as outstanding for future D values.
+
+The current merge `4467e9c3d5d62bfeceb1c8327d8ee34914676b23` has no dev pre-release yet. After compatibility repair, the hosted publisher should create `1.21.1-dev`, complete v3 historical description backfill, and leave all existing immutable tag refs unchanged.
+
+### Subtasks
+
+- [ ] Preserve existing dev tag assignments | Reuse the unique existing immutable `*-dev` tag pointing at a historical merge instead of recalculating its old version name.
+- [ ] Add regression coverage for unpromoted merges | Simulate a feature merge after the promotion head is cut but before stable merge, then synchronize main and verify tag preservation plus the outstanding D count.
+- [ ] Verify hosted publisher recovery | Confirm `1.21.1-dev` publication, v3 historical backfill, idempotence and unchanged immutable tag refs.
