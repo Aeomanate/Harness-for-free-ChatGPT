@@ -274,6 +274,7 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 | e54272f49569c95e80c01c2bf04840083382b06b | Dev release table and mid-working version | Skip and report unreconstructable pre-PR stable releases | Preserve the plan commit's earlier shortened label without rewriting history. |
 | 835f0f5e95e80845e9fb3873bce34c73cd901636 | Dev release table and mid-working version | Complete source PR inventory | Preserve the historical inventory commit without rewriting it. |
 | 419afd0adfbe204499266fc02511a1fecc38b56f | Dev release table and mid-working version | Regenerate historical release descriptions | The v4 schema marker makes existing generated notes eligible for the audited source-metadata backfill. |
+| 08e22cbc86abbd0fae7ba5b7a4961751475416ad | Dev release table and mid-working version | Regenerate historical release descriptions | Update the lifecycle fixture to verify the v4 schema marker upgrades historical release descriptions. |
 
 ## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
 
