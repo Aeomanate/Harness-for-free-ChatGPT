@@ -100,9 +100,9 @@ git -C "$repo" branch dev
 git -C "$repo" push -q origin dev
 branch_state() { git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/heads | LC_ALL=C sort; }
 publish() {
-  local branch="$1" merge_sha="$2" before after status=0
+  local branch="$1" merge_sha="$2" repository="${3:-$GITHUB_REPOSITORY}" before after status=0
   before="$(branch_state)"
-  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" --initial-release-sha "$initial_sha" || status=$?
+  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$repository" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" --initial-release-sha "$initial_sha" || status=$?
   after="$(branch_state)"
   [[ "$before" == "$after" ]] || fail "publisher modified protected branch refs during $branch publication"
   return "$status"
@@ -229,21 +229,21 @@ log 'historical backfill updates only release notes and is idempotent'
 printf 'legacy stable description\n' > "$mock_releases/1.6.0.notes"
 tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
-GITHUB_REPOSITORY='Aeomanate/Harness-for-free-ChatGPT' publish main "$integrated_main_merge"
+publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
 edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 [[ "$edits_after" -eq "$((edits_before + 1))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 1))"
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 '| PR | Problem | Change | Author |'
 tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 [[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
-GITHUB_REPOSITORY='Aeomanate/Harness-for-free-ChatGPT' publish main "$integrated_main_merge"
+publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
 [[ "$(wc -l < "$MOCK_GH_EDIT_LOG")" -eq "$edits_after" ]] || fail 'historical backfill edited an already-current release a second time'
 log 'historical backfill fails closed when merged PR author metadata is missing'
 cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.good"
 printf 'legacy description without author metadata\n' > "$mock_releases/1.6.0.notes"
 node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse);rows[0].author=null;fs.writeFileSync(p,rows.map(r=>JSON.stringify(r)).join('\\n')+'\\n');"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
-if GITHUB_REPOSITORY='Aeomanate/Harness-for-free-ChatGPT' publish main "$integrated_main_merge" >/dev/null 2>&1; then fail 'historical backfill accepted missing PR author metadata'; fi
+if publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT" >/dev/null 2>&1; then fail 'historical backfill accepted missing PR author metadata'; fi
 [[ "$(cat "$mock_releases/1.6.0.notes")" == 'legacy description without author metadata' ]] || fail 'failed historical backfill changed the existing release body'
 [[ "$(wc -l < "$MOCK_GH_EDIT_LOG")" -eq "$edits_before" ]] || fail 'failed historical backfill attempted a release edit'
 mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
