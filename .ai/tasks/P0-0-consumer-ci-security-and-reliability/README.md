@@ -368,6 +368,7 @@ Acceptance criteria:
 - [x] Add Harness source-ref metadata | Record the actual selected ref in work-context manifest and index.
 - [x] Pass dev ref from consumer CI | Pair `--harness-ref dev` with the exact selected workflow SHA.
 - [x] Test work-context provenance | Cover default main, explicit dev and an unlabelled exact commit by behavior.
+- [x] Record PR allocation | Link the follow-up implementation PR and its target branch.
 - [ ] Validate exact PR head | Run focused tests, full Harness CI, workflow checks and version lifecycle.
 
 ### Evidence at discovery
@@ -382,4 +383,4 @@ Acceptance criteria:
 
 - Branch: `P0-4-work-context-provenance-and-dev-first-refresh`
 - Base: `dev`
-- PR: pending.
+- PR #168 targets `dev` from `P0-4-work-context-provenance-and-dev-first-refresh`; keep it Draft until exact-head full validation passes.
