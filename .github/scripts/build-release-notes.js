@@ -77,6 +77,7 @@ function parsePromotionRows(body) {
 function promotionRowIndex(promotions, options = {}) {
   const mode = options.mode || 'dev';
   const expectedNumbers = (options.expectedNumbers || []).map(Number);
+  const allowLegacy = options.allowLegacy === true;
   const candidates = [];
   for (const promotion of promotions || []) {
     if (promotion.baseRefName && promotion.baseRefName !== 'main') continue;
@@ -102,6 +103,7 @@ function promotionRowIndex(promotions, options = {}) {
       candidate.rows.length === expectedNumbers.length &&
       candidate.rows.every((row, index) => row.number === expectedNumbers[index]));
     if (exact.length === 0) {
+      if (allowLegacy || candidates.length === 0) return new Map();
       if (candidates.length > 0) {
         const expected = expectedNumbers.map((number) => '#' + number).join(', ');
         const available = candidates.map((candidate) =>
@@ -180,7 +182,8 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
   });
   const tableRows = promotionRowIndex(promotions, {
     mode,
-    expectedNumbers: resolved.map((entry) => entry.number)
+    expectedNumbers: resolved.map((entry) => entry.number),
+    allowLegacy
   });
   const entries = resolved.map(({ pr, number, url }) => {
     const summary = summarizePr(pr, tableRows.get(number), mode, allowLegacy);
