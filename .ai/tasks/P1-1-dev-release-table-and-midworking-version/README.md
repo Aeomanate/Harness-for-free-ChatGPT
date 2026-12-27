@@ -351,3 +351,5 @@ The following is the first-pass target classification under the corrected policy
 ### Source metadata audit result
 
 All 65 source PRs represented across the 84 existing releases were reviewed against their original request and implementation summary. Source severity tables now reflect the corrected policy; the only multi-category source PR retained is #185, whose actual requested outcomes include an additive severity column and fixes to release-window/version behavior. The generator's resulting top-level severity for every source PR matches the reviewed classification inventory.
+
+- [ ] Fix escaped-source fixture metadata | Add the required severity table to the Markdown/HTML escaping test fixture.
