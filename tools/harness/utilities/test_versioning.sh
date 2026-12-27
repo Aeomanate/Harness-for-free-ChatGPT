@@ -241,7 +241,7 @@ publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
 log 'historical backfill fails closed when merged PR author metadata is missing'
 cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.good"
 printf 'legacy description without author metadata\n' > "$mock_releases/1.6.0.notes"
-node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse);rows[0].author=null;fs.writeFileSync(p,rows.map(r=>JSON.stringify(r)).join('\\n')+'\\n');"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse);rows.find(r=>r.title==='feature/three').author=null;fs.writeFileSync(p,rows.map(r=>JSON.stringify(r)).join('\\n')+'\\n');"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 if publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT" >/dev/null 2>&1; then fail 'historical backfill accepted missing PR author metadata'; fi
 [[ "$(cat "$mock_releases/1.6.0.notes")" == 'legacy description without author metadata' ]] || fail 'failed historical backfill changed the existing release body'
