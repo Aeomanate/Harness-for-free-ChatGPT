@@ -135,17 +135,6 @@ Acceptance criteria:
 
 The full-repository repetition review found that `artefacts/verification-history.md` is a copy of this task README. It duplicates the complete task scope and subtask checklist instead of preserving hosted-run evidence. Keep this README as the sole owner of scope/progress and make the artefact evidence-only.
 
-## Historical commit mappings
-| e8c8a22e58fe162f04ddaaa9c38df195c6c8a9f9 | Dev release table and mid-working version | Validate release lifecycle and repository checks | The verification-evidence commit used a descriptive subject label; preserve its exact SHA and map it to the canonical release-validation subtask. |
-
-| Commit SHA | Original task | Subtask label | Reason |
-|---|---|---|---|
-| 188effc8759448b3f459d0900b9e766097ef8819 | Dev release table and mid-working version | Capture repetition review finding | Records the repetition-audit finding that the verification artefact duplicated the task README. |
-| 595ccfb4f0883c71421760c3d8cf9a477fcf74bc | Dev release table and mid-working version | Replace duplicated verification content | Replaces the duplicated task README copy with an evidence-only verification artefact. |
-| 046d40e11ffb99dbd200dc30831e6e15c7b2bfe3 | Dev release table and mid-working version | Replace duplicated verification content | Adds the exact SHA mapping for the evidence-only artefact implementation commit. |
-| 52b25604367cb74a2a98f21040457faa135d9306 | Dev release table and mid-working version | Recheck the top repetition clusters | Records the full-repository repetition review and confirms the duplicated checklist was removed. |
-
-
 ## Follow-up request — release notes from merged development PRs (2026-12-26)
 
 > Investigate harness repo release flow. I don't see any summary based on merged to dev prs in the releases. And I don't see any summary for merged prs into dev for dev releases. Fix that and create a pr for it.
@@ -202,30 +191,79 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [x] Record exact-SHA commit mappings | Map authored implementation commits to the canonical follow-up subtasks.
 
 
+## Verification — release-note implementation
+
+- The isolated release lifecycle simulation passed after modelling separate promotion inventories, verifying the five expected notes-only backfill edits, and checking idempotence.
+- Behavior tests cover exact stable-batch matching, modern development-row precedence, duplicate rows, unmatched-batch diagnostics and explicit legacy fallback. Exact-head full repository CI is still pending.
+- The production stable publisher failed after PR #177 because it merged historical promotion tables into one global PR index. The failed run created neither release `1.20.0` nor tag `1.20.0`; both were checked and are absent.
+- The repaired publisher re-evaluates legacy-marked release bodies so a later authoritative modern row can upgrade them. Existing tag refs remain immutable; backfill edits release descriptions only.
+
+## Follow-up finding — promotion tables must be scoped to their release batch (2026-12-27)
+
+The stable publisher failed after PR #177 because the release-note generator merged every historical promotion table into one global PR-number index. PRs #176 and #177 both contain rows for PRs #168 and #170, but their editorial summaries differ. A historical release must use the promotion table for its own exact development batch; a later promotion must not conflict with or rewrite the earlier batch's source rows.
+
+### Acceptance criteria
+
+- Stable release notes select the single promotion table whose ordered PR-number set exactly matches the stable release's ordered development merge set.
+- Historical stable releases select their own matching table even when later promotions repeat some of the same PRs with different editorial summaries.
+- Development pre-releases select the earliest modern Problem/Change row containing their PR; use a legacy Change-only row only when no modern row exists. Later modern promotions must upgrade interim or legacy notes without allowing still-later revisions to rewrite the first modern row.
+- Two conflicting tables for the exact same stable batch fail closed.
+- Duplicate PR rows inside one promotion table fail closed.
+- If historical stable release has only a legacy table, use its change cell and derive the missing problem from source PR metadata only in the explicit legacy-backfill mode.
+- A new stable release without an exact authoritative promotion table fails closed.
+- Preserve deterministic selection by promotion merge time, exact PR merge order, author attribution, safe Markdown and idempotent notes-only backfill.
+- Revisit `source=legacy` release descriptions on later runs; upgrade them when an exact modern promotion row becomes available, while keeping unchanged legacy fallbacks idempotent.
+
+### Subtasks
+
+- [x] Capture promotion-table collision and recovery plan | Record the failure from PR #177 and the per-release table-selection contract.
+- [x] Select promotion inventory by exact release batch | Match stable releases to the exact ordered PR set in their own promotion.
+- [x] Test release-window-specific promotion selection | Cover historical and current stable batches plus development pre-release selection.
+- [x] Correct duplicate-row behavior fixture | Ensure duplicate rows are detected as duplicates, not malformed Markdown.
+- [x] Model exact promotion batches in release lifecycle tests | Build distinct authoritative promotion inventories for each stable batch.
+- [x] Assert interim dev release backfill | Verify a later promotion refreshes an earlier development pre-release exactly once.
+- [x] Align follow-up task labels with authored commits | Keep each implementation commit mapped to a canonical subtask label.
+- [x] Correct release-note test assertion escaping | Ensure the diagnostics and legacy-fallback behavior tests assert their actual output.
+- [x] Model separate promotion windows in release lifecycle tests | Give each stable batch its own authoritative promotion table and verify historical backfill chooses the matching batch.
+- [x] Assert all interim dev releases are backfilled | Verify every interim development release is refreshed once when its authoritative promotion row becomes available.
+- [x] Record interim dev backfill coverage | Keep the task checklist aligned with the exact behavior tests and commit labels.
+- [x] Diagnose unmatched stable release batches: Show expected and available inventories | Report the expected ordered PR set and available promotion batches when no exact modern batch exists.
+- [x] Preserve legacy fallback when no exact historical batch exists | Allow explicit legacy backfill to derive missing rows from source PR metadata when no exact table is available.
+- [x] Preserve explicit legacy backfill without exact batch | Keep older releases eligible only under the explicit legacy mode when no exact modern promotion inventory exists.
+- [x] Test legacy backfill fallback for unmatched batches | Ensure a later table is not reused for an older stable batch without an exact table.
+- [x] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
+- [x] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
+- [x] Record exact fallback test coverage | Preserve the earlier behavior-test commit's original task label.
+- [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
+- [x] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
+- [x] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
+- [x] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
+- [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
+- [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
+
+
+
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
-| c971aba1c6383196d095a42068ba26b95dad037a | Dev release table and mid-working version | Capture table-driven release request and plan | Records the complete follow-up request and acceptance plan before implementation. |
-| 6ab887df14ae303eb6d4cda73558279bcf660533 | Dev release table and mid-working version | Generate four-column release descriptions | Adds the table-driven release-note generator and behavior tests. |
-| cf8f2dff24325040d026f34bd8cf54dbc90bb370 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Updates the checker to validate the three-column promotion inventory. |
-| 61fe125726e11514d002ec3d7eb358b1bbd6c189 | Dev release table and mid-working version | Add behavior-focused tests | Corrects the promotion-table regression fixtures. |
-| 88cb70d21cb59c4374af89dd2cd0437b8ec78c6a | Dev release table and mid-working version | Implement historical release backfill | Adds the release-history backfill flow to the publisher. |
-| b98507b3fa6539012ccae94f62eb5f77316d7a59 | Dev release table and mid-working version | Update release documentation | Updates release lifecycle and utility documentation. |
-| 557368029d20077e30566e981a6c14186f8b7de3 | Dev release table and mid-working version | Implement historical release backfill | Repairs the backfill loop structure. |
+| 046d40e11ffb99dbd200dc30831e6e15c7b2bfe3 | Dev release table and mid-working version | Replace duplicated verification content | Adds the exact SHA mapping for the evidence-only artefact implementation commit. |
 | 125537e0437e21562d439f8b497ad146ffc834e1 | Dev release table and mid-working version | Implement historical release backfill | Corrects temporary paths and release tag matching. |
-| 427e47090590609076898d5e37f7511277e19af1 | Dev release table and mid-working version | Add behavior-focused tests | Adds validation for promotion-table cells and fixtures. |
 | 14a42b9fd6dd46c0b9c954252ee365d42cfe13ed | Dev release table and mid-working version | Add behavior-focused tests | Corrects the severity-table fixture after expanding the release inventory. |
-| 4a3a266f0e1fb631022fa1cf884a0af691fa1e16 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Ensures empty editorial cells produce focused validation failures. |
+| 188effc8759448b3f459d0900b9e766097ef8819 | Dev release table and mid-working version | Capture repetition review finding | Records the repetition-audit finding that the verification artefact duplicated the task README. |
 | 2fe18aad8e868b60827635ff361a3c75b3959709 | Dev release table and mid-working version | Generate four-column release descriptions | Requires authoritative promotion rows for new stable releases. |
 | 31b65b54f38bf303f06e3754e0736c612396f6fd | Dev release table and mid-working version | Generate four-column release descriptions | Corrects stable note-builder argument handling. |
+| 427e47090590609076898d5e37f7511277e19af1 | Dev release table and mid-working version | Add behavior-focused tests | Adds validation for promotion-table cells and fixtures. |
+| 4a3a266f0e1fb631022fa1cf884a0af691fa1e16 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Ensures empty editorial cells produce focused validation failures. |
 | 4db6dafc91f81c32816749b758cfd52ece7f4898 | Dev release table and mid-working version | Add behavior-focused tests | Adds author attribution and promotion inventory data to publisher fixtures. |
+| 52b25604367cb74a2a98f21040457faa135d9306 | Dev release table and mid-working version | Recheck the top repetition clusters | Records the full-repository repetition review and confirms the duplicated checklist was removed. |
+| 557368029d20077e30566e981a6c14186f8b7de3 | Dev release table and mid-working version | Implement historical release backfill | Repairs the backfill loop structure. |
+| 595ccfb4f0883c71421760c3d8cf9a477fcf74bc | Dev release table and mid-working version | Replace duplicated verification content | Replaces the duplicated task README copy with an evidence-only verification artefact. |
+| 61fe125726e11514d002ec3d7eb358b1bbd6c189 | Dev release table and mid-working version | Add behavior-focused tests | Corrects the promotion-table regression fixtures. |
+| 6ab887df14ae303eb6d4cda73558279bcf660533 | Dev release table and mid-working version | Generate four-column release descriptions | Adds the table-driven release-note generator and behavior tests. |
+| 88cb70d21cb59c4374af89dd2cd0437b8ec78c6a | Dev release table and mid-working version | Implement historical release backfill | Adds the release-history backfill flow to the publisher. |
+| b98507b3fa6539012ccae94f62eb5f77316d7a59 | Dev release table and mid-working version | Update release documentation | Updates release lifecycle and utility documentation. |
+| c971aba1c6383196d095a42068ba26b95dad037a | Dev release table and mid-working version | Capture table-driven release request and plan | Records the complete follow-up request and acceptance plan before implementation. |
+| cf8f2dff24325040d026f34bd8cf54dbc90bb370 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Updates the checker to validate the three-column promotion inventory. |
+| e8c8a22e58fe162f04ddaaa9c38df195c6c8a9f9 | Dev release table and mid-working version | Validate release lifecycle and repository checks | The verification-evidence commit used a descriptive subject label; preserve its exact SHA and map it to the canonical release-validation subtask. |
 | eb8a3b6df0222d9fe9f991d5735af4fe33f857f8 | Dev release table and mid-working version | Update release documentation | Aligns the canonical workflow and root documentation with the four-column release contract. |
-
-
-## Verification — release-note implementation
-
-- Promotion-table checker and release-note behavior tests passed in the full repository CI run after the final implementation changes.
-- Release lifecycle tests passed, including author attribution, authoritative stable rows, notes-only historical backfill, immutable tag preservation, idempotence and failure on missing author metadata.
-- The exact PR head passed the push CI and version lifecycle workflows; PR-ready full CI also passed.
-- Historical release bodies are not considered backfilled until the publisher runs from the merged `dev` head and each GitHub Release body is inspected.
