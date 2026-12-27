@@ -271,11 +271,12 @@ tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objec
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
 edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
-[[ "$edits_after" -eq "$((edits_before + 5))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 5))"
+[[ "$edits_after" -eq "$((edits_before + 3))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 3))"
 [[ "$(cat "$mock_releases/1.3.0.notes")" == 'legacy pre-feature description' ]] || fail 'unreconstructable pre-feature release description was overwritten'
 assert_release 1.7.0 false
 assert_release_notes 1.7.0 '<!-- harness-release-notes:v4;source=table -->'
 assert_release_notes 1.7.0 '| PR | Severity | Problem | Change | Author |'
+[[ "$(grep -F -o '[#3]' "$mock_releases/1.7.0.notes" | wc -l)" -eq 1 ]] || fail 'v4 historical backfill retained a duplicate PR row'
 for tag in 1.4.1-dev 1.4.2-dev 1.6.1-dev 1.6.2-dev; do
   assert_release_notes "$tag" '| PR | Severity | Problem | Change | Author |'
 done
