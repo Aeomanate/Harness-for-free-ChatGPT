@@ -162,3 +162,15 @@ Closing a cleanup PR through the GitHub Connector records the issue as closed bu
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 2eb232e01ac15153e1514067ab1dc304d5774d5b | Dev-only merge routing and branch cleanup | Restrict issue-close cache access | The implementation commit omitted task-linked subject metadata; preserve it without rewriting history. |
+
+
+## Follow-up finding — explicit connector cleanup command (2026-12-27)
+
+The GitHub Connector can close a cleanup PR without starting either the `pull_request.closed` or `issues.closed` cleanup workflow. A trusted collaborator therefore needs an explicit, auditable fallback on the already-closed PR. Accept only an exact newly-created `/delete-branch` comment from an owner, member or collaborator; resolve the PR again and run the same protected-branch, same-repository, open-PR and exact-head safeguards. Ordinary/edited comments, untrusted authors, ordinary issues and open PRs must not delete anything.
+
+### Subtasks
+
+- [ ] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
+- [ ] Validate cleanup command behavior and caller workflow | Pass focused behavior tests, actionlint, workflow contract and full CI on the current dev base.
+- [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
+- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
