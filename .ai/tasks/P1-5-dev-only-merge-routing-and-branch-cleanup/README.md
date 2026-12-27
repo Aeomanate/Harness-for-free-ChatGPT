@@ -187,7 +187,3 @@ The GitHub Connector can close a cleanup PR without starting either the `pull_re
 - [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
 - [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
 
-- [ ] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
-- [ ] Validate cleanup command behavior and caller workflow | Pass focused behavior tests, actionlint, workflow contract and full CI on the current dev base.
-- [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
-- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
