@@ -140,6 +140,22 @@ Closing final sink PRs through the GitHub Connector records an issue-level `clos
 - [ ] Retire final cleanup sinks | Close the sinks and verify exact refs are removed by merge-deleter.
 
 
+
+## Follow-up finding — connector closure needs an explicit cleanup trigger (2026-12-27)
+
+Closing a cleanup PR through the GitHub Connector records the issue as closed but does not dispatch the `pull_request.closed` workflow event; the existing `issues.closed` trigger also did not start a run for the closed PR. Keep automatic deletion on normal PR-close events, and add a guarded owner/member slash-command fallback for connector-driven cleanup.
+
+### Acceptance criteria
+
+- A trusted repository collaborator can comment exactly `/delete-branch` on a closed PR to request the same guarded branch deletion.
+- Ordinary issue comments, unrecognized commands, unauthorized commenters, and open PRs never delete branches.
+- Existing same-repository, protected-branch, open-PR, exact-head and already-absent safeguards remain unchanged.
+- The workflow can be triggered by `issue_comment.created` and the command is covered by behavior tests.
+
+### Subtask
+
+- [ ] Add guarded connector cleanup command | Handle `/delete-branch` comments on closed PRs with trusted-author and existing deletion safeguards.
+
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
