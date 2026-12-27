@@ -229,3 +229,30 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - Release lifecycle tests passed, including author attribution, authoritative stable rows, notes-only historical backfill, immutable tag preservation, idempotence and failure on missing author metadata.
 - The exact PR head passed the push CI and version lifecycle workflows; PR-ready full CI also passed.
 - Historical release bodies are not considered backfilled until the publisher runs from the merged `dev` head and each GitHub Release body is inspected.
+
+
+## Follow-up finding — promotion tables must be scoped to their release batch (2026-12-27)
+
+The stable publisher failed after PR #177 because the release-note generator merged every historical promotion table into one global PR-number index. PRs #176 and #177 both contain rows for PRs #168 and #170, but their editorial summaries differ. A historical release must use the promotion table for its own exact development batch; a later promotion must not conflict with or rewrite the earlier batch's source rows.
+
+### Acceptance criteria
+
+- Stable release notes select the single promotion table whose ordered PR-number set exactly matches the stable release's ordered development merge set.
+- Historical stable releases select their own matching table even when later promotions repeat some of the same PRs with different editorial summaries.
+- Development pre-releases select the earliest merged promotion inventory containing their PR; a later promotion's revised summary must not rewrite the earlier development release.
+- Two conflicting tables for the exact same stable batch fail closed.
+- Duplicate PR rows inside one promotion table fail closed.
+- If historical stable release has only a legacy table, use its change cell and derive the missing problem from source PR metadata only in the explicit legacy-backfill mode.
+- A new stable release without an exact authoritative promotion table fails closed.
+- Preserve deterministic selection by promotion merge time, exact PR merge order, author attribution, safe Markdown and idempotent notes-only backfill.
+
+### Subtasks
+
+- [x] Capture promotion-table collision and recovery plan | Record the failure from PR #177 and the per-release table-selection contract.
+- [x] Select promotion inventory by exact release batch | Match stable releases to the exact ordered PR set in their own promotion.
+- [x] Test release-window-specific promotion selection | Cover historical and current stable batches plus development pre-release selection.
+- [x] Correct duplicate-row behavior fixture | Ensure duplicate rows are detected as duplicates, not malformed Markdown.
+- [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
+- [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
+- [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
+
