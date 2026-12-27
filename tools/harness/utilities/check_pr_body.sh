@@ -120,12 +120,9 @@ validate_section(){
     fail "$heading section contains unresolved placeholder text"
   fi
 }
-validate_section "Problem"
-validate_section "Impact"
-validate_overlap_review
 validate_overlap_review(){
   local overlap headings field compact
-  headings="$(grep -c '^### Overlap review
+  headings="$(grep -c '^### Overlap reviewtask_table="$(sed -n '/^## Original task$/,/^## Execution \/ implementation$/p' "$BODY_FILE")"
 severity_rows="$(grep -E '^\| \*\*(Substantial|Additive|Fixes)\*\* \|' <<< "$task_table" | sed -E 's/^\| \*\*([^*]+)\*\* \|.*/\1/' || true)"
 [[ "$severity_rows" == $'Substantial\nAdditive\nFixes' ]] || fail 'Original task table must contain exactly Substantial, Additive and Fixes in order'
 grep -Fqx '| Severity | Original tasks |' <<< "$task_table" || fail 'Original task table header missing'
@@ -148,11 +145,14 @@ printf 'PR body invariant passed: problem/impact sections, section order, severi
     grep -Eq "^- ${field}:[[:space:]]*[^[:space:]].+" <<< "$overlap" || fail "Overlap review must provide a non-empty field: $field"
   done
   compact="$(printf '%s' "$overlap" | tr -d '[:space:]')"
-  ((${#compact} >= 40)) || fail 'Overlap review must explain the comparison and uniqueness/consolidation decision'
+  (( ${#compact} >= 40 )) || fail 'Overlap review must explain the comparison and uniqueness/consolidation decision'
   if grep -Eiq '(^|[^[:alnum:]_])(TODO|TBD|TBA|PLACEHOLDER)([^[:alnum:]_]|$)' <<< "$overlap"; then
     fail 'Overlap review contains unresolved placeholder text'
   fi
 }
+validate_section "Problem"
+validate_section "Impact"
+validate_overlap_review
 task_table="$(sed -n '/^## Original task$/,/^## Execution \/ implementation$/p' "$BODY_FILE")"
 severity_rows="$(grep -E '^\| \*\*(Substantial|Additive|Fixes)\*\* \|' <<< "$task_table" | sed -E 's/^\| \*\*([^*]+)\*\* \|.*/\1/' || true)"
 [[ "$severity_rows" == $'Substantial\nAdditive\nFixes' ]] || fail 'Original task table must contain exactly Substantial, Additive and Fixes in order'
