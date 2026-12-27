@@ -112,6 +112,8 @@ function summarizePr(pr, tableRow, mode, allowLegacy) {
 function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy = false }) {
   if (!['dev', 'stable'].includes(mode)) throw new Error('Unsupported release-note mode: ' + mode);
   if (!Array.isArray(mergeShas) || mergeShas.length === 0) throw new Error('Cannot publish ' + mode + ' release notes without merged development PRs');
+  const duplicateShas = mergeShas.filter((sha, index) => mergeShas.indexOf(sha) !== index);
+  if (duplicateShas.length) throw new Error('Duplicate development merge in release-note input: ' + duplicateShas[0]);
   const index = new Map();
   for (const pr of prs) {
     const sha = pr.mergeCommit && pr.mergeCommit.oid;
