@@ -90,3 +90,10 @@ test('a workflow rerun receives a distinct check identity on the same PR head', 
   assert.equal(f.calls.updated.length, 0);
   assert.equal(f.calls.created[0].external_id, 'harness-freshness-pr-26-run-101-attempt-2');
 });
+
+test('missing workflow run identity refuses to publish a non-unique check', async () => {
+  const f = fixture({ runId: 0 });
+  await assert.rejects(f.run(), /valid workflow run ID and attempt/);
+  assert.equal(f.calls.created.length, 0);
+  assert.equal(f.calls.updated.length, 0);
+});
