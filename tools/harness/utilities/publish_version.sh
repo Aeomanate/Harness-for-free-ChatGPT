@@ -217,7 +217,8 @@ backfill_existing_release_notes() {
   }
   load_release_pr_data
   load_release_promotion_data
-  local release_list="$ROOT/.release-list.tmp" version prerelease tag_sha source_sha current_body generated_notes marker
+  local release_list version prerelease tag_sha source_sha current_body generated_notes marker
+  release_list="$(mktemp "${TMPDIR:-/tmp}/harness-release-list.XXXXXX")"
   gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease > "$release_list" || fail 'cannot enumerate existing GitHub Releases for historical backfill'
   while IFS=
   if (("${#MAIN_MERGES[@]}" > 0)); then

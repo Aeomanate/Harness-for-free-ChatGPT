@@ -95,7 +95,7 @@ merge_feature() {
   local merge_sha
   merge_sha="$(git -C "$repo" rev-parse HEAD)"
   if [[ "$target" == dev ]]; then
-    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n## Impact\\n\\nImproves the Harness workflow.';const pr={number:n,title,url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Execution / implementation\\n\\n- Implements '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
   fi
   printf '%s' "$merge_sha"
 }
@@ -180,7 +180,7 @@ git -C "$repo" checkout -q dev
 git -C "$repo" merge --no-ff -qm 'Merge feature source into dev' "$integrated_source"
 git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
-node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
 assert_tag 1.5.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
