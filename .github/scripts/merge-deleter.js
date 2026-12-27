@@ -16,7 +16,33 @@ function matchesProtectedBranch(branch, patterns) {
 }
 
 async function resolveClosedPullRequest({ github, context, core }) {
-  if (context.payload.action !== "closed") {
+  if (context.eventName === 'issue_comment') {
+    const issue = context.payload.issue;
+    if (!issue || !issue.pull_request) {
+      core.info('[merge-deleter] skipped: comment is not on a pull request');
+      return { pr: null, reason: 'not-a-pull-request' };
+    }
+    const comment = context.payload.comment;
+    if (String(comment && comment.body || '').trim() !== '/delete-branch') {
+      core.info('[merge-deleter] skipped: comment is not the exact /delete-branch command');
+      return { pr: null, reason: 'not-delete-command' };
+    }
+    const trustedAuthors = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+    if (!trustedAuthors.has(String(comment && comment.author_association || ''))) {
+      core.info('[merge-deleter] skipped: /delete-branch requires a trusted repository collaborator');
+      return { pr: null, reason: 'untrusted-commenter' };
+    }
+    const { owner, repo } = context.repo;
+    const response = await github.rest.pulls.get({ owner, repo, pull_number: issue.number });
+    if (!response.data || response.data.state !== 'closed') {
+      core.warning('[merge-deleter] skipped: /delete-branch only applies to closed pull requests');
+      return { pr: null, reason: 'pull-request-not-closed' };
+    }
+    core.info('[merge-deleter] accepted explicit /delete-branch request for closed PR #' + issue.number);
+    return { pr: response.data, reason: null };
+  }
+
+  if (context.payload.action !== 'closed') {
     core.info('[merge-deleter] skipped: event action is not closed');
     return { pr: null, reason: 'not-closed-pr' };
   }
@@ -44,7 +70,6 @@ async function resolveClosedPullRequest({ github, context, core }) {
   core.info('[merge-deleter] skipped: event is not a closed pull request or issue');
   return { pr: null, reason: 'not-closed-pr' };
 }
-
 async function mergeDeleter({ github, context, core, protectedBranches }) {
   const resolved = await resolveClosedPullRequest({ github, context, core });
   if (!resolved.pr) return { deleted: false, reason: resolved.reason };

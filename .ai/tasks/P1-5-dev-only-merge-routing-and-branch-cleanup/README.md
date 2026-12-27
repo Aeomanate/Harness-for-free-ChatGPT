@@ -131,13 +131,14 @@ The new `issues.closed` trigger calls a reusable workflow with write permissions
 
 ## Follow-up finding — connector-driven PR closure (2026-12-27)
 
-Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must also handle issue-close events for pull requests, while ignoring ordinary issues and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.
+Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must retain its issue-close support and add an explicit `/delete-branch` comment fallback for connector-driven closures, while ignoring ordinary issues, unrecognized comments and untrusted authors and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.
 
 ### Subtasks
 
 - [x] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
 - [x] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
-- [ ] Retire final cleanup sinks | Close the sinks and verify exact refs are removed by merge-deleter.
+- [ ] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
+- [ ] Retire final cleanup sinks | Close the sinks, issue the explicit command if needed and verify exact refs are removed by merge-deleter.
 
 
 
