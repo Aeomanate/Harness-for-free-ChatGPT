@@ -220,7 +220,7 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
   const source = entries.some((entry) => entry.source !== 'table')
     ? (mode === 'dev' ? 'interim' : 'legacy') : 'table';
   return [
-    '<!-- harness-release-notes:v2;source=' + source + ' -->',
+    '<!-- harness-release-notes:v3;source=' + source + ' -->',
     heading, '',
     '| PR | Severity | Problem | Change | Author |',
     '|---|---|---|---|---|',

@@ -34,7 +34,7 @@ test('development notes render a four-column row from the promotion inventory an
   assert.match(notes, /Stops stale routing/);
   assert.match(notes, /Adds exact routing/);
   assert.match(notes, /@author12/);
-  assert.match(notes, /source=table/);
+  assert.match(notes, /harness-release-notes:v3;source=table/);
 });
 test('unpromoted development release uses a concise interim summary and author', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] });

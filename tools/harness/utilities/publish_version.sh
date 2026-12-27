@@ -250,8 +250,8 @@ backfill_existing_release_notes() {
   while IFS='|' read -r version prerelease; do
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
     current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
-    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v2;source=[a-z]+ -->' | head -n 1 || true)"
-    if [[ "$marker" == '<!-- harness-release-notes:v2;source=table -->' ]]; then
+    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v3;source=[a-z]+ -->' | head -n 1 || true)"
+    if [[ "$marker" == '<!-- harness-release-notes:v3;source=table -->' ]]; then
       log "historical release $version already has a completed v2 description"
       continue
     fi
@@ -268,7 +268,7 @@ backfill_existing_release_notes() {
     fi
     if [[ "$current_body" != "$generated_notes" ]]; then
       gh release edit "$version" --repo "$GITHUB_REPOSITORY" --notes "$generated_notes" >/dev/null || fail "cannot backfill release description: $version"
-      log "backfilled $version with PR, problem, change and author rows"
+      log "backfilled $version with PR, severity, problem, change and author rows"
     else
       log "historical release $version already matches its generated description"
     fi
