@@ -67,16 +67,7 @@ function isAncestorByGit(ancestor, descendant) {
   }
 }
 
-function secondParentByGit(mergeSha) {
-  const { execFileSync } = require('node:child_process');
-  try {
-    return execFileSync('git', ['rev-parse', mergeSha + '^2'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
-    throw new Error('Cannot resolve main parent of synchronization merge ' + mergeSha);
-  }
-}
-
-async function checkDevReleaseTable({ github, context, core, isAncestor = isAncestorByGit, getSecondParent = secondParentByGit }) {
+async function checkDevReleaseTable({ github, context, core, isAncestor = isAncestorByGit }) {
   const { owner, repo } = context.repo;
   const isDevPush = context.eventName === 'push' && context.ref === 'refs/heads/dev';
   const eventPr = context.payload.pull_request;
@@ -118,31 +109,21 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
     base: { ref: pr.base && pr.base.ref },
     head: { ref: pr.head && pr.head.ref }
   }));
-  const mergedToDev = mergedPrs.filter((pr) => pr.merged_at && pr.merge_commit_sha && pr.base.ref === 'dev')
+  const mergedToDev = mergedPrs.filter((pr) => pr.merged_at && pr.merge_commit_sha && pr.base.ref === 'dev');
+  const reachable = mergedToDev.filter((pr) => isAncestor(pr.merge_commit_sha, devHeadSha));
+  const syncs = reachable.filter((pr) => pr.head && pr.head.ref === 'main')
     .sort((left, right) => Date.parse(left.merged_at) - Date.parse(right.merged_at));
-  const expected = [];
-  let latestSync = null;
-  for (const pr of mergedToDev) {
-    if (pr.head && pr.head.ref === 'main') {
-      if (!isAncestor(pr.merge_commit_sha, devHeadSha)) continue;
-      latestSync = pr;
-      const mainParent = getSecondParent(pr.merge_commit_sha);
-      if (!mainParent) throw new Error(`Cannot resolve main parent for synchronization PR #${pr.number}`);
-      const before = expected.length;
-      const retained = expected.filter((candidate) => !isAncestor(candidate.merge_commit_sha, mainParent));
-      expected.splice(0, expected.length, ...retained);
-      core.info(`[dev-release-table] sync #${pr.number} removed ${before - retained.length} already-promoted dev PR(s); retained ${retained.length}`);
-      continue;
-    }
-    expected.push(pr);
-  }
-  if (!latestSync) {
+  if (syncs.length === 0) {
     throw new Error('No reachable main-to-dev synchronization PR was found; cannot determine the development release window');
   }
-  const unreachable = expected.filter((pr) => !isAncestor(pr.merge_commit_sha, devHeadSha));
-  if (unreachable.length) {
-    throw new Error(`Merged PRs still outstanding outside the exact dev head: ${unreachable.map((pr) => `#${pr.number}`).join(', ')}`);
-  }
+  const latestSync = syncs[syncs.length - 1];
+  const expected = mergedToDev.filter((pr) => {
+    if (!pr.head || pr.head.ref === 'main' || Date.parse(pr.merged_at) <= Date.parse(latestSync.merged_at)) return false;
+    if (!isAncestor(pr.merge_commit_sha, devHeadSha)) {
+      throw new Error(`Merged PR #${pr.number} is not reachable from the exact dev head; merge history is inconsistent`);
+    }
+    return true;
+  }).sort((left, right) => Date.parse(left.merged_at) - Date.parse(right.merged_at));
 
   const rows = parseHeaderTable(promotionPr.body, `${owner}/${repo}`);
   const expectedNumbers = expected.map((pr) => pr.number);
@@ -162,7 +143,7 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
   const ordered = expectedNumbers.every((number, index) => actualNumbers[index] === number);
   if (!ordered) throw new Error(`Development release header table must follow merge order: ${expectedNumbers.map((n) => `#${n}`).join(', ') || '(none)'}`);
 
-  core.info(`[dev-release-table] PASS: promotion PR #${promotionPr.number} lists all ${expected.length} outstanding dev PRs after sync filtering (latest sync #${latestSync.number})`);
+  core.info(`[dev-release-table] PASS: promotion PR #${promotionPr.number} lists all ${expected.length} merged PRs since main-to-dev sync #${latestSync.number}`);
   for (const row of rows) core.info(`[dev-release-table] #${row.number}: problem=${row.problem}; change=${row.description}`);
   return { checked: true, promotionPr: promotionPr.number, syncPr: latestSync.number, mergedPrNumbers: expectedNumbers };
 }

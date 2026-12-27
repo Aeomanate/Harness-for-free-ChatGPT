@@ -150,7 +150,7 @@ build_dev_notes() {
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build development release notes for merge $merge_sha"
 }
 build_stable_notes() {
-  local source_sha="$1" allow_legacy="${2:-false}" merge_sha first_parent second_parent candidate
+  local source_sha="$1" allow_legacy="${2:-false}" merge_sha first_parent second_parent candidate candidate_source
   local -a in_window=() retained=()
   load_release_pr_data
   load_release_promotion_data
@@ -162,24 +162,56 @@ build_stable_notes() {
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
       retained=()
       for candidate in "${in_window[@]}"; do
-        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate" "$second_parent"; then
+        candidate_source="$(git -C "$ROOT" rev-parse "$candidate^2")"
+        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate_source" "$second_parent"; then
           retained+=("$candidate")
         fi
       done
       in_window=("${retained[@]}")
-      printf '[version-publish] main-to-dev synchronization %s removed already-promoted dev PRs; retained %s outstanding dev PR(s)\n' "$merge_sha" "${#in_window[@]}" >&2
+      printf '[version-publish] main-to-dev synchronization %s removed only PR sources already reachable from main; retained %s outstanding dev PR(s)\n' "$merge_sha" "${#in_window[@]}" >&2
       continue
     fi
     in_window+=("$merge_sha")
   done
   : > "$RELEASE_MERGE_LIST"
   printf '%s\n' "${in_window[@]}" > "$RELEASE_MERGE_LIST"
+  if [[ ! -s "$RELEASE_MERGE_LIST" ]]; then
+    if [[ "$allow_legacy" == true ]]; then
+      printf '[version-publish] historical stable release source %s has no merged development PRs; leaving its description unchanged\n' "$source_sha" >&2
+      return 0
+    fi
+    fail "stable release source $source_sha contains no merged development PRs"
+  fi
   local note_args=(--mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA")
   [[ "$allow_legacy" != true ]] || note_args+=(--allow-legacy true)
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" "${note_args[@]}" || fail "cannot build stable release notes for source $source_sha"
+}declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
+for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
+main_merge_count=0
+MAIN_FIRST_PARENT["$BASELINE_SHA"]=1
+MAIN_COUNT_AT["$BASELINE_SHA"]=0
+while IFS= read -r sha; do
+  [[ -n "$sha" ]] || continue
+  if [[ "${MAIN_MERGE_SET[$sha]:-}" == 1 ]]; then ((main_merge_count += 1)); fi
+  MAIN_FIRST_PARENT["$sha"]=1
+  MAIN_COUNT_AT["$sha"]="$main_merge_count"
+done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
+publish_main_releases() {
+  local merge_sha second_parent count version release_notes
+  (("${#MAIN_MERGES[@]}" > 0)) || { log 'main has no release merge after baseline'; return; }
+  ensure_tag "$BASELINE_VERSION" "$BASELINE_SHA"
+  for merge_sha in "${MAIN_MERGES[@]}"; do
+    second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
+    git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$REMOTE_DEV" || fail "main merge $merge_sha has an unintegrated source (second parent $second_parent is not reachable from dev)"
+    count="${MAIN_COUNT_AT[$merge_sha]}"
+    version="$BASELINE_MAJOR.$((BASELINE_MINOR + count)).0"
+    release_notes="$(prepare_release_notes "$version" false stable "$second_parent")"
+    ensure_tag "$version" "$merge_sha"
+    ensure_release "$version" false "$release_notes"
+  done
 }
 publish_development_prereleases() {
-  local merge_sha second_parent candidate current_main_merges=0 development_count=0 version release_notes
+  local merge_sha second_parent candidate candidate_source current_main_merges=0 development_count=0 version release_notes
   local -a unpromoted_dev_merges=() retained=()
   for merge_sha in "${DEV_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
@@ -187,7 +219,8 @@ publish_development_prereleases() {
       current_main_merges="${MAIN_COUNT_AT[$second_parent]}"
       retained=()
       for candidate in "${unpromoted_dev_merges[@]}"; do
-        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate" "$second_parent"; then
+        candidate_source="$(git -C "$ROOT" rev-parse "$candidate^2")"
+        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate_source" "$second_parent"; then
           retained+=("$candidate")
         fi
       done
@@ -203,8 +236,7 @@ publish_development_prereleases() {
     ensure_tag "$version" "$merge_sha"
     ensure_release "$version" true "$release_notes"
   done
-}
-backfill_existing_release_notes() {
+}backfill_existing_release_notes() {
   [[ "$GITHUB_REPOSITORY" == "Aeomanate/Harness-for-free-ChatGPT" ]] || {
     log 'historical release backfill skipped outside the canonical Harness repository'
     return
@@ -229,7 +261,10 @@ backfill_existing_release_notes() {
       source_sha="$(git -C "$ROOT" rev-parse "$tag_sha^2" 2>/dev/null)" || fail "stable release $version does not point to a promotion merge"
       generated_notes="$(build_stable_notes "$source_sha" true)"
     fi
-    [[ -n "$generated_notes" ]] || fail "historical release $version generated an empty description"
+    if [[ -z "$generated_notes" ]]; then
+      log "historical release $version skipped: no merged development PRs exist in its source window; existing description preserved"
+      continue
+    fi
     if [[ "$current_body" != "$generated_notes" ]]; then
       gh release edit "$version" --repo "$GITHUB_REPOSITORY" --notes "$generated_notes" >/dev/null || fail "cannot backfill release description: $version"
       log "backfilled $version with PR, problem, change and author rows"

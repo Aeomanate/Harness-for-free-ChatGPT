@@ -241,20 +241,24 @@ The stable publisher failed after PR #177 because the release-note generator mer
 
 
 
+- [ ] Skip and report unreconstructable pre-PR stable releases | Historical backfill skips stable tags whose source window predates all merged development PRs, while normal stable publication and non-empty windows still fail closed.
+
 ## Superseded implementation history
 
 - PR #179 was closed as a duplicate and replaced by PR #181. Its unmerged implementation commits were consolidated into this task branch; no merged history was rewritten, so their obsolete SHA mappings are not retained here.
+## Historical commit mappings
 
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| e54272f49569c95e80c01c2bf04840083382b06b | Dev release table and mid-working version | Skip and report unreconstructable pre-PR stable releases | Preserve the plan commit's earlier shortened label without rewriting history. |
 
 ## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
 
 Historical backfill stopped at stable release `1.9.0`: its source ended at a main-to-dev sync, and the publisher discarded dev PRs that were not present in the sync's main parent. The development version counter also reset unconditionally, which could reuse a D number while unpromoted dev work remained.
 
-### Acceptance criteria
-
-- A main-to-dev sync removes only dev PR merges already reachable from that sync's main parent; other dev PRs remain in the release window.
-- A stable promotion immediately after a sync still includes pre-sync dev PRs that the sync did not promote to main.
-- The development D counter counts outstanding dev PR merges and resets only for PRs already included in main; no pre-sync unpromoted work may cause a version-tag collision.
+- A main-to-dev sync removes only dev PR merges whose source commit (the merge's second parent) is already reachable from that sync's main parent; other dev PRs remain in the release window.
+- A stable promotion after the sync includes pre-sync dev PRs that the sync did not promote to main.
+- The development D counter counts outstanding dev PR merges and resets only for PRs whose source commits are already included in main; no pre-sync unpromoted work may cause a version-tag collision.
 - The dev promotion-table checker and stable publisher use the same ordered PR-set rule.
 - Historical backfill handles stable tags at sync boundaries and continues through all reconstructable releases.
 
