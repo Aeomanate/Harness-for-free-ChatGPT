@@ -145,13 +145,13 @@ The full-repository repetition review found that `artefacts/verification-history
 - Keep merge-derived immutable tags, version counters, stable/dev channel boundaries, synchronization resets and idempotence unchanged.
 - A development pre-release must describe the exact feature PR represented by its first-parent merge.
 - A stable release must describe the development PRs included in its promoted source since the latest main-to-dev synchronization, resolved from first-parent development merge history.
-- Resolve PR identity by exact merge commit SHA from GitHub merged-to-dev metadata; derive each summary from the source PR's Problem and Impact sections. The promotion-table checker independently validates the complete development batch before stable promotion.
+- Match each dev merge to its PR by exact merge SHA and derive interim text from that PR's Problem/Impact. The separate promotion checker verifies the complete ordered batch before stable promotion.
 - Preserve deterministic ordering, exact repository/PR links and safe Markdown escaping. Do not overwrite an existing release's notes on reruns.
 
 ### Acceptance criteria
 
-- Every counted `1.M.D-dev` release has a useful summary for its corresponding merged-to-dev PR.
-- Every `1.M.0` stable release has a useful summary covering the exact merged-to-dev PR batch promoted by that release.
+- Each `1.M.D-dev` tag must identify the single PR merged into dev for that increment.
+- Each `1.M.0` tag must list precisely the dev PR batch included in its promotion.
 - Main-to-dev synchronization merges do not create a development release or appear as feature changes.
 - Existing generated releases receive one idempotent notes-only v2 backfill; immutable tags and release metadata remain unchanged. After backfill, table/legacy notes are preserved, while interim dev notes are refreshed when their authoritative promotion row appears.
 - Missing or ambiguous source PR metadata fails publication rather than publishing generic or incomplete notes.
@@ -194,8 +194,8 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 ## Verification — release-note implementation
 
 - The isolated release lifecycle simulation passed after modelling separate promotion inventories, verifying the five expected notes-only backfill edits, and checking idempotence.
-- Behavior tests cover exact stable-batch matching, modern development-row precedence, duplicate rows, unmatched-batch diagnostics and explicit legacy fallback. Exact-head full repository CI is still pending.
-- The production stable publisher failed after PR #177 because it merged historical promotion tables into one global PR index. The failed run created neither release `1.20.0` nor tag `1.20.0`; both were checked and are absent.
+- Behavior tests cover exact stable-batch matching, modern development-row precedence, duplicate rows, unmatched-batch diagnostics and explicit legacy fallback. Full repository CI passed on implementation head `1776aae`; the latest task-record cleanup is pending exact-head revalidation.
+- The attempted stable publication stopped before creating release `1.20.0` or its tag; both were confirmed absent.
 - The repaired publisher re-evaluates legacy-marked release bodies so a later authoritative modern row can upgrade them. Existing tag refs remain immutable; backfill edits release descriptions only.
 
 ## Follow-up finding — promotion tables must be scoped to their release batch (2026-12-27)
@@ -222,24 +222,20 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [x] Correct duplicate-row behavior fixture | Ensure duplicate rows are detected as duplicates, not malformed Markdown.
 - [x] Model exact promotion batches in release lifecycle tests | Build distinct authoritative promotion inventories for each stable batch.
 - [x] Assert interim dev release backfill | Verify a later promotion refreshes an earlier development pre-release exactly once.
-- [x] Align follow-up task labels with authored commits | Keep each implementation commit mapped to a canonical subtask label.
 - [x] Correct release-note test assertion escaping | Ensure the diagnostics and legacy-fallback behavior tests assert their actual output.
 - [x] Model separate promotion windows in release lifecycle tests | Give each stable batch its own authoritative promotion table and verify historical backfill chooses the matching batch.
 - [x] Assert all interim dev releases are backfilled | Verify every interim development release is refreshed once when its authoritative promotion row becomes available.
 - [x] Record interim dev backfill coverage | Keep the task checklist aligned with the exact behavior tests and commit labels.
 - [x] Diagnose unmatched stable release batches: Show expected and available inventories | Report the expected ordered PR set and available promotion batches when no exact modern batch exists.
-- [x] Preserve legacy fallback when no exact historical batch exists | Allow explicit legacy backfill to derive missing rows from source PR metadata when no exact table is available.
 - [x] Preserve explicit legacy backfill without exact batch | Keep older releases eligible only under the explicit legacy mode when no exact modern promotion inventory exists.
 - [x] Test legacy backfill fallback for unmatched batches | Ensure a later table is not reused for an older stable batch without an exact table.
 - [x] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
 - [x] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
-- [x] Record exact fallback test coverage | Preserve the earlier behavior-test commit's original task label.
 - [x] Remove superseded duplicate-PR mapping noise | Drop SHA mappings for unmerged PR #179 commits after consolidating the implementation into PR #181.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [x] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
 - [x] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
-- [ ] Prefer modern stable inventory over legacy exact batch | Use modern Problem/Change rows when the same ordered stable batch also has a legacy Change-only inventory.
-- [x] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
+- [x] Prefer modern stable inventory over legacy exact batch | Choose modern rows when the same ordered stable batch also has a two-column legacy inventory.
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
 - [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
 
