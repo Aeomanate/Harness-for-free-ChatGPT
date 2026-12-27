@@ -166,7 +166,7 @@ build_stable_notes() {
       printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
     fi
   done
-  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build stable release notes for source $source_sha"
+  local note_args=(--mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA")\n  [[ "$allow_legacy" != true ]] || note_args+=(--allow-legacy true)\n  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" "${note_args[@]}" || fail "cannot build stable release notes for source $source_sha"
 }
 declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
 for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
@@ -233,7 +233,7 @@ backfill_existing_release_notes() {
       generated_notes="$(build_dev_notes "$tag_sha")"
     else
       source_sha="$(git -C "$ROOT" rev-parse "$tag_sha^2" 2>/dev/null)" || fail "stable release $version does not point to a promotion merge"
-      generated_notes="$(build_stable_notes "$source_sha")"
+      generated_notes="$(build_stable_notes "$source_sha" true)"
     fi
     [[ -n "$generated_notes" ]] || fail "historical release $version generated an empty description"
     if [[ "$current_body" != "$generated_notes" ]]; then

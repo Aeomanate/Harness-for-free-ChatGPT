@@ -89,7 +89,10 @@ function promotionRowIndex(promotions) {
   }
   return index;
 }
-function summarizePr(pr, tableRow, mode) {
+function summarizePr(pr, tableRow, mode, allowLegacy) {
+  if (mode === 'stable' && (!tableRow || !tableRow.problem || !tableRow.change) && !allowLegacy) {
+    throw new Error('Stable release PR #' + pr.number + ' is missing its authoritative Problem/Change row in the dev promotion table');
+  }
   const problem = tableRow && tableRow.problem
     ? tableRow.problem
     : firstNarrative(pr.body, 'Problem') || firstNarrative(pr.body, 'Original task') || pr.title;
@@ -106,7 +109,7 @@ function summarizePr(pr, tableRow, mode) {
     source: tableRow && tableRow.problem ? 'table' : (mode === 'dev' ? 'interim' : 'legacy')
   };
 }
-function buildReleaseNotes({ mode, mergeShas, prs, promotions = [] }) {
+function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy = false }) {
   if (!['dev', 'stable'].includes(mode)) throw new Error('Unsupported release-note mode: ' + mode);
   if (!Array.isArray(mergeShas) || mergeShas.length === 0) throw new Error('Cannot publish ' + mode + ' release notes without merged development PRs');
   const index = new Map();
@@ -132,7 +135,7 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [] }) {
         !url.endsWith('/pull/' + number)) {
       throw new Error('Merged PR metadata is incomplete or unsafe for merge ' + sha);
     }
-    const summary = summarizePr(pr, tableRows.get(number), mode);
+    const summary = summarizePr(pr, tableRows.get(number), mode, allowLegacy);
     return { number, url, problem: escapeMarkdownText(summary.problem), change: escapeMarkdownText(summary.change),
       author: escapeMarkdownText('@' + summary.author), source: summary.source };
   });
@@ -164,9 +167,10 @@ if (require.main === module) {
     const prs = Array.isArray(raw) ? raw : raw.prs;
     const promotions = options['promotions-file']
       ? JSON.parse(fs.readFileSync(options['promotions-file'], 'utf8')) : (raw.promotions || []);
+    const allowLegacy = options['allow-legacy'] === 'true';
     const shas = options.mode === 'dev' ? [options['merge-sha']] :
       fs.readFileSync(options['merge-shas-file'], 'utf8').split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
-    process.stdout.write(buildReleaseNotes({ mode: options.mode, mergeShas: shas, prs, promotions }));
+    process.stdout.write(buildReleaseNotes({ mode: options.mode, mergeShas: shas, prs, promotions, allowLegacy }));
   } catch (error) {
     process.stderr.write('[release-notes] ERROR: ' + error.message + '\n');
     process.exitCode = 2;

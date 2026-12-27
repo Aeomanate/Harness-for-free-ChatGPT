@@ -48,11 +48,16 @@ test('legacy promotion tables keep their change row and derive problem from the 
   const legacy = { baseRefName: 'main', headRefName: 'dev',
     body: '### Changes included in this development release\n\n| PR | Change |\n|---|---|\n' +
       '| [#12](https://github.com/example/harness/pull/12) | Editorial change |\n' };
-  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [legacy] });
+  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [legacy], allowLegacy: true });
   assert.match(notes, /Fixes problem 12\./);
   assert.match(notes, /Editorial change/);
   assert.match(notes, /source=legacy/);
 });
+
+test('new stable releases fail when a PR has no authoritative promotion-table row', () => {
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] }), /missing its authoritative Problem\/Change row/);
+});
+
 test('parses a three-column promotion inventory', () => {
   assert.deepEqual(parsePromotionRows(promotion.body), [
     { number: 12, problem: 'Stops stale routing', change: 'Adds exact routing' },
