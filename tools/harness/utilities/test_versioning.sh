@@ -213,7 +213,7 @@ printf 'false\\n' > "$mock_releases/1.6.0"
 printf '<!-- harness-release-notes:v4;source=table -->\\n## Changes included in this stable release\\n\\n| PR | Severity | Problem | Change | Author |\\n|---|---|---|---|---|\\n| [#1](https://github.com/example/harness/pull/1) | Substantial | repeated old row | repeated old row | @test-author |\\n' > "$mock_releases/1.6.0.notes"
 publish main "$main_only_merge"
 assert_release_notes 1.6.0 'No new development PRs were promoted since the preceding stable release.'
-if grep -Fq '[#1]' "$mock_releases/1.7.0.notes"; then fail 'historical stable backfill repeated a PR already included in 1.5.0'; fi
+if grep -Fq '[#1]' "$mock_releases/1.6.0.notes"; then fail 'historical stable backfill repeated a PR already included in 1.5.0'; fi
 log 'main-to-dev synchronization resets D without creating a release tag'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
@@ -256,6 +256,7 @@ assert_tag 1.7.0 "$integrated_main_merge"
 assert_release 1.7.0 false
 assert_release_notes 1.7.0 'Implements feature/three.'
 assert_release_notes 1.7.0 'Integrates a feature source.'
+[[ "$(grep -F -o '[#3]' "$mock_releases/1.7.0.notes" | wc -l)" -eq 1 ]] || fail 'stable backfill did not deduplicate a repeated PR identity within the release'
 log 'historical backfill skips pre-feature stable releases without inventing PR rows'
 legacy_tree="$(git -C "$repo" rev-parse "$baseline_sha^{tree}")"
 legacy_merge="$(printf 'Pre-feature stable release fixture\n' | git -C "$repo" -c user.name='Harness Version Test' -c user.email='harness-version-test@example.invalid' commit-tree "$legacy_tree" -p "$baseline_sha" -p "$initial_sha")"
