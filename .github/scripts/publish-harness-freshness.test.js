@@ -37,7 +37,7 @@ test('complete matching revision evidence publishes a successful required check'
 });
 
 test('missing current Harness SHA fails closed instead of publishing green', async () => {
-  const f = fixture({ currentHarnessSha: undefined });
+  const f = fixture({ currentHarnessSha: null });
   const result = await f.run();
   assert.equal(result.conclusion, 'failure');
   assert.equal(f.calls.created[0].conclusion, 'failure');
