@@ -64,7 +64,12 @@ function parsePromotionRows(body) {
     if (!match) throw new Error('Malformed promotion table row: ' + line);
     const number = Number(match[1]);
     if (Number(match[3]) !== number) throw new Error('Promotion table PR link identity mismatch for #' + number);
-    rows.push({ number, problem: modern ? match[4].trim() : '', change: modern ? match[5].trim() : match[4].trim() });
+    const problem = modern ? match[4].trim() : '';
+    const change = modern ? match[5].trim() : match[4].trim();
+    if (modern && (!problem || !change || problem.length > 120 || change.length > 120)) {
+      throw new Error('Promotion table Problem and Change cells must be non-empty and at most 120 characters for PR #' + number);
+    }
+    rows.push({ number, problem, change });
     index += 1;
   }
   return rows;
