@@ -336,7 +336,7 @@ Acceptance criteria:
 
 ### Original request
 
-> автоматически мы двигаем harness pin в dev. Дальше ты сам видишь фейл ci и читаешь новые инструкции из нового харнесс. Верно?
+> Automatically update the Harness pin in consumer dev first. Then observe the CI failure and read the new instructions from the updated Harness. Correct?
 
 ### Scope and constraints
 
@@ -367,7 +367,7 @@ Acceptance criteria:
 - [x] Clarify required check ownership | Require consumer freshness only; keep Harness `validate` as its own required gate.
 - [x] Add Harness source-ref metadata | Record the actual selected ref in work-context manifest and index.
 - [x] Pass dev ref from consumer CI | Pair `--harness-ref dev` with the exact selected workflow SHA.
-- [ ] Test work-context provenance | Cover default main, explicit dev and an unlabelled exact commit by behavior.
+- [x] Test work-context provenance | Cover default main, explicit dev and an unlabelled exact commit by behavior.
 - [ ] Validate exact PR head | Run focused tests, full Harness CI, workflow checks and version lifecycle.
 
 ### Evidence at discovery

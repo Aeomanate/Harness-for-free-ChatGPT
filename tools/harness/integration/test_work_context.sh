@@ -98,7 +98,7 @@ LATEST_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
 HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --output "$TMP/work-context-default-main.zip"
 unzip -p "$TMP/work-context-default-main.zip" manifest.json > "$TMP/default-main-manifest.json"
 jq -e --arg latest "$LATEST_SHA" --arg pinned "$PINNED_SHA" '.harness.branch=="main" and .harness.commit==$latest and .harness.pinned_commit==$pinned' "$TMP/default-main-manifest.json" >/dev/null
-unzip -p "$TMP/work-context-default-main.zip" INDEX.md | grep -Fq "Snapshot of Harness `main` at `$LATEST_SHA`"
+unzip -p "$TMP/work-context-default-main.zip" INDEX.md | grep -Fq 'Snapshot of Harness `main` at `'"$LATEST_SHA"'`'
 git -C "$TMP/target/.harness" fetch -q origin main
 FETCHED_V2_SHA="$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)"
 [[ "$FETCHED_V2_SHA" == "$LATEST_SHA" ]] || { echo "Harness v2 fetch SHA mismatch" >&2; exit 1; }
@@ -115,8 +115,9 @@ git -C "$TMP/harness-seed" push -q -u origin dev
 DEV_SHA="$(git -C "$TMP/harness-seed" rev-parse HEAD)"
 git -C "$TMP/harness-seed" checkout -q main
 git -C "$TMP/target/.harness" fetch -q origin main
-git -C "$TMP/target/.harness" fetch -q origin dev
 [[ "$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)" == "$SYMLINK_SHA" ]] || { echo "Harness symlink fixture fetch SHA mismatch" >&2; exit 1; }
+git -C "$TMP/target/.harness" fetch -q origin dev
+[[ "$(git -C "$TMP/target/.harness" rev-parse FETCH_HEAD)" == "$DEV_SHA" ]] || { echo "Harness dev fixture fetch SHA mismatch" >&2; exit 1; }
 
 HARNESS_WORKSPACE_ROOT="$TMP/target" GITHUB_REPOSITORY="acme/target" GITHUB_REF_NAME="main" \
   bash "$TMP/target/.harness/tools/harness/core/build_snapshot.sh"
@@ -143,15 +144,17 @@ if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness
 HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref dev --harness-commit "$DEV_SHA" --output "$TMP/work-context-dev.zip"
 unzip -p "$TMP/work-context-dev.zip" manifest.json > "$TMP/dev-manifest.json"
 jq -e --arg dev "$DEV_SHA" --arg pinned "$PINNED_SHA" '.harness.branch=="dev" and .harness.commit==$dev and .harness.pinned_commit==$pinned' "$TMP/dev-manifest.json" >/dev/null
-unzip -p "$TMP/work-context-dev.zip" INDEX.md | grep -Fq "Snapshot of Harness `dev` at `$DEV_SHA`"
+unzip -p "$TMP/work-context-dev.zip" INDEX.md | grep -Fq 'Snapshot of Harness `dev` at `'"$DEV_SHA"'`'
 unzip -p "$TMP/work-context-dev.zip" harness/README.md | grep -qx 'Harness dev v1'
 
 HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-commit "$LATEST_SHA" --output "$TMP/work-context-exact.zip"
 unzip -p "$TMP/work-context-exact.zip" manifest.json > "$TMP/exact-manifest.json"
 jq -e --arg latest "$LATEST_SHA" '.harness.branch==null and .harness.commit==$latest' "$TMP/exact-manifest.json" >/dev/null
-unzip -p "$TMP/work-context-exact.zip" INDEX.md | grep -Fq "Exact selected Harness commit `$LATEST_SHA`; source ref not supplied."
+unzip -p "$TMP/work-context-exact.zip" INDEX.md | grep -Fq 'Exact selected Harness commit `'"$LATEST_SHA"'`; source ref not supplied.'
 
-HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref invalid --harness-commit "$LATEST_SHA" --output "$TMP/work-context-invalid-ref.zip" >/dev/null 2>&1 && { echo 'builder accepted an unsupported Harness ref' >&2; exit 1; }
+if HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref invalid --harness-commit "$LATEST_SHA" --output "$TMP/work-context-invalid-ref.zip" >/dev/null 2>&1; then
+  echo 'builder accepted an unsupported Harness ref' >&2; exit 1
+fi
 
 HARNESS_WORKSPACE_ROOT="$TMP/target" bash "$TMP/target/.harness/tools/harness/core/create_work_context.sh" --harness-dir .harness --harness-ref main --harness-commit "$LATEST_SHA" --output "$TMP/work-context.zip"
 
