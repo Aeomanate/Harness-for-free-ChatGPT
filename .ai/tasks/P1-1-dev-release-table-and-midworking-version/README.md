@@ -239,7 +239,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 
 - Stable release notes select the single promotion table whose ordered PR-number set exactly matches the stable release's ordered development merge set.
 - Historical stable releases select their own matching table even when later promotions repeat some of the same PRs with different editorial summaries.
-- Development pre-releases select the earliest merged promotion inventory containing their PR; a later promotion's revised summary must not rewrite the earlier development release.
+- Development pre-releases select the earliest modern Problem/Change row containing their PR; use a legacy Change-only row only when no modern row exists. Later modern promotions must upgrade interim or legacy notes without allowing still-later revisions to rewrite the first modern row.
 - Two conflicting tables for the exact same stable batch fail closed.
 - Duplicate PR rows inside one promotion table fail closed.
 - If historical stable release has only a legacy table, use its change cell and derive the missing problem from source PR metadata only in the explicit legacy-backfill mode.
@@ -265,6 +265,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
 - [ ] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
+- [ ] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
 - [ ] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
 - [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
