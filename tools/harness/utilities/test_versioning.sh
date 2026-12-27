@@ -272,7 +272,7 @@ if publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT" >/
 mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
 assert_release 1.6.0 false
 assert_release 1.5.2-dev true
-log 'partial main-to-dev synchronization retains unpromoted dev PRs'
+log 'main-to-dev synchronization resets legacy D; preserve existing tag ownership when a candidate collides'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
 git -C "$repo" reset --hard -q origin/dev
