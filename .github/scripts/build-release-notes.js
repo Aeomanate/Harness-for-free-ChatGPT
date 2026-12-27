@@ -167,6 +167,7 @@ function summarizePr(pr, tableRow, mode, allowLegacy) {
     (pr.user && pr.user.login) || '';
   if (!author) throw new Error('Merged PR #' + pr.number + ' has no author metadata');
   return {
+    severity: taskSeverity(pr.body),
     problem: shorten(problem),
     change: shorten(change),
     author: cleanLinkText(author),
