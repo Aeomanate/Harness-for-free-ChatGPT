@@ -460,3 +460,39 @@ The persistent `release-ledger.json` asset is not required and is removed from t
 - [ ] Verify historical stable release assignments | Audit all stable releases for unique PR membership and correct notes.
 
 The earlier ledger-asset subtasks are superseded by this decision and must not be implemented.
+
+
+## Corrected direction — release publisher owns uniqueness (2026-12-27)
+
+The previous Git-history ledger proposal is superseded. Duplicate PR membership in generated release descriptions is a publisher defect. A development release represents one merged-to-dev PR and must contain exactly that one PR once. A stable release represents the unique set of dev PR merges accumulated since the prior main-to-dev synchronization and must contain each PR identity exactly once.
+
+### Required investigation and implementation
+
+- Trace the release window calculation in `tools/harness/utilities/publish_version.sh`, especially `build_stable_notes`, its handling of main-to-dev synchronization merges, and the first-parent maps. Identify why a dev merge can remain in more than one stable release window or why a PR can be selected more than once.
+- Correct the batch/window algorithm at its source. A dev merge must belong to exactly one stable promotion window; synchronization must close the prior window without losing genuinely unpromoted dev merges.
+- Enforce PR identity uniqueness in `.github/scripts/build-release-notes.js`: reject duplicate PR numbers in a release input even when merge SHAs differ. Also verify that a dev-mode input resolves to exactly one merged-to-dev PR, not merely one unique SHA.
+- Keep promotion inventories as descriptive metadata only. They may supply Problem/Change text, but must never determine release membership or cause a PR to be carried into another release.
+- Add behavioral tests for consecutive dev merges, consecutive stable promotions, main-to-dev synchronization, dev merges made before and after synchronization, a PR appearing in multiple promotion inventories, duplicate PR identities mapped to distinct merge SHAs, and retry/backfill of existing release descriptions.
+- Rebuild affected release descriptions from the corrected deterministic windows. Keep each PR in its original release batch exactly once; do not alter immutable tags or introduce a persistent ledger.
+- Preserve the explicit owner approval boundary for stable promotion. This work changes release-note calculation and correction only; it must not merge dev into main or publish a stable release without owner approval.
+
+### Revised acceptance criteria
+
+- Every dev prerelease description contains exactly one PR row: the PR whose merge commit is tagged.
+- Every stable release description contains the exact set of dev PR merges in its promotion window, with no duplicate PR numbers.
+- A dev merge is assigned to no more than one stable promotion window; main-to-dev synchronization closes the prior window deterministically.
+- Duplicate PR identities in generator input fail closed with a diagnostic identifying the PR and conflicting merge inputs.
+- Promotion tables provide wording only; release membership comes exclusively from the validated Git merge window.
+- Historical descriptions are regenerated from the corrected window calculation; immutable tags remain unchanged.
+- Re-running the publisher yields identical descriptions and does not create duplicate tags or releases.
+- Stable promotion remains owner-approved and owner-merged.
+
+### Revised subtasks
+
+- [ ] Diagnose and correct stable promotion window boundaries in `publish_version.sh`.
+- [ ] Enforce one-to-one dev merge / PR identity resolution in `build-release-notes.js`.
+- [ ] Add behavioral tests for synchronization boundaries, consecutive promotions, duplicate identities and deterministic retries.
+- [ ] Regenerate historical release descriptions from corrected windows and verify every PR appears once.
+- [ ] Verify owner-only stable promotion remains unchanged.
+
+Do not implement `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The release publisher itself is the source of truth and must calculate correct batches.
