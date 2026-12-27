@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildReleaseNotes, parsePromotionRows } = require('./build-release-notes');
+const { buildReleaseNotes, parsePromotionRows, promotionRowIndex } = require('./build-release-notes');
 
 function pr(number, sha, overrides = {}) {
   return {
@@ -115,6 +115,12 @@ test('stable exact batch prefers modern rows over an earlier legacy inventory', 
   assert.doesNotMatch(notes, /Legacy change/);
   assert.match(notes, /source=table/);
   const conflictingLegacy = { ...legacy, body: legacy.body.replace('Legacy change 12', 'Different legacy change') };
+  assert.notEqual(conflictingLegacy.body, legacy.body);
+  assert.deepEqual(parsePromotionRows(conflictingLegacy.body).map((row) => row.change),
+    ['Different legacy change', 'Legacy change 13']);
+  assert.throws(() => promotionRowIndex([legacy, conflictingLegacy], {
+    mode: 'stable', expectedNumbers: [12, 13], allowLegacy: true
+  }), /Conflicting exact promotion tables/);
   assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
     prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [legacy, conflictingLegacy], allowLegacy: true }),
   /Conflicting exact promotion tables/);
