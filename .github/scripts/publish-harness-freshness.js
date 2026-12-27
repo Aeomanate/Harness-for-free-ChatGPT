@@ -50,13 +50,13 @@ async function publishHarnessFreshnessCheck({ github, owner, repo, pr, refreshOu
     .filter((run) => run.name === CHECK_NAME)
     .sort((a, b) => new Date(b.completed_at || b.started_at) - new Date(a.completed_at || a.started_at))[0];
   const marker = (previous && previous.output && previous.output.summary || '')
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .filter((line) => line === 'HARNESS_FRESHNESS_V1' || /^(TARGET_BASE_SHA|HARNESS_TESTED_SHA|CURRENT_BASE_SHA|CURRENT_HARNESS_SHA)=/.test(line));
   const decision = freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, currentHarnessSha });
   const fields = decision.conclusion === 'success' ? decision.fields : marker;
   const output = {
     title: decision.conclusion === 'success' ? 'Harness context is current' : 'Harness context must be refreshed',
-    summary: fields.concat(['', decision.narrative]).join('\\n'),
+    summary: fields.concat(['', decision.narrative]).join('\n'),
   };
   const payload = {
     owner, repo, status: 'completed', conclusion: decision.conclusion,

@@ -55,7 +55,7 @@ test('a selected Harness revision different from current dev fails closed', asyn
 test('failed refresh updates the existing check and preserves its prior revision marker', async () => {
   const previous = {
     id: 123, name: 'Harness freshness', started_at: '2026-12-27T12:00:00Z',
-    output: { summary: ['HARNESS_FRESHNESS_V1', 'TARGET_BASE_SHA=' + sha('a'), 'HARNESS_TESTED_SHA=' + sha('b'), 'CURRENT_BASE_SHA=' + sha('a'), 'CURRENT_HARNESS_SHA=' + sha('b')].join('\\n') },
+    output: { summary: ['HARNESS_FRESHNESS_V1', 'TARGET_BASE_SHA=' + sha('a'), 'HARNESS_TESTED_SHA=' + sha('b'), 'CURRENT_BASE_SHA=' + sha('a'), 'CURRENT_HARNESS_SHA=' + sha('b')].join('\n') },
   };
   const f = fixture({ existing: [previous], refreshOutcome: 'failure' });
   const result = await f.run();
