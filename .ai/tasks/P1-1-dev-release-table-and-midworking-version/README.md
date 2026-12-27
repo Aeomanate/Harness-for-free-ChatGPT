@@ -312,3 +312,22 @@ The stable release 1.23.0 contains severity classifications that do not consiste
 - [ ] Correct source PR severity classifications | Update merged PR #192 to Fixes and #193 to Additive; retain #194 as Substantial.
 - [ ] Regenerate historical release descriptions | Bump the release-note schema marker and run publisher backfill for all existing releases.
 - [ ] Verify generated severity output | Assert 1.23.0 rows are sorted Substantial, Additive, Fixes and verify all historical releases.
+
+
+## Follow-up request — owner-approved stable releases and persistent release ledger (2026-12-27)
+
+Stable promotion must be prepared automatically but must never be merged or published without the repository owner's explicit agreement. Development PR validation and development pre-release publication remain automated. A stable promotion PR is a candidate only: it must target `main`, come from the exact current `dev` head, contain the complete verified release inventory, and wait for the owner to merge it manually. No workflow may approve, auto-merge or merge a stable promotion.
+
+A persistent release ledger must prevent a development PR from being assigned to more than one stable release. Store the cumulative machine-readable ledger as a `release-ledger.json` asset attached to each stable GitHub Release; the latest stable release asset is authoritative, and earlier assets remain historical snapshots. Build a candidate against the latest published ledger. Publish the stable GitHub Release first, then append its exact promotion PR and ordered development PR inventory to the ledger asset. A failed or cancelled publication must not consume PRs or alter the ledger. A retry after a release was created but its ledger upload failed must safely complete the missing ledger update without creating a second release.
+
+### Acceptance criteria
+
+- No automated workflow creates, approves, marks ready, enables auto-merge, merges or publishes a stable promotion before the owner manually merges the exact-current-dev promotion PR.
+- Development PR checks and development pre-release publication remain automatic and independent of stable approval.
+- Stable candidate preparation verifies exact dev ancestry, complete PR membership, unique PR identities, source severity, promotion-table descriptions and author attribution.
+- The candidate excludes every PR already assigned to a published stable release; a duplicate, missing, ambiguous or out-of-window PR blocks candidate validation.
+- The ledger asset records schema version, stable tag, promotion PR, publication timestamp and the exact ordered development PR identities for every stable release.
+- The ledger is appended only after the stable GitHub Release is successfully published. Failed publication or failed ledger upload is retryable and idempotent; an existing stable release must not be duplicated.
+- Historical ledger bootstrap reconstructs prior releases from immutable tags, merged promotion PRs and authoritative inventories. Existing duplicate assignments are reported explicitly and cannot be silently treated as clean history.
+- Tests cover exact-current-dev promotion, owner-only merge boundary, duplicate PR across stable releases, missing/incomplete inventory, failed publication, retry after release creation, ledger idempotence, historical bootstrap and immutable tag preservation.
+- Root README and canonical release workflow explain the owner-approval boundary, candidate preparation, ledger location and recovery behavior.
