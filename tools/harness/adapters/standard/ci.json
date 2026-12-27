@@ -212,6 +212,18 @@
         ".github/scripts/route-consumer-ci-event.js",
         ".github/scripts/route-consumer-ci-event.test.js"
       ]
+    },
+    {
+      "name": "Harness freshness publisher behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/publish-harness-freshness.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/publish-harness-freshness.js",
+        ".github/scripts/publish-harness-freshness.test.js"
+      ]
     }
   ],
   "full": [
@@ -421,6 +433,18 @@
       "required_paths": [
         ".github/scripts/route-consumer-ci-event.js",
         ".github/scripts/route-consumer-ci-event.test.js"
+      ]
+    },
+    {
+      "name": "Harness freshness publisher behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/publish-harness-freshness.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/publish-harness-freshness.js",
+        ".github/scripts/publish-harness-freshness.test.js"
       ]
     }
   ],
