@@ -291,15 +291,16 @@ Historical backfill stopped at stable release `1.9.0`: its source ended at a mai
 
 ## Follow-up request — correct release severity classification (2026-12-27)
 
-The stable release 1.23.0 marked every included PR as Substantial. The release builder correctly selects the highest non-empty severity row, but source PR descriptions #192 and #193 classify generic preservation context as Substantial, inflating the actual change severity. Keep #194 Substantial because it changes the authoritative freshness-check evidence contract; classify #193 as Additive because it adds a separate trusted cleanup command without changing the existing cleanup contract; classify #192 as Fixes because it corrects optional notification permission handling without changing the freshness gate contract.
+The stable release 1.23.0 contains severity classifications that do not consistently describe the actual requested changes. The existing policy does not sufficiently distinguish changing an established contract from implementing, protecting or repairing behavior within that contract. Correct the policy first; only then reclassify source PRs #192, #193, #194 and every other affected PR based on its actual diff and original request. Do not pre-assign severity before the corrected rule is approved.
 
-- Correct source PR severity tables without rewriting merge history.
+- Correct and test the severity assignment policy before changing any source PR descriptions.
+- Reclassify every affected source PR from its actual requested outcome and implementation diff, without rewriting merge history.
 - Bump the generated release-note schema marker so historical release backfill regenerates descriptions from corrected source metadata.
-- Add behavior tests proving the source severity selection and schema regeneration behavior.
-- Run the release-note unit suite and full CI; verify 1.23.0 sorts #194, #193, #192 by Substantial, Additive, Fixes respectively and that other historical releases remain reconstructable.
+- Verify the publisher reconstructs every release from immutable tags, merged PR metadata and promotion tables; report any release that cannot be reconstructed rather than fabricating rows.
 
 ### Subtask
 
+- [ ] Correct severity assignment policy | Define severity from the actual requested change and distinguish contract changes from implementation fixes.
 - [ ] Correct source PR severity classifications | Update merged PR #192 to Fixes and #193 to Additive; retain #194 as Substantial.
 - [ ] Regenerate historical release descriptions | Bump the release-note schema marker and run publisher backfill for all existing releases.
 - [ ] Verify generated severity output | Assert 1.23.0 rows are sorted Substantial, Additive, Fixes and verify all historical releases.
