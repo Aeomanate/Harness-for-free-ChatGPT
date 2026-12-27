@@ -207,3 +207,12 @@ The GitHub Connector can close a cleanup PR without starting either the `pull_re
 - [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
 - [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
 
+
+
+## Final verification — branch cleanup completed (2026-12-27)
+
+The two superseded source branches and their disposable cleanup sinks have been retired. PRs #190 and #191 were closed unmerged; trusted `/delete-branch` requests ran the main-branch merge-deleter, which removed both exact sink refs. The final repository inventory contains only `main` and `dev`, with no open PRs. The stable release 1.23.0 is on main; the required main-to-dev synchronization is complete and did not create a sync-only development release.
+
+### Subtask
+
+- [ ] Record verified cleanup completion | Mark the final source/sink retirement and exact branch inventory checks complete.
