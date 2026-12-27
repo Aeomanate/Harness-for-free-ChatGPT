@@ -18,7 +18,7 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
     'CURRENT_BASE_SHA=' + oldBase,
     'CURRENT_HARNESS_SHA=' + testedHarness,
   ].join('\n');
-  const calls = { updated: null, comments: [], currentBase };
+  const calls = { updated: null, comments: [], currentBase, graphql: 0 };
   const github = {
     rest: {
       checks: {
@@ -36,24 +36,37 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
         listComments: async () => ({ data: calls.comments }),
         createComment: async (args) => { calls.comments.push({ body: args.body }); },
       },
-      pulls: { get: async () => ({ data: { draft: true } }) },
     },
-    graphql: async () => ({}),
+    graphql: async () => { calls.graphql += 1; throw new Error('Stale notifications must not mutate PR state'); },
   };
   const pr = { number: 17, head: { sha: sha('5') }, base: { ref: 'dev' }, draft: true };
   const core = { info() {}, warning() {} };
   return { github, pr, core, calls, oldBase, currentBase, testedHarness, currentHarness };
 }
 
-test('advances both scan baselines after unrelated changes and a no-op stable release', async () => {
+test('fails an open PR when the Harness dev revision advances', async () => {
   const f = fixture({
     targetFiles: [{ filename: 'src/application.cpp' }],
     harnessFiles: [{ filename: 'app/release-metadata.md' }],
   });
   await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.match(f.calls.updated.output.summary, /Harness dev revision advanced/);
+  assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.testedHarness));
+});
+
+test('passes only when the validated Harness revision equals current dev', async () => {
+  const f = fixture();
+  const currentSummary = [
+    'HARNESS_FRESHNESS_V1',
+    'TARGET_BASE_SHA=' + f.oldBase,
+    'HARNESS_TESTED_SHA=' + f.currentHarness,
+    'CURRENT_BASE_SHA=' + f.oldBase,
+    'CURRENT_HARNESS_SHA=' + f.currentHarness,
+  ].join('\n');
+  f.github.rest.checks.listForRef = async () => ({ data: { check_runs: [{ id: 7, name: 'Harness freshness', output: { summary: currentSummary } }] } });
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
   assert.equal(f.calls.updated.conclusion, 'success');
-  assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.currentBase));
-  assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.currentHarness));
 });
 
 test('preserves the old baseline when a Harness-owned change is found', async () => {
@@ -63,6 +76,7 @@ test('preserves the old baseline when a Harness-owned change is found', async ()
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_HARNESS_SHA=' + f.testedHarness));
   assert.equal(f.calls.comments.length, 1);
+  assert.equal(f.calls.graphql, 0);
 });
 
 test('blocks a consumer merge-deleter caller change', async () => {
@@ -71,6 +85,7 @@ test('blocks a consumer merge-deleter caller change', async () => {
   assert.equal(f.calls.updated.conclusion, 'failure');
   assert.match(f.calls.updated.output.summary, new RegExp('CURRENT_BASE_SHA=' + f.oldBase));
   assert.equal(f.calls.comments.length, 1);
+  assert.equal(f.calls.graphql, 0);
 });
 
 test('includes the current base in stale notices and deduplicates by base revision', async () => {
@@ -92,7 +107,7 @@ test('fails closed with current revision context when the consumer base ref is u
   assert.match(f.calls.updated.output.summary, new RegExp(f.currentHarness));
 });
 
-test('scans every eligible open consumer PR and skips forks and generated pin PRs', async () => {
+test('scans every eligible open consumer PR and skips only forks', async () => {
   const oldBase = sha('1');
   const testedHarness = sha('3');
   const currentBase = sha('2');
@@ -100,9 +115,9 @@ test('scans every eligible open consumer PR and skips forks and generated pin PR
     { number: 17, head: { sha: sha('5'), ref: 'feature/one', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: true },
     { number: 18, head: { sha: sha('6'), ref: 'feature/two', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: false },
     { number: 19, head: { sha: sha('7'), ref: 'feature/fork', repo: { full_name: 'fork/ledger' } }, base: { ref: 'dev' }, draft: true },
-    { number: 20, head: { sha: sha('8'), ref: 'automation/harness-pin-update-dev', repo: { full_name: 'consumer/ledger' } }, base: { ref: 'dev' }, draft: true },
   ];
   const updates = [];
+  const comments = [];
   const summary = [
     'HARNESS_FRESHNESS_V1',
     'TARGET_BASE_SHA=' + oldBase,
@@ -119,7 +134,7 @@ test('scans every eligible open consumer PR and skips forks and generated pin PR
       },
       git: { getRef: async () => ({ data: { object: { sha: currentBase } } }) },
       repos: { compareCommits: async () => ({ data: { status: 'ahead', files: [] } }) },
-      issues: { listComments: async () => ({ data: [] }), createComment: async () => assert.fail('fresh PR must not be notified') },
+      issues: { listComments: async () => ({ data: [] }), createComment: async (args) => { comments.push(args); } },
       pulls: { get: async () => ({ data: { draft: true } }) },
     },
     graphql: async () => ({}),
@@ -131,5 +146,6 @@ test('scans every eligible open consumer PR and skips forks and generated pin PR
   });
   assert.equal(updates.length, 2);
   assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6')]);
-  assert.ok(updates.every((entry) => entry.conclusion === 'success'));
+  assert.ok(updates.every((entry) => entry.conclusion === 'failure'));
+  assert.equal(comments.length, 2);
 });
