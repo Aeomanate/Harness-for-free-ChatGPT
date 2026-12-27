@@ -308,13 +308,13 @@ publish dev "$sync_merge_two"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.7.0-dev; then fail 'main-to-dev sync unexpectedly created a dev tag'; fi
 post_sync_one="$(merge_feature feature/post-sync-one post-one.txt one dev)"
 post_sync_two="$(merge_feature feature/post-sync-two post-two.txt two dev)"
-git -C "$repo" tag -a 1.6.1-dev "$post_sync_two" -m 'Preserved legacy D assignment'
-git -C "$repo" push -q origin refs/tags/1.6.1-dev
+git -C "$repo" tag -a 1.7.1-dev "$post_sync_two" -m 'Preserved legacy D assignment'
+git -C "$repo" push -q origin refs/tags/1.7.1-dev
 publish dev "$post_sync_two"
-assert_tag 1.6.1-dev "$post_sync_two"
-assert_tag 1.6.2-dev "$post_sync_one"
-assert_release 1.6.1-dev true
-assert_release 1.6.2-dev true
+assert_tag 1.7.1-dev "$post_sync_two"
+assert_tag 1.7.2-dev "$post_sync_one"
+assert_release 1.7.1-dev true
+assert_release 1.7.2-dev true
 log 'direct non-merge commits do not advance D'
 git -C "$repo" fetch -q origin dev
 git -C "$repo" checkout -q dev
@@ -324,17 +324,17 @@ git -C "$repo" add direct.txt
 git -C "$repo" commit -qm 'Direct change is not a merge'
 git -C "$repo" push -q origin dev
 publish dev "$(git -C "$repo" rev-parse HEAD)"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.3-dev; then fail 'direct commit unexpectedly advanced D'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.7.3-dev; then fail 'direct commit unexpectedly advanced D'; fi
 log 'duplicate dev event reuses the exact tag and release'
 publish dev "$merge_three"
-assert_release 1.6.1-dev true
+assert_release 1.7.1-dev true
 log 'missing merged PR metadata fails before publishing a development tag'
 missing_merge="$(merge_feature feature/missing-pr missing.txt missing dev)"
 cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.backup"
 : > "$MOCK_GH_PR_DATA"
 if publish dev "$missing_merge"; then fail 'missing merged PR metadata unexpectedly published'; fi
 mv "$TMP/merged-prs.backup" "$MOCK_GH_PR_DATA"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.3-dev; then fail 'missing PR metadata unexpectedly left a development tag'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.7.3-dev; then fail 'missing PR metadata unexpectedly left a development tag'; fi
 log 'manual VERSION edits remain forbidden'
 git -C "$repo" fetch -q origin dev
 base_sha="$(git -C "$repo" rev-parse origin/dev)"
@@ -345,11 +345,11 @@ head_sha="$(git -C "$repo" rev-parse HEAD)"
 if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$base_sha" --head-sha "$head_sha" >/dev/null 2>&1; then fail 'manual VERSION change unexpectedly passed'; fi
 log 'immutable release tag movement is rejected'
 wrong_target="$main_merge"
-git -C "$repo" tag -f 1.6.1-dev "$wrong_target" >/dev/null
-git -C "$repo" push -q --force origin refs/tags/1.6.1-dev
-remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.6.1-dev^{commit}')"
+git -C "$repo" tag -f 1.7.1-dev "$wrong_target" >/dev/null
+git -C "$repo" push -q --force origin refs/tags/1.7.1-dev
+remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.7.1-dev^{commit}')"
 [[ "$remote_moved" == "$wrong_target" ]] || fail "test setup failed to move remote tag: $remote_moved"
-if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.6.1-dev unexpectedly passed'; fi
+if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.7.1-dev unexpectedly passed'; fi
 log 'historical integration tag movement is rejected'
 git -C "$repo" tag -f 1.0 "$main_merge" >/dev/null
 git -C "$repo" push -q --force origin refs/tags/1.0
