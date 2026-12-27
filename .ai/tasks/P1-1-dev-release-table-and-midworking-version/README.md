@@ -233,6 +233,18 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 | eb8a3b6df0222d9fe9f991d5735af4fe33f857f8 | Dev release table and mid-working version | Update release documentation | Aligns the canonical workflow and root documentation with the four-column release contract. |
 
 
+| ec9fbc94a83d2500b017aa77c31aee48fc784569 | Dev release table and mid-working version | Diagnose unmatched stable release batches | Records the expected and available promotion inventory evidence for the stable-batch diagnostic. |
+| 5f4a2f44373cf58f2721828d0da1fe1bd19c6546 | Dev release table and mid-working version | Diagnose unmatched stable release batches: Show expected and available inventories | Adds fail-closed diagnostics for unmatched stable release batches. |
+| 377e34514896b3760277c162bcd0a2b526ec24ad | Dev release table and mid-working version | Record legacy fallback behavior and tests | Records the explicit legacy-backfill compatibility contract. |
+| a89167f8cd419694a0cda5db5f32081dd0ebdff1 | Dev release table and mid-working version | Preserve explicit legacy backfill without exact batch | Keeps old releases eligible for source-derived fallback only in legacy mode. |
+| 5b990c65a75a20ec925df2258ed6dfb1010ae4be | Dev release table and mid-working version | Record exact fallback test coverage | Records exact test coverage for the legacy fallback behavior. |
+| d79d8d6c72a81520f940473fd3a23c0fae072fae | Dev release table and mid-working version | Test legacy backfill fallback for unmatched batches | Tests that a later promotion table is not reused for an unmatched historical batch. |
+| 848e9b829c9df6fc1506beeadfb0b562ff98cc08 | Dev release table and mid-working version | Prefer modern promotion rows for development backfill | Captures the rule that a modern row supersedes legacy-only wording. |
+| ec98a4aa0bee26be9323279d710a7aaa1c06c437 | Dev release table and mid-working version | Prefer modern promotion rows for development backfill | Implements earliest-modern-row precedence for development release notes. |
+| bd5b6b6d061c198ad44317c79a3d17c34a5eeecc | Dev release table and mid-working version | Align follow-up task labels with authored commits | Records exact SHA ownership for the historical follow-up commits. |
+| 42908eac799633da513272d66ea409b36ce2c4e3 | Dev release table and mid-working version | Correct release-note test assertion escaping | Corrects diagnostic and legacy-fallback test regexes. |
+| 07265bd3f28d6d95d8f8319d31abbfa777bee35f | Dev release table and mid-working version | Correct release-note test assertion escaping | Corrects the modern-promotion fixture so its legacy table is parsed as real rows. |
+
 ## Verification — release-note implementation
 
 - Promotion-table checker and release-note behavior tests passed in the full repository CI run after the final implementation changes.
