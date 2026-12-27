@@ -234,6 +234,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [x] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
 - [x] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
 - [x] Record exact fallback test coverage | Preserve the earlier behavior-test commit's original task label.
+- [x] Remove superseded duplicate-PR mapping noise | Drop SHA mappings for unmerged PR #179 commits after consolidating the implementation into PR #181.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [x] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
 - [x] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
@@ -244,27 +245,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 
 
 
-## Historical commit mappings
 
-| Commit SHA | Original task | Subtask label | Reason |
-|---|---|---|---|
-| 046d40e11ffb99dbd200dc30831e6e15c7b2bfe3 | Dev release table and mid-working version | Replace duplicated verification content | Adds the exact SHA mapping for the evidence-only artefact implementation commit. |
-| 125537e0437e21562d439f8b497ad146ffc834e1 | Dev release table and mid-working version | Implement historical release backfill | Corrects temporary paths and release tag matching. |
-| 14a42b9fd6dd46c0b9c954252ee365d42cfe13ed | Dev release table and mid-working version | Add behavior-focused tests | Corrects the severity-table fixture after expanding the release inventory. |
-| 188effc8759448b3f459d0900b9e766097ef8819 | Dev release table and mid-working version | Capture repetition review finding | Records the repetition-audit finding that the verification artefact duplicated the task README. |
-| 2fe18aad8e868b60827635ff361a3c75b3959709 | Dev release table and mid-working version | Generate four-column release descriptions | Requires authoritative promotion rows for new stable releases. |
-| 31b65b54f38bf303f06e3754e0736c612396f6fd | Dev release table and mid-working version | Generate four-column release descriptions | Corrects stable note-builder argument handling. |
-| 427e47090590609076898d5e37f7511277e19af1 | Dev release table and mid-working version | Add behavior-focused tests | Adds validation for promotion-table cells and fixtures. |
-| 4a3a266f0e1fb631022fa1cf884a0af691fa1e16 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Ensures empty editorial cells produce focused validation failures. |
-| 4db6dafc91f81c32816749b758cfd52ece7f4898 | Dev release table and mid-working version | Add behavior-focused tests | Adds author attribution and promotion inventory data to publisher fixtures. |
-| 52b25604367cb74a2a98f21040457faa135d9306 | Dev release table and mid-working version | Recheck the top repetition clusters | Records the full-repository repetition review and confirms the duplicated checklist was removed. |
-| 557368029d20077e30566e981a6c14186f8b7de3 | Dev release table and mid-working version | Implement historical release backfill | Repairs the backfill loop structure. |
-| 595ccfb4f0883c71421760c3d8cf9a477fcf74bc | Dev release table and mid-working version | Replace duplicated verification content | Replaces the duplicated task README copy with an evidence-only verification artefact. |
-| 61fe125726e11514d002ec3d7eb358b1bbd6c189 | Dev release table and mid-working version | Add behavior-focused tests | Corrects the promotion-table regression fixtures. |
-| 6ab887df14ae303eb6d4cda73558279bcf660533 | Dev release table and mid-working version | Generate four-column release descriptions | Adds the table-driven release-note generator and behavior tests. |
-| 88cb70d21cb59c4374af89dd2cd0437b8ec78c6a | Dev release table and mid-working version | Implement historical release backfill | Adds the release-history backfill flow to the publisher. |
-| b98507b3fa6539012ccae94f62eb5f77316d7a59 | Dev release table and mid-working version | Update release documentation | Updates release lifecycle and utility documentation. |
-| c971aba1c6383196d095a42068ba26b95dad037a | Dev release table and mid-working version | Capture table-driven release request and plan | Records the complete follow-up request and acceptance plan before implementation. |
-| cf8f2dff24325040d026f34bd8cf54dbc90bb370 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Updates the checker to validate the three-column promotion inventory. |
-| e8c8a22e58fe162f04ddaaa9c38df195c6c8a9f9 | Dev release table and mid-working version | Validate release lifecycle and repository checks | The verification-evidence commit used a descriptive subject label; preserve its exact SHA and map it to the canonical release-validation subtask. |
-| eb8a3b6df0222d9fe9f991d5735af4fe33f857f8 | Dev release table and mid-working version | Update release documentation | Aligns the canonical workflow and root documentation with the four-column release contract. |
+## Superseded implementation history
+
+- PR #179 was closed as a duplicate and replaced by PR #181. Its unmerged implementation commits were consolidated into this task branch; no merged history was rewritten, so their obsolete SHA mappings are not retained here.
