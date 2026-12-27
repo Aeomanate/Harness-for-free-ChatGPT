@@ -28,10 +28,17 @@ function fixture(options = {}) {
     }
   }};
   const eventName = options.eventName || 'pull_request';
-  const payload = { action: options.action || 'closed', repository: { id: options.currentRepoId ?? 10 } };
-  if (eventName === 'issues') {
+  const payload = { action: options.action || (eventName === 'issue_comment' ? 'created' : 'closed'), repository: { id: options.currentRepoId ?? 10 } };
+  if (eventName === 'issues' || eventName === 'issue_comment') {
     payload.issue = { number: 12, ...(options.issueIsPr === false ? {} : { pull_request: { url: 'https://api.github.com/repos/owner/repo/pulls/12' } }) };
-  } else {
+  }
+  if (eventName === 'issue_comment') {
+    payload.comment = {
+      body: options.commentBody ?? '/delete-branch',
+      author_association: options.authorAssociation ?? 'OWNER',
+    };
+  }
+  if (eventName === 'pull_request') {
     payload.pull_request = pr;
   }
   const context = { eventName, repo: { owner: 'owner', repo: 'repo' }, payload };
@@ -53,6 +60,48 @@ test('deletes a closed PR source branch from a connector issue-close event', asy
   const result = await f.run();
   assert.equal(result.deleted, true);
   assert.deepEqual(f.calls, ['getPull', 'getRef', 'deleteRef']);
+});
+
+test('deletes a closed PR source branch from an explicit trusted connector comment', async () => {
+  const f = fixture({ eventName: 'issue_comment', merged: false });
+  const result = await f.run();
+  assert.equal(result.deleted, true);
+  assert.deepEqual(f.calls, ['getPull', 'getRef', 'deleteRef']);
+});
+
+test('ignores edited issue comments even when the body contains the command', async () => {
+  const f = fixture({ eventName: 'issue_comment', action: 'edited' });
+  const result = await f.run();
+  assert.equal(result.reason, 'not-created-comment');
+  assert.deepEqual(f.calls, []);
+});
+
+test('ignores ordinary comments and non-exact cleanup commands', async () => {
+  const f = fixture({ eventName: 'issue_comment', commentBody: '/delete-branch now' });
+  const result = await f.run();
+  assert.equal(result.reason, 'not-delete-command');
+  assert.deepEqual(f.calls, []);
+});
+
+test('ignores untrusted cleanup-command commenters', async () => {
+  const f = fixture({ eventName: 'issue_comment', authorAssociation: 'CONTRIBUTOR' });
+  const result = await f.run();
+  assert.equal(result.reason, 'untrusted-commenter');
+  assert.deepEqual(f.calls, []);
+});
+
+test('does not delete an open PR from a cleanup-command comment', async () => {
+  const f = fixture({ eventName: 'issue_comment', prState: 'open' });
+  const result = await f.run();
+  assert.equal(result.reason, 'pull-request-not-closed');
+  assert.deepEqual(f.calls, ['getPull']);
+});
+
+test('ignores cleanup-command comments on ordinary issues', async () => {
+  const f = fixture({ eventName: 'issue_comment', issueIsPr: false });
+  const result = await f.run();
+  assert.equal(result.reason, 'not-a-pull-request');
+  assert.deepEqual(f.calls, []);
 });
 test('ignores an ordinary closed issue', async () => {
   const f = fixture({ eventName: 'issues', issueIsPr: false });

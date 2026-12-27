@@ -1,0 +1,79 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { publishHarnessFreshnessCheck } = require('./publish-harness-freshness');
+
+const sha = (digit) => digit.repeat(40);
+
+function fixture({ existing = [], refreshOutcome = 'success', currentBaseSha = sha('a'), harnessTestedSha = sha('b'), currentHarnessSha = sha('b') } = {}) {
+  const calls = { created: [], updated: [], listed: [] };
+  const github = {
+    rest: {
+      checks: {
+        listForRef: async (args) => { calls.listed.push(args); return { data: { check_runs: existing } }; },
+        create: async (args) => calls.created.push(args),
+        update: async (args) => calls.updated.push(args),
+      },
+    },
+  };
+  const args = {
+    github, owner: 'Aeomanate', repo: 'Klawing',
+    pr: { number: 26, head: { sha: sha('c') } },
+    refreshOutcome, currentBaseSha, harnessTestedSha, currentHarnessSha,
+  };
+  return { calls, run: () => publishHarnessFreshnessCheck(args) };
+}
+
+test('complete matching revision evidence publishes a successful required check', async () => {
+  const f = fixture();
+  const result = await f.run();
+  assert.equal(result.conclusion, 'success');
+  assert.equal(f.calls.created.length, 1);
+  assert.equal(f.calls.created[0].name, 'Harness freshness');
+  assert.equal(f.calls.created[0].head_sha, sha('c'));
+  assert.match(f.calls.created[0].output.summary, new RegExp('CURRENT_HARNESS_SHA=' + sha('b')));
+  assert.doesNotMatch(f.calls.created[0].output.summary, /undefined|null/);
+});
+
+test('missing current Harness SHA fails closed instead of publishing green', async () => {
+  const f = fixture({ currentHarnessSha: null });
+  const result = await f.run();
+  assert.equal(result.conclusion, 'failure');
+  assert.equal(f.calls.created[0].conclusion, 'failure');
+  assert.match(f.calls.created[0].output.summary, /missing or invalid current Harness dev SHA/);
+  assert.doesNotMatch(f.calls.created[0].output.summary, /CURRENT_HARNESS_SHA=undefined/);
+});
+
+test('a selected Harness revision different from current dev fails closed', async () => {
+  const f = fixture({ harnessTestedSha: sha('b'), currentHarnessSha: sha('d') });
+  const result = await f.run();
+  assert.equal(result.conclusion, 'failure');
+  assert.match(f.calls.created[0].output.summary, /does not match current Harness dev SHA/);
+});
+
+test('failed refresh updates the existing check and preserves its prior revision marker', async () => {
+  const previous = {
+    id: 123, name: 'Harness freshness', started_at: '2026-12-27T12:00:00Z',
+    output: { summary: ['HARNESS_FRESHNESS_V1', 'TARGET_BASE_SHA=' + sha('a'), 'HARNESS_TESTED_SHA=' + sha('b'), 'CURRENT_BASE_SHA=' + sha('a'), 'CURRENT_HARNESS_SHA=' + sha('b')].join('\n') },
+  };
+  const f = fixture({ existing: [previous], refreshOutcome: 'failure' });
+  const result = await f.run();
+  assert.equal(result.conclusion, 'failure');
+  assert.equal(f.calls.created.length, 0);
+  assert.equal(f.calls.updated.length, 1);
+  assert.equal(f.calls.updated[0].check_run_id, 123);
+  assert.match(f.calls.updated[0].output.summary, /CURRENT_HARNESS_SHA=/);
+  assert.match(f.calls.updated[0].output.summary, /freshness validation failed/);
+});
+
+test('valid evidence updates the existing PR check rather than creating a duplicate', async () => {
+  const previous = { id: 456, name: 'Harness freshness', started_at: '2026-12-27T12:00:00Z', output: { summary: '' } };
+  const f = fixture({ existing: [previous] });
+  const result = await f.run();
+  assert.equal(result.conclusion, 'success');
+  assert.equal(f.calls.created.length, 0);
+  assert.equal(f.calls.updated.length, 1);
+  assert.equal(f.calls.updated[0].check_run_id, 456);
+  assert.match(f.calls.updated[0].output.summary, /CURRENT_HARNESS_SHA=/);
+});

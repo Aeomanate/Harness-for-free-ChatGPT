@@ -76,13 +76,20 @@ async function writeCheck({ github, owner, repo, pr, conclusion, summary, previo
     });
   }
 }
-async function notifyOnce(github, owner, repo, pr, message, marker) {
-  const comments = await github.rest.issues.listComments({ owner, repo, issue_number: pr.number, per_page: 100 });
-  if (comments.data.some((comment) => String(comment.body || '').includes(marker))) return;
-  await github.rest.issues.createComment({
-    owner, repo, issue_number: pr.number,
-    body: message + '\n\n' + marker,
-  });
+async function notifyOnce(github, core, owner, repo, pr, message, marker) {
+  try {
+    const comments = await github.rest.issues.listComments({ owner, repo, issue_number: pr.number, per_page: 100 });
+    if (comments.data.some((comment) => String(comment.body || '').includes(marker))) return;
+    await github.rest.issues.createComment({
+      owner, repo, issue_number: pr.number,
+      body: message + '\n\n' + marker,
+    });
+  } catch (error) {
+    const message = String(error?.message || '');
+    const status = Number(error?.status || error?.response?.status || 0);
+    if (status !== 403 && !/Resource not accessible by integration/i.test(message)) throw error;
+    core.warning('[harness-freshness] PR #' + pr.number + ' freshness check was published, but the optional comment was not posted because the token lacks comment permission');
+  }
 }
 
 async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha, syncHeadRef, syncBaseRef }) {
@@ -140,7 +147,7 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha, sy
   await writeCheck({ github, owner, repo, pr, conclusion, summary, previous });
   if (conclusion === 'failure') {
     const markerComment = '<!-- harness-freshness:' + pr.number + ':' + pr.head.sha + ':' + currentBaseSha + ':' + (currentHarnessSha || 'unknown') + ' -->';
-    await notifyOnce(github, owner, repo, pr,
+    await notifyOnce(github, core, owner, repo, pr,
       'Harness freshness check failed. ' + summary,
       markerComment);
     core.warning('[harness-freshness] PR #' + pr.number + ' requires refresh');

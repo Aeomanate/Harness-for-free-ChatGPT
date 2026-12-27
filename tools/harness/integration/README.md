@@ -74,7 +74,7 @@ Treat these as owner-configured repository settings. The integration agent must 
 
 ## Add the closed-PR branch cleanup workflow
 
-Add a small caller at `.github/workflows/merge-deleter.yml` in each consuming repository. It listens only for PR closure and calls the reusable cleanup implementation from Harness; it is independent of the CI caller. Set `protected_branches` to every long-lived branch or protected branch pattern used by that repository. The default branch is protected automatically.
+Add a small caller at `.github/workflows/merge-deleter.yml` in each consuming repository. It listens for normal PR closure and for newly created issue comments, then calls the reusable cleanup implementation from Harness; it is independent of the CI caller. If connector-driven closure does not start the deleter, comment exactly `/delete-branch` on the closed PR. Only repository owners, members or collaborators can invoke that fallback; ordinary comments, open PRs and non-PR issues are ignored. Set `protected_branches` to every long-lived branch or protected branch pattern used by that repository. The default branch is protected automatically.
 
 ```yaml
 name: Merge deleter
@@ -82,11 +82,13 @@ name: Merge deleter
 on:
   pull_request:
     types: [closed]
+  issue_comment:
+    types: [created]
 
 permissions: {}
 
 concurrency:
-  group: merge-deleter-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.ref }}
+  group: merge-deleter-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
   cancel-in-progress: false
 
 jobs:
@@ -95,6 +97,7 @@ jobs:
       contents: write
       pull-requests: read
     uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/merge-deleter-reusable.yml@0000000000000000000000000000000000000000
+    cache-mode: none
     with:
       protected_branches: main,dev
 ```
