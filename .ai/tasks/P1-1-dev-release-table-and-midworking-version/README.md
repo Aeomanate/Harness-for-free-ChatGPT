@@ -310,6 +310,7 @@ The stable release 1.23.0 contains severity classifications that do not consiste
 - [x] Repair historical mapping table placement | Place the original plan commit mapping under the canonical table header.
 - [ ] Correct severity assignment policy | Define severity from the actual requested change and distinguish contract changes from implementation fixes.
 - [ ] Correct source PR severity classifications | Update merged PR #192 to Fixes and #193 to Additive; retain #194 as Substantial.
+- [ ] Document severity source and backfill | Explain the publisher's authoritative severity inputs, fail-closed rule and schema-triggered notes-only regeneration.
 - [ ] Add severity metadata gate | Fail release generation when a source PR lacks exactly one valid severity table.
 - [ ] Regenerate historical release descriptions | Bump the release-note schema marker and run publisher backfill for all existing releases.
 - [ ] Verify generated severity output | Assert 1.23.0 rows are sorted Substantial, Additive, Fixes and verify all historical releases.
