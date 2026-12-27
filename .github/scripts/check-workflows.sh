@@ -120,6 +120,7 @@ merge_deleter_example="$HARNESS_ROOT/tools/harness/integration/workflows/merge-d
 grep -Fq 'types: [closed]' "$merge_deleter_example" || fail 'Consumer merge-deleter example must listen for normal PR closure'
 grep -Fq 'issue_comment:' "$merge_deleter_example" || fail 'Consumer merge-deleter example must support connector cleanup comments'
 grep -Fq 'types: [created]' "$merge_deleter_example" || fail 'Consumer merge-deleter example must listen for newly created cleanup comments'
+grep -Fq 'cache-mode: none' "$merge_deleter_example" || fail 'Consumer merge-deleter example must restrict reusable workflow cache access'
 grep -Fq 'protected_branches:' "$merge_deleter_example" || fail 'Consumer merge-deleter example must configure protected branches'
 grep -Fq 'types: [closed]' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must show the normal close trigger'
 grep -Fq 'issue_comment:' "$HARNESS_ROOT/tools/harness/integration/README.md" || fail 'Consumer guide must document connector cleanup comments'
