@@ -272,7 +272,7 @@ if publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT" >/
 mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
 assert_release 1.6.0 false
 assert_release 1.5.2-dev true
-log 'main-to-dev synchronization resets D after the integrated-source merge'
+log 'main-to-dev synchronization resets legacy D; preserve existing tag ownership when a candidate collides'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
 git -C "$repo" reset --hard -q origin/dev
@@ -281,6 +281,15 @@ git -C "$repo" push -q origin dev
 sync_merge_two="$(git -C "$repo" rev-parse HEAD)"
 publish dev "$sync_merge_two"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.0-dev; then fail 'main-to-dev sync unexpectedly created a dev tag'; fi
+post_sync_one="$(merge_feature feature/post-sync-one post-one.txt one dev)"
+post_sync_two="$(merge_feature feature/post-sync-two post-two.txt two dev)"
+git -C "$repo" tag -a 1.6.1-dev "$post_sync_two" -m 'Preserved legacy D assignment'
+git -C "$repo" push -q origin refs/tags/1.6.1-dev
+publish dev "$post_sync_two"
+assert_tag 1.6.1-dev "$post_sync_two"
+assert_tag 1.6.2-dev "$post_sync_one"
+assert_release 1.6.1-dev true
+assert_release 1.6.2-dev true
 log 'direct non-merge commits do not advance D'
 git -C "$repo" fetch -q origin dev
 git -C "$repo" checkout -q dev
@@ -290,7 +299,7 @@ git -C "$repo" add direct.txt
 git -C "$repo" commit -qm 'Direct change is not a merge'
 git -C "$repo" push -q origin dev
 publish dev "$(git -C "$repo" rev-parse HEAD)"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.1-dev; then fail 'direct commit unexpectedly advanced D'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.3-dev; then fail 'direct commit unexpectedly advanced D'; fi
 log 'duplicate dev event reuses the exact tag and release'
 publish dev "$merge_three"
 assert_release 1.5.1-dev true
@@ -300,7 +309,7 @@ cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.backup"
 : > "$MOCK_GH_PR_DATA"
 if publish dev "$missing_merge"; then fail 'missing merged PR metadata unexpectedly published'; fi
 mv "$TMP/merged-prs.backup" "$MOCK_GH_PR_DATA"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.1-dev; then fail 'missing PR metadata unexpectedly left a development tag'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.3-dev; then fail 'missing PR metadata unexpectedly left a development tag'; fi
 log 'manual VERSION edits remain forbidden'
 git -C "$repo" fetch -q origin dev
 base_sha="$(git -C "$repo" rev-parse origin/dev)"

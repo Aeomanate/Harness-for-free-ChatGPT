@@ -252,6 +252,19 @@ The stable publisher failed after PR #177 because the release-note generator mer
 ## Superseded implementation history
 
 - PR #179 was closed as a duplicate and replaced by PR #181. Its unmerged implementation commits were consolidated into this task branch; no merged history was rewritten, so their obsolete SHA mappings are not retained here.
+## Follow-up finding — immutable dev tags must retain historical version assignments (2026-12-27)
+
+The new outstanding-PR counter correctly preserves pre-sync work, but replaying the full historical merge list recalculates versions for already-published merges. This collides with immutable tags whose D values were assigned under the earlier reset-on-sync behavior.
+
+- Existing `1.M.D-dev` tags remain authoritative for the exact merge commit they already reference.
+- A historical merge without a tag may receive a new tag only when the version name is unused.
+- When the outstanding-PR count proposes a version name already owned by another merge, advance D to the next unused value; never move, overwrite or reuse an immutable tag.
+- Add lifecycle coverage for an occupied version candidate, preservation of its owning merge's immutable tag, collision-free D allocation, and rejection of moved tags.
+
+### Subtask
+
+- [x] Preserve existing immutable dev tag assignments | Reuse each existing dev tag for its exact merge; allocate unused D values for untagged merges without collisions.
+
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
