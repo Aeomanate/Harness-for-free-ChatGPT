@@ -115,10 +115,10 @@ Repository safeguards were checked: `delete_branch_on_merge` is enabled; active 
 
 ### Subtasks
 
-- [ ] Recheck remaining stale branch ownership | Compare every unique commit and PR reference with current dev.
-- [ ] Retire superseded source branches | Merge each verified source into its disposable sink.
-- [ ] Retire cleanup sinks | Close final sink PRs unmerged and verify merge-deleter deletion.
-- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
+- [x] Recheck remaining stale branch ownership | Compare every unique commit and PR reference with current dev.
+- [x] Retire superseded source branches | Merge each verified source into its disposable sink.
+- [x] Retire cleanup sinks | Close final sink PRs unmerged and verify merge-deleter deletion.
+- [x] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
 
 
 ## Follow-up finding — low-trust issue-close cache access (2026-12-27)
@@ -139,7 +139,7 @@ Closing final sink PRs through the GitHub Connector records an issue-level `clos
 - [x] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
 - [x] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
  > [x] Add guarded connector cleanup command | Accept exact `/delete-branch` comments on closed PRs only from trusted repository collaborators.
-- [ ] Retire final cleanup sinks | Close the sinks, issue the explicit command if needed and verify exact refs are removed by merge-deleter.
+- [x] Retire final cleanup sinks | Close the sinks, issue the explicit command if needed and verify exact refs are removed by merge-deleter.
 
 
 
@@ -204,9 +204,9 @@ The GitHub Connector can close a cleanup PR without starting either the `pull_re
 - [x] Remove duplicate cache restriction | Keep one cache-mode declaration in the consumer example.
 - [x] Keep behavior tests authoritative | Remove source-text presence checks; rely on behavior tests and actionlint.
 - [x] Refresh branch with latest dev | Merge the exact current dev head without overlapping file changes.
-- [ ] Validate cleanup command behavior and caller workflow | Pass focused behavior tests, actionlint, workflow contract and full CI on the current dev base.
-- [ ] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
-- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
+- [x] Validate cleanup command behavior and caller workflow | Pass focused behavior tests, actionlint, workflow contract and full CI on the current dev base.
+- [x] Retire final cleanup sinks | Close both sink PRs unmerged and verify exact refs are removed by merge-deleter.
+- [x] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
 
 
 
@@ -216,4 +216,4 @@ The two superseded source branches and their disposable cleanup sinks have been 
 
 ### Subtask
 
-- [ ] Record verified cleanup completion | Mark the final source/sink retirement and exact branch inventory checks complete.
+- [x] Record verified cleanup completion | Mark the final source/sink retirement and exact branch inventory checks complete.
