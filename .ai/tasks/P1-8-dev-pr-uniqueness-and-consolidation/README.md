@@ -41,6 +41,18 @@ One dev release can contain repeated PRs for the same defect. The repository acc
 - [x] Update PR review and Handoff contract | Require a semantic overlap review and consolidation decision.
 - [x] Update post-merge dev procedure | Re-audit all remaining PRs and active branches after every merge.
 - [x] Update PR body template and structural validator | Require the overlap-review subsection without claiming semantic automation.
-- [ ] Add behavior tests | Cover missing, distinct, duplicate and consolidated work cases.
-- [ ] Verify current open and unmerged work inventory | Ensure no existing duplicate work is carried into this PR.
+- [x] Add behavior tests | Cover missing, distinct, duplicate and consolidated work cases.
+- [x] Verify current open and unmerged work inventory | Ensure no existing duplicate work is carried into this PR.
 - [ ] Run exact-head fast/full validation and repetition review | Verify the final PR head.
+
+
+## Verification evidence (2026-12-27)
+
+- Current dev PR inventory: #201 is the only open PR targeting `dev`.
+- Active unmerged task branch reviewed: `P1-7-owner-approved-stable-release-ledger`. Its outcome is stable-release owner approval and ledger enforcement; it does not duplicate this PR's dev PR ownership/consolidation policy.
+- Merged dev PRs since main-to-dev sync #196 reviewed: #198 (severity policy), #199 (cleanup record), #200 (source severity audit and historical release-note backfill). Their requested outcomes are distinct from this PR.
+- PR #200's source branch is merged; no remaining branch contains a second implementation of the same severity audit.
+- The P1-8 branch was refreshed with exact current `dev` through maintenance PR #202. The merge base now equals current dev; zero commits behind.
+- Exact-head local `check_pr_body.sh --self-test` passed, including missing/incomplete overlap reports and explicit consolidation disposition. Full standard adapter suite passed 22/22.
+- Post-refresh hosted push CI passed (run 2753); Harness version validation passed (run 1516).
+- Full ready-for-review PR validation remains the final gate.
