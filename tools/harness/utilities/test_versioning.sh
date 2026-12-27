@@ -251,6 +251,7 @@ git -C "$repo" merge --no-ff -qm 'Merge integrated feature source into main' "$i
 git -C "$repo" push -q origin main
 integrated_main_merge="$(git -C "$repo" rev-parse HEAD)"
 write_promotion_table 3 4
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PROMOTION_DATA;const rows=JSON.parse(fs.readFileSync(p,'utf8'));const last=rows[rows.length-1];last.headRefName='release/harness-1.6.1-stable-promotion';rows.push({number:last.number+1,baseRefName:'main',headRefName:'dev',mergeCommit:last.mergeCommit,mergedAt:last.mergedAt,body:'Duplicate promotion alias for the same merge.'});fs.writeFileSync(p,JSON.stringify(rows));"
 publish main "$integrated_main_merge"
 assert_tag 1.7.0 "$integrated_main_merge"
 assert_release 1.7.0 false
