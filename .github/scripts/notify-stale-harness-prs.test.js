@@ -58,6 +58,7 @@ function permissionFixture({ listComments, createComment } = {}) {
   let compareCount = 0;
   const github = {
     rest: {
+      pulls: { list: async () => ({ data: [pr] }) },
       git: { getRef: async () => ({ data: { object: { sha: sha('2') } } }) },
       repos: {
         compareCommits: async () => {
