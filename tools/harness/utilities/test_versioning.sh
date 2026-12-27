@@ -220,6 +220,10 @@ git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
 node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
+log 'create a dev PR that remains unpromoted across the next stable sync'
+pre_sync_unpromoted="$(merge_feature feature/pre-sync-unpromoted pre-sync.txt unpromoted dev)"
+publish dev "$pre_sync_unpromoted"
+assert_tag 1.5.3-dev "$pre_sync_unpromoted"
 assert_tag 1.5.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
 git -C "$repo" reset --hard -q origin/main
@@ -273,9 +277,7 @@ mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
 assert_release 1.6.0 false
 assert_release 1.5.2-dev true
 log 'partial main-to-dev synchronization retains unpromoted dev PRs'
-pre_sync_unpromoted="$(merge_feature feature/pre-sync-unpromoted pre-sync.txt unpromoted dev)"
-publish dev "$pre_sync_unpromoted"
-assert_tag 1.6.1-dev "$pre_sync_unpromoted"
+assert_tag 1.5.3-dev "$pre_sync_unpromoted"
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
 git -C "$repo" reset --hard -q origin/dev
