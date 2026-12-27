@@ -46,7 +46,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Require MainProtect CI status | Add `validate` as a required status check for both protected branches.
 - [x] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
 - [x] Review and validate exact PR head | Fix all actionable issues and pass full validation.
-- [ ] Promote through dev only | Merge the feature PR to dev, promote dev to main, then synchronize main back to dev.
+- [x] Promote through dev only | Merge implementation to dev, promote only the exact dev head, then synchronize main back to dev.
 
 ## Pull-request allocation
 
@@ -95,4 +95,25 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Capture required-check mismatch | Record exact ruleset and workflow context evidence.
 - [x] Align required CI check name | Rename only the job display name and update canonical docs.
 - [x] Guard required check context | Add a regression assertion for exact workflow/job naming.
-- [ ] Verify protected merge gate | Confirm GitHub reports `validate` successful on refreshed PRs.
+- [x] Verify protected merge gate | Confirm active MainProtect requires `validate` on main and dev; exact-head PR checks passed.
+
+
+## Follow-up finding — final stale branch audit (2026-12-27)
+
+The current branch inventory has no open PRs and only two non-retained branch refs. Both source PRs are closed unmerged; their remaining commits were checked against the exact current `dev` implementation before cleanup.
+
+| Source branch | Closed PR | Unique commits | Disposition |
+|---|---:|---:|---|
+| `P0-0-manual-harness-refresh-current-dev` | [#144](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/144) | 3 | Superseded by [#155](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/155). Current `dev` contains the manual exact-dev pin gate, no automatic pin-update path, the dev-first recovery procedure and the corresponding behavior tests/task history. |
+| `P0-2-load-consumer-ci-event-router-source` | [#161](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/161) | 6 | Superseded by [#163](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/163). The old branch checks out via `github.workflow_sha`; current `dev` checks out the exact reusable workflow via `job.workflow_sha` and loads the helper from `.harness-workflow`. The missing-helper defect and correction are recorded in the canonical P0-1 task. |
+
+The unmerged commits do not contain a unique implementation still needed by `dev`; do not reopen or merge the obsolete PR heads. The separate consumer-side manual pin refresh remains tracked in the P0-0 task and is not part of these Harness branch-retirement merges.
+
+Repository safeguards were checked: `delete_branch_on_merge` is enabled; active `MainProtect` covers `main` and `dev` and requires the exact `validate` check; the close-event merge-deleter refuses forks, protected branches, branches still used by another open PR and refs whose heads changed. Use one disposable sink per source, based on a real ancestor immediately before its first unique commit. Merge source into sink only to trigger source auto-delete; close the final sink PR unmerged to trigger sink deletion. Never merge either sink into `main` or `dev`, and verify each exact ref disappears.
+
+### Subtasks
+
+- [ ] Recheck remaining stale branch ownership | Compare every unique commit and PR reference with current dev.
+- [ ] Retire superseded source branches | Merge each verified source into its disposable sink.
+- [ ] Retire cleanup sinks | Close final sink PRs unmerged and verify merge-deleter deletion.
+- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
