@@ -101,7 +101,16 @@ function promotionRowIndex(promotions, options = {}) {
     const exact = candidates.filter((candidate) =>
       candidate.rows.length === expectedNumbers.length &&
       candidate.rows.every((row, index) => row.number === expectedNumbers[index]));
-    if (exact.length === 0) return new Map();
+    if (exact.length === 0) {
+      if (candidates.length > 0) {
+        const expected = expectedNumbers.map((number) => '#' + number).join(', ');
+        const available = candidates.map((candidate) =>
+          '[' + candidate.rows.map((row) => '#' + row.number).join(', ') + ']'
+        ).join('; ');
+        throw new Error('No promotion table matches stable release batch [' + expected + ']; available batches: ' + available);
+      }
+      return new Map();
+    }
     const signatures = new Set(exact.map((candidate) =>
       JSON.stringify(candidate.rows.map((row) => [row.number, row.problem, row.change]))));
     if (signatures.size > 1) {
