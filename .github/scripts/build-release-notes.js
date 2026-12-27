@@ -81,7 +81,9 @@ function promotionRowIndex(promotions, options = {}) {
   const candidates = [];
   for (const promotion of promotions || []) {
     if (promotion.baseRefName && promotion.baseRefName !== 'main') continue;
-    if (promotion.headRefName && promotion.headRefName !== 'dev') continue;
+    const promotionBranch = promotion.headRefName || '';
+    const isGeneratedReleaseBranch = promotionBranch.startsWith('release/harness-') && promotionBranch.endsWith('-stable-promotion');
+    if (promotionBranch && promotionBranch !== 'dev' && !isGeneratedReleaseBranch) continue;
     const rows = parsePromotionRows(promotion.body);
     if (rows.length === 0) continue;
     const seen = new Set();
@@ -211,6 +213,14 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
     }
     return { pr, number, url };
   });
+  const seenPrNumbers = new Map();
+  for (const { number, pr } of resolved) {
+    const previous = seenPrNumbers.get(number);
+    if (previous) {
+      throw new Error('Duplicate PR identity #' + number + ' maps to development merges ' + previous + ' and ' + pr.mergeCommit.oid);
+    }
+    seenPrNumbers.set(number, pr.mergeCommit.oid);
+  }
   const tableRows = promotionRowIndex(promotions, {
     mode,
     expectedNumbers: resolved.map((entry) => entry.number),

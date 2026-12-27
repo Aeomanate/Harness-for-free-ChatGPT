@@ -52,6 +52,20 @@ test('stable notes preserve exact table rows and development merge order', () =>
   assert.match(notes, /@author13/);
   assert.match(notes, /source=table/);
 });
+test('generated stable-promotion branches can provide the exact stable batch table', () => {
+  const releasePromotion = { ...promotion, headRefName: 'release/harness-1.6.1-stable-promotion' };
+  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-b', 'merge-c'], prs: [
+    pr(13, 'merge-c'), pr(12, 'merge-b')
+  ], promotions: [releasePromotion] });
+  assert.ok(notes.indexOf('#12') < notes.indexOf('#13'));
+  assert.match(notes, /Stops stale routing/);
+});
+test('feature branches cannot provide stable promotion wording', () => {
+  const featurePromotion = { ...promotion, headRefName: 'feature/merge-only-pr-range-fix' };
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-b', 'merge-c'], prs: [
+    pr(13, 'merge-c'), pr(12, 'merge-b')
+  ], promotions: [featurePromotion] }), /missing its authoritative Problem/);
+});
 test('legacy promotion tables keep their change row and derive problem from the PR', () => {
   const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
     body: '### Changes included in this development release\n\n| PR | Change |\n|---|---|\n' +
@@ -155,6 +169,13 @@ test('duplicate PR rows inside one promotion table fail closed', () => {
     '| [#12](https://github.com/example/harness/pull/12) | Duplicate row | Duplicate change |\n' };
   assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
     prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [duplicate] }), /Duplicate promotion table row/);
+});
+test('distinct development merge SHAs cannot resolve to the same PR identity', () => {
+  assert.throws(() => buildReleaseNotes({
+    mode: 'stable',
+    mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(12, 'merge-b')]
+  }), /Duplicate PR identity #12 maps to development merges merge-a and merge-b/);
 });
 test('missing and ambiguous merge metadata fail', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['missing'], prs: [] }), /found 0/);

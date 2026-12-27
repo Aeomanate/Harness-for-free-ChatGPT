@@ -108,6 +108,23 @@ Interpretation: order severity from highest to lowest using the required task ca
 - [x] Create reviewable dev PR | Open draft PR #162 targeting dev.
 - [x] Refresh branch from current dev | Maintenance PR #165 merged the exact dev head after PRs #164 and #166; the updated branch is 31 commits ahead and 0 behind dev.
 
+- [x] Add owner-approved stable release ledger | Historical direction superseded by publisher-owned uniqueness; no ledger asset was implemented.
+- [x] Audit historical stable release duplicates | Preserve the duplicate audit as input to the corrected publisher backfill.
+- [x] Clarify candidate readiness and severity inventory | Preserve owner approval for stable publication.
+- [x] Replace ledger asset with Git-history uniqueness | Superseded; release membership remains publisher-derived.
+- [x] Correct release publisher uniqueness direction | Make release membership and uniqueness the publisher's responsibility.
+- [x] Fix backfill diagnosis | Record the v4 marker bypass defect.
+- [x] Reconcile marked releases | Regenerate and compare marked release descriptions.
+- [x] Reject duplicate PR identities | Fail closed when multiple development merges resolve to one PR number.
+- [x] Add regression fixtures for stale v4 descriptions and duplicate PR identities | Cover generator identity collisions.
+- [x] Repair stale v4 release descriptions | Cover duplicate rows in an already-v4 historical release.
+- [x] Consolidate release uniqueness plan | Remove ledger designs from the active plan.
+- [x] Preserve batch test coverage | Keep publisher batch boundaries responsible for dev cardinality.
+- [x] Map historical task commits | Preserve exact task references for earlier commits.
+- [x] Restore historical task mappings | Restore canonical subtask labels and exact SHA mappings for the existing branch history.
+
+- [x] Fix historical commit validation false positive | Permit ordinary wording while retaining exact placeholder rejection.
+
 ## Pull-request allocation
 
 - Original implementation: PR #56.
@@ -267,16 +284,21 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 
 ## Historical commit mappings
 
-
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
-| f1c2be376a41b4f0daf1a929631fb379fd2dc41f | Dev release table and mid-working version | Correct release severity classifications | The initial planning commit used this earlier subtask label before the policy-first sequence was clarified. |
-| e54272f49569c95e80c01c2bf04840083382b06b | Dev release table and mid-working version | Skip and report unreconstructable pre-PR stable releases | Preserve the plan commit's earlier shortened label without rewriting history. |
-| 835f0f5e95e80845e9fb3873bce34c73cd901636 | Dev release table and mid-working version | Complete source PR inventory | Preserve the historical inventory commit without rewriting it. |
-| 419afd0adfbe204499266fc02511a1fecc38b56f | Dev release table and mid-working version | Regenerate historical release descriptions | The v4 schema marker makes existing generated notes eligible for the audited source-metadata backfill. |
-| 08e22cbc86abbd0fae7ba5b7a4961751475416ad | Dev release table and mid-working version | Regenerate historical release descriptions | Update the lifecycle fixture to verify the v4 schema marker upgrades historical release descriptions. |
-| 8529bc0105a2df1283a3379755b29704146943f7 | Dev release table and mid-working version | Regenerate historical release descriptions | Cover legacy v2 and completed-table v3 release bodies in the schema-v4 historical backfill test. |
-| d9e33b0cd1f189429926133ac379137fdb3d7497 | Dev release table and mid-working version | Bump release-note schema marker for severity audit | Preserve the intermediate mapping repair through the final canonical severity-audit task item. |
+| 628de5c6e2460d325995586ff5b141cc82ac3a0e | Dev release table and mid-working version | Add owner-approved stable release ledger | The initial persistent-ledger direction was superseded; preserve this historical commit's ownership only. |
+| aea67d6a0cc9199da8cd8456edda64088b114051 | Dev release table and mid-working version | Audit historical stable release duplicates | Recorded the initial duplicate audit; its remediation now belongs to publisher reconciliation. |
+| 489bf299248361162def7ec3662e90cd3261e4d3 | Dev release table and mid-working version | Clarify candidate readiness and severity inventory | Clarified owner approval boundaries; stable release execution remains manual. |
+| f03cc6be6bc967b3e6d22113cbc184c17fa15b4b | Dev release table and mid-working version | Replace ledger asset with Git-history uniqueness | Superseded by publisher-derived release membership; no ledger asset is implemented. |
+| 436818f46653a6a0efe7f82256933373b2feeba2 | Dev release table and mid-working version | Correct release publisher uniqueness direction | Replaced the ledger approach with publisher-owned membership and uniqueness. |
+| 2fb107bc6f239438ca1df06c925543771446ca51 | Dev release table and mid-working version | Fix backfill diagnosis | Recorded the confirmed v4 marker short-circuit defect. |
+| 112ebce58c9e93ea9700057986ed015a0c8ee9b0 | Dev release table and mid-working version | Reconcile marked releases | Removed the v4 marker bypass and made historical descriptions reconcile against generated output. |
+| 3dac5ef3027cb9d0a1f86c7f713f79b89513cadb | Dev release table and mid-working version | Reject duplicate PR identities | Added the duplicate PR identity invariant in the release-note generator. |
+| 8110d5b1ee469b769c5fa1d5d1704f5487d2848c | Dev release table and mid-working version | Add regression fixtures for stale v4 descriptions and duplicate PR identities | Added generator regression coverage for duplicate PR identities. |
+| cda03cdae4646038e6aa452530917f6cde9e76e9 | Dev release table and mid-working version | Repair stale v4 release descriptions | Added the v4-marked historical backfill regression fixture. |
+| 4c6f299f6a5203e818293bc9e5fce89941323356 | Dev release table and mid-working version | Consolidate release uniqueness plan | Removed superseded ledger proposals from the active task direction. |
+| 0ba68d0d3021c0277fc7f20c4f5cdda60256119d | Dev release table and mid-working version | Preserve batch test coverage | Preserved generator batch tests; dev batch cardinality remains enforced by the publisher. |
+| 1781b9279b5827aa44c5d4d7ea24ca25d0ae0abd | Dev release table and mid-working version | Map historical task commits | Mapped the historical commits to their canonical task items. |
 
 ## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
 
@@ -372,6 +394,65 @@ All 65 source PRs represented across the 86 releases were reviewed against their
 - Publisher run #209: 85 historical descriptions regenerated, one already-correct v4 description retained, zero unreconstructable releases.
 - Independent release API audit: 86 releases and 135 PR rows. Every release has the v4 marker and `PR | Severity | Problem | Change | Author` header. Every row has five populated cells, a valid severity and author; severity is ordered Substantial → Additive → Fixes. No malformed rows, `Unspecified` severities or duplicate PR identities within an individual release.
 - Verified stable release 1.23.0: #193 is Additive; #192 and #194 are Fixes. The table matches the corrected source PR metadata.
-- Four cross-release duplicates across stable releases were identified and transferred to the ledger migration task: #19 (1.5.0/1.6.0), #24 (1.7.0/1.8.0), #168 and #170 (1.19.0/1.20.0). Development prereleases are excluded from stable uniqueness.
-- The publisher performed notes-only updates; stable tags were preserved. Cross-release duplicate assignments remain tracked for correction under the owner-approved ledger task, not claimed as resolved here.
+- Four repeated assignments were identified: #19 (1.5.0/1.6.0), #24 (1.7.0/1.8.0), and #168/#170 (1.19.0/1.20.0). The publisher correction below owns the fix; no ledger migration or second assignment store is used.
+- Earlier backfill changed release descriptions only and preserved stable tags. The corrected publisher now derives each batch from the preceding stable source; the canonical post-merge backfill must still be verified.
 
+## Release-note uniqueness and historical reconciliation (2026-12-27)
+
+Stable promotion remains owner-approved and owner-merged. Development PR validation and development pre-release publication remain automatic. A stable release is published only for a merged PR from dev to main or from a generated release/harness-<version>-stable-promotion branch. Its PR batch is the development-merge delta since the preceding stable release's source commit; main-to-dev synchronization still removes sources already reachable from main. Promotion inventories supply Problem/Change wording only.
+
+### Confirmed publisher defect
+
+`backfill_existing_release_notes` skipped every release whose body already carried `<!-- harness-release-notes:v4;source=table -->`. The marker proves only the output schema, not that the rows are current or unique. This prevented historical releases with duplicate/stale PR rows from being repaired.
+
+The immediate correction is to regenerate the expected description from the immutable release tag and validated merge history for every supported release, compare the complete generated body, and edit only when it differs. Preserve unreconstructable legacy descriptions and fail closed on ambiguous metadata. Re-running must be a no-op.
+
+### Required generator invariants
+
+- A dev prerelease corresponds to exactly one merged-to-dev PR and contains exactly that one PR row.
+- A stable release contains only dev PR merges reachable from its source and not already reachable from the preceding stable source. Every PR number occurs once in the release.
+- Main merges from dev or a generated release/harness-<version>-stable-promotion branch are valid stable promotions; feature/fix branches are not.
+- Main merges whose merged PR head branch is not a recognized promotion source do not publish stable releases.
+- A historical stable tag with development merges but no new PRs gets an explicit empty table; a pre-feature release with no reconstructable dev merges retains its legacy description.
+- Reject duplicate PR identities even if separate merge SHAs resolve to the same PR number.
+- Release membership comes from validated Git merge history, never from promotion-table membership. Promotion inventories provide wording only.
+- No persistent release ledger or second assignment database is created.
+
+### Historical correction
+
+The previous audit identified these repeated PR assignments across stable release descriptions:
+
+| PR | Earliest stable release | Later duplicate release | Promotion PRs |
+|---:|---|---|---|
+| #19 | 1.5.0 | 1.6.0 | #21 → #23 |
+| #24 | 1.7.0 | 1.8.0 | #26 → #27 |
+| #168 | 1.19.0 | 1.20.0 | #176 → #177 |
+| #170 | 1.19.0 | 1.20.0 | #176 → #177 |
+
+Preserve the earliest assignments: #19 in 1.5.0, #24 in 1.7.0, and #168/#170 in 1.19.0. PRs #23 and #27 are main-only merges, not dev promotions; their 1.6.0 and 1.8.0 descriptions must not carry forward earlier dev PR rows. PR #177's corrected inventory contains #175 only, so 1.20.0 contains #175 and not #168/#170. Preserve all immutable tags.
+
+### Acceptance criteria
+
+- The publisher reconciles marked and unmarked supported release descriptions against freshly generated expected content; v4 markers never bypass reconciliation.
+- A v4/table-marked release containing a duplicate PR row is repaired by historical backfill.
+- Re-running after repair makes no additional release edits.
+- Dev release generation rejects zero, ambiguous or multiple PR identities for its single merge.
+- Stable release generation emits the exact dev-merge delta since the preceding stable source and rejects duplicate PR numbers.
+- Non-dev main merges do not create stable releases; unintegrated dev promotions still fail closed.
+- Behavioral tests cover stale v4 backfill, duplicate PR identities on distinct merge SHAs, promotion-table wording reuse without membership reuse, previous-source deltas, main-only merges, synchronization boundaries, consecutive promotions and idempotent retries.
+- Historical stable descriptions contain no repeated PR assignments; earliest assignments and immutable tags remain unchanged.
+- Stable candidate approval, merge and publication remain owner-controlled. This task must not merge dev into main or publish a stable release.
+
+### Subtasks
+
+- [x] Remove the v4 marker short-circuit from historical backfill.
+- [x] Reject duplicate PR identities mapped to distinct development merge SHAs.
+- [x] Add regression fixtures for stale v4 descriptions and duplicate PR identities.
+- [x] Run and fix the complete release-note generator and publisher integration tests.
+- [x] Verify the stable merge-window calculation against consecutive promotions and synchronization cases; fix only reproducible membership defects.
+- [x] Prevent stable PR carry-forward across releases | Build each stable release from the dev-merge delta since the preceding stable tag and ignore non-promotion main merges.
+- [ ] Regenerate the four affected historical stable descriptions and verify unique PR membership.
+- [x] Correct PR #177's inventory to contain #175 only.
+- [x] Verify owner-only stable promotion behavior and immutable tag preservation.
+
+Do not create `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The publisher and immutable Git history remain the source of truth.
