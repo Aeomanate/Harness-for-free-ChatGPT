@@ -346,11 +346,11 @@ head_sha="$(git -C "$repo" rev-parse HEAD)"
 if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$base_sha" --head-sha "$head_sha" >/dev/null 2>&1; then fail 'manual VERSION change unexpectedly passed'; fi
 log 'immutable release tag movement is rejected'
 wrong_target="$main_merge"
-git -C "$repo" tag -f 1.7.1-dev "$wrong_target" >/dev/null
-git -C "$repo" push -q --force origin refs/tags/1.7.1-dev
-remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.7.1-dev^{commit}')"
+git -C "$repo" tag -f 1.7.2-dev "$wrong_target" >/dev/null
+git -C "$repo" push -q --force origin refs/tags/1.7.2-dev
+remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.7.2-dev^{commit}')"
 [[ "$remote_moved" == "$wrong_target" ]] || fail "test setup failed to move remote tag: $remote_moved"
-if publish dev "$post_sync_two" >/dev/null 2>&1; then fail 'moved immutable tag 1.7.1-dev unexpectedly passed'; fi
+if publish dev "$post_sync_one" >/dev/null 2>&1; then fail 'moved immutable tag 1.7.2-dev unexpectedly passed'; fi
 log 'historical integration tag movement is rejected'
 git -C "$repo" tag -f 1.0 "$main_merge" >/dev/null
 git -C "$repo" push -q --force origin refs/tags/1.0
