@@ -280,17 +280,14 @@ backfill_existing_release_notes() {
   }
   load_release_pr_data
   load_release_promotion_data
-  local release_list version prerelease tag_sha source_sha current_body generated_notes marker
+  local release_list version prerelease tag_sha source_sha current_body generated_notes
   release_list="$(mktemp "${TMPDIR:-/tmp}/harness-release-list.XXXXXX")"
   gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease > "$release_list" || fail 'cannot enumerate existing GitHub Releases for historical backfill'
   while IFS='|' read -r version prerelease; do
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
     current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
-    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v4;source=[a-z]+ -->' | head -n 1 || true)"
-    if [[ "$marker" == '<!-- harness-release-notes:v4;source=table -->' ]]; then
-      log "historical release $version already has a completed v4 description"
-      continue
-    fi
+    # A format marker does not prove the stored PR membership or summaries are correct.
+    # Always regenerate and compare so stale v4 tables are repaired as well.
     tag_sha="$(git -C "$ROOT" rev-parse --verify "refs/tags/$version^{commit}" 2>/dev/null)" || fail "release $version has no locally fetched immutable tag"
     if [[ "$prerelease" == true ]]; then
       generated_notes="$(build_dev_notes "$tag_sha")"
