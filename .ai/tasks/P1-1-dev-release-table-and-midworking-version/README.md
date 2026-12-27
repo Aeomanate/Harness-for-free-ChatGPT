@@ -244,3 +244,20 @@ The stable publisher failed after PR #177 because the release-note generator mer
 ## Superseded implementation history
 
 - PR #179 was closed as a duplicate and replaced by PR #181. Its unmerged implementation commits were consolidated into this task branch; no merged history was rewritten, so their obsolete SHA mappings are not retained here.
+
+
+## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
+
+Historical backfill stopped at stable release `1.9.0`: its source ended at a main-to-dev sync, and the publisher discarded dev PRs that were not present in the sync's main parent. The development version counter also reset unconditionally, which could reuse a D number while unpromoted dev work remained.
+
+### Acceptance criteria
+
+- A main-to-dev sync removes only dev PR merges already reachable from that sync's main parent; other dev PRs remain in the release window.
+- A stable promotion immediately after a sync still includes pre-sync dev PRs that the sync did not promote to main.
+- The development D counter counts outstanding dev PR merges and resets only for PRs already included in main; no pre-sync unpromoted work may cause a version-tag collision.
+- The dev promotion-table checker and stable publisher use the same ordered PR-set rule.
+- Historical backfill handles stable tags at sync boundaries and continues through all reconstructable releases.
+
+### Subtask
+
+- [ ] Preserve unpromoted dev merges across main-to-dev syncs | Keep only PRs not already reachable from the sync's main parent in the stable batch and D counter.
