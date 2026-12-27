@@ -260,6 +260,9 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Record interim dev backfill coverage | Keep the task checklist aligned with the exact behavior tests and commit labels.
 - [x] Diagnose unmatched stable release batches: Show expected and available inventories | Report the expected ordered PR set and available promotion batches when no exact modern batch exists.
 - [ ] Preserve legacy fallback when no exact historical batch exists | Allow explicit legacy backfill to derive missing rows from source PR metadata when no exact table is available.
+- [ ] Preserve explicit legacy backfill without exact batch | Keep older releases eligible only under the explicit legacy mode when no exact modern promotion inventory exists.
+- [ ] Test legacy backfill fallback for unmatched batches | Ensure a later table is not reused for an older stable batch without an exact table.
+- [ ] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
 - [ ] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [ ] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
