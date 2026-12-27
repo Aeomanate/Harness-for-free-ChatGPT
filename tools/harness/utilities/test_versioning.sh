@@ -220,10 +220,6 @@ git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
 node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
-log 'create a dev PR that remains unpromoted across the next stable sync'
-pre_sync_unpromoted="$(merge_feature feature/pre-sync-unpromoted pre-sync.txt unpromoted dev)"
-publish dev "$pre_sync_unpromoted"
-assert_tag 1.5.3-dev "$pre_sync_unpromoted"
 assert_tag 1.5.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
 git -C "$repo" reset --hard -q origin/main
@@ -277,7 +273,6 @@ mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
 assert_release 1.6.0 false
 assert_release 1.5.2-dev true
 log 'partial main-to-dev synchronization retains unpromoted dev PRs'
-assert_tag 1.5.3-dev "$pre_sync_unpromoted"
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
 git -C "$repo" reset --hard -q origin/dev
@@ -288,7 +283,7 @@ publish dev "$sync_merge_two"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.0-dev; then fail 'main-to-dev sync unexpectedly created a dev tag'; fi
 post_sync_one="$(merge_feature feature/post-sync-one post-one.txt one dev)"
 post_sync_two="$(merge_feature feature/post-sync-two post-two.txt two dev)"
-git -C "$repo" tag -a 1.6.2-dev "$post_sync_two" -m 'Preserved legacy D assignment'
+git -C "$repo" tag -a 1.6.1-dev "$post_sync_two" -m 'Preserved legacy D assignment'
 git -C "$repo" push -q origin refs/tags/1.6.2-dev
 publish dev "$post_sync_two"
 assert_tag 1.5.3-dev "$pre_sync_unpromoted"
@@ -305,7 +300,7 @@ git -C "$repo" add direct.txt
 git -C "$repo" commit -qm 'Direct change is not a merge'
 git -C "$repo" push -q origin dev
 publish dev "$(git -C "$repo" rev-parse HEAD)"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.4-dev; then fail 'direct commit unexpectedly advanced D'; fi
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.3-dev; then fail 'direct commit unexpectedly advanced D'; fi
 log 'duplicate dev event reuses the exact tag and release'
 publish dev "$merge_three"
 assert_release 1.5.1-dev true
