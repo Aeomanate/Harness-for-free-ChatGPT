@@ -40,7 +40,7 @@ The freshness check is the required, machine-readable blocker. A PR comment is s
 - [x] Capture permission failure | Record the dev-push failure and distinguish the required check from optional comment.
 - [x] Make comment notification best-effort | Ignore only permission-denied comment API errors and emit a warning.
 - [x] Add behavior tests | Cover list/create permission denial and propagate unrelated failures.
-- [x] Validate exact head | Workflow definitions, fast adapter checks and version lifecycle passed on exact head 7c2a7f5.
+- [x] Validate exact head | Exact-head full CI passed on ready PR head b10d6af; fast CI and version lifecycle also passed.
 - [ ] Merge to dev | Merge only after exact-head validation passes.
 
 ## PR allocation
@@ -48,6 +48,7 @@ The freshness check is the required, machine-readable blocker. A PR comment is s
 - Branch: `P1-0-keep-stale-harness-pr-notifications-nonblocking`
 - Base: `dev`
 - PR: [#166](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/166).
-- Exact-head fast CI: [run #52076283861](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076283861).
-- Version lifecycle: [run #52076283791](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076283791).
-- Draft until ready-only full validation passes.
+- Exact-head fast CI: [run #52076412681](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076412681).
+- Version lifecycle: [run #52076412611](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076412611).
+- Ready-only full CI: [run #52076536223](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076536223).
+- Ready for review; merge only after exact-head checks remain green.
