@@ -241,7 +241,7 @@ printf 'false\n' > "$mock_releases/1.3.0"
 printf 'legacy pre-feature description\n' > "$mock_releases/1.3.0.notes"
 log 'historical backfill updates only release notes and is idempotent'
 printf '<!-- harness-release-notes:v3;source=table -->\nold four-column release table\n' > "$mock_releases/1.6.0.notes"
-printf '<!-- harness-release-notes:v3;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.2-dev.notes"
+printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.2-dev.notes"
 tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
