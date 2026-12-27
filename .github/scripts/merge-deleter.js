@@ -1,15 +1,15 @@
 'use strict';
 
 function parsePatterns(value) {
-  return String(value || '').split(/[\\n,]/).map((part) => part.trim()).filter(Boolean);
+  return String(value || '').split(/[\n,]/).map((part) => part.trim()).filter(Boolean);
 }
 
 function matchesProtectedBranch(branch, patterns) {
   return patterns.some((pattern) => {
-    const special = new Set(['.', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\\\']);
+    const special = new Set(['.', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\']);
     const expression = [...pattern].map((character) => {
       if (character === '*') return '.*';
-      return special.has(character) ? '\\\\' + character : character;
+      return special.has(character) ? '\\' + character : character;
     }).join('');
     return new RegExp('^' + expression + '$').test(branch);
   });
