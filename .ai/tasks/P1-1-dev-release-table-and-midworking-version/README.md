@@ -331,3 +331,31 @@ A persistent release ledger must prevent a development PR from being assigned to
 - Historical ledger bootstrap reconstructs prior releases from immutable tags, merged promotion PRs and authoritative inventories. Existing duplicate assignments are reported explicitly and cannot be silently treated as clean history.
 - Tests cover exact-current-dev promotion, owner-only merge boundary, duplicate PR across stable releases, missing/incomplete inventory, failed publication, retry after release creation, ledger idempotence, historical bootstrap and immutable tag preservation.
 - Root README and canonical release workflow explain the owner-approval boundary, candidate preparation, ledger location and recovery behavior.
+
+
+## Historical stable-release duplicate audit (2026-12-27)
+
+The post-backfill audit examined stable releases only; development prereleases are intentionally excluded because a PR may appear in a dev prerelease and then in its one stable release. Four stable assignments are duplicated:
+
+| PR | Canonical stable release | Later duplicate release | Promotion PRs |
+|---:|---|---|---|
+| #19 | 1.5.0 | 1.6.0 | #21 → #23 |
+| #24 | 1.7.0 | 1.8.0 | #26 → #27 |
+| #168 | 1.19.0 | 1.20.0 | #176 → #177 |
+| #170 | 1.19.0 | 1.20.0 | #176 → #177 |
+
+The migration must preserve the earliest stable assignment and remove the repeated PR from the later generated release table. Promotion PR #177's source inventory must be corrected to contain #175 only. The older promotion PRs #23 and #27 have no authoritative inventory table, so the ledger-aware historical backfill must remove #19 from 1.6.0 and #24 from 1.8.0 based on the earlier stable assignments. Preserve every tag and release metadata other than the generated description and ledger asset.
+
+Record each corrected historical conflict in the ledger as a resolved conflict with the PR number, canonical tag, corrected tag and source promotion PR. After migration, no development PR may be assigned to more than one stable release; dev prerelease appearances do not count as stable assignments.
+
+### Subtasks
+
+- [x] Capture approval and inventory requirements | Record owner-controlled stable promotion and ledger acceptance criteria.
+- [x] Audit historical stable release duplicates | Identify the exact repeated PR assignments across stable releases, excluding dev prereleases.
+- [ ] Correct historical promotion inventory | Remove #168 and #170 from PR #177's source table; preserve #175 as the only new batch item.
+- [ ] Build cumulative stable release ledger | Attach a versioned release-ledger.json cumulative snapshot to each stable release.
+- [ ] Enforce stable candidate uniqueness | Reject any PR already assigned to an earlier stable release.
+- [ ] Make stable publication owner-controlled | Keep candidate preparation automatic but require the owner to merge the exact-current-dev PR manually.
+- [ ] Reconcile historical duplicates | Backfill 1.6.0, 1.8.0 and 1.20.0 without changing tags; record resolved conflicts in the ledger.
+- [ ] Add transactional/idempotent recovery tests | Failed publication or asset upload must not consume PRs or create duplicate releases.
+- [ ] Verify all stable ledger entries and release tables | Confirm one stable assignment per PR, severity ordering, author attribution and unchanged tags.
