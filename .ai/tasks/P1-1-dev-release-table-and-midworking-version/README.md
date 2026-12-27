@@ -313,12 +313,12 @@ The stable release 1.23.0 contains severity classifications that do not consiste
 - [x] Repair historical commit task mappings | Retain exact task items for the assistant-authored plan and mapping repairs.
 - [x] Preserve original planning subtask label | Keep the initial plan commit's exact label as a completed item for its historical SHA mapping.
 - [x] Repair historical mapping table placement | Place the original plan commit mapping under the canonical table header.
-- [ ] Correct severity assignment policy | Define severity from the actual requested change and distinguish contract changes from implementation fixes.
-- [ ] Correct source PR severity classifications | Update merged PR #192 to Fixes and #193 to Additive; retain #194 as Substantial.
-- [ ] Document severity source and backfill | Explain the publisher's authoritative severity inputs, fail-closed rule and schema-triggered notes-only regeneration.
-- [ ] Add severity metadata gate | Fail release generation when a source PR lacks exactly one valid severity table.
-- [ ] Regenerate historical release descriptions | Bump the release-note schema marker and run publisher backfill for all existing releases.
-- [ ] Verify generated severity output | Assert 1.23.0 rows are sorted Substantial, Additive, Fixes and verify all historical releases.
+- [x] Correct severity assignment policy | Policy corrected and merged in PR #198; severity follows the actual requested outcome and contract impact.
+- [x] Correct source PR severity classifications | Audited 65 source PRs and corrected context-inflated classifications in PR #200; #192 is Fixes, #193 Additive and #194 Fixes.
+- [x] Document severity source and backfill | Documented authoritative source metadata, fail-closed validation and schema-triggered notes-only regeneration in PR #200.
+- [x] Add severity metadata gate | PR #200 makes release generation fail closed when a source PR lacks exactly one valid three-row severity table.
+- [x] Regenerate historical release descriptions | PR #200 bumped the schema and publisher run #209 regenerated 85 releases; one already had the completed v4 description.
+- [x] Verify generated severity output | Verified all 86 release bodies and 135 rows for v4 schema, five populated columns, author attribution and severity order.
 
 
 ## Follow-up — audit source severity across all published releases (2026-12-27)
@@ -337,12 +337,12 @@ The following is the first-pass target classification under the corrected policy
 
 ### Acceptance and order
 
-- Audit every source PR represented in the 84 current releases; include the four earliest PRs that are not present in the first page of the closed-PR listing. The complete inventory includes #160 and #156, which were missing from the first-pass severity grouping.
+- Audit every source PR represented in the 86 current releases; include the four earliest PRs that are not present in the first page of the closed-PR listing. The complete inventory includes #160 and #156, which were missing from the first-pass severity grouping.
 - Reclassify only from the original request and implementation diff; retain valid Substantial classifications and correct context-inflated classifications.
 - Keep preservation constraints, tests, acceptance criteria and implementation safeguards out of higher-severity rows unless they are themselves requested outcomes.
 - Preserve multiple categories only when the PR truly contains multiple inseparable requested outcomes; generated release severity is the highest such category.
 - Bump the release-note schema marker and add tests proving all older schema versions are backfilled.
-- Run the publisher's historical backfill against all 84 existing releases; preserve immutable tags and non-generated metadata, and report releases that cannot be reconstructed rather than inventing rows.
+- Run the publisher's historical backfill against all 86 existing releases; preserve immutable tags and non-generated metadata, and report releases that cannot be reconstructed rather than inventing rows.
 - Verify all release bodies, severity sorting, merge order, author attribution, and idempotence after the backfill.
 
 ### Subtask
@@ -353,14 +353,25 @@ The following is the first-pass target classification under the corrected policy
 - [x] Bump release-note schema marker for severity audit | Make corrected source severity classifications trigger historical notes regeneration.
 - [x] Record legacy fixture mapping | Preserve the historical v2 legacy backfill test commit through an exact SHA mapping.
 - [x] Record historical schema mapping repair | Preserve the intermediate schema-marker mapping commit without rewriting it.
-- [ ] Regenerate severity-audited historical descriptions | Bump the schema marker and run the publisher's complete backfill.
-- [ ] Verify all release batches | Check all 84 release bodies, sorting, provenance, and immutable tags.
+- [x] Regenerate severity-audited historical descriptions | Publisher run #209 completed the v4 backfill: 85 updated, one unchanged and zero unreconstructable.
+- [x] Verify all release batches | Checked all 86 release bodies and 135 rows for sorting, provenance, author attribution, valid severity and unchanged tags.
 
 
 ### Source metadata audit result
 
-All 65 source PRs represented across the 84 existing releases were reviewed against their original request and implementation summary. Source severity tables now reflect the corrected policy; the only multi-category source PR retained is #185, whose actual requested outcomes include an additive severity column and fixes to release-window/version behavior. The generator's resulting top-level severity for every source PR matches the reviewed classification inventory.
+All 65 source PRs represented across the 86 releases were reviewed against their original request and implementation summary. Source severity tables now reflect the corrected policy; the only multi-category source PR retained is #185, whose actual requested outcomes include an additive severity column and fixes to release-window/version behavior. The generator's resulting top-level severity for every source PR matches the reviewed classification inventory.
 
 - [x] Correct release metadata gate | Capture the strict severity metadata fixture correction before implementation.
 - [x] Fix escaped-source fixture metadata | Add required severity tables to release-note test fixtures.
 - [x] Record escaped-fixture task ownership | Preserve the late task mapping for the historical fixture-plan commit.
+
+
+### Verification evidence (2026-12-27)
+
+- Severity policy: PR #198. Source PR audit, strict metadata gate and schema-v4 generator: PR #200.
+- Publisher run #209: 85 historical descriptions regenerated, one already-correct v4 description retained, zero unreconstructable releases.
+- Independent release API audit: 86 releases and 135 PR rows. Every release has the v4 marker and `PR | Severity | Problem | Change | Author` header. Every row has five populated cells, a valid severity and author; severity is ordered Substantial → Additive → Fixes. No malformed rows, `Unspecified` severities or duplicate PR identities within an individual release.
+- Verified stable release 1.23.0: #193 is Additive; #192 and #194 are Fixes. The table matches the corrected source PR metadata.
+- Four cross-release duplicates across stable releases were identified and transferred to the ledger migration task: #19 (1.5.0/1.6.0), #24 (1.7.0/1.8.0), #168 and #170 (1.19.0/1.20.0). Development prereleases are excluded from stable uniqueness.
+- The publisher performed notes-only updates; stable tags were preserved. Cross-release duplicate assignments remain tracked for correction under the owner-approved ledger task, not claimed as resolved here.
+
