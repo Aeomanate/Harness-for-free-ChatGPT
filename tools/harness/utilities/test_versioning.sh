@@ -23,11 +23,33 @@ if [[ "$1" == pr && "$2" == list ]]; then
 fi
 [[ "$1" == release ]] || exit 2
 case "$2" in
+  list)
+    node -e "const fs=require('node:fs');const d=process.env.MOCK_GH_DIR;const rows=fs.readdirSync(d).filter(n=>!n.endsWith('.notes')).map(tagName=>({tagName,isPrerelease:fs.readFileSync(d+'/'+tagName,'utf8').trim()==='true'}));process.stdout.write(JSON.stringify(rows));"
+    ;;
   view)
     tag="$3"
     file="$MOCK_GH_DIR/$tag"
     [[ -f "$file" ]] || exit 1
-    printf '%s %s' "$tag" "$(cat "$file")"
+    if [[ " $* " == *" --template "* ]]; then
+      printf '%s %s' "$tag" "$(cat "$file")"
+    elif [[ " $* " == *" --jq "* ]]; then
+      cat "$file.notes"
+    else
+      exit 2
+    fi
+    ;;
+  edit)
+    tag="$3"
+    file="$MOCK_GH_DIR/$tag"
+    [[ -f "$file" ]] || exit 1
+    notes=''
+    previous=''
+    for arg in "$@"; do
+      if [[ "$previous" == --notes ]]; then notes="$arg"; fi
+      previous="$arg"
+    done
+    printf '%s\n' "$notes" > "$file.notes"
+    printf '%s\n' "$tag" >> "$MOCK_GH_EDIT_LOG"
     ;;
   create)
     tag="$3"
@@ -52,7 +74,9 @@ chmod +x "$mock_bin/gh"
 export PATH="$mock_bin:$PATH"
 export MOCK_GH_DIR="$mock_releases"
 export MOCK_GH_PR_DATA="$TMP/merged-prs.jsonl"
+export MOCK_GH_EDIT_LOG="$TMP/release-edits.log"
 : > "$MOCK_GH_PR_DATA"
+: > "$MOCK_GH_EDIT_LOG"
 export GH_TOKEN="test-token"
 export GITHUB_REPOSITORY="example/harness"
 git init --bare --quiet "$remote"
@@ -201,6 +225,29 @@ assert_tag 1.6.0 "$integrated_main_merge"
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 'Implements feature/three.'
 assert_release_notes 1.6.0 'Integrates a feature source.'
+log 'historical backfill updates only release notes and is idempotent'
+printf 'legacy stable description\n' > "$mock_releases/1.6.0.notes"
+tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
+edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
+GITHUB_REPOSITORY='Aeomanate/Harness-for-free-ChatGPT' publish main "$integrated_main_merge"
+edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
+[[ "$edits_after" -eq "$((edits_before + 1))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 1))"
+assert_release 1.6.0 false
+assert_release_notes 1.6.0 '| PR | Problem | Change | Author |'
+tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
+[[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
+GITHUB_REPOSITORY='Aeomanate/Harness-for-free-ChatGPT' publish main "$integrated_main_merge"
+[[ "$(wc -l < "$MOCK_GH_EDIT_LOG")" -eq "$edits_after" ]] || fail 'historical backfill edited an already-current release a second time'
+log 'historical backfill fails closed when merged PR author metadata is missing'
+cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.good"
+printf 'legacy description without author metadata\n' > "$mock_releases/1.6.0.notes"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse);rows[0].author=null;fs.writeFileSync(p,rows.map(r=>JSON.stringify(r)).join('\\n')+'\\n');"
+edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
+if GITHUB_REPOSITORY='Aeomanate/Harness-for-free-ChatGPT' publish main "$integrated_main_merge" >/dev/null 2>&1; then fail 'historical backfill accepted missing PR author metadata'; fi
+[[ "$(cat "$mock_releases/1.6.0.notes")" == 'legacy description without author metadata' ]] || fail 'failed historical backfill changed the existing release body'
+[[ "$(wc -l < "$MOCK_GH_EDIT_LOG")" -eq "$edits_before" ]] || fail 'failed historical backfill attempted a release edit'
+mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
+assert_release 1.6.0 false
 assert_release 1.5.2-dev true
 log 'main-to-dev synchronization resets D after the integrated-source merge'
 git -C "$repo" fetch -q origin main dev
