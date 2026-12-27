@@ -190,7 +190,17 @@ log 'main publication is idempotent and does not create branch commits'
 publish main "$main_merge"
 assert_release 1.5.0 false
 assert_release_notes 1.5.0 'Implements feature/one.'
-log 'main-to-dev synchronization resets D without creating a release tag'
+log 'dev PRs merged after stable promotion remain unpromoted across the later sync'
+merge_three="$(merge_feature feature/three three.txt three dev)"
+publish dev "$merge_three"
+assert_tag 1.4.3-dev "$merge_three"
+assert_release 1.4.3-dev true
+merge_four="$(merge_feature feature/four four.txt four dev)"
+publish dev "$merge_four"
+assert_tag 1.4.4-dev "$merge_four"
+assert_release 1.4.4-dev true
+tags_before_sync="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
+log 'main-to-dev synchronization removes only promoted PRs and preserves outstanding immutable tags'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
 git -C "$repo" reset --hard -q origin/dev
@@ -198,13 +208,14 @@ git -C "$repo" merge --no-ff -qm 'Synchronize main release into dev' origin/main
 git -C "$repo" push -q origin dev
 sync_merge="$(git -C "$repo" rev-parse HEAD)"
 publish dev "$sync_merge"
+tags_after_sync="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
+[[ "$tags_before_sync" == "$tags_after_sync" ]] || fail 'main-to-dev sync changed immutable development tag refs'
+assert_tag 1.4.3-dev "$merge_three"
+assert_tag 1.4.4-dev "$merge_four"
+for unexpected in 1.5.1-dev 1.5.2-dev; do
+  if git --git-dir="$remote" show-ref --verify --quiet "refs/tags/$unexpected"; then fail "main-to-dev sync reassigned an existing unpromoted merge to $unexpected"; fi
+done
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.5.0-dev; then fail 'main-to-dev sync unexpectedly created a dev tag'; fi
-log 'next dev merge starts the new D counter at 1'
-merge_three="$(merge_feature feature/three three.txt three dev)"
-publish dev "$merge_three"
-assert_tag 1.5.1-dev "$merge_three"
-assert_release 1.5.1-dev true
-assert_release_notes 1.5.1-dev 'Implements feature/three.'
 log 'main accepts an integrated feature source outside dev first-parent history'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
@@ -220,17 +231,18 @@ git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
 node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
-assert_tag 1.5.2-dev "$integrated_dev_merge"
+assert_tag 1.5.3-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
 git -C "$repo" reset --hard -q origin/main
 git -C "$repo" merge --no-ff -qm 'Merge integrated feature source into main' "$integrated_source"
 git -C "$repo" push -q origin main
 integrated_main_merge="$(git -C "$repo" rev-parse HEAD)"
-write_promotion_table 3 4
+write_promotion_table 3 4 5
 publish main "$integrated_main_merge"
 assert_tag 1.6.0 "$integrated_main_merge"
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 'Implements feature/three.'
+assert_release_notes 1.6.0 'Implements feature/four.'
 assert_release_notes 1.6.0 'Integrates a feature source.'
 log 'historical backfill skips pre-feature stable releases without inventing PR rows'
 legacy_tree="$(git -C "$repo" rev-parse "$baseline_sha^{tree}")"
@@ -241,22 +253,22 @@ printf 'false\n' > "$mock_releases/1.3.0"
 printf 'legacy pre-feature description\n' > "$mock_releases/1.3.0.notes"
 log 'historical backfill updates only release notes and is idempotent'
 printf '<!-- harness-release-notes:v2;source=table -->\nold four-column release table\n' > "$mock_releases/1.6.0.notes"
-printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.2-dev.notes"
+printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.3-dev.notes"
 tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
 edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
-[[ "$edits_after" -eq "$((edits_before + 5))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 5))"
+[[ "$edits_after" -eq "$((edits_before + 6))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 6))"
 [[ "$(cat "$mock_releases/1.3.0.notes")" == 'legacy pre-feature description' ]] || fail 'unreconstructable pre-feature release description was overwritten'
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 '<!-- harness-release-notes:v3;source=table -->'
 assert_release_notes 1.6.0 '| PR | Severity | Problem | Change | Author |'
-for tag in 1.4.1-dev 1.4.2-dev 1.5.1-dev 1.5.2-dev; do
+for tag in 1.4.1-dev 1.4.2-dev 1.4.3-dev 1.4.4-dev 1.5.3-dev; do
   assert_release_notes "$tag" '| PR | Severity | Problem | Change | Author |'
 done
-assert_release_notes 1.5.1-dev 'Implements feature/three.'
-assert_release_notes 1.5.2-dev '<!-- harness-release-notes:v3;source=table -->'
-assert_release_notes 1.5.2-dev 'Integrates a feature source.'
+assert_release_notes 1.4.3-dev 'Implements feature/three.'
+assert_release_notes 1.5.3-dev '<!-- harness-release-notes:v3;source=table -->'
+assert_release_notes 1.5.3-dev 'Integrates a feature source.'
 tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 [[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
@@ -271,8 +283,8 @@ if publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT" >/
 [[ "$(wc -l < "$MOCK_GH_EDIT_LOG")" -eq "$edits_before" ]] || fail 'failed historical backfill attempted a release edit'
 mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
 assert_release 1.6.0 false
-assert_release 1.5.2-dev true
-log 'main-to-dev synchronization resets D after the integrated-source merge'
+assert_release 1.5.3-dev true
+log 'main-to-dev synchronization clears D after all development PR sources are promoted'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
 git -C "$repo" reset --hard -q origin/dev
@@ -293,7 +305,7 @@ publish dev "$(git -C "$repo" rev-parse HEAD)"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.1-dev; then fail 'direct commit unexpectedly advanced D'; fi
 log 'duplicate dev event reuses the exact tag and release'
 publish dev "$merge_three"
-assert_release 1.5.1-dev true
+assert_release 1.4.3-dev true
 log 'missing merged PR metadata fails before publishing a development tag'
 missing_merge="$(merge_feature feature/missing-pr missing.txt missing dev)"
 cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.backup"
@@ -311,11 +323,11 @@ head_sha="$(git -C "$repo" rev-parse HEAD)"
 if bash "$SCRIPT_DIR/check_version_bump.sh" --root "$repo" --base-sha "$base_sha" --head-sha "$head_sha" >/dev/null 2>&1; then fail 'manual VERSION change unexpectedly passed'; fi
 log 'immutable release tag movement is rejected'
 wrong_target="$main_merge"
-git -C "$repo" tag -f 1.5.1-dev "$wrong_target" >/dev/null
-git -C "$repo" push -q --force origin refs/tags/1.5.1-dev
-remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.5.1-dev^{commit}')"
+git -C "$repo" tag -f 1.4.3-dev "$wrong_target" >/dev/null
+git -C "$repo" push -q --force origin refs/tags/1.4.3-dev
+remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.4.3-dev^{commit}')"
 [[ "$remote_moved" == "$wrong_target" ]] || fail "test setup failed to move remote tag: $remote_moved"
-if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.5.1-dev unexpectedly passed'; fi
+if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.4.3-dev unexpectedly passed'; fi
 log 'historical integration tag movement is rejected'
 git -C "$repo" tag -f 1.0 "$main_merge" >/dev/null
 git -C "$repo" push -q --force origin refs/tags/1.0

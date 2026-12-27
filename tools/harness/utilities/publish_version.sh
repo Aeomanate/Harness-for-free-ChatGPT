@@ -95,6 +95,31 @@ ensure_tag() {
   [[ "$remote_sha" == "$target_sha" ]] || fail "remote immutable tag $version points to $remote_sha, expected $target_sha"
   log "verified immutable tag $version -> $target_sha"
 }
+existing_dev_tag_for_merge() {
+  local merge_sha="$1" legacy_version="$2" current_version="$3" tags candidate target
+  local -a matches=()
+  tags="$(git -C "$ROOT" tag --list --points-at "$merge_sha" '*-dev' | LC_ALL=C sort -u)"
+  if [[ -n "$tags" ]]; then
+    mapfile -t matches <<< "$tags"
+    (( ${#matches[@]} == 1 )) || fail "multiple immutable dev tags point at merge $merge_sha: ${matches[*]}"
+    candidate="${matches[0]}"
+    if [[ "$candidate" != "$legacy_version" && "$candidate" != "$current_version" ]]; then
+      fail "existing dev tag $candidate for merge $merge_sha is neither its historical nor current version assignment"
+    fi
+    printf '%s' "$candidate"
+    return
+  fi
+  for candidate in "$legacy_version" "$current_version"; do
+    [[ -n "$candidate" ]] || continue
+    if git -C "$ROOT" show-ref --verify --quiet "refs/tags/$candidate"; then
+      target="$(git -C "$ROOT" rev-parse --verify "$candidate^{commit}")"
+      [[ "$target" == "$merge_sha" ]] || fail "immutable dev tag $candidate points to $target, expected $merge_sha"
+      printf '%s' "$candidate"
+      return
+    fi
+    [[ "$candidate" != "$legacy_version" ]] || continue
+  done
+}
 prepare_release_notes() {
   local version="$1" prerelease="$2" channel="$3" source="$4" release_data
   if release_data="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease --template '{{.tagName}} {{.isPrerelease}}' 2>/dev/null)"; then
@@ -210,12 +235,15 @@ publish_main_releases() {
   done
 }
 publish_development_prereleases() {
-  local merge_sha second_parent candidate candidate_source current_main_merges=0 development_count=0 version release_notes
+  local merge_sha second_parent candidate candidate_source current_main_merges=0 legacy_main_merges=0
+  local development_count=0 legacy_development_count=0 version current_version legacy_version release_notes existing_tag
   local -a unpromoted_dev_merges=() retained=()
   for merge_sha in "${DEV_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
       current_main_merges="${MAIN_COUNT_AT[$second_parent]}"
+      legacy_main_merges="$current_main_merges"
+      legacy_development_count=0
       retained=()
       for candidate in "${unpromoted_dev_merges[@]}"; do
         candidate_source="$(git -C "$ROOT" rev-parse "$candidate^2")"
@@ -230,7 +258,17 @@ publish_development_prereleases() {
     fi
     unpromoted_dev_merges+=("$merge_sha")
     development_count="${#unpromoted_dev_merges[@]}"
-    version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+    ((legacy_development_count += 1))
+    current_version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+    legacy_version="$BASELINE_MAJOR.$((BASELINE_MINOR + legacy_main_merges)).$legacy_development_count-dev"
+    existing_tag="$(existing_dev_tag_for_merge "$merge_sha" "$legacy_version" "$current_version")"
+    if [[ -n "$existing_tag" ]]; then
+      version="$existing_tag"
+      log "preserving immutable development tag $version for merge $merge_sha; outstanding D=$development_count"
+    else
+      version="$current_version"
+      log "assigning new development tag $version to merge $merge_sha"
+    fi
     release_notes="$(prepare_release_notes "$version" true dev "$merge_sha")"
     ensure_tag "$version" "$merge_sha"
     ensure_release "$version" true "$release_notes"
