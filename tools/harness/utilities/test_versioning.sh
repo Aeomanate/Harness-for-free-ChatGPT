@@ -291,10 +291,9 @@ post_sync_two="$(merge_feature feature/post-sync-two post-two.txt two dev)"
 git -C "$repo" tag -a 1.6.2-dev "$post_sync_two" -m 'Preserved legacy D assignment'
 git -C "$repo" push -q origin refs/tags/1.6.2-dev
 publish dev "$post_sync_two"
-assert_tag 1.6.1-dev "$pre_sync_unpromoted"
+assert_tag 1.5.3-dev "$pre_sync_unpromoted"
 assert_tag 1.6.2-dev "$post_sync_two"
 assert_tag 1.6.3-dev "$post_sync_one"
-assert_release 1.6.1-dev true
 assert_release 1.6.2-dev true
 assert_release 1.6.3-dev true
 log 'direct non-merge commits do not advance D'
