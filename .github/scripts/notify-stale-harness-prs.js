@@ -83,12 +83,19 @@ async function notifyStaleHarnessPrs({ github, context, core }) {
       paths.map((path) => '- ' + path).join('\n');
     await writeFreshnessCheck(github, owner, repo, pr, 'failure', summary);
     const marker = '<!-- harness-dev-freshness:' + pr.number + ':' + devSha + ' -->';
-    const comments = await github.rest.issues.listComments({ owner, repo, issue_number: pr.number, per_page: 100 });
-    if (!comments.data.some((comment) => String(comment.body || '').includes(marker))) {
-      await github.rest.issues.createComment({
-        owner, repo, issue_number: pr.number,
-        body: 'Harness freshness check failed. ' + summary + '\n\n' + marker,
-      });
+    try {
+      const comments = await github.rest.issues.listComments({ owner, repo, issue_number: pr.number, per_page: 100 });
+      if (!comments.data.some((comment) => String(comment.body || '').includes(marker))) {
+        await github.rest.issues.createComment({
+          owner, repo, issue_number: pr.number,
+          body: 'Harness freshness check failed. ' + summary + '\n\n' + marker,
+        });
+      }
+    } catch (error) {
+      const message = String(error?.message || '');
+      const status = Number(error?.status || error?.response?.status || 0);
+      if (status !== 403 && !/Resource not accessible by integration/i.test(message)) throw error;
+      core.warning('[harness-freshness] PR #' + pr.number + ' freshness check was published, but the optional comment was not posted because the token lacks comment permission');
     }
     core.warning('[harness-freshness] PR #' + pr.number + ' requires update for Harness changes');
   }
