@@ -70,13 +70,15 @@ The exact current configured same-repository synchronization PR is a narrow exce
 
 A failed `Harness freshness` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
 
-1. Read the failing check and its changed-path list. Determine whether the change is in the Harness repository, the consumer repository or both.
-2. Update the PR branch with the current target integration branch. For consumer work, manually set the .harness gitlink and every reusable-workflow caller to the exact current Harness dev commit in a reviewed change. Do not use a generated pin-update PR or mutable channel.
-3. Update the consumer dev branch first, then update every open PR based on that dev branch. Preserve each branch's implementation and commit history; do not rewrite commits.
-4. Rebuild the work-context ZIP from each exact PR head and exact selected Harness commit. Verify the generated manifest's target head, current target base, selected Harness workflow SHA, current Harness dev SHA and committed gitlink.
-5. Read the generated package index and manifest first. Then reread the Harness and consumer root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Complete both repositories' mandatory reading sets if their shared instruction roots changed.
-6. Compare the existing implementation and active task plan against the new requirements. Record any changed decisions/subtasks in the owning task, then revise the implementation so it follows the updated rules. A reread without applying the changed requirements is not completion.
-7. Rerun the freshness check and relevant fast validation. Resume implementation only after the freshness check passes. Full validation remains the pre-merge gate for a non-draft PR.
+1. When Harness dev advances, proactively refresh the consumer dev branch first through a focused, reviewed PR. Set the .harness gitlink and every reusable-workflow caller to the exact current Harness dev SHA. This is agent-managed maintenance, not CI automation: never mutate pins silently, use mutable refs or create a CI-generated pin-update PR.
+2. Validate and integrate the consumer-dev refresh through the consumer's normal owner-controlled PR process. Do not refresh feature PR branches yet.
+3. After the dev refresh merges, allow the consumer dev-push scan to publish Harness freshness failures on open feature PRs that still carry the old Harness context. Do not refresh those feature branches before their failure is observed.
+4. For each failed feature PR, read the check and changed-path list. Determine whether the change is in Harness, the consumer or both; stop implementation on that PR until its context is refreshed.
+5. Update that feature branch's .harness gitlink and every reusable-workflow caller to the exact current Harness dev SHA, preserving implementation and commit history. Do not rewrite commits.
+6. Rebuild the work-context ZIP from the exact PR head and selected Harness commit. Verify the generated manifest's target head, current target base, selected Harness workflow SHA, current Harness dev SHA and committed gitlink.
+7. Read the generated package index and manifest first. Then reread both repositories' root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Complete both repositories' mandatory reading sets if their shared instruction roots changed.
+8. Compare the existing implementation and active task plan against the new requirements. Record changed decisions/subtasks in the owning task, then revise the implementation so it follows the updated rules. A reread without applying the changed requirements is not completion.
+9. Rerun the freshness check and relevant fast validation. Resume implementation only after freshness passes. Full validation remains the pre-merge gate for a non-draft PR.
 
 Do not refresh a PR merely because unrelated application files changed on its base. If the failing check reports a comparison or ownership error, treat it as a real blocker and resolve the comparison; never override or ignore it. Stale notifications must not change PR draft/ready state; the user retains review, ready-for-review and merge authority.
 
