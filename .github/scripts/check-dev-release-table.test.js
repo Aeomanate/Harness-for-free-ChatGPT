@@ -99,7 +99,13 @@ function fixture({
   pullRequest = promotion,
   openPromotions = [promotion],
   merged = prs,
-  changes = action === 'edited' ? { body: { from: 'old body' } } : {}
+  changes = action === 'edited' ? { body: { from: 'old body' } } : {},
+  isAncestor = (ancestor, descendant) => {
+    if (descendant === 'dev-head') return ancestor === 'sync-sha' || ancestor === 'sync-new' || /^merge-/.test(ancestor);
+    if (descendant === 'main-parent-new') return ['merge-51', 'merge-45', 'merge-47', 'merge-49'].includes(ancestor);
+    return false;
+  },
+  getSecondParent = (mergeSha) => mergeSha === 'sync-new' ? 'main-parent-new' : 'main-parent-old'
 } = {}) {
   const logs = [];
   const calls = { sourceGet: 0 };
@@ -123,9 +129,7 @@ function fixture({
     payload: { action, pull_request: pullRequest, changes }
   };
   const core = { info: (message) => logs.push(message) };
-  const isAncestor = (ancestor, descendant) => descendant === 'dev-head' &&
-    (ancestor === 'sync-sha' || ancestor === 'sync-new' || /^merge-/.test(ancestor));
-  return { logs, calls, run: () => checkDevReleaseTable({ github, context, core, isAncestor }) };
+  return { logs, calls, run: () => checkDevReleaseTable({ github, context, core, isAncestor, getSecondParent }) };
 }
 
 test('accepts a complete ordered table matching every merged PR to dev since sync', async () => {
@@ -216,7 +220,18 @@ test('rejects duplicate, unexpected and out-of-order PR numbers', async () => {
   await assert.rejects(fixture({ pullRequest: { ...promotion, body: reordered } }).run(), /must follow merge order/);
 });
 
-test('uses the latest reachable main-to-dev synchronization as the release window boundary', async () => {
+test('preserves pre-sync dev PRs that the main parent has not promoted', async () => {
+  const newerSync = { ...sync, number: 60, merged_at: '2026-12-20T10:35:00Z', merge_commit_sha: 'sync-new' };
+  const merged = [...prs, newerSync];
+  const result = await fixture({
+    merged,
+    getSecondParent: (sha) => sha === 'sync-new' ? 'main-parent-empty' : 'main-parent-old',
+    pullRequest: promotion
+  }).run();
+  assert.deepEqual(result.mergedPrNumbers, [51, 45, 47, 49, 52]);
+});
+
+test('removes only pre-sync dev PRs already present in the main parent', async () => {
   const newerSync = { ...sync, number: 60, merged_at: '2026-12-20T10:35:00Z', merge_commit_sha: 'sync-new' };
   const merged = [...prs, newerSync];
   const reducedBody = promotion.body
@@ -259,12 +274,14 @@ test('ignores unrelated PR-ready events', async () => {
 });
 
 test('fails when a merged dev PR is not reachable from the exact dev head', async () => {
-  const isAncestor = (ancestor) => ancestor !== 'merge-52';
+  const isAncestor = (ancestor, descendant) => descendant === 'dev-head' &&
+    (ancestor === 'sync-sha' || ancestor !== 'merge-52');
   const f = fixture();
   await assert.rejects(checkDevReleaseTable({
     github: { rest: { pulls: { list: async () => ({ data: [] }) } }, paginate: async (_method, args) => args.state === 'open' ? [promotion] : prs },
     context: { eventName: 'pull_request', payload: { action: 'ready_for_review', pull_request: promotion }, repo: { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' } },
     core: { info() {} },
-    isAncestor
+    isAncestor,
+    getSecondParent: () => 'main-parent-empty'
   }), /not reachable from the exact dev head/);
 });
