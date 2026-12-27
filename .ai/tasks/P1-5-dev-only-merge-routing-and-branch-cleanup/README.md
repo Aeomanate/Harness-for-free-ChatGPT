@@ -137,3 +137,10 @@ Closing final sink PRs through the GitHub Connector records an issue-level `clos
 - [ ] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
 - [ ] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
 - [ ] Retire final cleanup sinks | Close the sinks and verify exact refs are removed by merge-deleter.
+
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 2eb232e01ac15153e1514067ab1dc304d5774d5b | Dev-only merge routing and branch cleanup | Restrict issue-close cache access | The implementation commit omitted task-linked subject metadata; preserve it without rewriting history. |
