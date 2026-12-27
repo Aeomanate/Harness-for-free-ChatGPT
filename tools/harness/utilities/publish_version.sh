@@ -226,7 +226,7 @@ backfill_existing_release_notes() {
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
     current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
     marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v2;source=[a-z]+ -->' | head -n 1 || true)"
-    if [[ "$marker" == '<!-- harness-release-notes:v2;source=table -->' || "$marker" == '<!-- harness-release-notes:v2;source=legacy -->' ]]; then
+    if [[ "$marker" == '<!-- harness-release-notes:v2;source=table -->' ]]; then
       log "historical release $version already has a completed v2 description"
       continue
     fi
