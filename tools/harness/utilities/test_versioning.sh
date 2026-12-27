@@ -240,7 +240,7 @@ git -C "$repo" push -q origin refs/tags/1.3.0
 printf 'false\n' > "$mock_releases/1.3.0"
 printf 'legacy pre-feature description\n' > "$mock_releases/1.3.0.notes"
 log 'historical backfill updates only release notes and is idempotent'
-printf '<!-- harness-release-notes:v3;source=table -->\nold four-column release table\n' > "$mock_releases/1.6.0.notes"
+printf '<!-- harness-release-notes:v4;source=table -->\n## Changes included in this stable release\n\n| PR | Severity | Problem | Change | Author |\n|---|---|---|---|---|\n| [#3](https://github.com/example/harness/pull/3) | Substantial | stale duplicate | stale row | @test-author |\n| [#4](https://github.com/example/harness/pull/4) | Additive | valid row | valid row | @test-author |\n| [#3](https://github.com/example/harness/pull/3) | Substantial | stale duplicate | stale row | @test-author |\n' > "$mock_releases/1.6.0.notes"
 printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.2-dev.notes"
 tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
