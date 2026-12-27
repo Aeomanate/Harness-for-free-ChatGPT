@@ -221,7 +221,7 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
     return { number, url, severity: summary.severity, problem: escapeMarkdownText(summary.problem), change: escapeMarkdownText(summary.change),
       author: escapeMarkdownText('@' + summary.author), source: summary.source };
   }).sort((left, right) => {
-    const order = { Substantial: 0, Additive: 1, Fixes: 2, Unspecified: 3 };
+    const order = { Substantial: 0, Additive: 1, Fixes: 2 };
     return order[left.severity] - order[right.severity];
   });
   const heading = mode === 'dev' ? '## Development change' : '## Changes included in this stable release';
