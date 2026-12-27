@@ -169,7 +169,7 @@ test('empty batches and duplicate merge inputs fail', () => {
 });
 test('Markdown and HTML in source data are escaped', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', {
-    body: '## Problem\n\nUses [unsafe](https://bad).\n\n## Execution / implementation\n\n- Adds <img src=x> and *formatting*.'
+    body: '## Problem\n\nUses [unsafe](https://bad).\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | — |\n| **Additive** | Escaping fixture metadata. |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Adds <img src=x> and *formatting*.'
   })] });
   assert.ok(notes.includes('\\[unsafe\\]'));
   assert.ok(notes.includes('&lt;img src=x&gt;'));
