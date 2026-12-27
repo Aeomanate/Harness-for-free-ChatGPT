@@ -123,7 +123,7 @@ Interpretation: order severity from highest to lowest using the required task ca
 - [x] Map historical task commits | Preserve exact task references for earlier commits.
 - [ ] Restore historical task mappings | Restore canonical subtask labels and exact SHA mappings for the existing branch history.
 
-- [ ] Fix historical commit validation false positive | Permit ordinary wording while retaining exact placeholder rejection.
+- [x] Fix historical commit validation false positive | Permit ordinary wording while retaining exact placeholder rejection.
 
 ## Pull-request allocation
 
