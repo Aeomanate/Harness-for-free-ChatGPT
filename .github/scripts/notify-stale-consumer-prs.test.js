@@ -18,7 +18,7 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
     'CURRENT_BASE_SHA=' + oldBase,
     'CURRENT_HARNESS_SHA=' + testedHarness,
   ].join('\n');
-  const calls = { updated: null, comments: [], currentBase, graphql: 0 };
+  const calls = { updated: null, comments: [], currentBase, graphql: 0, warnings: [] };
   const github = {
     rest: {
       checks: {
@@ -40,7 +40,7 @@ function fixture({ targetFiles = [], harnessFiles = [] } = {}) {
     graphql: async () => { calls.graphql += 1; throw new Error('Stale notifications must not mutate PR state'); },
   };
   const pr = { number: 17, head: { sha: sha('5') }, base: { ref: 'dev' }, draft: true };
-  const core = { info() {}, warning() {} };
+  const core = { info() {}, warning: (message) => calls.warnings.push(message) };
   return { github, pr, core, calls, oldBase, currentBase, testedHarness, currentHarness };
 }
 
@@ -148,4 +148,49 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
   assert.deepEqual(updates.map((entry) => entry.check_run_id), [sha('5'), sha('6')]);
   assert.ok(updates.every((entry) => entry.conclusion === 'failure'));
   assert.equal(comments.length, 2);
+});
+
+
+test('comment listing permission denial does not fail the published consumer freshness check', async () => {
+  const f = fixture();
+  const denied = Object.assign(new Error('Resource not accessible by integration'), { status: 403 });
+  f.github.rest.issues.listComments = async () => { throw denied; };
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.equal(f.calls.comments.length, 0);
+  assert.ok(f.calls.warnings.some((message) => /PR #17.*optional comment was not posted.*comment permission/.test(message)));
+});
+
+test('comment creation permission denial does not fail the published consumer freshness check', async () => {
+  const f = fixture();
+  const denied = Object.assign(new Error('Resource not accessible by integration'), { status: 403 });
+  f.github.rest.issues.createComment = async () => { throw denied; };
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.equal(f.calls.comments.length, 0);
+  assert.ok(f.calls.warnings.some((message) => /PR #17.*optional comment was not posted.*comment permission/.test(message)));
+});
+
+test('non-permission comment listing errors still fail after publishing the freshness check', async () => {
+  const f = fixture();
+  const failure = Object.assign(new Error('upstream unavailable'), { status: 500 });
+  f.github.rest.issues.listComments = async () => { throw failure; };
+  await assert.rejects(
+    refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness }),
+    /upstream unavailable/,
+  );
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.equal(f.calls.warnings.length, 0);
+});
+
+test('non-permission comment creation errors still fail after publishing the freshness check', async () => {
+  const f = fixture();
+  const failure = Object.assign(new Error('upstream unavailable'), { status: 500 });
+  f.github.rest.issues.createComment = async () => { throw failure; };
+  await assert.rejects(
+    refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness }),
+    /upstream unavailable/,
+  );
+  assert.equal(f.calls.updated.conclusion, 'failure');
+  assert.equal(f.calls.warnings.length, 0);
 });
