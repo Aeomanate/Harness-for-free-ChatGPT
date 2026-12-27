@@ -200,7 +200,7 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [x] Record exact-SHA commit mappings | Map authored implementation commits to the canonical follow-up subtasks.
 
 
-## Historical commit mappings — table-driven release follow-up
+## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
