@@ -211,7 +211,7 @@ git -C "$repo" tag -a 1.6.0 "$main_only_merge" -m 'Historical main-only release 
 git -C "$repo" push -q origin refs/tags/1.6.0
 printf 'false\\n' > "$mock_releases/1.6.0"
 printf '<!-- harness-release-notes:v4;source=table -->\\n## Changes included in this stable release\\n\\n| PR | Severity | Problem | Change | Author |\\n|---|---|---|---|---|\\n| [#1](https://github.com/example/harness/pull/1) | Substantial | repeated old row | repeated old row | @test-author |\\n' > "$mock_releases/1.6.0.notes"
-publish main "$main_only_merge"
+publish main "$main_only_merge" "Aeomanate/Harness-for-free-ChatGPT"
 assert_release_notes 1.6.0 'No new development PRs were promoted since the preceding stable release.'
 if grep -Fq '[#1]' "$mock_releases/1.6.0.notes"; then fail 'historical stable backfill repeated a PR already included in 1.5.0'; fi
 log 'main-to-dev synchronization resets D without creating a release tag'
