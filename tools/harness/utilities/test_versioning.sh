@@ -350,7 +350,7 @@ git -C "$repo" tag -f 1.7.1-dev "$wrong_target" >/dev/null
 git -C "$repo" push -q --force origin refs/tags/1.7.1-dev
 remote_moved="$(git --git-dir="$remote" rev-parse 'refs/tags/1.7.1-dev^{commit}')"
 [[ "$remote_moved" == "$wrong_target" ]] || fail "test setup failed to move remote tag: $remote_moved"
-if publish dev "$merge_three" >/dev/null 2>&1; then fail 'moved immutable tag 1.7.1-dev unexpectedly passed'; fi
+if publish dev "$post_sync_two" >/dev/null 2>&1; then fail 'moved immutable tag 1.7.1-dev unexpectedly passed'; fi
 log 'historical integration tag movement is rejected'
 git -C "$repo" tag -f 1.0 "$main_merge" >/dev/null
 git -C "$repo" push -q --force origin refs/tags/1.0
