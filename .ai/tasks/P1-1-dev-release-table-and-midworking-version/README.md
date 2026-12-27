@@ -340,7 +340,12 @@ The following is the first-pass target classification under the corrected policy
 
 ### Subtask
 
-- [ ] Audit all published PR severities | Review every source PR's original request and actual implementation diff.
-- [ ] Correct merged PR severity tables | Update only classifications that violate the corrected severity policy.
+- [x] Audit all published PR severities | Review every source PR's original request and actual implementation diff.
+- [x] Correct merged PR severity tables | Update only classifications that violate the corrected severity policy.
 - [ ] Regenerate historical release descriptions | Bump the schema marker and run the publisher's complete backfill.
 - [ ] Verify all release batches | Check all 84 release bodies, sorting, provenance, and immutable tags.
+
+
+### Source metadata audit result
+
+All 65 source PRs represented across the 84 existing releases were reviewed against their original request and implementation summary. Source severity tables now reflect the corrected policy; the only multi-category source PR retained is #185, whose actual requested outcomes include an additive severity column and fixes to release-window/version behavior. The generator's resulting top-level severity for every source PR matches the reviewed classification inventory.
