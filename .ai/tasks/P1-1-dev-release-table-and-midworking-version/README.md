@@ -375,133 +375,57 @@ All 65 source PRs represented across the 86 releases were reviewed against their
 - Four cross-release duplicates across stable releases were identified and transferred to the ledger migration task: #19 (1.5.0/1.6.0), #24 (1.7.0/1.8.0), #168 and #170 (1.19.0/1.20.0). Development prereleases are excluded from stable uniqueness.
 - The publisher performed notes-only updates; stable tags were preserved. Cross-release duplicate assignments remain tracked for correction under the owner-approved ledger task, not claimed as resolved here.
 
-## Follow-up request — owner-approved stable releases and persistent release ledger (2026-12-27)
+## Release-note uniqueness and historical reconciliation (2026-12-27)
 
-Stable promotion must be prepared automatically but must never be merged or published without the repository owner's explicit agreement. Development PR validation and development pre-release publication remain automated. A stable promotion PR is a candidate only: it must target `main`, come from the exact current `dev` head, contain the complete verified release inventory, and wait for the owner to merge it manually. No workflow may approve, auto-merge or merge a stable promotion.
+Stable promotion remains owner-approved and owner-merged. Development PR validation and development pre-release publication remain automatic. The publisher must derive release membership from Git merge history; promotion PR inventories supply descriptive Problem/Change text only.
 
-A persistent release ledger must prevent a development PR from being assigned to more than one stable release. Store the cumulative machine-readable ledger as a `release-ledger.json` asset attached to each stable GitHub Release; the latest stable release asset is authoritative, and earlier assets remain historical snapshots. Build a candidate against the latest published ledger. Publish the stable GitHub Release first, then append its exact promotion PR and ordered development PR inventory to the ledger asset. A failed or cancelled publication must not consume PRs or alter the ledger. A retry after a release was created but its ledger upload failed must safely complete the missing ledger update without creating a second release.
+### Confirmed publisher defect
 
-### Acceptance criteria
+`backfill_existing_release_notes` skipped every release whose body already carried `<!-- harness-release-notes:v4;source=table -->`. The marker proves only the output schema, not that the rows are current or unique. This prevented historical releases with duplicate/stale PR rows from being repaired.
 
-- Automation may create or update a draft stable-promotion candidate and mark it ready after all release checks pass. It must never approve the candidate, enable auto-merge, merge it or publish the stable release. Only the repository owner may manually merge the exact-current-dev promotion PR.
-- Development PR checks and development pre-release publication remain automatic and independent of stable approval.
-- Stable candidate preparation verifies exact dev ancestry, complete PR membership, unique stable assignments, source severity, promotion-table descriptions and author attribution. The promotion inventory is `PR | Severity | Problem | Change`, sorted Substantial → Additive → Fixes, preserving merge order within each severity; stable release notes add Author from PR metadata.
-- The candidate excludes every PR already assigned to a published stable release and reports those exclusions explicitly. A duplicate stable assignment, missing, ambiguous or out-of-window new PR blocks candidate validation.
-- The ledger asset records schema version, stable tag, promotion PR, publication timestamp and the exact ordered development PR identities for every stable release.
-- The ledger is appended only after the stable GitHub Release is successfully published. Failed publication or failed ledger upload is retryable and idempotent; an existing stable release must not be duplicated.
-- Historical ledger bootstrap reconstructs prior releases from immutable tags, merged promotion PRs and authoritative inventories. It preserves the earliest stable assignment, removes later duplicate rows from generated stable notes, and records each resolved historical conflict in the ledger without changing tags.
-- Tests cover exact-current-dev promotion, owner-only merge boundary, duplicate PR across stable releases, missing/incomplete inventory, failed publication, retry after release creation, ledger idempotence, historical bootstrap and immutable tag preservation.
-- Root README and canonical release workflow explain the owner-approval boundary, candidate preparation, ledger location and recovery behavior.
+The immediate correction is to regenerate the expected description from the immutable release tag and validated merge history for every supported release, compare the complete generated body, and edit only when it differs. Preserve unreconstructable legacy descriptions and fail closed on ambiguous metadata. Re-running must be a no-op.
 
+### Required generator invariants
 
-## Historical stable-release duplicate audit (2026-12-27)
+- A dev prerelease corresponds to exactly one merged-to-dev PR and contains exactly that one PR row.
+- A stable release contains the unique set of dev PR merges in its promotion window. Every PR number occurs once in that release.
+- Reject duplicate PR identities even if separate merge SHAs resolve to the same PR number.
+- Release membership comes from validated Git merge windows, never from promotion-table membership. Promotion inventories provide wording only.
+- Correct any actual window-boundary defect only when behavioral tests reproduce it; do not add a persistent release ledger or a second assignment database.
 
-The post-backfill audit examined stable releases only; development prereleases are intentionally excluded because a PR may appear in a dev prerelease and then in its one stable release. Four stable assignments are duplicated:
+### Historical correction
 
-| PR | Canonical stable release | Later duplicate release | Promotion PRs |
+The previous audit identified these repeated PR assignments across stable release descriptions:
+
+| PR | Earliest stable release | Later duplicate release | Promotion PRs |
 |---:|---|---|---|
 | #19 | 1.5.0 | 1.6.0 | #21 → #23 |
 | #24 | 1.7.0 | 1.8.0 | #26 → #27 |
 | #168 | 1.19.0 | 1.20.0 | #176 → #177 |
 | #170 | 1.19.0 | 1.20.0 | #176 → #177 |
 
-The migration must preserve the earliest stable assignment and remove the repeated PR from the later generated release table. Promotion PR #177's source inventory must be corrected to contain #175 only. The older promotion PRs #23 and #27 have no authoritative inventory table, so the ledger-aware historical backfill must remove #19 from 1.6.0 and #24 from 1.8.0 based on the earlier stable assignments. Preserve every tag and release metadata other than the generated description and ledger asset.
+Verify these assignments against immutable tags and promotion merge history before editing. Preserve the earliest assignment, remove only the later duplicate rows, and correct PR #177's source inventory to contain #175 only. PRs #23 and #27 have no authoritative inventory table; use the verified release merge windows rather than inventing missing promotion metadata. Preserve all immutable tags.
 
-Record each corrected historical conflict in the ledger as a resolved conflict with the PR number, canonical tag, corrected tag and source promotion PR. After migration, no development PR may be assigned to more than one stable release; dev prerelease appearances do not count as stable assignments.
+### Acceptance criteria
+
+- The publisher reconciles marked and unmarked supported release descriptions against freshly generated expected content; v4 markers never bypass reconciliation.
+- A v4/table-marked release containing a duplicate PR row is repaired by historical backfill.
+- Re-running after repair makes no additional release edits.
+- Dev release generation rejects zero, ambiguous or multiple PR identities for its single merge.
+- Stable release generation rejects duplicate PR numbers and emits the exact PR set for its validated merge window.
+- Behavioral tests cover stale v4 backfill, duplicate PR identities on distinct merge SHAs, promotion-table wording reuse without membership reuse, synchronization boundaries, consecutive promotions and idempotent retries.
+- Historical stable descriptions contain no repeated PR assignments; earliest assignments and immutable tags remain unchanged.
+- Stable candidate approval, merge and publication remain owner-controlled. This task must not merge dev into main or publish a stable release.
 
 ### Subtasks
 
-- [x] Capture approval and inventory requirements | Record owner-controlled stable promotion and ledger acceptance criteria.
-- [x] Audit historical stable release duplicates | Identify the exact repeated PR assignments across stable releases, excluding dev prereleases.
-- [x] Clarify candidate readiness and severity inventory | Allow automated candidate creation/readiness while reserving approval and merge to the owner; require severity-sorted promotion inventory.
-- [ ] Correct historical promotion inventory | Correct PR #177's stable-release inventory so #168 and #170 remain assigned to 1.19.0 and #175 is the only new PR in 1.20.0.
+- [x] Remove the v4 marker short-circuit from historical backfill.
+- [x] Reject duplicate PR identities mapped to distinct development merge SHAs.
+- [x] Add regression fixtures for stale v4 descriptions and duplicate PR identities.
+- [ ] Run and fix the complete release-note generator and publisher integration tests.
+- [ ] Verify the stable merge-window calculation against consecutive promotions and synchronization cases; fix only reproducible membership defects.
+- [ ] Regenerate the four affected historical stable descriptions and verify unique PR membership.
+- [ ] Correct PR #177's inventory to contain #175 only.
+- [ ] Verify owner-only stable promotion behavior and immutable tag preservation.
 
-- [ ] Add severity to promotion inventory and checker | Require PR, Severity, Problem and Change columns; validate source severity and severity/merge ordering.
-- [ ] Prepare owner-controlled stable candidate PR | Create or update a draft dev-to-main candidate from exact current dev; report readiness after checks; never approve or merge.
-- [ ] Enforce owner-only stable publication | Require the exact dev promotion PR and repository owner as the manual merge actor before publishing.
-- [ ] Build cumulative stable release ledger asset | Attach deterministic release-ledger.json snapshots to every stable release and use the latest snapshot for candidates.
-- [ ] Deduplicate stable notes during historical backfill | Keep earliest stable assignments, remove later duplicate rows, and record resolved conflicts.
-- [ ] Build cumulative stable release ledger | Attach a versioned release-ledger.json cumulative snapshot to each stable release.
-- [ ] Enforce stable candidate uniqueness | Reject any PR already assigned to an earlier stable release.
-- [ ] Make stable publication owner-controlled | Keep candidate preparation automatic but require the owner to merge the exact-current-dev PR manually.
-- [ ] Reconcile historical duplicates | Backfill 1.6.0, 1.8.0 and 1.20.0 without changing tags; record resolved conflicts in the ledger.
-- [ ] Add transactional/idempotent recovery tests | Failed publication or asset upload must not consume PRs or create duplicate releases.
-- [ ] Verify all stable ledger entries and release tables | Confirm one stable assignment per PR, severity ordering, author attribution and unchanged tags.
-
-
-## Follow-up decision — derive stable uniqueness from Git history (2026-12-27)
-
-The persistent `release-ledger.json` asset is not required and is removed from this task's implementation plan. Git history and the immutable stable version tags are the authoritative record; a second cumulative state store would duplicate information and introduce synchronization/recovery failure modes.
-
-### Updated design
-
-- Reconstruct the stable PR assignment set from immutable stable tags, first-parent merge history and the exact merged development-promotion PR inventories. Use merged PR metadata to resolve identities; do not infer assignments from dev pre-release appearances.
-- Before preparing a stable candidate, calculate all PRs already assigned to earlier stable releases and reject any candidate that assigns one again. Report excluded/already-assigned PRs explicitly.
-- Keep the existing owner boundary: automation may prepare and validate a promotion candidate from the exact current `dev` head, but must not approve, enable auto-merge, merge or publish it. The repository owner performs the stable promotion merge.
-- Make publication idempotent by deriving whether a stable tag/release already exists and completing only missing release-description work on retry. Do not introduce a separate ledger asset or mutable assignment database.
-- Correct the four historical duplicate assignments by preserving the earliest stable assignment and removing the duplicate rows from later generated release descriptions. Correct PR #177's source inventory to contain #175 only; for older promotion PRs #23 and #27, derive the correction from the verified stable release history because they have no authoritative inventory table.
-- Preserve stable tags and release metadata. Update generated release descriptions only, and verify the historical result against the reconstructed first-parent promotion history.
-
-### Revised acceptance criteria
-
-- Stable PR uniqueness is derived deterministically from immutable stable tags, first-parent merge history and merged promotion PR inventories; no `release-ledger.json` asset is created or required.
-- Stable candidate validation rejects a PR already assigned to an earlier stable release and reports the existing assignment.
-- Candidate preparation remains automated, while approval, merge and stable publication remain owner-controlled.
-- Historical stable descriptions no longer repeat #19, #24, #168 or #170; their earliest assignments remain unchanged. PR #177's inventory contains #175 only.
-- Retry behavior is idempotent when a stable tag or release already exists; no duplicate tag/release is created and no separate state asset must be repaired.
-- Behavioral tests cover stable-window reconstruction, duplicate assignment detection, missing/ambiguous promotion metadata, owner-only publication boundary, historical corrections, retry/idempotence and immutable tag preservation.
-
-### Revised subtasks
-
-- [ ] Replace ledger asset with Git-history uniqueness | Reconstruct prior stable assignments from immutable tags and promotion history.
-- [ ] Repair duplicate historical release rows | Keep earliest assignments and correct later release descriptions and PR #177 inventory.
-- [ ] Keep stable publication owner-controlled | Prepare exact-current-dev candidates automatically; require owner merge.
-- [ ] Test history-derived publication recovery | Cover duplicate detection, missing metadata, retries and immutable tags.
-- [ ] Verify historical stable release assignments | Audit all stable releases for unique PR membership and correct notes.
-
-The earlier ledger-asset subtasks are superseded by this decision and must not be implemented.
-
-
-## Corrected direction — release publisher owns uniqueness (2026-12-27)
-
-The previous Git-history ledger proposal is superseded. Duplicate PR membership in generated release descriptions is a publisher defect. A development release represents one merged-to-dev PR and must contain exactly that one PR once. A stable release represents the unique set of dev PR merges accumulated since the prior main-to-dev synchronization and must contain each PR identity exactly once.
-
-### Required investigation and implementation
-
-- Trace the release window calculation in `tools/harness/utilities/publish_version.sh`, especially `build_stable_notes`, its handling of main-to-dev synchronization merges, and the first-parent maps. Identify why a dev merge can remain in more than one stable release window or why a PR can be selected more than once.
-- Correct the batch/window algorithm at its source. A dev merge must belong to exactly one stable promotion window; synchronization must close the prior window without losing genuinely unpromoted dev merges.
-- Enforce PR identity uniqueness in `.github/scripts/build-release-notes.js`: reject duplicate PR numbers in a release input even when merge SHAs differ. Also verify that a dev-mode input resolves to exactly one merged-to-dev PR, not merely one unique SHA.
-- Keep promotion inventories as descriptive metadata only. They may supply Problem/Change text, but must never determine release membership or cause a PR to be carried into another release.
-- Add behavioral tests for consecutive dev merges, consecutive stable promotions, main-to-dev synchronization, dev merges made before and after synchronization, a PR appearing in multiple promotion inventories, duplicate PR identities mapped to distinct merge SHAs, and retry/backfill of existing release descriptions.
-- Rebuild affected release descriptions from the corrected deterministic windows. Keep each PR in its original release batch exactly once; do not alter immutable tags or introduce a persistent ledger.
-- Preserve the explicit owner approval boundary for stable promotion. This work changes release-note calculation and correction only; it must not merge dev into main or publish a stable release without owner approval.
-
-### Revised acceptance criteria
-
-- Every dev prerelease description contains exactly one PR row: the PR whose merge commit is tagged.
-- Every stable release description contains the exact set of dev PR merges in its promotion window, with no duplicate PR numbers.
-- A dev merge is assigned to no more than one stable promotion window; main-to-dev synchronization closes the prior window deterministically.
-- Duplicate PR identities in generator input fail closed with a diagnostic identifying the PR and conflicting merge inputs.
-- Promotion tables provide wording only; release membership comes exclusively from the validated Git merge window.
-- Historical descriptions are regenerated from the corrected window calculation; immutable tags remain unchanged.
-- Re-running the publisher yields identical descriptions and does not create duplicate tags or releases.
-- Stable promotion remains owner-approved and owner-merged.
-
-### Revised subtasks
-
-- [ ] Diagnose and correct stable promotion window boundaries in `publish_version.sh`.
-- [ ] Enforce one-to-one dev merge / PR identity resolution in `build-release-notes.js`.
-- [ ] Add behavioral tests for synchronization boundaries, consecutive promotions, duplicate identities and deterministic retries.
-- [ ] Regenerate historical release descriptions from corrected windows and verify every PR appears once.
-- [ ] Verify owner-only stable promotion remains unchanged.
-
-Do not implement `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The release publisher itself is the source of truth and must calculate correct batches.
-
-
-## Refined diagnosis — historical backfill trusts the format marker (2026-12-27)
-
-A concrete publisher defect is confirmed in `backfill_existing_release_notes`: it skips a release immediately when its body contains `<!-- harness-release-notes:v4;source=table -->`. This trusts the schema marker as proof of semantic correctness. It therefore leaves duplicate or stale PR rows untouched even when the current generator would produce a corrected description.
-
-Correct the historical backfill first: regenerate the expected body for every supported release from its immutable tag and authoritative merge history, then compare the full generated body with the stored body. The v4 marker is a format indicator only and must not bypass semantic reconciliation. Preserve unreconstructable legacy descriptions and fail closed on ambiguous metadata. Add an integration regression fixture with a v4/table-marked release containing a duplicated PR row; backfill must replace it with the unique, regenerated table, then become a no-op on the next run.
-
-Retain the broader uniqueness requirements above, but do not assume the batch-boundary algorithm is defective until tests demonstrate it. Investigate and fix any actual membership-window defect separately. The immediate proven bug is stale-description backfill being skipped.
+Do not create `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The publisher and immutable Git history remain the source of truth.
