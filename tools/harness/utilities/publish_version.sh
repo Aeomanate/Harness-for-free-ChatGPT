@@ -173,7 +173,7 @@ build_stable_notes() {
     in_window+=("$merge_sha")
   done
   : > "$RELEASE_MERGE_LIST"
-  printf '%s\n' "${in_window[@]}" > "$RELEASE_MERGE_LIST"
+  if (( ${#in_window[@]} > 0 )); then printf '%s\n' "${in_window[@]}" > "$RELEASE_MERGE_LIST"; fi
   if [[ ! -s "$RELEASE_MERGE_LIST" ]]; then
     if [[ "$allow_legacy" == true ]]; then
       printf '[version-publish] historical stable release source %s has no merged development PRs; leaving its description unchanged\n' "$source_sha" >&2
