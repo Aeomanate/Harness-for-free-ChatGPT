@@ -259,6 +259,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Assert all interim dev releases are backfilled | Verify every interim development release is refreshed once when its authoritative promotion row becomes available.
 - [ ] Record interim dev backfill coverage | Keep the task checklist aligned with the exact behavior tests and commit labels.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
+- [ ] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
 - [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
 
