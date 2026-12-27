@@ -173,7 +173,7 @@ The full-repository repetition review found that `artefacts/verification-history
 
 ## Follow-up request — table-driven release notes and historical backfill (2026-12-27)
 
-Release descriptions must be concise PR-by-PR tables with four columns: PR number, short problem case, short change description, and PR author. The problem and change values come from the corresponding row in the dev-to-main promotion inventory; the author is the GitHub PR author. The existing generator incorrectly uses long Problem/Impact paragraphs and omits authors. The existing promotion inventory has only PR/Change columns and must gain a short Problem column.
+Release descriptions must be concise PR-by-PR tables with four columns: PR number, short problem case, short change description, and PR author. The problem and change values come from the corresponding row in the dev-to-main promotion inventory; the author is the GitHub PR author. The existing generator incorrectly uses long Problem/Impact paragraphs and omits authors. The existing promotion inventory had only PR/Change columns and now requires a short Problem column; existing promotion PR #167 was updated to the three-column format.
 
 ### Acceptance criteria
 
@@ -188,9 +188,9 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 
 ### Subtasks
 
-- [ ] Expand dev promotion table to Problem and Change | Keep exact PR inventory and merge order.
-- [ ] Generate four-column release descriptions | Resolve PR identity and author; use authoritative table rows.
+- [x] Expand dev promotion table to Problem and Change | Keep exact PR inventory and merge order.
+- [x] Generate four-column release descriptions | Resolve PR identity and author; use authoritative table rows.
 - [ ] Implement historical release backfill | Rebuild each existing release from immutable tags and verified PR batches.
 - [ ] Add behavior-focused tests | Cover both channels, table data, author attribution and safe update behavior.
-- [ ] Update release documentation | Explain the source of each displayed field and the backfill command.
+- [x] Update release documentation | Explain the source of each displayed field and the backfill command.
 - [ ] Validate and merge release fix first | Run full checks on exact PR head and merge only into dev.
