@@ -105,9 +105,13 @@ test('stable backfill selects the promotion table whose PR set exactly matches t
 
 test('stable exact batch prefers modern rows over an earlier legacy inventory', () => {
   const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
-    body: '### Changes included in this development release\\n\\n| PR | Change |\\n|---|---|\\n' +
-      '| [#12](https://github.com/example/harness/pull/12) | Legacy change 12 |\\n' +
-      '| [#13](https://github.com/example/harness/pull/13) | Legacy change 13 |\\n' };
+    body: `### Changes included in this development release
+
+| PR | Change |
+|---|---|
+| [#12](https://github.com/example/harness/pull/12) | Legacy change 12 |
+| [#13](https://github.com/example/harness/pull/13) | Legacy change 13 |
+` };
   const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
     prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [legacy, promotion], allowLegacy: true });
   assert.match(notes, /Stops stale routing/);
