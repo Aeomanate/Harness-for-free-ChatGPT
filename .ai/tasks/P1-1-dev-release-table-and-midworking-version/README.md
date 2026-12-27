@@ -229,3 +229,23 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - Release lifecycle tests passed, including author attribution, authoritative stable rows, notes-only historical backfill, immutable tag preservation, idempotence and failure on missing author metadata.
 - The exact PR head passed the push CI and version lifecycle workflows; PR-ready full CI also passed.
 - Historical release bodies are not considered backfilled until the publisher runs from the merged `dev` head and each GitHub Release body is inspected.
+
+
+## Follow-up finding — repeated promotion inventory rows
+
+The historical backfill failed on the stable-promotion push because the same development PR can appear in more than one merged promotion inventory. PR #176 contains the legacy two-column inventory for PRs #168 and #170; PR #177 contains the authoritative three-column Problem/Change inventory for those same PRs. The current global index treats the legacy and modern representations as conflicting, preventing both release publication and historical backfill.
+
+### Acceptance criteria
+
+- Prefer a valid modern `PR | Problem | Change` row over a legacy `PR | Change` row for the same PR.
+- Keep legacy rows as fallback only when no modern row exists; never let a legacy row overwrite a modern row.
+- Continue to reject conflicting modern rows for the same PR unless the owning promotion/release window explicitly selects one authoritative row.
+- Add behavior tests for legacy+modern overlap, reverse input order, duplicate modern rows and legacy-only fallback.
+- Re-run the full publisher lifecycle and inspect every existing release body; confirm table format and authors where authoritative rows exist.
+
+### Subtasks
+
+- [ ] Capture repeated promotion-row conflict | Record PR #176/#177 overlap and the exact publisher failure.
+- [ ] Prefer modern promotion inventory rows | Use three-column rows over legacy two-column rows without weakening modern conflict detection.
+- [ ] Add promotion precedence behavior tests | Cover both input orders and legacy-only fallback.
+- [ ] Validate publisher and historical backfill | Verify every existing release body, author and immutable tag.
