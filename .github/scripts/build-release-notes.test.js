@@ -188,16 +188,15 @@ test('release rows sort by severity and preserve merge order within each severit
   };
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['m-fix', 'm-add-a', 'm-sub', 'm-add-b', 'm-unknown'],
     prs: [make(21, 'm-fix', 'Fixes'), make(22, 'm-add-a', 'Additive'), make(23, 'm-sub', 'Substantial'),
-      make(24, 'm-add-b', 'Additive'), pr(25, 'm-unknown', { body: '## Problem\n\nLegacy problem.\n\n## Execution / implementation\n\n- Legacy change.' })] });
+      make(24, 'm-add-b', 'Additive'), make(25, 'm-unknown', 'Fixes')] });
   const numbers = [...notes.matchAll(/\[#(\d+)\]/g)].map((match) => Number(match[1]));
   assert.deepEqual(numbers, [23, 22, 24, 21, 25]);
-  assert.match(notes, /\| \[#25\]\([^)]*\) \| Unspecified \|/);
+  assert.match(notes, /\| \[#25\]\([^)]*\) \| Fixes \|/);
 });
-
 
 test('release generation fails closed when a merged PR has no severity table', () => {
   const legacy = pr(26, 'm-no-severity', {
-    body: '## Problem\\n\\nLegacy problem.\\n\\n## Execution / implementation\\n\\n- Legacy change.'
+    body: '## Problem\n\nLegacy problem.\n\n## Execution / implementation\n\n- Legacy change.'
   });
   assert.throws(
     () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-no-severity'], prs: [legacy] }),
@@ -206,10 +205,10 @@ test('release generation fails closed when a merged PR has no severity table', (
 });
 
 test('release generation rejects a severity table with no actual original task', () => {
-  const body = '## Problem\\n\\nProblem.\\n\\n' +
-    '| Severity | Original tasks |\\n|---|---|\\n' +
-    '| **Substantial** | — |\\n| **Additive** | — |\\n| **Fixes** | — |\\n\\n' +
-    '## Execution / implementation\\n\\n- Change.';
+  const body = '## Problem\n\nProblem.\n\n' +
+    '| Severity | Original tasks |\n|---|---|\n' +
+    '| **Substantial** | — |\n| **Additive** | — |\n| **Fixes** | — |\n\n' +
+    '## Execution / implementation\n\n- Change.';
   assert.throws(
     () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-empty-severity'], prs: [pr(27, 'm-empty-severity', { body })] }),
     /no actual original task/
@@ -217,9 +216,9 @@ test('release generation rejects a severity table with no actual original task',
 });
 
 test('severity selection uses the highest category among actual requested outcomes', () => {
-  const body = '| Severity | Original tasks |\\n|---|---|\\n' +
-    '| **Substantial** | Changes an established contract. |\\n' +
-    '| **Additive** | Adds a distinct capability. |\\n' +
+  const body = '| Severity | Original tasks |\n|---|---|\n' +
+    '| **Substantial** | Changes an established contract. |\n' +
+    '| **Additive** | Adds a distinct capability. |\n' +
     '| **Fixes** | Repairs an existing defect. |';
   assert.equal(taskSeverity(body), 'Substantial');
 });
