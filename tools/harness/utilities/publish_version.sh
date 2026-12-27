@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd -P)"
+HARNESS_SCRIPT_ROOT="$ROOT"
 BASELINE_SHA="14637c9871b1c8b66a225bf6ea73c335c7ad9b32"
 INITIAL_RELEASE_SHA="ec2e45c3e3d47a7f6ab2ceb0f7f62d61d68ad222"
 TARGET_BRANCH="${GITHUB_REF:-}"
@@ -94,20 +95,68 @@ ensure_tag() {
   [[ "$remote_sha" == "$target_sha" ]] || fail "remote immutable tag $version points to $remote_sha, expected $target_sha"
   log "verified immutable tag $version -> $target_sha"
 }
-ensure_release() {
-  local version="$1" prerelease="$2" release_data
+prepare_release_notes() {
+  local version="$1" prerelease="$2" channel="$3" source="$4" release_data
   if release_data="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease --template '{{.tagName}} {{.isPrerelease}}' 2>/dev/null)"; then
     [[ "$release_data" == "$version $prerelease" ]] || fail "GitHub Release $version has unexpected metadata: $release_data"
-    log "verified GitHub Release $version (prerelease=$prerelease)"
+    printf '[version-publish] existing GitHub Release %s found; its notes will remain unchanged\n' "$version" >&2
     return
   fi
-  local args=(release create "$version" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$version" --notes "Harness $version")
+  case "$channel" in
+    dev) build_dev_notes "$source" ;;
+    stable) build_stable_notes "$source" ;;
+    *) fail "unsupported release-note channel: $channel" ;;
+  esac
+}
+ensure_release() {
+  local version="$1" prerelease="$2" notes="$3" release_data
+  if release_data="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease --template '{{.tagName}} {{.isPrerelease}}' 2>/dev/null)"; then
+    [[ "$release_data" == "$version $prerelease" ]] || fail "GitHub Release $version has unexpected metadata: $release_data"
+    log "verified existing GitHub Release $version; preserved its release notes"
+    return
+  fi
+  [[ -n "$notes" ]] || fail "release $version has no prepared summary"
+  local args=(release create "$version" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$version" --notes "$notes")
   [[ "$prerelease" != true ]] || args+=(--prerelease)
   gh "${args[@]}" >/dev/null || fail "cannot create GitHub Release $version (prerelease=$prerelease)"
-  log "created GitHub Release $version (prerelease=$prerelease)"
+  log "created GitHub Release $version with merged-PR summaries (prerelease=$prerelease)"
 }
 mapfile -t MAIN_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_MAIN")
 mapfile -t DEV_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_DEV")
+RELEASE_PR_DATA="$(mktemp "${TMPDIR:-/tmp}/harness-release-prs.XXXXXX")"
+RELEASE_MERGE_LIST="$(mktemp "${TMPDIR:-/tmp}/harness-release-merges.XXXXXX")"
+RELEASE_PR_DATA_LOADED=false
+trap 'rm -f -- "$RELEASE_PR_DATA" "$RELEASE_MERGE_LIST"' EXIT
+load_release_pr_data() {
+  [[ "$RELEASE_PR_DATA_LOADED" == true ]] && return
+  printf '[version-publish] load merged-to-dev PR metadata for new release summaries\n' >&2
+  gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base dev --limit 1000 --json number,title,body,url,mergeCommit,mergedAt,baseRefName > "$RELEASE_PR_DATA" || fail 'cannot load merged-to-dev PR metadata'
+  node -e "const fs=require('node:fs');const value=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(!Array.isArray(value))process.exit(2);" "$RELEASE_PR_DATA" || fail 'merged-to-dev PR metadata is not a JSON array'
+  RELEASE_PR_DATA_LOADED=true
+}
+build_dev_notes() {
+  local merge_sha="$1"
+  load_release_pr_data
+  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" || fail "cannot build development release notes for merge $merge_sha"
+}
+build_stable_notes() {
+  local source_sha="$1" merge_sha first_parent second_parent
+  load_release_pr_data
+  : > "$RELEASE_MERGE_LIST"
+  for merge_sha in "${DEV_MERGES[@]}"; do
+    first_parent="$(git -C "$ROOT" rev-parse "$merge_sha^1")"
+    second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
+    git -C "$ROOT" merge-base --is-ancestor "$first_parent" "$source_sha" || continue
+    git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$source_sha" || continue
+    if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
+      : > "$RELEASE_MERGE_LIST"
+      printf '[version-publish] stable release window reset at main-to-dev synchronization %s\n' "$merge_sha" >&2
+    else
+      printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
+    fi
+  done
+  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" || fail "cannot build stable release notes for source $source_sha"
+}
 declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
 for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
 main_merge_count=0
@@ -120,7 +169,7 @@ while IFS= read -r sha; do
   MAIN_COUNT_AT["$sha"]="$main_merge_count"
 done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
 publish_main_releases() {
-  local merge_sha second_parent count version
+  local merge_sha second_parent count version release_notes
   (("${#MAIN_MERGES[@]}" > 0)) || { log 'main has no release merge after baseline'; return; }
   ensure_tag "$BASELINE_VERSION" "$BASELINE_SHA"
   for merge_sha in "${MAIN_MERGES[@]}"; do
@@ -128,12 +177,13 @@ publish_main_releases() {
     git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$REMOTE_DEV" || fail "main merge $merge_sha has an unintegrated source (second parent $second_parent is not reachable from dev)"
     count="${MAIN_COUNT_AT[$merge_sha]}"
     version="$BASELINE_MAJOR.$((BASELINE_MINOR + count)).0"
+    release_notes="$(prepare_release_notes "$version" false stable "$second_parent")"
     ensure_tag "$version" "$merge_sha"
-    ensure_release "$version" false
+    ensure_release "$version" false "$release_notes"
   done
 }
 publish_development_prereleases() {
-  local merge_sha second_parent current_main_merges=0 development_count=0 version
+  local merge_sha second_parent current_main_merges=0 development_count=0 version release_notes
   for merge_sha in "${DEV_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
@@ -144,8 +194,9 @@ publish_development_prereleases() {
     fi
     ((development_count += 1))
     version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+    release_notes="$(prepare_release_notes "$version" true dev "$merge_sha")"
     ensure_tag "$version" "$merge_sha"
-    ensure_release "$version" true
+    ensure_release "$version" true "$release_notes"
   done
 }
 if [[ "$TARGET_BRANCH" == main ]]; then

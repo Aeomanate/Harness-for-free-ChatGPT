@@ -35,6 +35,7 @@ grep -Fq 'verify_initial_tag' "$publisher_script" || fail 'Release publisher mus
 grep -Fq 'ensure_release "$version" true' "$publisher_script" || fail 'Every counted dev merge must create its GitHub pre-release immediately'
 if grep -Fq 'defer GitHub pre-release' "$publisher_script"; then fail 'Dev pre-release publication must not be deferred until main'; fi
 if grep -Eq 'push .*refs/heads|git add VERSION|commit_version' "$publisher_script"; then fail 'Release publisher must never write protected branch refs or VERSION commits'; fi
+node --test "$HARNESS_ROOT/.github/scripts/build-release-notes.test.js"
 version_workflow="$HARNESS_ROOT/.github/workflows/version-check.yml"
 grep -Fq 'test_versioning.sh' "$version_workflow" || fail 'Hosted version workflow must execute release lifecycle tests'
 grep -Fq '  push:' "$version_workflow" || fail 'Version lifecycle tests must run on branch pushes'
