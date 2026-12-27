@@ -28,7 +28,7 @@ function fixture(options = {}) {
     }
   }};
   const eventName = options.eventName || 'pull_request';
-  const payload = { action: options.action || 'closed', repository: { id: options.currentRepoId ?? 10 } };
+  const payload = { action: options.action || (eventName === 'issue_comment' ? 'created' : 'closed'), repository: { id: options.currentRepoId ?? 10 } };
   if (eventName === 'issues' || eventName === 'issue_comment') {
     payload.issue = { number: 12, ...(options.issueIsPr === false ? {} : { pull_request: { url: 'https://api.github.com/repos/owner/repo/pulls/12' } }) };
   }
@@ -67,6 +67,13 @@ test('deletes a closed PR source branch from an explicit trusted connector comme
   const result = await f.run();
   assert.equal(result.deleted, true);
   assert.deepEqual(f.calls, ['getPull', 'getRef', 'deleteRef']);
+});
+
+test('ignores edited issue comments even when the body contains the command', async () => {
+  const f = fixture({ eventName: 'issue_comment', action: 'edited' });
+  const result = await f.run();
+  assert.equal(result.reason, 'not-created-comment');
+  assert.deepEqual(f.calls, []);
 });
 
 test('ignores ordinary comments and non-exact cleanup commands', async () => {
