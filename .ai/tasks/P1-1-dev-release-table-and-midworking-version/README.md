@@ -121,7 +121,7 @@ Interpretation: order severity from highest to lowest using the required task ca
 - [x] Consolidate release uniqueness plan | Remove ledger designs from the active plan.
 - [x] Preserve batch test coverage | Keep publisher batch boundaries responsible for dev cardinality.
 - [x] Map historical task commits | Preserve exact task references for earlier commits.
-- [ ] Restore historical task mappings | Restore canonical subtask labels and exact SHA mappings for the existing branch history.
+- [x] Restore historical task mappings | Restore canonical subtask labels and exact SHA mappings for the existing branch history.
 
 - [x] Fix historical commit validation false positive | Permit ordinary wording while retaining exact placeholder rejection.
 
@@ -399,7 +399,7 @@ All 65 source PRs represented across the 86 releases were reviewed against their
 
 ## Release-note uniqueness and historical reconciliation (2026-12-27)
 
-Stable promotion remains owner-approved and owner-merged. Development PR validation and development pre-release publication remain automatic. A stable release is published only for a merged PR from dev to main. Its PR batch is the development-merge delta since the preceding stable release's source commit; main-to-dev synchronization still removes sources already reachable from main. Promotion inventories supply Problem/Change wording only.
+Stable promotion remains owner-approved and owner-merged. Development PR validation and development pre-release publication remain automatic. A stable release is published only for a merged PR from dev to main or from a generated release/harness-<version>-stable-promotion branch. Its PR batch is the development-merge delta since the preceding stable release's source commit; main-to-dev synchronization still removes sources already reachable from main. Promotion inventories supply Problem/Change wording only.
 
 ### Confirmed publisher defect
 
@@ -411,7 +411,8 @@ The immediate correction is to regenerate the expected description from the immu
 
 - A dev prerelease corresponds to exactly one merged-to-dev PR and contains exactly that one PR row.
 - A stable release contains only dev PR merges reachable from its source and not already reachable from the preceding stable source. Every PR number occurs once in the release.
-- Main merges whose merged PR head branch is not dev do not publish stable releases.
+- Main merges from dev or a generated release/harness-<version>-stable-promotion branch are valid stable promotions; feature/fix branches are not.
+- Main merges whose merged PR head branch is not a recognized promotion source do not publish stable releases.
 - A historical stable tag with development merges but no new PRs gets an explicit empty table; a pre-feature release with no reconstructable dev merges retains its legacy description.
 - Reject duplicate PR identities even if separate merge SHAs resolve to the same PR number.
 - Release membership comes from validated Git merge history, never from promotion-table membership. Promotion inventories provide wording only.
@@ -452,6 +453,6 @@ Preserve the earliest assignments: #19 in 1.5.0, #24 in 1.7.0, and #168/#170 in 
 - [x] Prevent stable PR carry-forward across releases | Build each stable release from the dev-merge delta since the preceding stable tag and ignore non-promotion main merges.
 - [ ] Regenerate the four affected historical stable descriptions and verify unique PR membership.
 - [x] Correct PR #177's inventory to contain #175 only.
-- [ ] Verify owner-only stable promotion behavior and immutable tag preservation.
+- [x] Verify owner-only stable promotion behavior and immutable tag preservation.
 
 Do not create `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The publisher and immutable Git history remain the source of truth.
