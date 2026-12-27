@@ -206,6 +206,16 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
+| 726e2983aee7398437cad221ee10d06fc277394e | Dev release table and mid-working version | Select promotion inventory by exact release batch | Records exact stable batch selection; the legacy subject is preserved by SHA mapping. |
+| dfdd85533aad472e5c1497253c39a626c98e6827 | Dev release table and mid-working version | Test release-window-specific promotion selection | Adds release-window selection tests. |
+| c6338b6d7b51ea89316bed661b2f1b63dc72c33a | Dev release table and mid-working version | Correct duplicate-row behavior fixture | Corrects duplicate-row behavior coverage. |
+| 2cb5eed987b5100c0a037365ff34bc04193d7a97 | Dev release table and mid-working version | Capture promotion-table collision and recovery plan | Captures the release-batch collision and recovery plan. |
+| 44e384fcdede397420f4a2bb5e459031bdb3da7c | Dev release table and mid-working version | Model separate promotion windows in release lifecycle tests | Adds distinct historical and current promotion windows to lifecycle tests. |
+| edf773ad7c3c99ba4dad4db29e897efcf390c562 | Dev release table and mid-working version | Model exact promotion batches in release lifecycle tests | Adds exact promotion batch fixtures. |
+| 44f97df05e8c24227f9b917a099eb3440de17c66 | Dev release table and mid-working version | Assert interim dev release backfill | Verifies an interim development release is refreshed. |
+| 417fefac197e104f6cdde9e7a7ca1fdcfc65afaa | Dev release table and mid-working version | Assert all interim dev releases are backfilled | Verifies all interim development releases are refreshed. |
+| e56a59ea254fd9d163c8421d184fbba70c92e0f9 | Dev release table and mid-working version | Record interim dev backfill coverage | Records the interim release backfill test coverage. |
+| 00a926fa06c088a40c522cf511340f06fc6aacd6 | Dev release table and mid-working version | Align follow-up task labels with authored commits | Aligns the new follow-up checklist labels with the implementation commit history. |
 | c971aba1c6383196d095a42068ba26b95dad037a | Dev release table and mid-working version | Capture table-driven release request and plan | Records the complete follow-up request and acceptance plan before implementation. |
 | 6ab887df14ae303eb6d4cda73558279bcf660533 | Dev release table and mid-working version | Generate four-column release descriptions | Adds the table-driven release-note generator and behavior tests. |
 | cf8f2dff24325040d026f34bd8cf54dbc90bb370 | Dev release table and mid-working version | Expand dev promotion table to Problem and Change | Updates the checker to validate the three-column promotion inventory. |
@@ -255,6 +265,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Model exact promotion batches in release lifecycle tests | Build distinct authoritative promotion inventories for each stable batch.
 - [ ] Assert interim dev release backfill | Verify a later promotion refreshes an earlier development pre-release exactly once.
 - [ ] Align follow-up task labels with authored commits | Keep each implementation commit mapped to a canonical subtask label.
+- [ ] Correct release-note test assertion escaping | Ensure the diagnostics and legacy-fallback behavior tests assert their actual output.
 - [ ] Model separate promotion windows in release lifecycle tests | Give each stable batch its own authoritative promotion table and verify historical backfill chooses the matching batch.
 - [ ] Assert all interim dev releases are backfilled | Verify every interim development release is refreshed once when its authoritative promotion row becomes available.
 - [ ] Record interim dev backfill coverage | Keep the task checklist aligned with the exact behavior tests and commit labels.
