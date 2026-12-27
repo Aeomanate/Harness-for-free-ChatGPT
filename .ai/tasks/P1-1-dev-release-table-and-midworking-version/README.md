@@ -241,6 +241,8 @@ The stable publisher failed after PR #177 because the release-note generator mer
 
 
 
+- [ ] Skip and report unreconstructable pre-PR stable releases | Historical backfill skips stable tags whose source window predates all merged development PRs, while normal stable publication and non-empty windows still fail closed.
+
 ## Superseded implementation history
 
 - PR #179 was closed as a duplicate and replaced by PR #181. Its unmerged implementation commits were consolidated into this task branch; no merged history was rewritten, so their obsolete SHA mappings are not retained here.
