@@ -188,7 +188,6 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [ ] Execute historical release backfill | Verify every existing release has a four-column description after the dev publisher runs.
 - [x] Validate release fix | Push checks, version lifecycle tests and full repository checks passed on the exact PR head.
 - [ ] Validate and merge release fix first | Merge only into dev after the final PR review gate passes.
-- [x] Record exact-SHA commit mappings | Map authored implementation commits to the canonical follow-up subtasks.
 
 
 ## Verification — release-note implementation
