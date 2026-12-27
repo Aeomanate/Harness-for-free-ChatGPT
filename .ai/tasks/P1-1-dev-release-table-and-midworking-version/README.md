@@ -496,3 +496,12 @@ The previous Git-history ledger proposal is superseded. Duplicate PR membership 
 - [ ] Verify owner-only stable promotion remains unchanged.
 
 Do not implement `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The release publisher itself is the source of truth and must calculate correct batches.
+
+
+## Refined diagnosis — historical backfill trusts the format marker (2026-12-27)
+
+A concrete publisher defect is confirmed in `backfill_existing_release_notes`: it skips a release immediately when its body contains `<!-- harness-release-notes:v4;source=table -->`. This trusts the schema marker as proof of semantic correctness. It therefore leaves duplicate or stale PR rows untouched even when the current generator would produce a corrected description.
+
+Correct the historical backfill first: regenerate the expected body for every supported release from its immutable tag and authoritative merge history, then compare the full generated body with the stored body. The v4 marker is a format indicator only and must not bypass semantic reconciliation. Preserve unreconstructable legacy descriptions and fail closed on ambiguous metadata. Add an integration regression fixture with a v4/table-marked release containing a duplicated PR row; backfill must replace it with the unique, regenerated table, then become a no-op on the next run.
+
+Retain the broader uniqueness requirements above, but do not assume the batch-boundary algorithm is defective until tests demonstrate it. Investigate and fix any actual membership-window defect separately. The immediate proven bug is stale-description backfill being skipped.
