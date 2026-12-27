@@ -37,12 +37,32 @@ Before creating a task:
 
 1. Read the active task record and relevant open pull-request scope.
 2. Search active and archived task titles/summaries for likely owners. Read only matching candidates and relevant artefacts; expand the search only when ownership remains ambiguous.
-3. Compare the requested outcome against existing owners; identify duplicates, overlapping scope and dependencies.
+3. Compare the requested outcome against every open PR targeting `dev`, every unmerged task branch with commits not reachable from `dev`, and every PR merged into `dev` since the latest `main` → `dev` synchronization. Compare the original request, root problem, intended behavior, acceptance criteria and actual diff—not titles or changed paths alone. Identify repeated root problems and consolidate them into one broad, coherent owning PR.
 4. Add implementation as a subtask under the best existing task whenever it fits. Split cross-cutting work among existing tasks rather than creating duplicate parents.
 5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
 6. Before implementation, write the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan into the owning task record.
 7. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the new task record.
 8. For planned work, do not perform implementation or other additional repository changes until the task record and plan are committed. If work has already begun before an omission is noticed, continue safe progress and repair it append-only; read-only owner discovery and task-record planning are always allowed.
+
+
+## One root problem, one PR
+
+A development release must not contain multiple PRs that independently fix the same root problem or deliver the same requested outcome.
+
+Before creating a PR, and before continuing implementation in a new PR, inventory and compare:
+
+- all open PRs targeting \`dev\`;
+- all active task branches with commits not reachable from current \`dev\`;
+- all PRs merged into \`dev\` since the latest \`main\` → \`dev\` synchronization;
+- the owning task records and their original requests.
+
+Compare the actual root problem, requested outcome, expected behavior, acceptance criteria and implementation diff. Similar titles or changed paths are only clues; neither proves duplication or independence.
+
+When two PRs address the same root problem or requested outcome, keep one owning PR: move the new changes into the most general coherent related PR, expand that PR when appropriate, and close the duplicate only after preserving its useful work. Do not keep a narrow “current new PR” merely because implementation has already started there.
+
+Keep separate PRs only when each has an independently reviewable outcome and either can be merged without the other. Record the concrete distinction in the PR Handoff overlap review. If the earlier work is already merged, do not repeat its fix; verify the merged behavior and create at most one corrective PR only for a demonstrably distinct missing behavior or regression.
+
+After every merge into \`dev\`, repeat the inventory against the newly merged outcome and every remaining open dev PR/task branch. Consolidate repeated work before marking any remaining PR ready. The agent/reviewer owns semantic judgment; CI validates the required review record but must not claim that text similarity or path overlap proves semantic uniqueness.
 
 ## Out-of-scope task capture
 

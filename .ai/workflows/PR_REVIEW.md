@@ -13,6 +13,29 @@ This workflow is portable across Harness and consuming repositories. It defines 
 
 Do not proceed as a complete review when the base/head, change range or mandatory reading set is unknown.
 
+
+## PR uniqueness and consolidation
+
+Review one root problem per owning PR. Before recommending Ready, compare the PR against every open PR targeting \`dev\`, every active task branch with commits not reachable from \`dev\`, and every PR merged into \`dev\` since the latest \`main\` → \`dev\` synchronization.
+
+Compare the original user request, root problem, requested outcome, expected behavior, acceptance criteria and actual diff. Do not infer duplication from similar titles or shared files alone; do not miss duplication because wording differs.
+
+Classify each related item:
+
+- **Duplicate outcome:** same root problem and same intended behavior. Consolidate into one broad, coherent PR. Move useful changes into the broader related PR and close the duplicate only after preserving its work.
+- **Independent outcome:** each PR can be merged without the other and delivers a distinct requested behavior or contract. Keep separate and record the concrete distinction.
+- **Already merged:** verify the actual merged behavior first. Do not create another PR to repeat the same fix; create one corrective PR only if a distinct missing behavior or regression is demonstrated.
+
+After every merge to \`dev\`, re-scan all remaining open dev PRs and unmerged task branches against the newly merged outcome and one another. If repeated work is found, consolidate before continuing or marking the remaining PRs ready. Prefer moving work into the most general related PR over continuing in a narrower “current new PR”.
+
+Every PR Handoff must include a \`### Overlap review\` subsection with:
+
+- \`Reviewed:\` open dev PRs, unmerged task branches and merged dev PRs in the current release window.
+- \`Related work:\` the relevant PRs/branches, or an explicit statement that none were found.
+- \`Outcome:\` unique outcome, consolidation target, or the reason related work is independently mergeable.
+
+The report is evidence for human/agent review, not proof by itself. CI enforces the report structure; the reviewer must verify the comparison semantically and must not treat a text-presence check as proof of uniqueness.
+
 ## Pass 1 — architecture inventory
 
 For every changed file, report its responsibility, canonical owner, reason for placement, dependency direction and suitability for extension/reuse in unrelated repositories.

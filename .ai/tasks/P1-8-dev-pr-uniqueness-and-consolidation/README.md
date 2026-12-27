@@ -36,11 +36,11 @@ One dev release can contain repeated PRs for the same defect. The repository acc
 
 ## Subtasks
 
-- [ ] Capture task-first plan | Record the one-problem/one-PR rule and mandatory comparison set.
-- [ ] Update task-first ownership procedure | Require comparison against active and recently merged dev work.
-- [ ] Update PR review and Handoff contract | Require a semantic overlap review and consolidation decision.
-- [ ] Update post-merge dev procedure | Re-audit all remaining PRs and active branches after every merge.
-- [ ] Update PR body template and structural validator | Require the overlap-review subsection without claiming semantic automation.
+- [x] Capture task-first plan | Record the one-problem/one-PR rule and mandatory comparison set.
+- [x] Update task-first ownership procedure | Require comparison against active and recently merged dev work.
+- [x] Update PR review and Handoff contract | Require a semantic overlap review and consolidation decision.
+- [x] Update post-merge dev procedure | Re-audit all remaining PRs and active branches after every merge.
+- [x] Update PR body template and structural validator | Require the overlap-review subsection without claiming semantic automation.
 - [ ] Add behavior tests | Cover missing, distinct, duplicate and consolidated work cases.
 - [ ] Verify current open and unmerged work inventory | Ensure no existing duplicate work is carried into this PR.
 - [ ] Run exact-head fast/full validation and repetition review | Verify the final PR head.
