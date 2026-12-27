@@ -384,3 +384,33 @@ Acceptance criteria:
 - Branch: `P0-4-work-context-provenance-and-dev-first-refresh`
 - Base: `dev`
 - PR #168 targets `dev` from `P0-4-work-context-provenance-and-dev-first-refresh`; keep it Draft until exact-head full validation passes.
+
+
+## Follow-up finding — freshness check can pass with missing current Harness SHA (2026-12-27)
+
+A real Klawing PR #26 validation run published a green required `Harness freshness` check, but its output contained `CURRENT_HARNESS_SHA=undefined`. The workflow step reads `process.env.HARNESS_CURRENT_SHA` without declaring that variable in the step's `env` block. It also decides success from `REFRESH_OUTCOME` alone, so missing revision evidence does not fail closed. Klawing's `MainProtect` ruleset then rejected merge with `Required status check "Harness freshness" is expected`, despite the green check-run.
+
+### Scope and acceptance
+
+- Pass `steps.refresh.outputs.harness_current_sha` explicitly to the publishing step.
+- Publish success only when refresh succeeded and all required revision fields are non-empty and internally consistent.
+- If current Harness SHA is absent, publish a failed freshness check with a clear diagnostic; do not report success.
+- Preserve stale/failed refresh behavior and prior evidence marker handling.
+- Extract the publishing decision into a small testable helper if needed; behavior tests must verify check create/update outcomes, not source-string presence.
+- Test complete valid evidence, missing current Harness SHA, failed refresh, and updating an existing check.
+- Run focused behavior tests, Harness fast CI, workflow validation and ready-only full validation; verify the resulting check is accepted by a real consumer ruleset.
+
+### Ordered subtasks
+
+- [ ] Capture freshness-check evidence defect | Record the missing environment value, false-success path and real consumer merge rejection.
+- [ ] Fix freshness check revision evidence | Pass current Harness SHA and fail closed on missing or inconsistent evidence.
+- [ ] Add behavior tests | Cover valid, missing-SHA, failed-refresh and existing-check update paths.
+- [ ] Validate exact Harness PR head | Run focused tests, fast CI, workflow checks and ready-only full CI.
+- [ ] Verify real consumer required check | Confirm the published check is recognized by Klawing MainProtect on the exact PR head.
+- [ ] Merge fix to Harness dev | Merge only after exact-head validation and consumer gate verification.
+
+### PR allocation
+
+- Branch: `P0-0-fix-freshness-check-evidence`
+- Base: `dev`
+- PR: pending creation.
