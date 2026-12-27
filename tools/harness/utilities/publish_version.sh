@@ -125,23 +125,34 @@ mapfile -t MAIN_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --rev
 mapfile -t DEV_MERGES < <(git -C "$ROOT" rev-list --first-parent --merges --reverse "$BASELINE_SHA..$REMOTE_DEV")
 RELEASE_PR_DATA="$(mktemp "${TMPDIR:-/tmp}/harness-release-prs.XXXXXX")"
 RELEASE_MERGE_LIST="$(mktemp "${TMPDIR:-/tmp}/harness-release-merges.XXXXXX")"
+RELEASE_PROMOTION_DATA="$(mktemp "${TMPDIR:-/tmp}/harness-release-promotions.XXXXXX")"
 RELEASE_PR_DATA_LOADED=false
-trap 'rm -f -- "$RELEASE_PR_DATA" "$RELEASE_MERGE_LIST"' EXIT
+RELEASE_PROMOTION_DATA_LOADED=false
+trap 'rm -f -- "$RELEASE_PR_DATA" "$RELEASE_MERGE_LIST" "$RELEASE_PROMOTION_DATA"' EXIT
 load_release_pr_data() {
   [[ "$RELEASE_PR_DATA_LOADED" == true ]] && return
   printf '[version-publish] load merged-to-dev PR metadata for new release summaries\n' >&2
-  gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base dev --limit 1000 --json number,title,body,url,mergeCommit,mergedAt,baseRefName > "$RELEASE_PR_DATA" || fail 'cannot load merged-to-dev PR metadata'
+  gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base dev --limit 1000 --json number,title,body,url,author,mergeCommit,mergedAt,baseRefName > "$RELEASE_PR_DATA" || fail 'cannot load merged-to-dev PR metadata'
   node -e "const fs=require('node:fs');const value=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(!Array.isArray(value))process.exit(2);" "$RELEASE_PR_DATA" || fail 'merged-to-dev PR metadata is not a JSON array'
   RELEASE_PR_DATA_LOADED=true
+}
+load_release_promotion_data() {
+  [[ "$RELEASE_PROMOTION_DATA_LOADED" == true ]] && return
+  printf '[version-publish] load merged dev-promotion tables for authoritative release rows\n' >&2
+  gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base main --limit 1000 --json number,body,baseRefName,headRefName,mergedAt > "$RELEASE_PROMOTION_DATA" || fail 'cannot load merged dev-promotion table metadata'
+  node -e "const fs=require('node:fs');const value=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));if(!Array.isArray(value))process.exit(2);" "$RELEASE_PROMOTION_DATA" || fail 'merged dev-promotion metadata is not a JSON array'
+  RELEASE_PROMOTION_DATA_LOADED=true
 }
 build_dev_notes() {
   local merge_sha="$1"
   load_release_pr_data
-  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" || fail "cannot build development release notes for merge $merge_sha"
+  load_release_promotion_data
+  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build development release notes for merge $merge_sha"
 }
 build_stable_notes() {
   local source_sha="$1" merge_sha first_parent second_parent
   load_release_pr_data
+  load_release_promotion_data
   : > "$RELEASE_MERGE_LIST"
   for merge_sha in "${DEV_MERGES[@]}"; do
     first_parent="$(git -C "$ROOT" rev-parse "$merge_sha^1")"
@@ -155,7 +166,7 @@ build_stable_notes() {
       printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
     fi
   done
-  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" || fail "cannot build stable release notes for source $source_sha"
+  node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build stable release notes for source $source_sha"
 }
 declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
 for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
@@ -199,6 +210,59 @@ publish_development_prereleases() {
     ensure_release "$version" true "$release_notes"
   done
 }
+backfill_existing_release_notes() {
+  [[ "$GITHUB_REPOSITORY" == "Aeomanate/Harness-for-free-ChatGPT" ]] || {
+    log 'historical release backfill skipped outside the canonical Harness repository'
+    return
+  }
+  load_release_pr_data
+  load_release_promotion_data
+  local release_list="$ROOT/.release-list.tmp" version prerelease tag_sha source_sha current_body generated_notes marker
+  gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease > "$release_list" || fail 'cannot enumerate existing GitHub Releases for historical backfill'
+  while IFS=
+  if (("${#MAIN_MERGES[@]}" > 0)); then
+    latest_main_merge="${MAIN_MERGES[${#MAIN_MERGES[@]}-1]}"
+    latest_release_source="$(git -C "$ROOT" rev-parse "$latest_main_merge^2")"
+    if ! git -C "$ROOT" merge-base --is-ancestor "$REMOTE_MAIN" "$REMOTE_DEV"; then
+      git -C "$ROOT" merge-base --is-ancestor "$latest_release_source" "$REMOTE_DEV" || fail 'dev does not contain the latest main release source; synchronize main before publishing'
+      git -C "$ROOT" diff --quiet "$latest_release_source" "$REMOTE_DEV" || fail 'dev has content changes beyond the latest main release source; promote or reconcile them before publishing'
+    fi
+  fi
+  publish_main_releases
+  publish_development_prereleases
+else
+  log "publish development channel from origin/dev at $REMOTE_DEV"
+  publish_development_prereleases
+fi
+backfill_existing_release_notes
+[[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ]] || fail 'publisher unexpectedly modified the working tree'
+log "PASS: $TARGET_BRANCH release metadata published; protected branch refs were not modified"
+\t' read -r version prerelease; do
+    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
+    current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
+    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v2;source=[a-z]+ -->' | head -n 1 || true)"
+    if [[ "$marker" == '<!-- harness-release-notes:v2;source=table -->' || "$marker" == '<!-- harness-release-notes:v2;source=legacy -->' ]]; then
+      log "historical release $version already has a completed v2 description"
+      continue
+    fi
+    tag_sha="$(git -C "$ROOT" rev-parse --verify "refs/tags/$version^{commit}" 2>/dev/null)" || fail "release $version has no locally fetched immutable tag"
+    if [[ "$prerelease" == true ]]; then
+      generated_notes="$(build_dev_notes "$tag_sha")"
+    else
+      source_sha="$(git -C "$ROOT" rev-parse "$tag_sha^2" 2>/dev/null)" || fail "stable release $version does not point to a promotion merge"
+      generated_notes="$(build_stable_notes "$source_sha")"
+    fi
+    [[ -n "$generated_notes" ]] || fail "historical release $version generated an empty description"
+    if [[ "$current_body" != "$generated_notes" ]]; then
+      gh release edit "$version" --repo "$GITHUB_REPOSITORY" --notes "$generated_notes" >/dev/null || fail "cannot backfill release description: $version"
+      log "backfilled $version with PR, problem, change and author rows"
+    else
+      log "historical release $version already matches its generated description"
+    fi
+  done < <(node -e "const fs=require('node:fs');for(const r of JSON.parse(fs.readFileSync(process.argv[1],'utf8')))console.log(r.tagName+'\\t'+r.isPrerelease)" "$release_list")
+  rm -f -- "$release_list"
+}
+
 if [[ "$TARGET_BRANCH" == main ]]; then
   if (("${#MAIN_MERGES[@]}" > 0)); then
     latest_main_merge="${MAIN_MERGES[${#MAIN_MERGES[@]}-1]}"
