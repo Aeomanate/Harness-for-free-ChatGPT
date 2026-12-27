@@ -1,27 +1,56 @@
 'use strict';
 
 function parsePatterns(value) {
-  return String(value || '').split(/[\n,]/).map((part) => part.trim()).filter(Boolean);
+  return String(value || '').split(/[\\n,]/).map((part) => part.trim()).filter(Boolean);
 }
 
 function matchesProtectedBranch(branch, patterns) {
   return patterns.some((pattern) => {
-    const special = new Set(['.', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\']);
+    const special = new Set(['.', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\\\']);
     const expression = [...pattern].map((character) => {
       if (character === '*') return '.*';
-      return special.has(character) ? '\\' + character : character;
+      return special.has(character) ? '\\\\' + character : character;
     }).join('');
     return new RegExp('^' + expression + '$').test(branch);
   });
 }
 
-async function mergeDeleter({ github, context, core, protectedBranches }) {
-  if (context.eventName !== 'pull_request' || context.payload.action !== "closed") {
-    core.info('[merge-deleter] skipped: event is not a closed pull request');
-    return { deleted: false, reason: 'not-closed-pr' };
+async function resolveClosedPullRequest({ github, context, core }) {
+  if (context.payload.action !== 'closed') {
+    core.info('[merge-deleter] skipped: event action is not closed');
+    return { pr: null, reason: 'not-closed-pr' };
   }
-  const pr = context.payload.pull_request;
-  if (!pr || !pr.head || !pr.base || !pr.head.repo || !pr.base.repo) {
+
+  if (context.eventName === 'pull_request') {
+    return { pr: context.payload.pull_request, reason: null };
+  }
+
+  if (context.eventName === 'issues') {
+    const issue = context.payload.issue;
+    if (!issue || !issue.pull_request) {
+      core.info('[merge-deleter] skipped: closed issue is not a pull request');
+      return { pr: null, reason: 'not-a-pull-request' };
+    }
+    const { owner, repo } = context.repo;
+    const response = await github.rest.pulls.get({ owner, repo, pull_number: issue.number });
+    if (!response.data || response.data.state !== 'closed') {
+      core.warning('[merge-deleter] skipped: issue-close event did not resolve to a closed pull request');
+      return { pr: null, reason: 'pull-request-not-closed' };
+    }
+    core.info('[merge-deleter] resolved closed PR #' + issue.number + ' from issue-close event');
+    return { pr: response.data, reason: null };
+  }
+
+  core.info('[merge-deleter] skipped: event is not a closed pull request or issue');
+  return { pr: null, reason: 'not-closed-pr' };
+}
+
+async function mergeDeleter({ github, context, core, protectedBranches }) {
+  const resolved = await resolveClosedPullRequest({ github, context, core });
+  if (!resolved.pr) return { deleted: false, reason: resolved.reason };
+
+  const pr = resolved.pr;
+  if (!pr.head || !pr.base || !pr.head.repo || !pr.base.repo) {
     core.warning('[merge-deleter] skipped: pull request repository metadata is incomplete');
     return { deleted: false, reason: 'missing-repository-metadata' };
   }
