@@ -150,52 +150,34 @@ build_dev_notes() {
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build development release notes for merge $merge_sha"
 }
 build_stable_notes() {
-  local source_sha="$1" allow_legacy="${2:-false}" merge_sha first_parent second_parent
+  local source_sha="$1" allow_legacy="${2:-false}" merge_sha first_parent second_parent candidate
+  local -a in_window=() retained=()
   load_release_pr_data
   load_release_promotion_data
-  : > "$RELEASE_MERGE_LIST"
   for merge_sha in "${DEV_MERGES[@]}"; do
     first_parent="$(git -C "$ROOT" rev-parse "$merge_sha^1")"
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
     git -C "$ROOT" merge-base --is-ancestor "$first_parent" "$source_sha" || continue
     git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$source_sha" || continue
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
-      : > "$RELEASE_MERGE_LIST"
-      printf '[version-publish] stable release window reset at main-to-dev synchronization %s\n' "$merge_sha" >&2
-    else
-      printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
+      retained=()
+      for candidate in "${in_window[@]}"; do
+        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate" "$second_parent"; then
+          retained+=("$candidate")
+        fi
+      done
+      in_window=("${retained[@]}")
+      printf '[version-publish] main-to-dev synchronization %s removed already-promoted dev PRs; retained %s outstanding dev PR(s)\\n' "$merge_sha" "${#in_window[@]}" >&2
+      continue
     fi
+    in_window+=("$merge_sha")
   done
+  : > "$RELEASE_MERGE_LIST"
+  printf '%s\\n' "${in_window[@]}" > "$RELEASE_MERGE_LIST"
   local note_args=(--mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA")
   [[ "$allow_legacy" != true ]] || note_args+=(--allow-legacy true)
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" "${note_args[@]}" || fail "cannot build stable release notes for source $source_sha"
-}
-declare -A MAIN_MERGE_SET=() MAIN_FIRST_PARENT=() MAIN_COUNT_AT=()
-for sha in "${MAIN_MERGES[@]}"; do MAIN_MERGE_SET["$sha"]=1; done
-main_merge_count=0
-MAIN_FIRST_PARENT["$BASELINE_SHA"]=1
-MAIN_COUNT_AT["$BASELINE_SHA"]=0
-while IFS= read -r sha; do
-  [[ -n "$sha" ]] || continue
-  if [[ "${MAIN_MERGE_SET[$sha]:-}" == 1 ]]; then ((main_merge_count += 1)); fi
-  MAIN_FIRST_PARENT["$sha"]=1
-  MAIN_COUNT_AT["$sha"]="$main_merge_count"
-done < <(git -C "$ROOT" rev-list --first-parent --reverse "$BASELINE_SHA..$REMOTE_MAIN")
-publish_main_releases() {
-  local merge_sha second_parent count version release_notes
-  (("${#MAIN_MERGES[@]}" > 0)) || { log 'main has no release merge after baseline'; return; }
-  ensure_tag "$BASELINE_VERSION" "$BASELINE_SHA"
-  for merge_sha in "${MAIN_MERGES[@]}"; do
-    second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
-    git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$REMOTE_DEV" || fail "main merge $merge_sha has an unintegrated source (second parent $second_parent is not reachable from dev)"
-    count="${MAIN_COUNT_AT[$merge_sha]}"
-    version="$BASELINE_MAJOR.$((BASELINE_MINOR + count)).0"
-    release_notes="$(prepare_release_notes "$version" false stable "$second_parent")"
-    ensure_tag "$version" "$merge_sha"
-    ensure_release "$version" false "$release_notes"
-  done
-}
-publish_development_prereleases() {
+}publish_development_prereleases() {
   local merge_sha second_parent current_main_merges=0 development_count=0 version release_notes
   for merge_sha in "${DEV_MERGES[@]}"; do
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
@@ -206,6 +188,31 @@ publish_development_prereleases() {
       continue
     fi
     ((development_count += 1))
+    version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
+    release_notes="$(prepare_release_notes "$version" true dev "$merge_sha")"
+    ensure_tag "$version" "$merge_sha"
+    ensure_release "$version" true "$release_notes"
+  done
+}publish_development_prereleases() {
+  local merge_sha second_parent candidate current_main_merges=0 development_count=0 version release_notes
+  local -a unpromoted_dev_merges=() retained=()
+  for merge_sha in "${DEV_MERGES[@]}"; do
+    second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
+    if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
+      current_main_merges="${MAIN_COUNT_AT[$second_parent]}"
+      retained=()
+      for candidate in "${unpromoted_dev_merges[@]}"; do
+        if ! git -C "$ROOT" merge-base --is-ancestor "$candidate" "$second_parent"; then
+          retained+=("$candidate")
+        fi
+      done
+      unpromoted_dev_merges=("${retained[@]}")
+      development_count="${#unpromoted_dev_merges[@]}"
+      log "main-to-dev synchronization merge $merge_sha updates M=$((BASELINE_MINOR + current_main_merges)) and retains D=$development_count unpromoted dev PR(s)"
+      continue
+    fi
+    unpromoted_dev_merges+=("$merge_sha")
+    development_count="${#unpromoted_dev_merges[@]}"
     version="$BASELINE_MAJOR.$((BASELINE_MINOR + current_main_merges)).$development_count-dev"
     release_notes="$(prepare_release_notes "$version" true dev "$merge_sha")"
     ensure_tag "$version" "$merge_sha"
