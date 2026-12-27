@@ -75,19 +75,23 @@ function parsePromotionRows(body) {
   return rows;
 }
 function promotionRowIndex(promotions) {
-  const index = new Map();
+  const modernRows = new Map();
+  const legacyRows = new Map();
   for (const promotion of promotions || []) {
     if (promotion.baseRefName && promotion.baseRefName !== 'main') continue;
     if (promotion.headRefName && promotion.headRefName !== 'dev') continue;
     for (const row of parsePromotionRows(promotion.body)) {
-      const existing = index.get(row.number);
+      const target = row.problem ? modernRows : legacyRows;
+      const existing = target.get(row.number);
       if (existing && (existing.problem !== row.problem || existing.change !== row.change)) {
-        throw new Error('Conflicting promotion table rows for PR #' + row.number);
+        throw new Error('Conflicting ' + (row.problem ? 'modern' : 'legacy') + ' promotion table rows for PR #' + row.number);
       }
-      index.set(row.number, row);
+      target.set(row.number, row);
     }
   }
-  return index;
+  // A modern Problem/Change row is authoritative. Legacy Change-only rows remain
+  // usable only for PRs that have not yet appeared in a modern promotion inventory.
+  return new Map([...legacyRows, ...modernRows]);
 }
 function summarizePr(pr, tableRow, mode, allowLegacy) {
   if (mode === 'stable' && (!tableRow || !tableRow.problem || !tableRow.change) && !allowLegacy) {

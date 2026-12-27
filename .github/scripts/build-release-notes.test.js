@@ -64,9 +64,26 @@ test('parses a three-column promotion inventory', () => {
     { number: 13, problem: 'Prevents lost work', change: 'Preserves all commits' }
   ]);
 });
-test('conflicting promotion rows fail closed', () => {
+test('modern promotion rows override legacy rows regardless of inventory order', () => {
+  const legacy = { baseRefName: 'main', headRefName: 'dev',
+    body: '### Changes included in this development release\\n\\n| PR | Change |\\n|---|---|\\n' +
+      '| [#12](https://github.com/example/harness/pull/12) | Old editorial wording |\\n' };
+  const modern = { ...promotion, body: promotion.body.replaceAll('#13', '#14').replaceAll('pull/13', 'pull/14')
+    .replace('Stops stale routing', 'Current concise problem').replace('Adds exact routing', 'Current concise change') };
+  for (const promotions of [[legacy, modern], [modern, legacy]]) {
+    const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions });
+    assert.match(notes, /Current concise problem/);
+    assert.match(notes, /Current concise change/);
+    assert.doesNotMatch(notes, /Old editorial wording/);
+    assert.match(notes, /source=table/);
+  }
+});
+test('conflicting modern promotion rows fail closed even when legacy rows exist', () => {
   const other = { ...promotion, body: promotion.body.replace('Adds exact routing', 'Changes routing differently') };
-  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [promotion, other] }), /Conflicting promotion table rows/);
+  const legacy = { baseRefName: 'main', headRefName: 'dev',
+    body: '### Changes included in this development release\\n\\n| PR | Change |\\n|---|---|\\n' +
+      '| [#12](https://github.com/example/harness/pull/12) | Old editorial wording |\\n' };
+  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [legacy, promotion, other] }), /Conflicting modern promotion table rows/);
 });
 test('missing and ambiguous merge metadata fail', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['missing'], prs: [] }), /found 0/);
