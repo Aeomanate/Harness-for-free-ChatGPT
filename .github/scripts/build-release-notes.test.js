@@ -156,6 +156,13 @@ test('duplicate PR rows inside one promotion table fail closed', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
     prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [duplicate] }), /Duplicate promotion table row/);
 });
+test('distinct development merge SHAs cannot resolve to the same PR identity', () => {
+  assert.throws(() => buildReleaseNotes({
+    mode: 'stable',
+    mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(12, 'merge-b')]
+  }), /Duplicate PR identity #12 maps to development merges merge-a and merge-b/);
+});
 test('missing and ambiguous merge metadata fail', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['missing'], prs: [] }), /found 0/);
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a'), pr(13, 'merge-a')] }), /found 2/);
