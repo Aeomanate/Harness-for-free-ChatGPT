@@ -232,6 +232,13 @@ assert_tag 1.6.0 "$integrated_main_merge"
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 'Implements feature/three.'
 assert_release_notes 1.6.0 'Integrates a feature source.'
+log 'historical backfill skips pre-feature stable releases without inventing PR rows'
+legacy_tree="$(git -C "$repo" rev-parse "$baseline_sha^{tree}")"
+legacy_merge="$(printf 'Pre-feature stable release fixture\n' | git -C "$repo" -c user.name='Harness Version Test' -c user.email='harness-version-test@example.invalid' commit-tree "$legacy_tree" -p "$baseline_sha" -p "$initial_sha")"
+git -C "$repo" tag -a 1.3.0 "$legacy_merge" -m 'Pre-feature stable fixture'
+git -C "$repo" push -q origin refs/tags/1.3.0
+printf 'false\n' > "$mock_releases/1.3.0"
+printf 'legacy pre-feature description\n' > "$mock_releases/1.3.0.notes"
 log 'historical backfill updates only release notes and is idempotent'
 printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy stable description\n' > "$mock_releases/1.6.0.notes"
 printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.2-dev.notes"
@@ -240,6 +247,7 @@ edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
 edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 [[ "$edits_after" -eq "$((edits_before + 5))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 5))"
+[[ "$(cat "$mock_releases/1.3.0.notes")" == 'legacy pre-feature description' ]] || fail 'unreconstructable pre-feature release description was overwritten'
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 '| PR | Problem | Change | Author |'
 for tag in 1.4.1-dev 1.4.2-dev 1.5.1-dev 1.5.2-dev; do

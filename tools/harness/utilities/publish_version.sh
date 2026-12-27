@@ -166,6 +166,13 @@ build_stable_notes() {
       printf '%s\n' "$merge_sha" >> "$RELEASE_MERGE_LIST"
     fi
   done
+  if [[ ! -s "$RELEASE_MERGE_LIST" ]]; then
+    if [[ "$allow_legacy" == true ]]; then
+      printf '[version-publish] historical stable release source %s has no merged development PRs; leaving its description unchanged\n' "$source_sha" >&2
+      return 0
+    fi
+    fail "stable release source $source_sha contains no merged development PRs"
+  fi
   local note_args=(--mode stable --merge-shas-file "$RELEASE_MERGE_LIST" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA")
   [[ "$allow_legacy" != true ]] || note_args+=(--allow-legacy true)
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" "${note_args[@]}" || fail "cannot build stable release notes for source $source_sha"
@@ -237,7 +244,10 @@ backfill_existing_release_notes() {
       source_sha="$(git -C "$ROOT" rev-parse "$tag_sha^2" 2>/dev/null)" || fail "stable release $version does not point to a promotion merge"
       generated_notes="$(build_stable_notes "$source_sha" true)"
     fi
-    [[ -n "$generated_notes" ]] || fail "historical release $version generated an empty description"
+    if [[ -z "$generated_notes" ]]; then
+      log "historical release $version skipped: no merged development PRs exist in its source window; existing description preserved"
+      continue
+    fi
     if [[ "$current_body" != "$generated_notes" ]]; then
       gh release edit "$version" --repo "$GITHUB_REPOSITORY" --notes "$generated_notes" >/dev/null || fail "cannot backfill release description: $version"
       log "backfilled $version with PR, problem, change and author rows"
