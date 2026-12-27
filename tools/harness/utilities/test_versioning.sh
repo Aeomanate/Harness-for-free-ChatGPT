@@ -14,7 +14,11 @@ cat > "$mock_bin/gh" <<'MOCK'
 #!/usr/bin/env bash
 set -Eeuo pipefail
 if [[ "$1" == pr && "$2" == list ]]; then
-  node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];process.stdout.write(JSON.stringify(rows));"
+  if [[ " $* " == *" --base main "* ]]; then
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];const table=['| PR | Problem | Change |','|---|---|---|',...rows.map(r=>{const problem=(r.body.split('## Problem\\n\\n')[1]||r.title).split('\\n\\n')[0];const execution=(r.body.split('## Execution / implementation\\n\\n')[1]||'').split('\\n').find(x=>/^[-*] /.test(x))||r.title;return '| [#'+r.number+']('+r.url+') | '+problem+' | '+execution.replace(/^[-*] /,'')+' |';})].join('\\n');process.stdout.write(JSON.stringify([{baseRefName:'main',headRefName:'dev',body:'### Changes included in this development release\\n\\n'+table}]));"
+  else
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];process.stdout.write(JSON.stringify(rows));"
+  fi
   exit 0
 fi
 [[ "$1" == release ]] || exit 2
@@ -124,6 +128,8 @@ assert_tag 1.4.1-dev "$merge_one"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
 assert_release 1.4.1-dev true
 assert_release_notes 1.4.1-dev 'Implements feature/one.'
+assert_release_notes 1.4.1-dev '@test-author'
+assert_release_notes 1.4.1-dev '| PR | Problem | Change | Author |'
 log 'second dev merge advances D and publishes its own pre-release immediately'
 merge_two="$(merge_feature feature/two two.txt two dev)"
 publish dev "$merge_two"
@@ -145,6 +151,8 @@ assert_tag 1.4.1-dev "$merge_one"
 assert_tag 1.4.2-dev "$merge_two"
 assert_release 1.5.0 false
 assert_release_notes 1.5.0 'Implements feature/one.'
+assert_release_notes 1.5.0 '@test-author'
+assert_release_notes 1.5.0 '| PR | Problem | Change | Author |'
 assert_release_notes 1.5.0 'Implements feature/two.'
 assert_release 1.4.1-dev true
 assert_release 1.4.2-dev true
