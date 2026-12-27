@@ -55,3 +55,10 @@ This blocks PR #161 because an earlier task-record commit accidentally contained
 - Base: `dev`
 - PR: [#164](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/164)
 - Draft until exact-head validation passes.
+
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 94d9ee1e9e8b35f7748d65ce2f8be51dff99d9d1 | Resolve ambiguous historical commit ownership by exact SHA mapping | Run checker self-tests in full CI | The verification-evidence commit used a descriptive subject label; preserve its exact SHA and map it to the canonical full-CI validation subtask. |
