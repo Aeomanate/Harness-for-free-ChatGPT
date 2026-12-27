@@ -111,6 +111,18 @@ test('development notes use the earliest later promotion inventory containing th
   assert.match(notes, /source=table/);
 });
 
+test('development notes prefer the earliest modern row over an earlier legacy row', () => {
+  const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
+    body: '### Changes included in this development release\\n\\n| PR | Change |\\n|---|---|\\n' +
+      '| [#12](https://github.com/example/harness/pull/12) | Legacy change wording |\\n' };
+  const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
+    promotions: [legacy, promotion] });
+  assert.match(notes, /Stops stale routing/);
+  assert.match(notes, /Adds exact routing/);
+  assert.doesNotMatch(notes, /Legacy change wording/);
+  assert.match(notes, /source=table/);
+});
+
 test('duplicate PR rows inside one promotion table fail closed', () => {
   const duplicate = { ...promotion, body: promotion.body +
     '| [#12](https://github.com/example/harness/pull/12) | Duplicate row | Duplicate change |\n' };

@@ -123,13 +123,17 @@ function promotionRowIndex(promotions, options = {}) {
 
   // A development pre-release can reuse the first promotion inventory that later
   // included its PR. Later stable batches may repeat that PR with revised summaries.
-  const index = new Map();
+  const modernRows = new Map();
+  const legacyRows = new Map();
   for (const candidate of candidates) {
     for (const row of candidate.rows) {
-      if (!index.has(row.number)) index.set(row.number, row);
+      const target = row.problem ? modernRows : legacyRows;
+      if (!target.has(row.number)) target.set(row.number, row);
     }
   }
-  return index;
+  // The first modern row is authoritative. Earlier legacy inventories are
+  // fallback only and must not hide a later Problem/Change row.
+  return new Map([...legacyRows, ...modernRows]);
 }
 function summarizePr(pr, tableRow, mode, allowLegacy) {
   if (mode === 'stable' && (!tableRow || !tableRow.problem || !tableRow.change) && !allowLegacy) {
