@@ -211,6 +211,17 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
     }
     return { pr, number, url };
   });
+  const seenPrNumbers = new Map();
+  for (const { number, pr } of resolved) {
+    const previous = seenPrNumbers.get(number);
+    if (previous) {
+      throw new Error('Duplicate PR identity #' + number + ' maps to development merges ' + previous + ' and ' + pr.mergeCommit.oid);
+    }
+    seenPrNumbers.set(number, pr.mergeCommit.oid);
+  }
+  if (mode === 'dev' && resolved.length !== 1) {
+    throw new Error('A development release must resolve to exactly one merged-to-dev PR; found ' + resolved.length);
+  }
   const tableRows = promotionRowIndex(promotions, {
     mode,
     expectedNumbers: resolved.map((entry) => entry.number),
