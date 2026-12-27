@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   delete-closed-head:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: (github.event_name == 'pull_request' || github.event_name == 'issues') && github.event.action == 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

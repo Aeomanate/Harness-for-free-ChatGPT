@@ -46,11 +46,12 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Require MainProtect CI status | Add `validate` as a required status check for both protected branches.
 - [x] Audit and retire safe stale branches | Prove ancestry and PR ownership before disposable-sink cleanup.
 - [x] Review and validate exact PR head | Fix all actionable issues and pass full validation.
-- [ ] Promote through dev only | Merge the feature PR to dev, promote dev to main, then synchronize main back to dev.
+- [x] Promote through dev only | Merge implementation to dev, promote only the exact dev head, then synchronize main back to dev.
 
 ## Pull-request allocation
 
 - Initial branch-routing enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
+- Connector-driven cleanup event support: [PR #170](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/170), targeting `dev`.
 - Cleanup-sink and maintenance-merge clarifications: [PR #150](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/150), targeting `dev`.
 
 ## Follow-up finding — zero-file-diff cleanup sink PRs
@@ -95,4 +96,52 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Capture required-check mismatch | Record exact ruleset and workflow context evidence.
 - [x] Align required CI check name | Rename only the job display name and update canonical docs.
 - [x] Guard required check context | Add a regression assertion for exact workflow/job naming.
-- [ ] Verify protected merge gate | Confirm GitHub reports `validate` successful on refreshed PRs.
+- [x] Verify protected merge gate | Confirm active MainProtect requires `validate` on main and dev; exact-head PR checks passed.
+
+
+## Follow-up finding — final stale branch audit (2026-12-27)
+
+The current branch inventory has no open PRs and only two non-retained branch refs. Both source PRs are closed unmerged; their remaining commits were checked against the exact current `dev` implementation before cleanup.
+
+| Source branch | Closed PR | Unique commits | Disposition |
+|---|---:|---:|---|
+| `P0-0-manual-harness-refresh-current-dev` | [#144](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/144) | 3 | Superseded by [#155](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/155). Current `dev` contains the manual exact-dev pin gate, no automatic pin-update path, the dev-first recovery procedure and the corresponding behavior tests/task history. |
+| `P0-2-load-consumer-ci-event-router-source` | [#161](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/161) | 6 | Superseded by [#163](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/163). The old branch checks out via `github.workflow_sha`; current `dev` checks out the exact reusable workflow via `job.workflow_sha` and loads the helper from `.harness-workflow`. The missing-helper defect and correction are recorded in the canonical P0-1 task. |
+
+The unmerged commits do not contain a unique implementation still needed by `dev`; do not reopen or merge the obsolete PR heads. The separate consumer-side manual pin refresh remains tracked in the P0-0 task and is not part of these Harness branch-retirement merges.
+
+Repository safeguards were checked: `delete_branch_on_merge` is enabled; active `MainProtect` covers `main` and `dev` and requires the exact `validate` check; the close-event merge-deleter refuses forks, protected branches, branches still used by another open PR and refs whose heads changed. Use one disposable sink per source, based on a real ancestor immediately before its first unique commit. Merge source into sink only to trigger source auto-delete; close the final sink PR unmerged to trigger sink deletion. Never merge either sink into `main` or `dev`, and verify each exact ref disappears.
+
+### Subtasks
+
+- [ ] Recheck remaining stale branch ownership | Compare every unique commit and PR reference with current dev.
+- [ ] Retire superseded source branches | Merge each verified source into its disposable sink.
+- [ ] Retire cleanup sinks | Close final sink PRs unmerged and verify merge-deleter deletion.
+- [ ] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
+
+
+## Follow-up finding — low-trust issue-close cache access (2026-12-27)
+
+The new `issues.closed` trigger calls a reusable workflow with write permissions. Actionlint correctly rejects the caller while its cache access remains unrestricted for this low-trust event. Explicitly disable cache access on the caller job; retain the existing least-privilege token permissions and deletion safeguards.
+
+### Subtasks
+
+- [x] Restrict issue-close cache access | Disable cache access for the low-trust issue-close caller.
+- [x] Revalidate workflow and deletion behavior | Pass actionlint and both PR-close/issue-close behavior tests.
+
+## Follow-up finding — connector-driven PR closure (2026-12-27)
+
+Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must also handle issue-close events for pull requests, while ignoring ordinary issues and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.
+
+### Subtasks
+
+- [x] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
+- [x] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
+- [ ] Retire final cleanup sinks | Close the sinks and verify exact refs are removed by merge-deleter.
+
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 2eb232e01ac15153e1514067ab1dc304d5774d5b | Dev-only merge routing and branch cleanup | Restrict issue-close cache access | The implementation commit omitted task-linked subject metadata; preserve it without rewriting history. |

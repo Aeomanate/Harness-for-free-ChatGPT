@@ -7,14 +7,17 @@ const mergeDeleter = require('./merge-deleter');
 function fixture(options = {}) {
   const calls = [];
   const pr = {
-    number: 12, merged: options.merged ?? false,
+    number: 12, merged: options.merged ?? false, state: options.prState || 'closed',
     head: { ref: options.branch || 'feature/example', sha: options.prHeadSha || 'head-at-close',
       repo: { id: options.headRepoId ?? 10, full_name: options.headRepoName || 'owner/repo' } },
     base: { ref: options.baseBranch || 'dev', repo: { id: options.baseRepoId ?? 10, full_name: 'owner/repo' } }
   };
   const github = { rest: {
     repos: { get: async () => ({ data: { default_branch: options.defaultBranch || 'main' } }) },
-    pulls: { list: async () => ({ data: options.openPullRequests || [] }) },
+    pulls: {
+      get: async () => { calls.push('getPull'); return { data: options.resolvedPr || pr }; },
+      list: async () => ({ data: options.openPullRequests || [] })
+    },
     git: {
       getRef: async () => {
         calls.push('getRef');
@@ -24,8 +27,14 @@ function fixture(options = {}) {
       deleteRef: async () => { calls.push('deleteRef'); }
     }
   }};
-  const context = { eventName: 'pull_request', repo: { owner: 'owner', repo: 'repo' },
-    payload: { action: options.action || 'closed', repository: { id: options.currentRepoId ?? 10 }, pull_request: pr } };
+  const eventName = options.eventName || 'pull_request';
+  const payload = { action: options.action || 'closed', repository: { id: options.currentRepoId ?? 10 } };
+  if (eventName === 'issues') {
+    payload.issue = { number: 12, ...(options.issueIsPr === false ? {} : { pull_request: { url: 'https://api.github.com/repos/owner/repo/pulls/12' } }) };
+  } else {
+    payload.pull_request = pr;
+  }
+  const context = { eventName, repo: { owner: 'owner', repo: 'repo' }, payload };
   const messages = [];
   const core = { info: (message) => messages.push(message), warning: (message) => messages.push(message) };
   return { calls, messages, pr, github, context,
@@ -39,6 +48,24 @@ test('deletes a closed unmerged PR source branch', async () => {
 test('deletes a closed merged PR source branch', async () => {
   const f = fixture({ merged: true }); assert.equal((await f.run()).deleted, true);
 });
+test('deletes a closed PR source branch from a connector issue-close event', async () => {
+  const f = fixture({ eventName: 'issues', merged: false });
+  const result = await f.run();
+  assert.equal(result.deleted, true);
+  assert.deepEqual(f.calls, ['getPull', 'getRef', 'deleteRef']);
+});
+test('ignores an ordinary closed issue', async () => {
+  const f = fixture({ eventName: 'issues', issueIsPr: false });
+  const result = await f.run();
+  assert.equal(result.reason, 'not-a-pull-request');
+  assert.deepEqual(f.calls, []);
+});
+test('does not delete when issue-close lookup resolves to an open PR', async () => {
+  const f = fixture({ eventName: 'issues', prState: 'open' });
+  const result = await f.run();
+  assert.equal(result.reason, 'pull-request-not-closed');
+  assert.deepEqual(f.calls, ['getPull']);
+});
 test('never deletes the repository default branch', async () => {
   const f = fixture({ branch: 'main' }); const result = await f.run('dev');
   assert.equal(result.reason, 'protected-branch'); assert.deepEqual(f.calls, []);
@@ -51,7 +78,6 @@ test('respects configured protected branch globs', async () => {
   const f = fixture({ branch: 'release/2.0' });
   assert.equal((await f.run('main,dev,release/*')).reason, 'protected-branch');
 });
-
 test('treats regex metacharacters literally in protected branch patterns', async () => {
   const f = fixture({ branch: 'release/2x0' });
   assert.equal((await f.run('main,dev,release/2.0')).deleted, true);
