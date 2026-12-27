@@ -150,12 +150,11 @@ build_dev_notes() {
   node "$HARNESS_SCRIPT_ROOT/.github/scripts/build-release-notes.js" --mode dev --merge-sha "$merge_sha" --prs-file "$RELEASE_PR_DATA" --promotions-file "$RELEASE_PROMOTION_DATA" || fail "cannot build development release notes for merge $merge_sha"
 }
 build_stable_notes() {
-  local source_sha="$1" allow_legacy="${2:-false}" merge_sha first_parent second_parent candidate candidate_source
+  local source_sha="$1" allow_legacy="${2:-false}" merge_sha second_parent candidate candidate_source
   local -a in_window=() retained=()
   load_release_pr_data
   load_release_promotion_data
   for merge_sha in "${DEV_MERGES[@]}"; do
-    first_parent="$(git -C "$ROOT" rev-parse "$merge_sha^1")"
     second_parent="$(git -C "$ROOT" rev-parse "$merge_sha^2")"
     git -C "$ROOT" merge-base --is-ancestor "$second_parent" "$source_sha" || continue
     if [[ "${MAIN_FIRST_PARENT[$second_parent]:-}" == 1 ]]; then
