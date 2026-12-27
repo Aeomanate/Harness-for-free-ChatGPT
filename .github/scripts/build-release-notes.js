@@ -141,17 +141,25 @@ function taskSeverity(body) {
   const lines = String(body || '').replace(/\r/g, '').split('\n');
   const headers = lines.map((line, index) => ({ line: line.trim(), index }))
     .filter((entry) => entry.line === '| Severity | Original tasks |');
-  if (headers.length !== 1) return 'Unspecified';
+  if (headers.length !== 1) {
+    throw new Error('Merged PR source must contain exactly one Severity / Original tasks table');
+  }
   const rows = new Map();
   for (let index = headers[0].index + 2; index < lines.length && lines[index].trim().startsWith('|'); index += 1) {
     const match = lines[index].trim().match(/^\|\s*\*\*(Substantial|Additive|Fixes)\*\*\s*\|\s*(.*?)\s*\|$/);
-    if (!match || rows.has(match[1])) return 'Unspecified';
+    if (!match || rows.has(match[1])) {
+      throw new Error('Merged PR source has a malformed or duplicate severity row');
+    }
     const taskText = match[2].replace(/<[^>]*>/g, ' ').replace(/&mdash;/gi, '—').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
     rows.set(match[1], taskText);
   }
-  if (rows.size !== 3 || !['Substantial', 'Additive', 'Fixes'].every((value) => rows.has(value))) return 'Unspecified';
-  return ['Substantial', 'Additive', 'Fixes'].find((value) =>
-    rows.get(value).replace(/[—–-]/g, '').trim().length > 0) || 'Unspecified';
+  if (rows.size !== 3 || !['Substantial', 'Additive', 'Fixes'].every((value) => rows.has(value))) {
+    throw new Error('Merged PR source must contain exactly one row for each severity');
+  }
+  const severity = ['Substantial', 'Additive', 'Fixes'].find((value) =>
+    rows.get(value).replace(/[—–-]/g, '').trim().length > 0);
+  if (!severity) throw new Error('Merged PR source severity table has no actual original task');
+  return severity;
 }
 function summarizePr(pr, tableRow, mode, allowLegacy) {
   if (mode === 'stable' && (!tableRow || !tableRow.problem || !tableRow.change) && !allowLegacy) {
@@ -220,7 +228,7 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
   const source = entries.some((entry) => entry.source !== 'table')
     ? (mode === 'dev' ? 'interim' : 'legacy') : 'table';
   return [
-    '<!-- harness-release-notes:v3;source=' + source + ' -->',
+    '<!-- harness-release-notes:v4;source=' + source + ' -->',
     heading, '',
     '| PR | Severity | Problem | Change | Author |',
     '|---|---|---|---|---|',
