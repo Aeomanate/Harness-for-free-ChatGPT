@@ -253,6 +253,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [x] Test release-window-specific promotion selection | Cover historical and current stable batches plus development pre-release selection.
 - [x] Correct duplicate-row behavior fixture | Ensure duplicate rows are detected as duplicates, not malformed Markdown.
 - [ ] Model separate promotion windows in release lifecycle tests | Give each stable batch its own authoritative promotion table and verify historical backfill chooses the matching batch.
+- [ ] Assert interim dev release backfill | Verify every interim development release is refreshed once when its authoritative promotion row becomes available.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
 - [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
