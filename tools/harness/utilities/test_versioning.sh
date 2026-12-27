@@ -190,7 +190,12 @@ log 'main publication is idempotent and does not create branch commits'
 publish main "$main_merge"
 assert_release 1.5.0 false
 assert_release_notes 1.5.0 'Implements feature/one.'
-log 'main-to-dev synchronization resets D without creating a release tag'
+log 'main-to-dev synchronization removes only dev PRs already present in main'
+merge_pre_sync="$(merge_feature feature/pre-sync pre-sync.txt pre-sync dev)"
+publish dev "$merge_pre_sync"
+assert_tag 1.5.1-dev "$merge_pre_sync"
+assert_release 1.5.1-dev true
+assert_release_notes 1.5.1-dev 'Implements feature/pre-sync.'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
 git -C "$repo" reset --hard -q origin/dev
@@ -198,13 +203,14 @@ git -C "$repo" merge --no-ff -qm 'Synchronize main release into dev' origin/main
 git -C "$repo" push -q origin dev
 sync_merge="$(git -C "$repo" rev-parse HEAD)"
 publish dev "$sync_merge"
-if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.5.0-dev; then fail 'main-to-dev sync unexpectedly created a dev tag'; fi
-log 'next dev merge starts the new D counter at 1'
+assert_tag 1.5.1-dev "$merge_pre_sync"
+if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.5.2-dev; then fail 'sync unexpectedly advanced D or replaced outstanding pre-sync work'; fi
+log 'new dev merges increment D after retained pre-sync work'
 merge_three="$(merge_feature feature/three three.txt three dev)"
 publish dev "$merge_three"
-assert_tag 1.5.1-dev "$merge_three"
-assert_release 1.5.1-dev true
-assert_release_notes 1.5.1-dev 'Implements feature/three.'
+assert_tag 1.5.2-dev "$merge_three"
+assert_release 1.5.2-dev true
+assert_release_notes 1.5.2-dev 'Implements feature/three.'
 log 'main accepts an integrated feature source outside dev first-parent history'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
@@ -220,16 +226,17 @@ git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
 node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
-assert_tag 1.5.2-dev "$integrated_dev_merge"
+assert_tag 1.5.3-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
 git -C "$repo" reset --hard -q origin/main
 git -C "$repo" merge --no-ff -qm 'Merge integrated feature source into main' "$integrated_source"
 git -C "$repo" push -q origin main
 integrated_main_merge="$(git -C "$repo" rev-parse HEAD)"
-write_promotion_table 3 4
+write_promotion_table 3 4 5
 publish main "$integrated_main_merge"
 assert_tag 1.6.0 "$integrated_main_merge"
 assert_release 1.6.0 false
+assert_release_notes 1.6.0 'Implements feature/pre-sync.'
 assert_release_notes 1.6.0 'Implements feature/three.'
 assert_release_notes 1.6.0 'Integrates a feature source.'
 log 'historical backfill updates only release notes and is idempotent'
@@ -242,11 +249,12 @@ edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 [[ "$edits_after" -eq "$((edits_before + 5))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 5))"
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 '| PR | Problem | Change | Author |'
-for tag in 1.4.1-dev 1.4.2-dev 1.5.1-dev 1.5.2-dev; do
+for tag in 1.4.1-dev 1.4.2-dev 1.5.1-dev 1.5.2-dev 1.5.3-dev; do
   assert_release_notes "$tag" '| PR | Problem | Change | Author |'
 done
-assert_release_notes 1.5.1-dev 'Implements feature/three.'
-assert_release_notes 1.5.2-dev 'Integrates a feature source.'
+assert_release_notes 1.5.1-dev 'Implements feature/pre-sync.'
+assert_release_notes 1.5.2-dev 'Implements feature/three.'
+assert_release_notes 1.5.3-dev 'Integrates a feature source.'
 tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 [[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
