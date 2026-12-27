@@ -219,9 +219,6 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
     }
     seenPrNumbers.set(number, pr.mergeCommit.oid);
   }
-  if (mode === 'dev' && resolved.length !== 1) {
-    throw new Error('A development release must resolve to exactly one merged-to-dev PR; found ' + resolved.length);
-  }
   const tableRows = promotionRowIndex(promotions, {
     mode,
     expectedNumbers: resolved.map((entry) => entry.number),
