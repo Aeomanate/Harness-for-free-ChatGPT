@@ -272,6 +272,7 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 |---|---|---|---|
 | f1c2be376a41b4f0daf1a929631fb379fd2dc41f | Dev release table and mid-working version | Correct release severity classifications | The initial planning commit used this earlier subtask label before the policy-first sequence was clarified. |
 | e54272f49569c95e80c01c2bf04840083382b06b | Dev release table and mid-working version | Skip and report unreconstructable pre-PR stable releases | Preserve the plan commit's earlier shortened label without rewriting history. |
+| 835f0f5e95e80845e9fb3873bce34c73cd901636 | Dev release table and mid-working version | Complete source PR inventory | Preserve the historical inventory commit without rewriting it. |
 
 ## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
 
@@ -344,6 +345,7 @@ The following is the first-pass target classification under the corrected policy
 
 - [x] Audit all published PR severities | Review every source PR's original request and actual implementation diff.
 - [x] Correct merged PR severity tables | Update only classifications that violate the corrected severity policy.
+- [x] Complete source PR inventory | Include the remaining historical release rows in the audited source set.
 - [ ] Regenerate historical release descriptions | Bump the schema marker and run the publisher's complete backfill.
 - [ ] Verify all release batches | Check all 84 release bodies, sorting, provenance, and immutable tags.
 
