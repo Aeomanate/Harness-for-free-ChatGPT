@@ -39,6 +39,12 @@ P1 — Release completeness and traceability are required before a development b
 - Keep the current event contract: no validation on initial PR opening; validate on branch pushes, `ready_for_review` and applicable promotion-body edits.
 - Keep the existing `1.M.D-dev` publisher and main-only stable release behavior unchanged.
 
+## Follow-up request (2026-12-27)
+
+> Add a severity column immediately after PR# in release notes, and sort the release table by severity.
+
+Interpretation: order severity from highest to lowest using the required task categories: Substantial, Additive, Fixes. Preserve merge order for rows with equal severity.
+
 ## Subtasks
 
 - [x] Implement dev release contract | Add the merged-PR table checker, push/ready gates, workflow rules and immediate dev pre-releases.
@@ -265,3 +271,5 @@ Historical backfill stopped at stable release `1.9.0`: its source ended at a mai
 ### Subtask
 
 - [ ] Preserve unpromoted dev merges across main-to-dev syncs | Keep only PRs not already reachable from the sync's main parent in the stable batch and D counter.
+
+- [ ] Add severity to release-note tables | Add a Severity column immediately after PR, derive each row's highest non-empty original-task severity from the source PR body, sort rows by severity descending (Substantial, Additive, Fixes), and preserve merge order within each severity.
