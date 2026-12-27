@@ -207,7 +207,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - Stable release notes select the single promotion table whose ordered PR-number set exactly matches the stable release's ordered development merge set.
 - Historical stable releases select their own matching table even when later promotions repeat some of the same PRs with different editorial summaries.
 - Development pre-releases select the earliest modern Problem/Change row containing their PR; use a legacy Change-only row only when no modern row exists. Later modern promotions must upgrade interim or legacy notes without allowing still-later revisions to rewrite the first modern row.
-- Two conflicting tables for the exact same stable batch fail closed.
+- For an exact stable batch represented by both legacy and modern tables, prefer the modern Problem/Change table; conflicting modern tables (or conflicting legacy-only tables when no modern exists) fail closed.
 - Duplicate PR rows inside one promotion table fail closed.
 - If historical stable release has only a legacy table, use its change cell and derive the missing problem from source PR metadata only in the explicit legacy-backfill mode.
 - A new stable release without an exact authoritative promotion table fails closed.
@@ -237,6 +237,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [x] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
 - [x] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
+- [ ] Prefer modern stable inventory over legacy exact batch | Use modern Problem/Change rows when the same ordered stable batch also has a legacy Change-only inventory.
 - [x] Diagnose unmatched stable release batches | Report the expected ordered PR set and available promotion inventories when no exact match exists.
 - [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
 - [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
