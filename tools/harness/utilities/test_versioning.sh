@@ -14,16 +14,42 @@ cat > "$mock_bin/gh" <<'MOCK'
 #!/usr/bin/env bash
 set -Eeuo pipefail
 if [[ "$1" == pr && "$2" == list ]]; then
-  node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];process.stdout.write(JSON.stringify(rows));"
+  if [[ " $* " == *" --base main "* ]]; then
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];const table=['| PR | Problem | Change |','|---|---|---|',...rows.map(r=>{const problem=(r.body.split('## Problem\\n\\n')[1]||r.title).split('\\n\\n')[0];const execution=(r.body.split('## Execution / implementation\\n\\n')[1]||'').split('\\n').find(x=>/^[-*] /.test(x))||r.title;return '| [#'+r.number+']('+r.url+') | '+problem+' | '+execution.replace(/^[-*] /,'')+' |';})].join('\\n');process.stdout.write(JSON.stringify([{baseRefName:'main',headRefName:'dev',body:'### Changes included in this development release\\n\\n'+table}]));"
+  else
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse):[];process.stdout.write(JSON.stringify(rows));"
+  fi
   exit 0
 fi
 [[ "$1" == release ]] || exit 2
 case "$2" in
+  list)
+    node -e "const fs=require('node:fs');const d=process.env.MOCK_GH_DIR;const rows=fs.readdirSync(d).filter(n=>!n.endsWith('.notes')).map(tagName=>({tagName,isPrerelease:fs.readFileSync(d+'/'+tagName,'utf8').trim()==='true'}));process.stdout.write(JSON.stringify(rows));"
+    ;;
   view)
     tag="$3"
     file="$MOCK_GH_DIR/$tag"
     [[ -f "$file" ]] || exit 1
-    printf '%s %s' "$tag" "$(cat "$file")"
+    if [[ " $* " == *" --template "* ]]; then
+      printf '%s %s' "$tag" "$(cat "$file")"
+    elif [[ " $* " == *" --jq "* ]]; then
+      cat "$file.notes"
+    else
+      exit 2
+    fi
+    ;;
+  edit)
+    tag="$3"
+    file="$MOCK_GH_DIR/$tag"
+    [[ -f "$file" ]] || exit 1
+    notes=''
+    previous=''
+    for arg in "$@"; do
+      if [[ "$previous" == --notes ]]; then notes="$arg"; fi
+      previous="$arg"
+    done
+    printf '%s\n' "$notes" > "$file.notes"
+    printf '%s\n' "$tag" >> "$MOCK_GH_EDIT_LOG"
     ;;
   create)
     tag="$3"
@@ -48,7 +74,9 @@ chmod +x "$mock_bin/gh"
 export PATH="$mock_bin:$PATH"
 export MOCK_GH_DIR="$mock_releases"
 export MOCK_GH_PR_DATA="$TMP/merged-prs.jsonl"
+export MOCK_GH_EDIT_LOG="$TMP/release-edits.log"
 : > "$MOCK_GH_PR_DATA"
+: > "$MOCK_GH_EDIT_LOG"
 export GH_TOKEN="test-token"
 export GITHUB_REPOSITORY="example/harness"
 git init --bare --quiet "$remote"
@@ -72,9 +100,9 @@ git -C "$repo" branch dev
 git -C "$repo" push -q origin dev
 branch_state() { git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/heads | LC_ALL=C sort; }
 publish() {
-  local branch="$1" merge_sha="$2" before after status=0
+  local branch="$1" merge_sha="$2" repository="${3:-$GITHUB_REPOSITORY}" before after status=0
   before="$(branch_state)"
-  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" --initial-release-sha "$initial_sha" || status=$?
+  GITHUB_REF="refs/heads/$branch" GITHUB_SHA="$merge_sha" GITHUB_REPOSITORY="$repository" bash "$SCRIPT_DIR/publish_version.sh" --root "$repo" --branch "$branch" --event-sha "$merge_sha" --baseline-sha "$baseline_sha" --initial-release-sha "$initial_sha" || status=$?
   after="$(branch_state)"
   [[ "$before" == "$after" ]] || fail "publisher modified protected branch refs during $branch publication"
   return "$status"
@@ -95,7 +123,7 @@ merge_feature() {
   local merge_sha
   merge_sha="$(git -C "$repo" rev-parse HEAD)"
   if [[ "$target" == dev ]]; then
-    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n## Impact\\n\\nImproves the Harness workflow.';const pr={number:n,title,url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Execution / implementation\\n\\n- Implements '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
   fi
   printf '%s' "$merge_sha"
 }
@@ -124,6 +152,8 @@ assert_tag 1.4.1-dev "$merge_one"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
 assert_release 1.4.1-dev true
 assert_release_notes 1.4.1-dev 'Implements feature/one.'
+assert_release_notes 1.4.1-dev '@test-author'
+assert_release_notes 1.4.1-dev '| PR | Problem | Change | Author |'
 log 'second dev merge advances D and publishes its own pre-release immediately'
 merge_two="$(merge_feature feature/two two.txt two dev)"
 publish dev "$merge_two"
@@ -145,6 +175,8 @@ assert_tag 1.4.1-dev "$merge_one"
 assert_tag 1.4.2-dev "$merge_two"
 assert_release 1.5.0 false
 assert_release_notes 1.5.0 'Implements feature/one.'
+assert_release_notes 1.5.0 '@test-author'
+assert_release_notes 1.5.0 '| PR | Problem | Change | Author |'
 assert_release_notes 1.5.0 'Implements feature/two.'
 assert_release 1.4.1-dev true
 assert_release 1.4.2-dev true
@@ -180,7 +212,7 @@ git -C "$repo" checkout -q dev
 git -C "$repo" merge --no-ff -qm 'Merge feature source into dev' "$integrated_source"
 git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
-node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
 assert_tag 1.5.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
@@ -193,6 +225,29 @@ assert_tag 1.6.0 "$integrated_main_merge"
 assert_release 1.6.0 false
 assert_release_notes 1.6.0 'Implements feature/three.'
 assert_release_notes 1.6.0 'Integrates a feature source.'
+log 'historical backfill updates only release notes and is idempotent'
+printf 'legacy stable description\n' > "$mock_releases/1.6.0.notes"
+tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
+edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
+publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
+edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
+[[ "$edits_after" -eq "$((edits_before + 1))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 1))"
+assert_release 1.6.0 false
+assert_release_notes 1.6.0 '| PR | Problem | Change | Author |'
+tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
+[[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
+publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
+[[ "$(wc -l < "$MOCK_GH_EDIT_LOG")" -eq "$edits_after" ]] || fail 'historical backfill edited an already-current release a second time'
+log 'historical backfill fails closed when merged PR author metadata is missing'
+cp "$MOCK_GH_PR_DATA" "$TMP/merged-prs.good"
+printf 'legacy description without author metadata\n' > "$mock_releases/1.6.0.notes"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean).map(JSON.parse);rows.find(r=>r.title==='feature/three').author=null;fs.writeFileSync(p,rows.map(r=>JSON.stringify(r)).join('\\n')+'\\n');"
+edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
+if publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT" >/dev/null 2>&1; then fail 'historical backfill accepted missing PR author metadata'; fi
+[[ "$(cat "$mock_releases/1.6.0.notes")" == 'legacy description without author metadata' ]] || fail 'failed historical backfill changed the existing release body'
+[[ "$(wc -l < "$MOCK_GH_EDIT_LOG")" -eq "$edits_before" ]] || fail 'failed historical backfill attempted a release edit'
+mv "$TMP/merged-prs.good" "$MOCK_GH_PR_DATA"
+assert_release 1.6.0 false
 assert_release 1.5.2-dev true
 log 'main-to-dev synchronization resets D after the integrated-source merge'
 git -C "$repo" fetch -q origin main dev

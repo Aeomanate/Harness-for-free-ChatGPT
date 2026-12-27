@@ -24,25 +24,28 @@ function parseHeaderTable(body, repository) {
   if (severityIndexes.length !== 1) throw new Error('Development promotion PR must contain exactly one severity table');
   let tableIndex = headingIndex + 1;
   while (tableIndex < lines.length && !lines[tableIndex].trim()) tableIndex += 1;
-  const headerIndexes = lines.map((line, index) => line.trim() === '| PR | Change |' ? index : -1).filter((index) => index >= 0);
+  const headerIndexes = lines.map((line, index) => line.trim() === '| PR | Problem | Change |' ? index : -1).filter((index) => index >= 0);
   if (headerIndexes.length !== 1 || headerIndexes[0] !== tableIndex ||
-      !/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[tableIndex + 1] || '')) {
-    throw new Error('Development release header table must use exactly the columns: PR, Change');
+      !/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|$/.test(lines[tableIndex + 1] || '')) {
+    throw new Error('Development release header table must use exactly the columns: PR, Problem, Change');
   }
   const rows = [];
   let index = tableIndex + 2;
   while (index < lines.length && lines[index].trim().startsWith('|')) {
     const line = lines[index].trim();
-    const match = line.match(/^\|\s*\[#(\d+)\]\((https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+))\)\s*\|\s*([^|]+?)\s*\|$/);
+    const match = line.match(/^\|\s*\[#(\d+)\]\((https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/(\d+))\)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|$/);
     if (!match) throw new Error('Malformed development release header row ' + (index + 1) + ': ' + line);
     const number = Number(match[1]);
     if (Number(match[3]) !== number || !match[2].startsWith('https://github.com/' + repository + '/pull/')) {
       throw new Error('Header row for PR #' + number + ' must link to its exact ' + repository + ' pull request');
     }
-    const description = match[4].trim();
+    const problem = match[4].trim();
+    const description = match[5].trim();
+    if (!problem) throw new Error('PR #' + number + ' Problem must be non-empty');
     if (!description) throw new Error('PR #' + number + ' Change must be non-empty');
+    if (problem.length > 120) throw new Error('PR #' + number + ' Problem must be at most 120 characters');
     if (description.length > 120) throw new Error('PR #' + number + ' Change must be at most 120 characters');
-    rows.push({ number, description });
+    rows.push({ number, problem, description });
     index += 1;
   }
   if (rows.length === 0) throw new Error('Development release header table must contain at least one PR row');
@@ -141,7 +144,7 @@ async function checkDevReleaseTable({ github, context, core, isAncestor = isAnce
   if (!ordered) throw new Error(`Development release header table must follow merge order: ${expectedNumbers.map((n) => `#${n}`).join(', ') || '(none)'}`);
 
   core.info(`[dev-release-table] PASS: promotion PR #${promotionPr.number} lists all ${expected.length} merged PRs since main-to-dev sync #${latestSync.number}`);
-  for (const row of rows) core.info(`[dev-release-table] #${row.number}: ${row.description}`);
+  for (const row of rows) core.info(`[dev-release-table] #${row.number}: problem=${row.problem}; change=${row.description}`);
   return { checked: true, promotionPr: promotionPr.number, syncPr: latestSync.number, mergedPrNumbers: expectedNumbers };
 }
 
