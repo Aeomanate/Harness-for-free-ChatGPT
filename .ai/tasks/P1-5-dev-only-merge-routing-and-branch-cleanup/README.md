@@ -51,6 +51,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 ## Pull-request allocation
 
 - Initial branch-routing enforcement: [PR #136](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/136), targeting `dev`.
+- Connector-driven cleanup event support: [PR #170](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/170), targeting `dev`.
 - Cleanup-sink and maintenance-merge clarifications: [PR #150](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/150), targeting `dev`.
 
 ## Follow-up finding — zero-file-diff cleanup sink PRs
@@ -125,8 +126,8 @@ The new `issues.closed` trigger calls a reusable workflow with write permissions
 
 ### Subtasks
 
-- [ ] Restrict issue-close cache access | Disable cache access for the low-trust issue-close caller.
-- [ ] Revalidate workflow and deletion behavior | Pass actionlint and both PR-close/issue-close behavior tests.
+- [x] Restrict issue-close cache access | Disable cache access for the low-trust issue-close caller.
+- [x] Revalidate workflow and deletion behavior | Pass actionlint and both PR-close/issue-close behavior tests.
 
 ## Follow-up finding — connector-driven PR closure (2026-12-27)
 
@@ -134,8 +135,8 @@ Closing final sink PRs through the GitHub Connector records an issue-level `clos
 
 ### Subtasks
 
-- [ ] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
-- [ ] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
+- [x] Support connector-driven PR close events | Handle issue-close events for PRs without processing ordinary issues.
+- [x] Test both closure paths | Cover pull-request and issue events plus every existing deletion safety gate.
 - [ ] Retire final cleanup sinks | Close the sinks and verify exact refs are removed by merge-deleter.
 
 
