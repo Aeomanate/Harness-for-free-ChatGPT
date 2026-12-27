@@ -41,7 +41,7 @@ The freshness check is the required, machine-readable blocker. A PR comment is s
 - [x] Make comment notification best-effort | Ignore only permission-denied comment API errors and emit a warning.
 - [x] Add behavior tests | Cover list/create permission denial and propagate unrelated failures.
 - [x] Validate exact head | Exact-head full CI passed on ready PR head b10d6af; fast CI and version lifecycle also passed.
-- [ ] Merge to dev | Merge only after exact-head validation passes.
+- [x] Merge to dev | PR #166 merged to dev as `80f1da81635652469b010a261d8da0bf036ddb1f` after exact-head validation passed.
 
 ## PR allocation
 
@@ -52,3 +52,25 @@ The freshness check is the required, machine-readable blocker. A PR comment is s
 - Version lifecycle: [run #52076412611](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076412611).
 - Ready-only full CI: [run #52076536223](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52076536223).
 - Ready for review; merge only after exact-head checks remain green.
+
+
+## Follow-up — consumer stale-PR comments can still fail dev scans (2026-12-27)
+
+Klawing dev-push run `52108493239` correctly published the failed `Harness freshness` check run `161033379466` for stale PR #7, then failed the scan when `notify-stale-consumer-prs.js` received HTTP 403 from `issues.createComment`. Its `notifyOnce` path also does not protect `issues.listComments`. This is the same optional-comment failure already fixed for the Harness-owned PR scanner in PR #166.
+
+The consumer scanner must keep check creation/update mandatory and fail-closed, while making only the optional comment best-effort. Catch HTTP 403 or `Resource not accessible by integration` from comment listing/creation, emit a warning naming the PR and missing comment permission, and continue. All other API errors must still fail. Do not broaden permissions or add credentials.
+
+### Consumer notification follow-up subtasks
+
+- [x] Plan consumer notification follow-up | Record the Klawing dev-push failure and the matching best-effort behavior already used by the Harness-owned scanner.
+- [x] Make consumer comment notification best-effort | Catch only HTTP 403 or `Resource not accessible by integration` from optional comment listing/creation after the freshness check is written; emit a PR-specific warning.
+- [x] Add consumer notifier behavior tests | Cover list/create 403 as non-blocking and list/create HTTP 500 as propagated failures.
+- [ ] Validate exact PR head | Run focused tests, fast Harness CI, workflow checks and ready-only full CI.
+- [ ] Merge consumer notification fix to dev | Merge only after exact-head checks pass.
+
+### PR allocation — consumer notification follow-up
+
+- Branch: `P1-0-consumer-stale-comment-permissions`
+- Base: `dev`
+- [x] Record consumer notification PR allocation | Link PR #192 and its canonical Problem/Impact/Original task/Execution/Handoff body structure.
+- PR: [#192](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/192).
