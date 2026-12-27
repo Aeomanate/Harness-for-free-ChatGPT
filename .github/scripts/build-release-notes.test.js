@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildReleaseNotes, parsePromotionRows } = require('./build-release-notes');
+const { buildReleaseNotes, parsePromotionRows, promotionRowIndex } = require('./build-release-notes');
 
 function pr(number, sha, overrides = {}) {
   return {
@@ -13,11 +13,19 @@ function pr(number, sha, overrides = {}) {
   };
 }
 const promotion = {
-  baseRefName: 'main', headRefName: 'dev',
+  number: 176, mergedAt: '2026-12-26T10:00:00Z', baseRefName: 'main', headRefName: 'dev',
   body: '## Original task\n\n### Changes included in this development release\n\n' +
     '| PR | Problem | Change |\n|---|---|---|\n' +
     '| [#12](https://github.com/example/harness/pull/12) | Stops stale routing | Adds exact routing |\n' +
     '| [#13](https://github.com/example/harness/pull/13) | Prevents lost work | Preserves all commits |\n'
+};
+const laterPromotion = {
+  number: 177, mergedAt: '2026-12-27T10:30:00Z', baseRefName: 'main', headRefName: 'dev',
+  body: '## Original task\n\n### Changes included in this development release\n\n' +
+    '| PR | Problem | Change |\n|---|---|---|\n' +
+    '| [#12](https://github.com/example/harness/pull/12) | Updated stale routing | Refines exact routing |\n' +
+    '| [#13](https://github.com/example/harness/pull/13) | Preserves newly tracked work | Preserves all commits |\n' +
+    '| [#14](https://github.com/example/harness/pull/14) | Missing batch coverage | Adds batch coverage |\n'
 };
 
 test('development notes render a four-column row from the promotion inventory and source author', () => {
@@ -45,7 +53,7 @@ test('stable notes preserve exact table rows and development merge order', () =>
   assert.match(notes, /source=table/);
 });
 test('legacy promotion tables keep their change row and derive problem from the PR', () => {
-  const legacy = { baseRefName: 'main', headRefName: 'dev',
+  const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
     body: '### Changes included in this development release\n\n| PR | Change |\n|---|---|\n' +
       '| [#12](https://github.com/example/harness/pull/12) | Editorial change |\n' };
   const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [legacy], allowLegacy: true });
@@ -58,15 +66,95 @@ test('new stable releases fail when a PR has no authoritative promotion-table ro
   assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] }), /missing its authoritative Problem\/Change row/);
 });
 
+test('new stable releases reject a promotion table for a different PR batch with diagnostics', () => {
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
+    promotions: [laterPromotion] }), /No promotion table matches stable release batch \[#12\]; available batches: \[#12, #13, #14\]/);
+});
+
+test('legacy backfill ignores later promotion tables when no exact historical batch exists', () => {
+  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
+    promotions: [laterPromotion], allowLegacy: true });
+  assert.match(notes, /Fixes problem 12\./)
+  assert.doesNotMatch(notes, /Updated stale routing/);
+  assert.match(notes, /source=legacy/);
+});
+
 test('parses a three-column promotion inventory', () => {
   assert.deepEqual(parsePromotionRows(promotion.body), [
     { number: 12, problem: 'Stops stale routing', change: 'Adds exact routing' },
     { number: 13, problem: 'Prevents lost work', change: 'Preserves all commits' }
   ]);
 });
-test('conflicting promotion rows fail closed', () => {
+test('conflicting exact promotion tables for the same stable batch fail closed', () => {
   const other = { ...promotion, body: promotion.body.replace('Adds exact routing', 'Changes routing differently') };
-  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [promotion, other] }), /Conflicting promotion table rows/);
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [promotion, other] }), /Conflicting exact promotion tables/);
+});
+
+test('stable backfill selects the promotion table whose PR set exactly matches the historical release batch', () => {
+  const earlier = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [laterPromotion, promotion], allowLegacy: true });
+  assert.match(earlier, /Stops stale routing/);
+  assert.doesNotMatch(earlier, /Updated stale routing/);
+  const later = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b', 'merge-c'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b'), pr(14, 'merge-c')], promotions: [promotion, laterPromotion] });
+  assert.match(later, /Updated stale routing/);
+  assert.match(later, /Missing batch coverage/);
+  assert.match(later, /source=table/);
+});
+
+test('stable exact batch prefers modern rows over an earlier legacy inventory', () => {
+  const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
+    body: `### Changes included in this development release
+
+| PR | Change |
+|---|---|
+| [#12](https://github.com/example/harness/pull/12) | Legacy change 12 |
+| [#13](https://github.com/example/harness/pull/13) | Legacy change 13 |
+` };
+  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [legacy, promotion], allowLegacy: true });
+  assert.match(notes, /Stops stale routing/);
+  assert.match(notes, /Adds exact routing/);
+  assert.doesNotMatch(notes, /Legacy change/);
+  assert.match(notes, /source=table/);
+  const conflictingLegacy = { ...legacy, body: legacy.body.replace('Legacy change 12', 'Different legacy change') };
+  assert.notEqual(conflictingLegacy.body, legacy.body);
+  assert.deepEqual(parsePromotionRows(conflictingLegacy.body).map((row) => row.change),
+    ['Different legacy change', 'Legacy change 13']);
+  assert.throws(() => promotionRowIndex([legacy, conflictingLegacy], {
+    mode: 'stable', expectedNumbers: [12, 13], allowLegacy: true
+  }), /Conflicting exact promotion tables/);
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [legacy, conflictingLegacy], allowLegacy: true }),
+  /Conflicting exact promotion tables/);
+});
+
+test('development notes use the earliest later promotion inventory containing their PR', () => {
+  const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
+    promotions: [laterPromotion, promotion] });
+  assert.match(notes, /Stops stale routing/);
+  assert.doesNotMatch(notes, /Updated stale routing/);
+  assert.match(notes, /source=table/);
+});
+
+test('development notes prefer the earliest modern row over an earlier legacy row', () => {
+  const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
+    body: '### Changes included in this development release\n\n| PR | Change |\n|---|---|\n' +
+      '| [#12](https://github.com/example/harness/pull/12) | Legacy change wording |\n' };
+  const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')],
+    promotions: [legacy, promotion] });
+  assert.match(notes, /Stops stale routing/);
+  assert.match(notes, /Adds exact routing/);
+  assert.doesNotMatch(notes, /Legacy change wording/);
+  assert.match(notes, /source=table/);
+});
+
+test('duplicate PR rows inside one promotion table fail closed', () => {
+  const duplicate = { ...promotion, body: promotion.body +
+    '| [#12](https://github.com/example/harness/pull/12) | Duplicate row | Duplicate change |\n' };
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-a', 'merge-b'],
+    prs: [pr(12, 'merge-a'), pr(13, 'merge-b')], promotions: [duplicate] }), /Duplicate promotion table row/);
 });
 test('missing and ambiguous merge metadata fail', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['missing'], prs: [] }), /found 0/);

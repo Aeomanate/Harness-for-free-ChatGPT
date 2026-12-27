@@ -74,20 +74,68 @@ function parsePromotionRows(body) {
   }
   return rows;
 }
-function promotionRowIndex(promotions) {
-  const index = new Map();
+function promotionRowIndex(promotions, options = {}) {
+  const mode = options.mode || 'dev';
+  const expectedNumbers = (options.expectedNumbers || []).map(Number);
+  const allowLegacy = options.allowLegacy === true;
+  const candidates = [];
   for (const promotion of promotions || []) {
     if (promotion.baseRefName && promotion.baseRefName !== 'main') continue;
     if (promotion.headRefName && promotion.headRefName !== 'dev') continue;
-    for (const row of parsePromotionRows(promotion.body)) {
-      const existing = index.get(row.number);
-      if (existing && (existing.problem !== row.problem || existing.change !== row.change)) {
-        throw new Error('Conflicting promotion table rows for PR #' + row.number);
+    const rows = parsePromotionRows(promotion.body);
+    if (rows.length === 0) continue;
+    const seen = new Set();
+    for (const row of rows) {
+      if (seen.has(row.number)) throw new Error('Duplicate promotion table row for PR #' + row.number);
+      seen.add(row.number);
+    }
+    const mergedAt = Date.parse(promotion.mergedAt || promotion.merged_at || '');
+    candidates.push({
+      rows,
+      mergedAt: Number.isFinite(mergedAt) ? mergedAt : Number.POSITIVE_INFINITY,
+      number: Number(promotion.number) || 0
+    });
+  }
+  candidates.sort((left, right) => left.mergedAt - right.mergedAt || left.number - right.number);
+
+  if (mode === 'stable') {
+    const exact = candidates.filter((candidate) =>
+      candidate.rows.length === expectedNumbers.length &&
+      candidate.rows.every((row, index) => row.number === expectedNumbers[index]));
+    if (exact.length === 0) {
+      if (allowLegacy || candidates.length === 0) return new Map();
+      if (candidates.length > 0) {
+        const expected = expectedNumbers.map((number) => '#' + number).join(', ');
+        const available = candidates.map((candidate) =>
+          '[' + candidate.rows.map((row) => '#' + row.number).join(', ') + ']'
+        ).join('; ');
+        throw new Error('No promotion table matches stable release batch [' + expected + ']; available batches: ' + available);
       }
-      index.set(row.number, row);
+      return new Map();
+    }
+    const modernExact = exact.filter((candidate) => candidate.rows.every((row) => row.problem));
+    const authoritative = modernExact.length > 0 ? modernExact : exact;
+    const signatures = new Set(authoritative.map((candidate) =>
+      JSON.stringify(candidate.rows.map((row) => [row.number, row.problem, row.change]))));
+    if (signatures.size > 1) {
+      throw new Error('Conflicting exact promotion tables for stable release batch: ' + expectedNumbers.map((n) => '#' + n).join(', '));
+    }
+    return new Map(authoritative[authoritative.length - 1].rows.map((row) => [row.number, row]));
+  }
+
+  // A development pre-release can reuse the first promotion inventory that later
+  // included its PR. Later stable batches may repeat that PR with revised summaries.
+  const modernRows = new Map();
+  const legacyRows = new Map();
+  for (const candidate of candidates) {
+    for (const row of candidate.rows) {
+      const target = row.problem ? modernRows : legacyRows;
+      if (!target.has(row.number)) target.set(row.number, row);
     }
   }
-  return index;
+  // The first modern row is authoritative. Earlier legacy inventories are
+  // fallback only and must not hide a later Problem/Change row.
+  return new Map([...legacyRows, ...modernRows]);
 }
 function summarizePr(pr, tableRow, mode, allowLegacy) {
   if (mode === 'stable' && (!tableRow || !tableRow.problem || !tableRow.change) && !allowLegacy) {
@@ -121,9 +169,8 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
     if (!index.has(sha)) index.set(sha, []);
     index.get(sha).push(pr);
   }
-  const tableRows = promotionRowIndex(promotions);
   const seen = new Set();
-  const entries = mergeShas.map((sha) => {
+  const resolved = mergeShas.map((sha) => {
     if (seen.has(sha)) throw new Error('Duplicate development merge in release-note input: ' + sha);
     seen.add(sha);
     const matches = index.get(sha) || [];
@@ -137,6 +184,14 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
         !url.endsWith('/pull/' + number)) {
       throw new Error('Merged PR metadata is incomplete or unsafe for merge ' + sha);
     }
+    return { pr, number, url };
+  });
+  const tableRows = promotionRowIndex(promotions, {
+    mode,
+    expectedNumbers: resolved.map((entry) => entry.number),
+    allowLegacy
+  });
+  const entries = resolved.map(({ pr, number, url }) => {
     const summary = summarizePr(pr, tableRows.get(number), mode, allowLegacy);
     return { number, url, problem: escapeMarkdownText(summary.problem), change: escapeMarkdownText(summary.change),
       author: escapeMarkdownText('@' + summary.author), source: summary.source };
