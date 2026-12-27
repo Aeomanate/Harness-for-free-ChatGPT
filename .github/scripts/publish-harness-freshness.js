@@ -41,9 +41,12 @@ function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, c
   };
 }
 
-async function publishHarnessFreshnessCheck({ github, owner, repo, pr, refreshOutcome, currentBaseSha, harnessTestedSha, currentHarnessSha }) {
+async function publishHarnessFreshnessCheck({ github, owner, repo, pr, refreshOutcome, currentBaseSha, harnessTestedSha, currentHarnessSha, runId, runAttempt }) {
   if (!pr || !Number.isInteger(pr.number) || !pr.head || !pr.head.sha) {
     throw new Error('Cannot publish Harness freshness without an exact PR number and head SHA');
+  }
+  if (!Number.isSafeInteger(runId) || runId <= 0 || !Number.isSafeInteger(runAttempt) || runAttempt <= 0) {
+    throw new Error('Cannot publish a unique Harness freshness check without a valid workflow run ID and attempt');
   }
   const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
   const previous = checks.data.check_runs
@@ -58,19 +61,15 @@ async function publishHarnessFreshnessCheck({ github, owner, repo, pr, refreshOu
     title: decision.conclusion === 'success' ? 'Harness context is current' : 'Harness context must be refreshed',
     summary: fields.concat(['', decision.narrative]).join('\n'),
   };
-  const payload = {
+  const completedAt = new Date();
+  const startedAt = new Date(completedAt.getTime() - 1000);
+  await github.rest.checks.create({
     owner, repo, status: 'completed', conclusion: decision.conclusion,
-    completed_at: new Date().toISOString(), output,
-  };
-  if (previous) {
-    await github.rest.checks.update({ ...payload, check_run_id: previous.id });
-  } else {
-    await github.rest.checks.create({
-      ...payload, name: CHECK_NAME, head_sha: pr.head.sha,
-      external_id: 'harness-freshness-pr-' + pr.number,
-    });
-  }
-  return { ...decision, output, updated: Boolean(previous) };
+    started_at: startedAt.toISOString(), completed_at: completedAt.toISOString(), output,
+    name: CHECK_NAME, head_sha: pr.head.sha,
+    external_id: 'harness-freshness-pr-' + pr.number + '-run-' + runId + '-attempt-' + runAttempt,
+  });
+  return { ...decision, output, created: true, updated: false };
 }
 
 module.exports = { freshnessDecision, publishHarnessFreshnessCheck };
