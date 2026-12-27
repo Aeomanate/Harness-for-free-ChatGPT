@@ -81,7 +81,7 @@ const modernPromotion = {
     'Reviewers need the exact merged development batch.', '',
     originalTaskWithHeader, '',
     '| Severity | Original tasks |',
-    '|---|---|---|',
+    '|---|---|',
     '| **Substantial** | Promote the validated development history. |',
     '| **Additive** | — |',
     '| **Fixes** | — |',
@@ -179,7 +179,7 @@ test('rejects empty and overlong Problem and Change cells', () => {
 });
 
 test('rejects malformed links and wrong repository links', () => {
-  const malformed = promotion.body.replace(tableRows[2], '| #51 | useful summary |');
+  const malformed = promotion.body.replace(tableRows[2], '| #51 | useful problem | useful summary |');
   assert.throws(() => parseHeaderTable(malformed, repository), /Malformed development release header row/);
   const wrongRepo = promotion.body.replace(
     tableRows[2],
@@ -196,7 +196,7 @@ test('rejects a missing merged dev PR', async () => {
 test('rejects PR-link rows hidden outside the single release inventory table', () => {
   const hidden = promotion.body + '\n\n| [#999](https://github.com/' + repository + '/pull/999) | Hidden problem | Hidden release entry |';
   assert.throws(() => parseHeaderTable(hidden, repository), /outside its single release inventory table/);
-  const malformedHidden = promotion.body + '\n\n| [#999] | Hidden malformed release entry |';
+  const malformedHidden = promotion.body + '\n\n| [#999] | Hidden problem | Hidden malformed release entry |';
   assert.throws(() => parseHeaderTable(malformedHidden, repository), /outside its single release inventory table/);
 });
 
