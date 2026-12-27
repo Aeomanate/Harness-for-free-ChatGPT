@@ -414,3 +414,28 @@ A real Klawing PR #26 validation run published a green required `Harness freshne
 - Branch: `P0-0-fix-freshness-check-evidence`
 - Base: `dev`
 - PR: pending creation.
+
+## Follow-up finding — real consumer still rejects the successful freshness check (2026-12-27)
+
+Klawing PR #28 is an exact `main` → `dev` synchronization PR. Its current `Harness freshness` check-run (161170556202) is completed successfully and records the exact current target base `506a502764db679c22d9d0f33c7bfad7dd25332e` and Harness dev `a701a97c1acfd874e25fb62870cdfaff16b3f706`. All other required PR checks also pass, but GitHub still rejects the merge with `Required status check "Harness freshness" is expected.`
+
+The publisher updates the same completed check-run in place across repeated PR events. The check-run remains attached to its original check suite (140923641262), while later check suites for the same PR/head are created without a new `Harness freshness` run. A separate consumer feature PR #29 created its freshness check-run on its initial validation and merged successfully. This supports—but does not yet prove—the hypothesis that updating a completed check-run from an older suite is not sufficient for the consumer's required ruleset.
+
+### Correction to previous PR allocation
+
+- The previous follow-up was implemented and merged as PR #194 (`4ca11029f3648b0276d5a972cb320d5e6ca0b657`). It fixed missing/inconsistent revision evidence and added behavior tests, but the planned real-consumer ruleset verification remains incomplete. The earlier `PR: pending creation` line is historical and is superseded by this correction.
+
+### Scope and acceptance
+
+- Publish a new `Harness freshness` check-run for each PR validation attempt, with a unique external ID tied to the PR, workflow run and attempt. Do not reuse a completed check-run from an earlier check suite.
+- Preserve the previous evidence marker in a new failed check when refresh fails; the newest check-run must represent the newest validation attempt.
+- Keep fail-closed SHA validation and the exact synchronization-PR exception unchanged.
+- Behavior tests cover first publication, a second attempt with an existing completed check, failed refresh with prior evidence, unique run identity and latest-run outcome.
+- Verify the new check-run is recognized by Klawing `MainProtect` on exact PR head #28; merge must succeed without bypassing ruleset protection.
+
+### Ordered subtasks
+
+- [ ] Publish a fresh check run per validation attempt | Create a new uniquely identified check-run instead of updating a completed prior-suite run.
+- [ ] Validate exact Harness PR head | Run focused behavior tests, fast CI, workflow validation and ready-only full validation.
+- [ ] Verify real consumer required check | Confirm the newest check-run satisfies Klawing `MainProtect` on the exact PR head.
+- [ ] Merge fix to Harness dev | Merge only after exact-head validation and the real consumer gate both pass.
