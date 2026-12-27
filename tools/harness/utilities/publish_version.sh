@@ -286,9 +286,9 @@ backfill_existing_release_notes() {
   while IFS='|' read -r version prerelease; do
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]] || continue
     current_body="$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' 2>/dev/null)" || fail "cannot read existing release body: $version"
-    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v3;source=[a-z]+ -->' | head -n 1 || true)"
-    if [[ "$marker" == '<!-- harness-release-notes:v3;source=table -->' ]]; then
-      log "historical release $version already has a completed v3 description"
+    marker="$(printf '%s' "$current_body" | grep -oE '<!-- harness-release-notes:v4;source=[a-z]+ -->' | head -n 1 || true)"
+    if [[ "$marker" == '<!-- harness-release-notes:v4;source=table -->' ]]; then
+      log "historical release $version already has a completed v4 description"
       continue
     fi
     tag_sha="$(git -C "$ROOT" rev-parse --verify "refs/tags/$version^{commit}" 2>/dev/null)" || fail "release $version has no locally fetched immutable tag"
