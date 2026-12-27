@@ -52,6 +52,20 @@ test('stable notes preserve exact table rows and development merge order', () =>
   assert.match(notes, /@author13/);
   assert.match(notes, /source=table/);
 });
+test('generated stable-promotion branches can provide the exact stable batch table', () => {
+  const releasePromotion = { ...promotion, headRefName: 'release/harness-1.6.1-stable-promotion' };
+  const notes = buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-b', 'merge-c'], prs: [
+    pr(13, 'merge-c'), pr(12, 'merge-b')
+  ], promotions: [releasePromotion] });
+  assert.ok(notes.indexOf('#12') < notes.indexOf('#13'));
+  assert.match(notes, /Stops stale routing/);
+});
+test('feature branches cannot provide stable promotion wording', () => {
+  const featurePromotion = { ...promotion, headRefName: 'feature/merge-only-pr-range-fix' };
+  assert.throws(() => buildReleaseNotes({ mode: 'stable', mergeShas: ['merge-b', 'merge-c'], prs: [
+    pr(13, 'merge-c'), pr(12, 'merge-b')
+  ], promotions: [featurePromotion] }), /missing its authoritative Problem\\/Change row/);
+});
 test('legacy promotion tables keep their change row and derive problem from the PR', () => {
   const legacy = { number: 175, mergedAt: '2026-12-26T09:00:00Z', baseRefName: 'main', headRefName: 'dev',
     body: '### Changes included in this development release\n\n| PR | Change |\n|---|---|\n' +
