@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildReleaseNotes, parsePromotionRows, promotionRowIndex } = require('./build-release-notes');
+const { buildReleaseNotes, parsePromotionRows, promotionRowIndex, taskSeverity } = require('./build-release-notes');
 
 function pr(number, sha, overrides = {}) {
   return {
@@ -34,7 +34,7 @@ test('development notes render a four-column row from the promotion inventory an
   assert.match(notes, /Stops stale routing/);
   assert.match(notes, /Adds exact routing/);
   assert.match(notes, /@author12/);
-  assert.match(notes, /harness-release-notes:v3;source=table/);
+  assert.match(notes, /harness-release-notes:v4;source=table/);
 });
 test('unpromoted development release uses a concise interim summary and author', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] });
@@ -169,7 +169,7 @@ test('empty batches and duplicate merge inputs fail', () => {
 });
 test('Markdown and HTML in source data are escaped', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', {
-    body: '## Problem\n\nUses [unsafe](https://bad).\n\n## Execution / implementation\n\n- Adds <img src=x> and *formatting*.'
+    body: '## Problem\n\nUses [unsafe](https://bad).\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | — |\n| **Additive** | Escaping fixture metadata. |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Adds <img src=x> and *formatting*.'
   })] });
   assert.ok(notes.includes('\\[unsafe\\]'));
   assert.ok(notes.includes('&lt;img src=x&gt;'));
@@ -188,8 +188,37 @@ test('release rows sort by severity and preserve merge order within each severit
   };
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['m-fix', 'm-add-a', 'm-sub', 'm-add-b', 'm-unknown'],
     prs: [make(21, 'm-fix', 'Fixes'), make(22, 'm-add-a', 'Additive'), make(23, 'm-sub', 'Substantial'),
-      make(24, 'm-add-b', 'Additive'), pr(25, 'm-unknown', { body: '## Problem\n\nLegacy problem.\n\n## Execution / implementation\n\n- Legacy change.' })] });
+      make(24, 'm-add-b', 'Additive'), make(25, 'm-unknown', 'Fixes')] });
   const numbers = [...notes.matchAll(/\[#(\d+)\]/g)].map((match) => Number(match[1]));
   assert.deepEqual(numbers, [23, 22, 24, 21, 25]);
-  assert.match(notes, /\| \[#25\]\([^)]*\) \| Unspecified \|/);
+  assert.match(notes, /\| \[#25\]\([^)]*\) \| Fixes \|/);
+});
+
+test('release generation fails closed when a merged PR has no severity table', () => {
+  const legacy = pr(26, 'm-no-severity', {
+    body: '## Problem\n\nLegacy problem.\n\n## Execution / implementation\n\n- Legacy change.'
+  });
+  assert.throws(
+    () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-no-severity'], prs: [legacy] }),
+    /exactly one Severity \/ Original tasks table/
+  );
+});
+
+test('release generation rejects a severity table with no actual original task', () => {
+  const body = '## Problem\n\nProblem.\n\n' +
+    '| Severity | Original tasks |\n|---|---|\n' +
+    '| **Substantial** | — |\n| **Additive** | — |\n| **Fixes** | — |\n\n' +
+    '## Execution / implementation\n\n- Change.';
+  assert.throws(
+    () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-empty-severity'], prs: [pr(27, 'm-empty-severity', { body })] }),
+    /no actual original task/
+  );
+});
+
+test('severity selection uses the highest category among actual requested outcomes', () => {
+  const body = '| Severity | Original tasks |\n|---|---|\n' +
+    '| **Substantial** | Changes an established contract. |\n' +
+    '| **Additive** | Adds a distinct capability. |\n' +
+    '| **Fixes** | Repairs an existing defect. |';
+  assert.equal(taskSeverity(body), 'Substantial');
 });

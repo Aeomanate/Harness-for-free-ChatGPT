@@ -218,7 +218,7 @@ git -C "$repo" checkout -q dev
 git -C "$repo" merge --no-ff -qm 'Merge feature source into dev' "$integrated_source"
 git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
-node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | — |\\n| **Additive** | Exercise integrated-source acceptance. |\\n| **Fixes** | — |\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
 assert_tag 1.5.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
@@ -240,7 +240,7 @@ git -C "$repo" push -q origin refs/tags/1.3.0
 printf 'false\n' > "$mock_releases/1.3.0"
 printf 'legacy pre-feature description\n' > "$mock_releases/1.3.0.notes"
 log 'historical backfill updates only release notes and is idempotent'
-printf '<!-- harness-release-notes:v2;source=table -->\nold four-column release table\n' > "$mock_releases/1.6.0.notes"
+printf '<!-- harness-release-notes:v3;source=table -->\nold four-column release table\n' > "$mock_releases/1.6.0.notes"
 printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.5.2-dev.notes"
 tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
@@ -249,13 +249,13 @@ edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 [[ "$edits_after" -eq "$((edits_before + 5))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 5))"
 [[ "$(cat "$mock_releases/1.3.0.notes")" == 'legacy pre-feature description' ]] || fail 'unreconstructable pre-feature release description was overwritten'
 assert_release 1.6.0 false
-assert_release_notes 1.6.0 '<!-- harness-release-notes:v3;source=table -->'
+assert_release_notes 1.6.0 '<!-- harness-release-notes:v4;source=table -->'
 assert_release_notes 1.6.0 '| PR | Severity | Problem | Change | Author |'
 for tag in 1.4.1-dev 1.4.2-dev 1.5.1-dev 1.5.2-dev; do
   assert_release_notes "$tag" '| PR | Severity | Problem | Change | Author |'
 done
 assert_release_notes 1.5.1-dev 'Implements feature/three.'
-assert_release_notes 1.5.2-dev '<!-- harness-release-notes:v3;source=table -->'
+assert_release_notes 1.5.2-dev '<!-- harness-release-notes:v4;source=table -->'
 assert_release_notes 1.5.2-dev 'Integrates a feature source.'
 tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 [[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
