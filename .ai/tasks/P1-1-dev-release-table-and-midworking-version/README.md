@@ -234,6 +234,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [ ] Test legacy backfill fallback for unmatched batches | Ensure a later table is not reused for an older stable batch without an exact table.
 - [ ] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
 - [ ] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
+- [x] Record exact fallback test coverage | Preserve the earlier behavior-test commit's original task label.
 - [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [ ] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
 - [ ] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
