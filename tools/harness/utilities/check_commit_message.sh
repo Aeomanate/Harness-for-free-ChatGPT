@@ -459,7 +459,7 @@ TASK="${BASH_REMATCH[1]}"
 ITEM="${BASH_REMATCH[2]}"
 DETAIL="${BASH_REMATCH[3]}"
 NORMALIZED="$(tr '[:upper:]' '[:lower:]' <<< "$SUBJECT")"
-if [[ "$NORMALIZED" =~ ^\[original[[:space:]]+task\][[:space:]] ]] || [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|tbd|todo)([^[:alnum:]_-]|$) ]] || [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])placeholder([[:space:]]*$|[[:space:]]+(text|value|content|here)$) ]] || [[ "$SUBJECT" =~ \<[^>]+\> ]]n
+if [[ "$NORMALIZED" =~ ^\[original[[:space:]]+task\][[:space:]] ]] || [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])(backlog[[:space:]]+item|concise[[:space:]]+implementation[[:space:]]+detail|tbd|todo)([^[:alnum:]_-]|$) ]] || [[ "$NORMALIZED" =~ (^|[^[:alnum:]_-])placeholder([[:space:]]*$|[[:space:]]+(text|value|content|here)$) ]] || [[ "$SUBJECT" == *'<'*'>'* ]]
   fail 'Subject contains an unresolved template or placeholder'
 fi
 ITEM_WORDS="$(words "$ITEM")"
