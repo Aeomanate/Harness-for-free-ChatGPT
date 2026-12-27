@@ -44,7 +44,7 @@ This blocks PR #161 because an earlier task-record commit accidentally contained
 - [x] Test ambiguous mapping behavior | Cover valid, absent, duplicate, malformed, mismatched and duplicate-item mappings.
 - [x] Test PR #161 historical commit | Preserve and accept the exact original PR-allocation commit through its SHA mapping.
 - [x] Pass fast checker self-tests | The exact-head fast repository checks passed after the 45-case checker suite.
-- [ ] Run checker self-tests in full CI | Validate the same behavior in the full adapter suite on Ready for review.
+- [x] Run checker self-tests in full CI | Full adapter suite passed on Ready for review (run #52075224897).
 - [x] Verify PR #161 history | Confirm commit 158e08dcebcb39fa9bfc9ab45722608f50134ea5 passes with an exact mapping; no history rewrite.
 - [ ] Merge fix to dev | Merge only after exact-head validation passes.
 
