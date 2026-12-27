@@ -287,3 +287,19 @@ Historical backfill stopped at stable release `1.9.0`: its source ended at a mai
 
 - [x] Add severity to release-note tables | Add a Severity column immediately after PR, derive each row's highest non-empty original-task severity from the source PR body, sort rows by severity descending (Substantial, Additive, Fixes), and preserve merge order within each severity.
 - [x] Record implementation and verification status | Mark completed release-window and severity subtasks after hosted lifecycle and CI validation.
+
+
+## Follow-up request — correct release severity classification (2026-12-27)
+
+The stable release 1.23.0 marked every included PR as Substantial. The release builder correctly selects the highest non-empty severity row, but source PR descriptions #192 and #193 classify generic preservation context as Substantial, inflating the actual change severity. Keep #194 Substantial because it changes the authoritative freshness-check evidence contract; classify #193 as Additive because it adds a separate trusted cleanup command without changing the existing cleanup contract; classify #192 as Fixes because it corrects optional notification permission handling without changing the freshness gate contract.
+
+- Correct source PR severity tables without rewriting merge history.
+- Bump the generated release-note schema marker so historical release backfill regenerates descriptions from corrected source metadata.
+- Add behavior tests proving the source severity selection and schema regeneration behavior.
+- Run the release-note unit suite and full CI; verify 1.23.0 sorts #194, #193, #192 by Substantial, Additive, Fixes respectively and that other historical releases remain reconstructable.
+
+### Subtask
+
+- [ ] Correct source PR severity classifications | Update merged PR #192 to Fixes and #193 to Additive; retain #194 as Substantial.
+- [ ] Regenerate historical release descriptions | Bump the release-note schema marker and run publisher backfill for all existing releases.
+- [ ] Verify generated severity output | Assert 1.23.0 rows are sorted Substantial, Additive, Fixes and verify all historical releases.
