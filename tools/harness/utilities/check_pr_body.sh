@@ -122,16 +122,7 @@ validate_section(){
 }
 validate_overlap_review(){
   local overlap headings field compact
-  headings="$(grep -c '^### Overlap reviewtask_table="$(sed -n '/^## Original task$/,/^## Execution \/ implementation$/p' "$BODY_FILE")"
-severity_rows="$(grep -E '^\| \*\*(Substantial|Additive|Fixes)\*\* \|' <<< "$task_table" | sed -E 's/^\| \*\*([^*]+)\*\* \|.*/\1/' || true)"
-[[ "$severity_rows" == $'Substantial\nAdditive\nFixes' ]] || fail 'Original task table must contain exactly Substantial, Additive and Fixes in order'
-grep -Fqx '| Severity | Original tasks |' <<< "$task_table" || fail 'Original task table header missing'
-if ! awk '
-  { rest=$0; while (match(rest, /<\/?ul>/)) { tag=substr(rest,RSTART,RLENGTH); if (tag=="<ul>") depth++; else if (--depth < 0) invalid=1; rest=substr(rest,RSTART+RLENGTH) } }
-  END { if (invalid || depth != 0) exit 1 }
-' <<< "$task_table"; then fail 'Original task table contains unbalanced HTML unordered-list tags'; fi
-printf 'PR body invariant passed: problem/impact sections, section order, severity table and HTML list nesting.\n'
- "$BODY_FILE" || true)"
+  headings="$(grep -Fxc '### Overlap review' "$BODY_FILE" || true)"
   [[ "$headings" == "1" ]] || fail "Handoff must contain exactly one ### Overlap review subsection"
   overlap="$(awk '
     /^## Handoff$/ { in_handoff=1; next }
