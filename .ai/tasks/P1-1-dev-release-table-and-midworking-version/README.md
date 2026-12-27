@@ -471,6 +471,8 @@ Do not create `release-ledger.json`, a Git-history assignment database, or a sep
 | Immutable tags | Tags 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.19.0 and 1.20.0 still point to their original promotion merge commits |
 | Stable publication | No stable promotion or tag was created; owner approval remains required |
 
+- [x] Map stable release consolidation | Provide the proposed grouping map for owner review; no release objects or tags changed.
+
 ## Proposed stable-release consolidation map
 
 This is a proposal only. No GitHub Release objects or tags are deleted by this map. If approved, merge the listed PR rows into the retained release description, then delete only the redundant GitHub Release objects; keep every immutable version tag and its commit.
