@@ -63,8 +63,8 @@ The consumer scanner must keep check creation/update mandatory and fail-closed, 
 ### Consumer notification follow-up subtasks
 
 - [x] Plan consumer notification follow-up | Record the Klawing dev-push failure and the matching best-effort behavior already used by the Harness-owned scanner.
-- [ ] Make consumer comment notification best-effort | Catch only permission-denied comment API errors after the freshness check is written.
-- [ ] Add consumer notifier behavior tests | Cover list/create 403 and propagation of unrelated API failures.
+- [x] Make consumer comment notification best-effort | Catch only HTTP 403 or `Resource not accessible by integration` from optional comment listing/creation after the freshness check is written; emit a PR-specific warning.
+- [x] Add consumer notifier behavior tests | Cover list/create 403 as non-blocking and list/create HTTP 500 as propagated failures.
 - [ ] Validate exact PR head | Run focused tests, fast Harness CI, workflow checks and ready-only full CI.
 - [ ] Merge consumer notification fix to dev | Merge only after exact-head checks pass.
 
