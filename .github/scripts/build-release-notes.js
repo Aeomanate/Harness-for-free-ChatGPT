@@ -1,5 +1,8 @@
 'use strict';
 const fs = require('node:fs');
+const EM_DASH = String.fromCharCode(0x2014);
+const EN_DASH = String.fromCharCode(0x2013);
+const ELLIPSIS = String.fromCharCode(0x2026);
 
 function cleanLinkText(value) {
   return String(value || '').replace(/[\[\]\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -20,7 +23,7 @@ function shorten(value, limit = 120) {
   if (sentence && sentence[0].trim().length <= limit) return sentence[0].trim();
   const prefix = text.slice(0, limit - 1);
   const boundary = prefix.lastIndexOf(' ');
-  return (boundary > 70 ? prefix.slice(0, boundary) : prefix).trim().replace(/[.,;:]$/, '') + '…';
+  return (boundary > 70 ? prefix.slice(0, boundary) : prefix).trim().replace(/[.,;:]$/, '') + ELLIPSIS;
 }
 function sectionText(body, heading) {
   const lines = String(body || '').replace(/\r/g, '').split('\n');
@@ -152,14 +155,14 @@ function taskSeverity(body) {
     if (!match || rows.has(match[1])) {
       throw new Error('Merged PR source has a malformed or duplicate severity row');
     }
-    const taskText = match[2].replace(/<[^>]*>/g, ' ').replace(/&mdash;/gi, '—').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+    const taskText = match[2].replace(/<[^>]*>/g, ' ').replace(/&mdash;/gi, EM_DASH).replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
     rows.set(match[1], taskText);
   }
   if (rows.size !== 3 || !['Substantial', 'Additive', 'Fixes'].every((value) => rows.has(value))) {
     throw new Error('Merged PR source must contain exactly one row for each severity');
   }
   const severity = ['Substantial', 'Additive', 'Fixes'].find((value) =>
-    rows.get(value).replace(/[—–-]/g, '').trim().length > 0);
+    rows.get(value).replace(new RegExp('[' + EM_DASH + EN_DASH + '-]', 'g'), '').trim().length > 0);
   if (!severity) throw new Error('Merged PR source severity table has no actual original task');
   return severity;
 }

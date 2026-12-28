@@ -28,7 +28,12 @@ scan(){
 if ((SELF_TEST)); then
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
   mkdir -p "$tmp/positive" "$tmp/negative"
-  printf 'English prose with café, middle dot · and em dash — valid.\n' > "$tmp/positive/valid.md"
+  accent="$(printf '\303\251')"
+  middle_dot="$(printf '\302\267')"
+  em_dash="$(printf '\342\200\224')"
+  printf 'English prose with caf%s, middle dot %s and em dash %s valid.\n' "$accent" "$middle_dot" "$em_dash" > "$tmp/positive/valid.md"
+  positive_text="$(cat "$tmp/positive/valid.md")"
+  [[ "$positive_text" == *"$accent"* && "$positive_text" == *"$middle_dot"* && "$positive_text" == *"$em_dash"* ]] || fail 'Self-test fixture did not contain the intended Unicode characters'
   printf 'Non-English script: %b\n' '\xD0\x90' > "$tmp/negative/cyrillic.md"
   printf 'Non-English script: %b\n' '\xE4\xB8\xAD' > "$tmp/negative/han.md"
   printf 'Non-English script: %b\n' '\xCE\xA9' > "$tmp/negative/greek.md"
