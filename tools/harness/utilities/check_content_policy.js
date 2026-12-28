@@ -243,7 +243,7 @@ function selfTest() {
     '+int value = 1;',
   ].join('\n');
   assert.deepEqual(scanCommentStyle(diff), [
-    { location: 'src/example.cpp:1', reason: 'first-person plural "we"' },
+    { location: 'src/example.cpp' + ':1', reason: 'first-person plural "we"' },
   ]);
   const longBlock = [
     '+++ b/src/example.cpp',
