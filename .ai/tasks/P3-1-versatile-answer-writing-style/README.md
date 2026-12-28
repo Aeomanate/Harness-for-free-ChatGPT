@@ -70,6 +70,8 @@ P3 - Establish reusable communication guidance across assistant responses and au
 
 Source repository: `Aeomanate/ClaudeTooling`.
 
+Runtime registration in `claude/settings.json` confirms that the four content hooks run sequentially on PostToolUse Edit/Write events: em-dash correction, line-citation detection, content warnings and deleted-reference reminders. Each has a ten-second timeout. The comment-style checker is a separate diff command exposed through the Git tooling registry. The document-convention validator runs six whole-tree checks and can write a combined report.
+
 - `claude/hooks/check_content.py` and `claude/hooks/_checks.py`: incremental warnings over newly inserted text. Predicates cover history narration, code-comment register, cross-directory links, bare filename link labels, inline commands, instruction section presence, workflow heading hierarchy and agent frontmatter. The generic helper name is not reused; Harness utilities will have descriptive names.
 - `git_hooks_impl/entry_points/commands/check_comment_style.py`: deterministic diff scanning for narrow comment-style rules; it explicitly separates mechanical checks from semantic proportionality review.
 - `claude/hooks/check_line_citations.py`: read-only detection of `file:line` references. Harness policy applies by context: PR bodies, commit messages, code files and Markdown documentation are checked explicitly.
