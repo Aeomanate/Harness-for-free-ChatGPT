@@ -361,11 +361,14 @@ The existing rules require task-first capture, active/archive task searches and 
 
 ### Ordered subtasks
 
-- [ ] Capture backlog-discovery failure | Record this request and its complete implementation plan.
-- [ ] Define task-state interpretation | Derive state from task records, dependencies and GitHub evidence.
-- [ ] Define complete backlog inventory | Require active-task, PR, branch and release-window reconciliation.
-- [ ] Define task selection and resumption | Extend existing owners and resume work using verified state.
-- [ ] Unify session startup order | Resolve the full preflight before task-specific discovery.
-- [ ] Define backlog reporting contract | Show remaining work, dependencies and owner actions with evidence.
+- [x] Capture backlog-discovery failure | Record this request and its complete implementation plan.
+- [x] Define task-state interpretation | Derive state from task records, dependencies and GitHub evidence.
+- [x] Define complete backlog inventory | Require active-task, PR, branch and release-window reconciliation.
+- [x] Define task selection and resumption | Extend existing owners and resume work using verified state.
+- [x] Unify session startup order | Resolve the full preflight before task-specific discovery.
+- [x] Define backlog reporting contract | Show remaining work, dependencies and owner actions with evidence.
 - [ ] Validate workflow consistency | Check links, task rules, workflow structure and relevant tests.
 - [ ] Review final diff and handoff | Confirm scope, overlap, exact-head checks and owner review state.
+- [x] Define backlog discovery | Add canonical inventory, state derivation and selection workflow.
+- [x] Unify session task discovery | Align startup order and require live backlog reconciliation.
+- [x] Require backlog reconciliation | Link the backlog procedure from root agent instructions.
