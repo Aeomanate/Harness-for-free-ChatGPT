@@ -300,7 +300,7 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 | 0ba68d0d3021c0277fc7f20c4f5cdda60256119d | Dev release table and mid-working version | Preserve batch test coverage | Preserved generator batch tests; dev batch cardinality remains enforced by the publisher. |
 | 1781b9279b5827aa44c5d4d7ea24ca25d0ae0abd | Dev release table and mid-working version | Map historical task commits | Mapped the historical commits to their canonical task items. |
 | 4a075ab1fe6d7f0ece6b19c7852522021599deb0 | Dev release table and mid-working version | Capture and map the release-summary follow-up request | Captured the user's request, scope and acceptance criteria before implementation. |
-| a56de5fde525db176f2bc29e93f1ef9cbe5f69ba | Dev release table and midworking version | Define and enforce the PR release-summary contract | Added the explicit PR release summary, separated execution-log content and changed interim release source selection. |
+| a56de5fde525db176f2bc29e93f1ef9cbe5f69ba | Dev release table and mid-working version | Define and enforce the PR release-summary contract | Added the explicit PR release summary, separated execution-log content and changed interim release source selection. |
 | 14d12b40659719cb8b3a5b1e86c9d897b85a8c31 | Dev release table and mid-working version | Add regression coverage and documentation | Updated release-note fixtures, version marker and operating documentation. |
 
 ## Follow-up finding - synchronization must preserve unpromoted dev PRs (2026-12-27)
