@@ -110,16 +110,16 @@ List independent open PRs and unmerged task branches that lack a clear task owne
 
 ## Task ownership gate
 
-Before creating a task:
+Before creating a task, complete the [backlog discovery and task-state reconciliation procedure](#backlog-discovery-and-task-state-reconciliation). Use its verified inventory as the ownership and overlap baseline.
 
-1. Read the active task record and relevant open pull-request scope.
-2. Search active and archived task titles/summaries for likely owners. Read only matching candidates and relevant artefacts; expand the search only when ownership remains ambiguous.
-3. Compare the requested outcome against every open PR targeting `dev`, every unmerged task branch with commits not reachable from `dev`, and every PR merged into `dev` since the latest `main` → `dev` synchronization. Compare the original request, root problem, intended behavior, acceptance criteria and actual diff—not titles or changed paths alone. Identify repeated root problems and consolidate them into one broad, coherent owning PR.
-4. Add implementation as a subtask under the best existing task whenever it fits. Split cross-cutting work among existing tasks rather than creating duplicate parents.
-5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
-6. Before implementation, write the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan into the owning task record.
-7. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the new task record.
-8. For planned work, do not perform implementation or other additional repository changes until the task record and plan are committed. If work has already begun before an omission is noticed, continue safe progress and repair it append-only; read-only owner discovery and task-record planning are always allowed.
+Then apply these creation-specific decisions:
+
+1. Extend the best existing task when its original request, intended outcome and acceptance criteria own the new work. Add a follow-up section and ordered subtasks; preserve the original request and every historical subtask label.
+2. Split cross-cutting work among existing task owners when each part has a distinct reviewable outcome. Keep one owning PR for each root problem under the one-root-problem/one-PR rule.
+3. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
+4. Before implementation, record the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan in the canonical task record.
+5. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the task record.
+6. For planned work, make no implementation or additional repository changes until the task record and plan are committed. If work has already begun before an omission is noticed, continue safe progress and repair it append-only; read-only owner discovery and task-record planning are always allowed.
 
 
 ## One root problem, one PR
