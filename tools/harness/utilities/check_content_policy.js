@@ -43,11 +43,41 @@ function trackedFiles(root) {
   return git(root, ['ls-files', '-z']).split('\0').filter(Boolean);
 }
 
+function openRegularFile(root, relativePath, flags) {
+  const absolutePath = path.join(root, relativePath);
+  let before;
+  try { before = fs.lstatSync(absolutePath); } catch { return null; }
+  if (!before.isFile()) return null;
+
+  let fd;
+  try {
+    fd = fs.openSync(absolutePath, flags | (fs.constants.O_NOFOLLOW || 0));
+    const opened = fs.fstatSync(fd);
+    const current = fs.lstatSync(absolutePath);
+    if (!opened.isFile() || !current.isFile() ||
+        opened.dev !== before.dev || opened.ino !== before.ino ||
+        current.dev !== opened.dev || current.ino !== opened.ino) {
+      fs.closeSync(fd);
+      return null;
+    }
+    return fd;
+  } catch (error) {
+    if (fd !== undefined) fs.closeSync(fd);
+    if (error.code === 'ELOOP' || error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
 function readText(root, relativePath) {
-  const bytes = fs.readFileSync(path.join(root, relativePath));
-  if (bytes.includes(0)) return null;
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-  catch { return null; }
+  let fd = null;
+  try {
+    fd = openRegularFile(root, relativePath, fs.constants.O_RDONLY);
+    if (fd === null) return null;
+    const bytes = fs.readFileSync(fd);
+    if (bytes.includes(0)) return null;
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch { return null; }
+  finally { if (fd !== null) fs.closeSync(fd); }
 }
 
 function scanAscii(root, files = trackedFiles(root)) {
@@ -207,12 +237,23 @@ function findEmDashes(text) {
 function fixChangedTextEmDashes(root, range) {
   const changed = [];
   for (const relativePath of changedTextFiles(root, range)) {
-    const absolutePath = path.join(root, relativePath);
-    const original = fs.readFileSync(absolutePath, 'utf8');
-    const findings = findEmDashes(original);
-    if (!findings.length) continue;
-    fs.writeFileSync(absolutePath, original.replaceAll(EM_DASH, '-'), 'utf8');
-    changed.push({ file: relativePath, lines: findings });
+    const fd = openRegularFile(root, relativePath, fs.constants.O_RDWR);
+    if (fd === null) continue;
+    try {
+      const bytes = fs.readFileSync(fd);
+      if (bytes.includes(0)) continue;
+      let original;
+      try { original = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch { continue; }
+      const findings = findEmDashes(original);
+      if (!findings.length) continue;
+      const updated = original.replaceAll(EM_DASH, '-');
+      fs.writeSync(fd, updated, 0, 'utf8');
+      fs.ftruncateSync(fd, Buffer.byteLength(updated, 'utf8'));
+      changed.push({ file: relativePath, lines: findings });
+    } finally {
+      fs.closeSync(fd);
+    }
   }
   return changed;
 }
@@ -220,7 +261,8 @@ function fixChangedTextEmDashes(root, range) {
 function checkChangedTextEmDashes(root, range) {
   const findings = [];
   for (const relativePath of changedTextFiles(root, range)) {
-    const text = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    const text = readText(root, relativePath);
+    if (text === null) continue;
     for (const hit of findEmDashes(text)) {
       findings.push({ location: relativePath + ':' + hit.line, count: hit.count });
     }
@@ -312,6 +354,28 @@ function selfTest() {
     assert.equal(fs.readFileSync(path.join(fixRoot, 'guide.md'), 'utf8').includes(String.fromCodePoint(0xB7)), true);
   } finally {
     fs.rmSync(fixRoot, { recursive: true, force: true });
+  }
+
+  const symlinkRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'harness-symlink-'));
+  try {
+    const repository = path.join(symlinkRoot, 'repo');
+    const outsideFile = path.join(symlinkRoot, 'outside.md');
+    fs.mkdirSync(repository);
+    fs.writeFileSync(outsideFile, 'Outside content ' + EM_DASH + ' must remain unchanged.\n');
+    execFileSync('git', ['init', '-q'], { cwd: repository });
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+      'commit', '--allow-empty', '-qm', 'base'], { cwd: repository });
+    const base = git(repository, ['rev-parse', 'HEAD']).trim();
+    fs.symlinkSync(outsideFile, path.join(repository, 'linked.md'));
+    execFileSync('git', ['add', 'linked.md'], { cwd: repository });
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+      'commit', '-qm', 'add symlink'], { cwd: repository });
+    const range = base + '..HEAD';
+    assert.deepEqual(fixChangedTextEmDashes(repository, range), []);
+    assert.deepEqual(checkChangedTextEmDashes(repository, range), []);
+    assert.ok(fs.readFileSync(outsideFile, 'utf8').includes(EM_DASH));
+  } finally {
+    fs.rmSync(symlinkRoot, { recursive: true, force: true });
   }
 }
 

@@ -125,7 +125,7 @@ merge_feature() {
   local merge_sha
   merge_sha="$(git -C "$repo" rev-parse HEAD)"
   if [[ "$target" == dev ]]; then
-    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const body='## Problem\\n\\nImplements '+title+'.\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+title+' |\\n| **Additive** | - |\\n| **Fixes** | - |\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Execution / implementation\\n\\n- Implements '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const empty=String.fromCharCode(0x2014);const body='## Problem\\n\\nImplements '+title+'.\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+title+' |\\n| **Additive** | '+empty+' |\\n| **Fixes** | '+empty+' |\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Execution / implementation\\n\\n- Implements '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
   fi
   printf '%s' "$merge_sha"
 }

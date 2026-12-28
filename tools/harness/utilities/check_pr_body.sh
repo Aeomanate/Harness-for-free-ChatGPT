@@ -49,7 +49,8 @@ BODY
   sed '/^## Problem$/,/^## Impact$/d' "$tmp/body.md" > "$tmp/no-problem.md"
   invalid_output="$(bash "$0" --file "$tmp/no-problem.md" 2>&1)" && fail 'Self-test accepted a missing Problem section'
   grep -Fq "$guidance" <<< "$invalid_output" || fail 'Missing Problem failure omitted mandatory-reading guidance'
-  cat > "$tmp/empty-impact.md" <<'BODY'
+  empty_marker="$(printf '\342\200\224')"
+  cat > "$tmp/empty-impact.md" <<BODY
 ## Problem
 
 The current process cannot identify the required outcome from the existing pull request description without reconstructing the missing context.
@@ -61,8 +62,8 @@ The current process cannot identify the required outcome from the existing pull 
 | Severity | Original tasks |
 |---|---|
 | **Substantial** | A |
-| **Additive** | - |
-| **Fixes** | - |
+| **Additive** | $empty_marker |
+| **Fixes** | $empty_marker |
 
 ## Execution / implementation
 

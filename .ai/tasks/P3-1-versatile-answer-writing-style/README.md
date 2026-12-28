@@ -62,6 +62,7 @@ P3 - Establish reusable communication guidance across assistant responses and au
 - [x] Update repository index | Identify the communication standard as a canonical owner.
 - [x] Validate consistency and links | Inspect ownership, wording, navigation, local references and source automation patterns; await hosted CI checks.
 - [x] Prepare review PR | Record implementation and validation evidence in the PR.
+- [x] Resolve implementation review findings | Correct file-safety, fixture coverage and validator precision.
 
 ## Pull-request allocation
 
@@ -100,7 +101,7 @@ Harness adaptation:
 - Workflow documents are discovered from `.ai/workflows/README.md`; their local links, title and section hierarchy are validated. Nested role workflow documents are discovered recursively.
 - Numeric source-line locators are rejected in tracked text, PR descriptions and authored commit messages. This applies to code files and documentation, with each context checked at its own boundary.
 - Tracked non-Markdown text files must be ASCII. Changed text files receive an em-dash fixer and a CI verification pass; other Unicode punctuation remains available in Markdown.
-- Source-specific link-shape bans, fixed command allowlists, history phrase bans and model/frontmatter rules are not copied. Harness uses relative links, runnable shell examples and current-state documentation; the existing Markdown link checker validates real targets.
+- Source-specific link-shape bans, fixed command allowlists, history phrase bans and model/frontmatter rules are not copied. Historical narration and inline-command heuristics remain advisory; only structural and link findings block validation. Harness uses relative links, runnable shell examples and current-state documentation.
 - `check_deleted_references.py` depends on per-session edit-focus state and deliberately asks a contextual question. It remains an editorial prompt rather than a static CI gate.
 - The generic source helper name `_checks.py` is not carried forward. The Harness utilities use names that state their responsibility.
 

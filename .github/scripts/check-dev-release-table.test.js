@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const EM_DASH = String.fromCharCode(0x2014);
 const { checkDevReleaseTable, parseHeaderTable } = require('./check-dev-release-table');
 
 const repository = 'Aeomanate/Harness-for-free-ChatGPT';
@@ -56,8 +57,8 @@ Consumers need a traceable stable promotion.
 | Severity | Original tasks |
 |---|---|
 | **Substantial** | Promote the validated development history. |
-| **Additive** | - |
-| **Fixes** | - |
+| **Additive** | ${EM_DASH} |
+| **Fixes** | ${EM_DASH} |
 
 ## Execution / implementation
 
@@ -83,8 +84,8 @@ const modernPromotion = {
     '| Severity | Original tasks |',
     '|---|---|',
     '| **Substantial** | Promote the validated development history. |',
-    '| **Additive** | - |',
-    '| **Fixes** | - |',
+    `| **Additive** | ${EM_DASH} |`,
+    `| **Fixes** | ${EM_DASH} |`,
     '',
     '## Execution / implementation', '',
     '- Promote the validated development history.', '',

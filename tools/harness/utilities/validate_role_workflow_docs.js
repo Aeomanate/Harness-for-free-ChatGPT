@@ -120,7 +120,10 @@ function checkDescriptiveLinks(root, relativePath) {
   const expression = /\[([^\]]+)\]\(([^)#]+\.md)(?:#[^)]*)?\)/g;
   for (const match of content.matchAll(expression)) {
     if (/^(?:https?:)?\/\//i.test(match[2])) continue;
-    if (match[1].trim().toLowerCase() === path.basename(match[2]).toLowerCase()) {
+    const label = match[1].trim().toLowerCase();
+    const filename = path.basename(match[2]).toLowerCase();
+    const filenameWithoutExtension = filename.replace(/\.md$/i, '');
+    if (label === filename || label === filenameWithoutExtension) {
       findings.push({
         location: relativePath,
         reason: 'link label is only a filename: ' + match[1],
@@ -205,8 +208,8 @@ function validate(root) {
   ];
   for (const relativePath of canonicalFiles) {
     findings.push(...checkDescriptiveLinks(root, relativePath));
-    findings.push(...checkHistoryNarrative(root, relativePath));
-    findings.push(...checkInlineCommands(root, relativePath));
+    findings.push(...checkHistoryNarrative(root, relativePath).map(item => ({ ...item, severity: 'warning' })));
+    findings.push(...checkInlineCommands(root, relativePath).map(item => ({ ...item, severity: 'warning' })));
   }
 
   const nestedRoleWorkflows = walkMarkdown(rolesDirectory, root)
@@ -250,12 +253,16 @@ function selfTest() {
     assert.ok(validate(root).some(item => item.reason.includes('broken local link')));
 
     write('.ai/roles/README.md', '# Roles\n\n- [Reviewer role](REVIEWER.md)\n- [Analyst role](ANALYST.md)\n');
-    write('.ai/workflows/REVIEW.md', '# Review workflow\n\nThis was added in Phase A.\n');
-    assert.ok(validate(root).some(item => item.reason.includes('history narration')));
+    write('.ai/workflows/REVIEW.md', '# Review workflow\n\nThis was added in Phase A to explain the current compatibility requirement.\n');
+    assert.ok(validate(root).some(item => item.severity === 'warning' && item.reason.includes('history narration')));
+    assert.equal(validate(root).filter(item => item.severity !== 'warning').length, 0);
     write('.ai/workflows/REVIEW.md', '# Review workflow\n\nSee [README.md](README.md).\n');
     assert.ok(validate(root).some(item => item.reason.includes('link label is only a filename')));
+    write('.ai/workflows/REVIEW.md', '# Review workflow\n\nSee [README](README.md).\n');
+    assert.ok(validate(root).some(item => item.reason.includes('link label is only a filename')));
     write('.ai/workflows/REVIEW.md', '# Review workflow\n\n```bash\npython -m pip install package\n```\n');
-    assert.ok(validate(root).some(item => item.reason.includes('inline shell command')));
+    assert.ok(validate(root).some(item => item.severity === 'warning' && item.reason.includes('inline shell command')));
+    assert.equal(validate(root).filter(item => item.severity !== 'warning').length, 0);
 
     write('.ai/standards/README.md', '# Standards\n');
     write('.ai/workflows/REVIEW.md', '# Review workflow\n\nSee [standards](../standards/README.md).\n\n```bash\nbash scripts/inspect.sh\n```\n');
@@ -280,14 +287,20 @@ function main(argv) {
     return 0;
   }
   const findings = validate(options.root);
-  if (findings.length) {
-    for (const finding of findings) {
-      console.error('[role-workflow-validation] ' + finding.location + ': ' + finding.reason);
-    }
-    console.error('[role-workflow-validation] failed with ' + findings.length + ' finding(s)');
+  const errors = findings.filter(finding => finding.severity !== 'warning');
+  const warnings = findings.filter(finding => finding.severity === 'warning');
+  for (const finding of findings) {
+    const prefix = finding.severity === 'warning' ? 'WARNING' : 'ERROR';
+    const output = '[' + prefix + '] [role-workflow-validation] ' + finding.location + ': ' + finding.reason;
+    if (finding.severity === 'warning') console.warn(output);
+    else console.error(output);
+  }
+  if (errors.length) {
+    console.error('[role-workflow-validation] failed with ' + errors.length + ' blocking finding(s)');
     return 1;
   }
-  console.log('[role-workflow-validation] role definitions and workflow indexes passed');
+  console.log('[role-workflow-validation] role definitions and workflow indexes passed' +
+    (warnings.length ? ' with ' + warnings.length + ' advisory warning(s)' : ''));
   return 0;
 }
 
