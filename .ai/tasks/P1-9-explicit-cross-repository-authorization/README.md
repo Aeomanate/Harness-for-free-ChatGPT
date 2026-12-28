@@ -57,6 +57,7 @@ Clarification:
 - [x] Apply declared dependency scope | Align root instructions with the declared-dependency boundary.
 - [x] Align scope task checklist | Preserve exact task labels for the final checklist state.
 - [x] Preserve historical task labels | Keep every exact subtask label referenced by authored commits.
+- [x] Map exact-head validation commit | Preserve the subjectless validation commit with an exact SHA mapping.
 - [x] Record implementation progress | Keep task status aligned with the policy changes.
 - [x] Record commit ownership | Resolve each authored commit to one exact task item.
 - [x] Align task record with template | Use the canonical severity, priority and PR allocation headings.
@@ -74,3 +75,4 @@ Clarification:
 | 8eff6ef5ecfdc5d5b08e50500079499872da12a7 | Explicit cross-repository authorization | Include declared project dependencies | The commit subject predates task-linked commit formatting; preserve the dependency-boundary clarification. |
 | 9468f55e50c5df6e30e02d5b93edb04d8c8fa646 | Explicit cross-repository authorization | Apply declared dependency scope | The commit subject predates task-linked commit formatting; preserve the root-entrypoint dependency update. |
 | bd0de209384ca51b8c4d489359a620dc7bdb82a0 | Explicit cross-repository authorization | Align scope task checklist | The commit subject predates task-linked commit formatting; preserve the final task-label reconciliation. |
+| 4be4f5097e985e7861ca0a2aa973e89e9d175e73 | Explicit cross-repository authorization | Map exact-head validation commit | The subject omitted task metadata; map the exact validation record without rewriting its commit. |
