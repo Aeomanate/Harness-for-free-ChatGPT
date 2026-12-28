@@ -277,7 +277,7 @@ edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 assert_release 1.7.0 false
 assert_release_notes 1.7.0 '<!-- harness-release-notes:v5;source=table -->'
 assert_release_notes 1.7.0 '| PR | Severity | Problem | Change | Author |'
-[[ "$(grep -F -o '[#3]' "$mock_releases/1.7.0.notes" | wc -l)" -eq 1 ]] || fail 'v4 historical backfill retained a duplicate PR row'
+[[ "$(grep -F -o '[#3]' "$mock_releases/1.7.0.notes" | wc -l)" -eq 1 ]] || fail 'v5 historical backfill retained a duplicate PR row'
 for tag in 1.4.1-dev 1.4.2-dev 1.6.1-dev 1.6.2-dev; do
   assert_release_notes "$tag" '| PR | Severity | Problem | Change | Author |'
 done
