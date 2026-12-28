@@ -125,14 +125,14 @@ merge_feature() {
   local merge_sha
   merge_sha="$(git -C "$repo" rev-parse HEAD)"
   if [[ "$target" == dev ]]; then
-    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const empty=String.fromCharCode(0x2014);const body='## Problem\\n\\nImplements '+title+'.\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+title+' |\\n| **Additive** | '+empty+' |\\n| **Fixes** | '+empty+' |\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Execution / implementation\\n\\n- Implements '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
+    node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.existsSync(p)?fs.readFileSync(p,'utf8').split('\\n').filter(Boolean):[];const n=rows.length+1;const sha=process.argv[1];const title=process.argv[2];const empty=String.fromCharCode(0x2014);const body='## Problem\\n\\nImplements '+title+'.\\n\\n## Impact\\n\\nImproves the Harness workflow.\\n\\n## Original task\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+title+' |\\n| **Additive** | '+empty+' |\\n| **Fixes** | '+empty+' |\\n\\n## Release summary\\n\\nImplements '+title+' behavior.\\n\\n## Execution log\\n\\nThis execution log records the implementation and validation work performed for this PR.\\n\\n- Internal step for '+title+'.';const pr={number:n,title,author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:00:00Z',mergeCommit:{oid:sha},body};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$merge_sha" "$branch"
   fi
   printf '%s' "$merge_sha"
 }
 write_promotion_table() {
   local merge_sha
   merge_sha="$(git -C "$repo" rev-parse HEAD)"
-  node -e "const fs=require('node:fs');const prs=fs.readFileSync(process.env.MOCK_GH_PR_DATA,'utf8').split('\\n').filter(Boolean).map(JSON.parse);const mergeSha=process.argv[process.argv.length-1];const selected=process.argv.slice(1,-1).map(Number);const rows=selected.map(number=>{const pr=prs.find(item=>item.number===number);if(!pr)throw new Error('missing fixture PR #'+number);const problem=(pr.body.split('## Problem\\n\\n')[1]||pr.title).split('\\n\\n')[0];const execution=(pr.body.split('## Execution / implementation\\n\\n')[1]||'').split('\\n').find(line=>/^[-*] /.test(line))||pr.title;return '| [#'+number+']('+pr.url+') | '+problem+' | '+execution.replace(/^[-*] /,'')+' |';});const promotions=JSON.parse(fs.readFileSync(process.env.MOCK_GH_PROMOTION_DATA,'utf8'));const table=['| PR | Problem | Change |','|---|---|---|',...rows].join('\\n');promotions.push({number:1000+promotions.length,baseRefName:'main',headRefName:'dev',mergeCommit:{oid:mergeSha},mergedAt:new Date(Date.UTC(2026,11,26+promotions.length,10,0,0)).toISOString(),body:'## Original task\\n\\n### Changes included in this development release\\n\\n'+table});fs.writeFileSync(process.env.MOCK_GH_PROMOTION_DATA,JSON.stringify(promotions));" "$@" "$merge_sha"
+  node -e "const fs=require('node:fs');const prs=fs.readFileSync(process.env.MOCK_GH_PR_DATA,'utf8').split('\\n').filter(Boolean).map(JSON.parse);const mergeSha=process.argv[process.argv.length-1];const selected=process.argv.slice(1,-1).map(Number);const rows=selected.map(number=>{const pr=prs.find(item=>item.number===number);if(!pr)throw new Error('missing fixture PR #'+number);const problem=(pr.body.split('## Problem\\n\\n')[1]||pr.title).split('\\n\\n')[0];const execution=(pr.body.split('## Release summary\\n\\n')[1]||'').split('\\n\\n')[0]||pr.title;return '| [#'+number+']('+pr.url+') | '+problem+' | '+execution.replace(/^[-*] /,'')+' |';});const promotions=JSON.parse(fs.readFileSync(process.env.MOCK_GH_PROMOTION_DATA,'utf8'));const table=['| PR | Problem | Change |','|---|---|---|',...rows].join('\\n');promotions.push({number:1000+promotions.length,baseRefName:'main',headRefName:'dev',mergeCommit:{oid:mergeSha},mergedAt:new Date(Date.UTC(2026,11,26+promotions.length,10,0,0)).toISOString(),body:'## Original task\\n\\n### Changes included in this development release\\n\\n'+table});fs.writeFileSync(process.env.MOCK_GH_PROMOTION_DATA,JSON.stringify(promotions));" "$@" "$merge_sha"
 }
 assert_tag() {
   local tag="$1" expected="$2" actual
@@ -210,7 +210,7 @@ if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.6.0; then fail 
 git -C "$repo" tag -a 1.6.0 "$main_only_merge" -m 'Historical main-only release fixture'
 git -C "$repo" push -q origin refs/tags/1.6.0
 printf 'false\\n' > "$mock_releases/1.6.0"
-printf '<!-- harness-release-notes:v4;source=table -->\\n## Changes included in this stable release\\n\\n| PR | Severity | Problem | Change | Author |\\n|---|---|---|---|---|\\n| [#1](https://github.com/example/harness/pull/1) | Substantial | repeated old row | repeated old row | @test-author |\\n' > "$mock_releases/1.6.0.notes"
+printf '<!-- harness-release-notes:v5;source=table -->\\n## Changes included in this stable release\\n\\n| PR | Severity | Problem | Change | Author |\\n|---|---|---|---|---|\\n| [#1](https://github.com/example/harness/pull/1) | Substantial | repeated old row | repeated old row | @test-author |\\n' > "$mock_releases/1.6.0.notes"
 publish main "$main_only_merge" "Aeomanate/Harness-for-free-ChatGPT"
 assert_release_notes 1.6.0 'No new development PRs were promoted since the preceding stable release.'
 if grep -Fq '[#1]' "$mock_releases/1.6.0.notes"; then fail 'historical stable backfill repeated a PR already included in 1.5.0'; fi
@@ -242,7 +242,7 @@ git -C "$repo" checkout -q dev
 git -C "$repo" merge --no-ff -qm 'Merge feature source into dev' "$integrated_source"
 git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
-node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const empty=String.fromCharCode(0x2014);const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+empty+' |\\n| **Additive** | Exercise integrated-source acceptance. |\\n| **Fixes** | '+empty+' |\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Execution / implementation\\n\\n- Integrates the feature source.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const empty=String.fromCharCode(0x2014);const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Original task\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+empty+' |\\n| **Additive** | Exercise integrated-source acceptance. |\\n| **Fixes** | '+empty+' |\\n\\n## Release summary\\n\\nIntegrates the feature source into development.\\n\\n## Execution log\\n\\nThis execution log records the implementation and validation work performed for this PR.\\n\\n- Internal integration step.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
 assert_tag 1.6.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
@@ -266,7 +266,7 @@ git -C "$repo" push -q origin refs/tags/1.3.0
 printf 'false\n' > "$mock_releases/1.3.0"
 printf 'legacy pre-feature description\n' > "$mock_releases/1.3.0.notes"
 log 'historical backfill updates only release notes and is idempotent'
-printf '<!-- harness-release-notes:v4;source=table -->\n## Changes included in this stable release\n\n| PR | Severity | Problem | Change | Author |\n|---|---|---|---|---|\n| [#3](https://github.com/example/harness/pull/3) | Substantial | stale duplicate | stale row | @test-author |\n| [#4](https://github.com/example/harness/pull/4) | Additive | valid row | valid row | @test-author |\n| [#3](https://github.com/example/harness/pull/3) | Substantial | stale duplicate | stale row | @test-author |\n' > "$mock_releases/1.7.0.notes"
+printf '<!-- harness-release-notes:v5;source=table -->\n## Changes included in this stable release\n\n| PR | Severity | Problem | Change | Author |\n|---|---|---|---|---|\n| [#3](https://github.com/example/harness/pull/3) | Substantial | stale duplicate | stale row | @test-author |\n| [#4](https://github.com/example/harness/pull/4) | Additive | valid row | valid row | @test-author |\n| [#3](https://github.com/example/harness/pull/3) | Substantial | stale duplicate | stale row | @test-author |\n' > "$mock_releases/1.7.0.notes"
 printf '<!-- harness-release-notes:v2;source=legacy -->\nlegacy development description\n' > "$mock_releases/1.6.2-dev.notes"
 tags_before="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 edits_before="$(wc -l < "$MOCK_GH_EDIT_LOG")"
@@ -275,14 +275,14 @@ edits_after="$(wc -l < "$MOCK_GH_EDIT_LOG")"
 [[ "$edits_after" -eq "$((edits_before + 3))" ]] || fail "historical backfill edit count=$edits_after; expected $((edits_before + 3))"
 [[ "$(cat "$mock_releases/1.3.0.notes")" == 'legacy pre-feature description' ]] || fail 'unreconstructable pre-feature release description was overwritten'
 assert_release 1.7.0 false
-assert_release_notes 1.7.0 '<!-- harness-release-notes:v4;source=table -->'
+assert_release_notes 1.7.0 '<!-- harness-release-notes:v5;source=table -->'
 assert_release_notes 1.7.0 '| PR | Severity | Problem | Change | Author |'
 [[ "$(grep -F -o '[#3]' "$mock_releases/1.7.0.notes" | wc -l)" -eq 1 ]] || fail 'v4 historical backfill retained a duplicate PR row'
 for tag in 1.4.1-dev 1.4.2-dev 1.6.1-dev 1.6.2-dev; do
   assert_release_notes "$tag" '| PR | Severity | Problem | Change | Author |'
 done
 assert_release_notes 1.6.1-dev 'Implements feature/three.'
-assert_release_notes 1.6.2-dev '<!-- harness-release-notes:v4;source=table -->'
+assert_release_notes 1.6.2-dev '<!-- harness-release-notes:v5;source=table -->'
 assert_release_notes 1.6.2-dev 'Integrates a feature source.'
 tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 [[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'

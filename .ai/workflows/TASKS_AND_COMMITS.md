@@ -144,13 +144,16 @@ Use this subject format:
 
 The PR body is the concise review surface; the task artefact preserves detailed history.
 
-- Keep the top-level section order: Problem; Impact; Original task; Execution / implementation; Handoff.
-- Problem states the observable defect, limitation, missing capability or unmet requirement that this PR addresses; describe the current state, not the proposed change.
-- Impact states the concrete consequence of leaving the problem unresolved for users, maintainers, correctness, security, reliability or workflow. Do not repeat the problem or describe the solution.
-- Ground both sections in task records, reproduced behavior, repository evidence or explicitly labelled uncertainty. Do not invent a failure mode or impact to fill the template.
-- Keep each section concise but substantive; placeholders, empty sections and generic claims such as “improve quality” are invalid. The checker enforces section presence and non-placeholder content; reviewers remain responsible for semantic accuracy.
+- Keep the top-level section order: Problem; Impact; Original task; Release summary; Execution log; Handoff.
+- Problem states the observable defect, limitation, missing capability or unmet requirement that this PR addresses; describe the current state.
+- Impact states the concrete consequence of leaving the problem unresolved for users, maintainers, correctness, security, reliability or workflow.
+- Release summary is one concise, editorial sentence of at most 120 characters describing the delivered capability or behavior in language useful to release readers. It is the source for interim development-release Change text until an authoritative promotion row exists.
+- Execution log records PR-specific implementation activity, chronology and validation evidence. Begin it with: “This execution log records the implementation and validation work performed for this PR.” Keep the log in the PR and its linked task artefacts; release descriptions never extract its content.
+- The promotion inventory remains authoritative for stable-release Problem/Change wording and replaces the interim source-PR summary for a promoted batch.
+- Ground Problem and Impact in task records, reproduced behavior, repository evidence or explicitly labelled uncertainty. Do not invent a failure mode or impact to fill the template.
+- Keep each section concise but substantive; placeholders, empty sections and generic claims such as “improve quality” are invalid. The checker validates section order, Release summary length and Execution log lead; reviewers remain responsible for semantic accuracy.
 - Preserve every general original task in the three-row severity table.
-- Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
+- Summarize meaningful outcomes and actual validation in the Execution log. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.
 - Run `check_pr_body.sh --file <body>`.
 - Before updating the PR, verify that each task item has one original-task parent, each commit maps to the exact task/item pair in its own tree, current PR-head task history, or an exact SHA-specific historical mapping, and the body preserves earlier scope and outcomes.
