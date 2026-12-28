@@ -37,7 +37,7 @@ P2 - Improves reliable use of the current execution environment; higher-priority
 - [x] Capture local tool inventory task | Record the original request, constraints, acceptance criteria and ordered plan.
 - [x] Define local capability discovery | Add the canonical session procedure for locating and verifying relevant local tools.
 - [x] Document verified local tool inventory | Record paths, versions and smoke-test evidence in a task artefact.
-- [ ] Validate discovery procedure | Check documentation links, content policy and relevant behavior.
+- [x] Validate discovery procedure | Fast CI passed content policy, workflow definitions, adapter checks and repetition review; the browser smoke test passed.
 - [ ] Review PR scope and handoff | Confirm overlap review, exact-head validation and owner review state.
 
 ## Pull-request allocation

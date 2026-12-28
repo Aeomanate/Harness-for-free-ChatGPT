@@ -4,7 +4,9 @@
 **Environment:** Debian GNU/Linux 13.3 (trixie), x86_64  
 **Scope:** Relevant tools visible to the current ChatGPT execution container. This is an observation of one session, not a promise about later sessions or hosted CI runners.
 
-## Verified tools
+## Installed tools and version evidence
+
+For entries other than Chromium and Playwright, the checks establish executable presence and version response. Their task-specific build, test, conversion or media operations were not smoke-tested in this session.
 
 | Capability | Executable path | Version | Verification |
 |---|---|---|---|
