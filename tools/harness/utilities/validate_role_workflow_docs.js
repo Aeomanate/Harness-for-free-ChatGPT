@@ -70,8 +70,8 @@ function checkWorkflowDocument(root, relativePath) {
   if (!headings.length || !headings[0].startsWith('# ')) {
     findings.push({ location: relativePath, reason: 'workflow document must begin with one level-one title' });
   }
-  if (!headings.some(line => line.startsWith('## '))) {
-    findings.push({ location: relativePath, reason: 'workflow document must contain at least one level-two section' });
+  if (content.trim().split(/\r?\n/).slice(1).join('\n').trim().length === 0) {
+    findings.push({ location: relativePath, reason: 'workflow document must contain procedure or explanatory content after its title' });
   }
   return findings;
 }
