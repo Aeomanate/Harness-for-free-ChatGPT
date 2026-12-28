@@ -283,7 +283,8 @@ function selfTest() {
     fs.mkdirSync(path.join(asciiRoot, 'docs'));
     fs.writeFileSync(path.join(asciiRoot, 'code.js'), 'const mark = "' + String.fromCodePoint(0xE9) + '";\n');
     fs.writeFileSync(path.join(asciiRoot, 'docs', 'guide.md'), 'A typographic mark ' + EM_DASH + ' is permitted here.\n');
-    assert.deepEqual(scanAscii(asciiRoot, ['code.js', 'docs/guide.md']), [
+    fs.writeFileSync(path.join(asciiRoot, 'binary.bin'), Buffer.from([0xFF, 0xFE]));
+    assert.deepEqual(scanAscii(asciiRoot, ['code.js', 'docs/guide.md', 'binary.bin']), [
       { location: 'code.js' + ':1', codePoint: 'U+00E9' },
     ]);
   } finally {
