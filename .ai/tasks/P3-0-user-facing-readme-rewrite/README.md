@@ -42,7 +42,7 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 - [x] Verify consumer pin contract | Compare integration guide, CI freshness gate, work-context builder and regression test; resolve any contradiction in the canonical owner.
 - [x] Rewrite root README | Present purpose, integration waypoints, decisions, capabilities, ownership, repository map and Harness lifecycle.
 - [x] Validate README | Check links, anchors, source claims, compactness and direct positive phrasing.
-- [ ] Prepare PR handoff | Record overlap review, validation evidence and remaining owner actions.
+- [x] Prepare PR handoff | Record overlap review, validation evidence and remaining owner actions.
 - [x] Capture original request and plan | Preserve the original request and full ordered plan before implementation.
 
 ## Progress
@@ -52,7 +52,7 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 - Validation: all local README links and anchors resolve; source claims match the current consumer CI and work-context contracts; direct positive phrasing is used throughout.
 - Task ownership: added an exact SHA mapping for the initial capture commit.
 - Overlap: reviewed open PRs #214 and #215, active branches and dev merges since synchronization PR #196; no duplicate outcome was found.
-- PR handoff: PR #216 remains a draft while exact-head hosted validation is completed.
+- PR handoff: PR #216 is open as a draft. Exact-head CI [run #52290041968](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52290041968) passed commit-message/body checks, workflow definitions, fast checks, repetition review, patch-applier contract and snapshot generation. Harness freshness passed; version validation [run #52290041952](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52290041952) passed. Full repository checks remain for the user-controlled ready transition.
 
 ## Historical commit mappings
 
