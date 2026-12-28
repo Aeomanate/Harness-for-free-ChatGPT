@@ -47,10 +47,6 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 ## Progress
 
 - [x] Verify consumer pin contract | Consumer CI requires the submodule gitlink and reusable-workflow callers to use the same exact current Harness `dev` commit. The integration guide's initial `main` checkout example could not satisfy that gate; it now pins the fetched `dev` commit. Manual work-context generation retains its explicitly tested `main` default, while CI passes its exact tested `dev` commit.
-
-## Progress
-
-- [x] Verify consumer pin contract | Consumer CI requires the submodule gitlink and reusable-workflow callers to use the same exact current Harness `dev` commit. The integration guide's initial `main` checkout example could not satisfy that gate; it now pins the fetched `dev` commit. Manual work-context generation retains its explicitly tested `main` default, while CI passes its exact tested `dev` commit.
 - [x] Rewrite root README | Replaced the repository overview with the consumer journey, owner decisions, capability map, ownership boundaries, repository map and Harness-only release summary.
 
 ## Pull-request allocation
