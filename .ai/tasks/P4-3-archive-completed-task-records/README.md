@@ -43,9 +43,10 @@ P4 - housekeeping that corrects completed task state and keeps the active backlo
 
 - [x] Capture follow-up and plan | Record the request, evidence and ordered archival scope.
 - [x] Reconcile and archive completed records | Record merged PRs #111/#52 and move both task folders with their artefacts.
-- [ ] Validate archived task inventory | Normalize changed Markdown punctuation, then check paths, links, task ownership and repository checks.
-- [ ] Complete PR handoff | Record exact-head validation and remaining owner action.
+- [x] Validate archived task inventory | Confirm both archive paths, artefacts, local links, task ownership and fast repository checks.
+- [x] Complete PR handoff | Link PR #219, record validation scope and preserve the draft review gate.
+- [ ] User review and merge | Await the user's review and explicit merge decision.
 
 ## Pull-request allocation
 
-- Dedicated Harness PR targeting `dev`; no implementation or release behavior changes.
+- [PR #219](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/219) - draft, targeting `dev`; the user controls readiness and merge.
