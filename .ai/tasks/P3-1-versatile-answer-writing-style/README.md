@@ -41,8 +41,8 @@ P3 — Establish reusable communication guidance across assistant responses and 
 - [x] Update standards index | Add the communication standard to mandatory shared reading.
 - [x] Update repository index | Identify the communication standard as a canonical owner.
 - [x] Validate consistency and links | Inspect ownership, wording, navigation and local references; await hosted CI checks.
-- [ ] Prepare review PR | Record implementation and validation evidence in the PR.
+- [x] Prepare review PR | Record implementation and validation evidence in the PR.
 
 ## Pull-request allocation
 
-- Unassigned
+- Harness PR: #217
