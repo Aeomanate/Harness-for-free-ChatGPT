@@ -16,7 +16,7 @@ Substantial
 
 ## Priority
 
-P1 — Release completeness and traceability are required before a development batch can be promoted to stable.
+P1 - Release completeness and traceability are required before a development batch can be promoted to stable.
 
 ## Context and constraints
 
@@ -142,7 +142,7 @@ Interpretation: order severity from highest to lowest using the required task ca
 - PR #131 merged the editorial-summary policy correction; the checker and regression suite confirm PR-identity-only validation.
 - Full-repository repetition review on the exact follow-up snapshot scanned 120 files and 66 Markdown files; no identical file contents were found. The former duplicated task checklist no longer appears in the top clusters; remaining clusters are historical evidence or repeated policy safeguards in distinct contexts.
 
-## Follow-up finding — contradictory release-table policy (2026-12-26)
+## Follow-up finding - contradictory release-table policy (2026-12-26)
 
 The post-merge review found that `.ai/workflows/WORKFLOW.md` describes editorial release-table summaries and PR-identity-only validation, while `.ai/workflows/TASKS_AND_COMMITS.md` still requires exact normalized source-title equality and inspection of source PR bodies. The owning task's 2026-12-25 clarification explicitly supersedes that earlier behavior. The two canonical workflows must state the same current contract.
 
@@ -154,11 +154,11 @@ Acceptance criteria:
 - Task/commit traceability and the promotion PR's own body validation remain separate checks.
 - Existing checker and regression tests continue to enforce the task-record contract.
 
-## Follow-up request — remove duplicated verification content (2026-12-25)
+## Follow-up request - remove duplicated verification content (2026-12-25)
 
 The full-repository repetition review found that `artefacts/verification-history.md` is a copy of this task README. It duplicates the complete task scope and subtask checklist instead of preserving hosted-run evidence. Keep this README as the sole owner of scope/progress and make the artefact evidence-only.
 
-## Follow-up request — release notes from merged development PRs (2026-12-26)
+## Follow-up request - release notes from merged development PRs (2026-12-26)
 
 > Investigate harness repo release flow. I don't see any summary based on merged to dev prs in the releases. And I don't see any summary for merged prs into dev for dev releases. Fix that and create a pr for it.
 
@@ -183,7 +183,7 @@ The full-repository repetition review found that `artefacts/verification-history
 
 
 
-## Follow-up request — table-driven release notes and historical backfill (2026-12-27)
+## Follow-up request - table-driven release notes and historical backfill (2026-12-27)
 
 Release descriptions must be concise PR-by-PR tables with four columns: PR number, short problem case, short change description, and PR author. The problem and change values come from the corresponding row in the dev-to-main promotion inventory; the author is the GitHub PR author. The existing generator incorrectly uses long Problem/Impact paragraphs and omits authors. The existing promotion inventory had only PR/Change columns and now requires a short Problem column; existing promotion PR #167 was updated to the three-column format.
 
@@ -213,14 +213,14 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [x] Validate and merge release fix first | Merge only into dev after the final PR review gate passes.
 
 
-## Verification — release-note implementation
+## Verification - release-note implementation
 
 - The isolated release lifecycle simulation passed after modelling separate promotion inventories, verifying the five expected notes-only backfill edits, and checking idempotence.
 - Behavior tests cover exact stable-batch matching, modern development-row precedence, duplicate rows, unmatched-batch diagnostics and explicit legacy fallback. Full repository CI passed on implementation head `1776aae`; the latest task-record cleanup is pending exact-head revalidation.
 - The attempted stable publication stopped before creating release `1.20.0` or its tag; both were confirmed absent.
 - The repaired publisher re-evaluates legacy-marked release bodies so a later authoritative modern row can upgrade them. Existing tag refs remain immutable; backfill edits release descriptions only.
 
-## Follow-up finding — promotion tables must be scoped to their release batch (2026-12-27)
+## Follow-up finding - promotion tables must be scoped to their release batch (2026-12-27)
 
 The stable publisher failed after PR #177 because the release-note generator merged every historical promotion table into one global PR-number index. PRs #176 and #177 both contain rows for PRs #168 and #170, but their editorial summaries differ. A historical release must use the promotion table for its own exact development batch; a later promotion must not conflict with or rewrite the earlier batch's source rows.
 
@@ -269,7 +269,7 @@ The stable publisher failed after PR #177 because the release-note generator mer
 ## Superseded implementation history
 
 - PR #179 was closed as a duplicate and replaced by PR #181. Its unmerged implementation commits were consolidated into this task branch; no merged history was rewritten, so their obsolete SHA mappings are not retained here.
-## Follow-up finding — immutable dev tags must retain historical version assignments (2026-12-27)
+## Follow-up finding - immutable dev tags must retain historical version assignments (2026-12-27)
 
 The new outstanding-PR counter correctly preserves pre-sync work, but replaying the full historical merge list recalculates versions for already-published merges. This collides with immutable tags whose D values were assigned under the earlier reset-on-sync behavior.
 
@@ -299,8 +299,11 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 | 4c6f299f6a5203e818293bc9e5fce89941323356 | Dev release table and mid-working version | Consolidate release uniqueness plan | Removed superseded ledger proposals from the active task direction. |
 | 0ba68d0d3021c0277fc7f20c4f5cdda60256119d | Dev release table and mid-working version | Preserve batch test coverage | Preserved generator batch tests; dev batch cardinality remains enforced by the publisher. |
 | 1781b9279b5827aa44c5d4d7ea24ca25d0ae0abd | Dev release table and mid-working version | Map historical task commits | Mapped the historical commits to their canonical task items. |
+| 4a075ab1fe6d7f0ece6b19c7852522021599deb0 | Dev release table and mid-working version | Capture and map the release-summary follow-up request | Captured the user's request, scope and acceptance criteria before implementation. |
+| a56de5fde525db176f2bc29e93f1ef9cbe5f69ba | Dev release table and midworking version | Define and enforce the PR release-summary contract | Added the explicit PR release summary, separated execution-log content and changed interim release source selection. |
+| 14d12b40659719cb8b3a5b1e86c9d897b85a8c31 | Dev release table and mid-working version | Add regression coverage and documentation | Updated release-note fixtures, version marker and operating documentation. |
 
-## Follow-up finding — synchronization must preserve unpromoted dev PRs (2026-12-27)
+## Follow-up finding - synchronization must preserve unpromoted dev PRs (2026-12-27)
 
 Historical backfill stopped at stable release `1.9.0`: its source ended at a main-to-dev sync, and the publisher discarded dev PRs that were not present in the sync's main parent. The development version counter also reset unconditionally, which could reuse a D number while unpromoted dev work remained.
 
@@ -318,7 +321,7 @@ Historical backfill stopped at stable release `1.9.0`: its source ended at a mai
 - [x] Record implementation and verification status | Mark completed release-window and severity subtasks after hosted lifecycle and CI validation.
 
 
-## Follow-up request — correct release severity classification (2026-12-27)
+## Follow-up request - correct release severity classification (2026-12-27)
 
 The stable release 1.23.0 contains severity classifications that do not consistently describe the actual requested changes. The existing policy does not sufficiently distinguish changing an established contract from implementing, protecting or repairing behavior within that contract. Correct the policy first; only then reclassify source PRs #192, #193, #194 and every other affected PR based on its actual diff and original request. Do not pre-assign severity before the corrected rule is approved.
 
@@ -343,7 +346,7 @@ The stable release 1.23.0 contains severity classifications that do not consiste
 - [x] Verify generated severity output | Verified all 86 release bodies and 135 rows for v4 schema, five populated columns, author attribution and severity order.
 
 
-## Follow-up — audit source severity across all published releases (2026-12-27)
+## Follow-up - audit source severity across all published releases (2026-12-27)
 
 The corrected severity policy is now merged to `dev` by PR #198. The release audit found 65 distinct source PRs represented across 84 existing GitHub Releases. Many source PRs have been classified Substantial because their descriptions mention important surrounding contracts, implementation safeguards, tests or preservation requirements, rather than because the requested change actually changed those contracts. Correct the source PR metadata first, then regenerate every reconstructable release description from the publisher's immutable-tag, merged-PR and promotion-table inputs.
 
@@ -458,13 +461,13 @@ Preserve the earliest assignments: #19 in 1.5.0, #24 in 1.7.0, and #168/#170 in 
 Do not create `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The publisher and immutable Git history remain the source of truth.
 
 
-## Verification — post-PR #204 historical backfill audit (2026-12-28)
+## Verification - post-PR #204 historical backfill audit (2026-12-28)
 
 PR #204 merged the corrected stable-batch publisher into `dev`. The post-merge release API audit found 90 releases (19 stable and 71 development pre-releases). All 90 descriptions contain the v4 marker and the exact five-column `PR | Severity | Problem | Change | Author` header; every release has unique PR rows and populated table cells. No PR identity is repeated across stable releases. The historical backfill report records 85 descriptions regenerated, one already-correct description retained and zero unreconstructable releases.
 
 The release objects and version tags are left unchanged by this cleanup. The publisher's future release batches are the functional correction; the previous stable-release consolidation proposal is closed as cosmetic. PR #204's generator fix is merged to `dev`; stable promotion remains owner-controlled and is intentionally pending explicit approval.
 
-## Follow-up request — separate release summaries from execution logs (2026-12-28)
+## Follow-up request - separate release summaries from execution logs (2026-12-28)
 
 > Review also our release notes flow. I see you take as change description the execution log. It's an execution log - name it so and lead appropriately.
 
@@ -494,12 +497,13 @@ The release generator currently derives an interim development release's Change 
 
 ### Subtasks
 
-- [ ] Define and enforce the PR release-summary contract | Add the explicit Release summary section and rename/introduce Execution log with its purpose.
-- [ ] Remove execution-log extraction from release generation | Use only the PR Release summary for interim dev Change text.
-- [ ] Preserve promotion inventory authority | Keep exact promotion rows authoritative for stable releases and promoted dev summaries.
-- [ ] Repair affected source PR metadata | Add editorial summaries to merged PRs needed by outstanding interim releases.
+- [x] Capture and map the release-summary follow-up request | Captured the user's request, scope and acceptance criteria before implementation.
+- [x] Define and enforce the PR release-summary contract | Added the explicit Release summary section and renamed Execution log with its purpose.
+- [x] Remove execution-log extraction from release generation | Interim dev Change text comes from the PR Release summary.
+- [x] Preserve promotion inventory authority | Exact promotion rows remain authoritative for stable releases and promoted dev summaries.
+- [x] Repair affected source PR metadata | Added editorial summaries and execution-log labels to all 13 merged PRs in the outstanding interim window.
 - [ ] Regenerate and audit release descriptions | Bump the schema and verify idempotent notes-only backfill.
-- [ ] Add regression coverage and documentation | Validate content ownership, fail-closed behavior and unchanged version boundaries.
+- [x] Add regression coverage and documentation | Added source-selection, missing-summary and length-limit tests; updated release and PR contract docs.
 
 ## Pull-request allocation
 
