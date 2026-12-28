@@ -377,3 +377,4 @@ The existing rules require task-first capture, active/archive task searches and 
 - [x] Unify session task discovery | Align startup order and require live backlog reconciliation.
 - [x] Require backlog reconciliation | Link the backlog procedure from root agent instructions.
 - [x] Record backlog PR allocation | Link the focused implementation to PR #218.
+- [x] Reconcile backlog subtasks | Record implementation progress and exact commit ownership.
