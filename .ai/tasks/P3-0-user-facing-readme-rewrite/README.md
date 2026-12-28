@@ -43,6 +43,7 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 - [x] Rewrite root README | Present purpose, integration waypoints, decisions, capabilities, ownership, repository map and Harness lifecycle.
 - [x] Validate README | Check links, anchors, source claims, compactness and direct positive phrasing.
 - [ ] Prepare PR handoff | Record overlap review, validation evidence and remaining owner actions.
+- [x] Capture original request and plan | Preserve the original request and full ordered plan before implementation.
 
 ## Progress
 
@@ -50,6 +51,14 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 - [x] Rewrite root README | Replaced the repository overview with the consumer journey, owner decisions, capability map, ownership boundaries, repository map and Harness-only release summary.
 - [x] Validate README | Checked every local link and anchor against the repository tree and canonical docs; confirmed the README uses direct phrasing and matches the current consumer CI pin contract.
 
+## Progress
+
+- [x] Verify consumer pin contract | Consumer CI requires the submodule gitlink and reusable-workflow callers to use the same exact current Harness `dev` commit. The integration guide's initial `main` checkout example could not satisfy that gate; it now pins the fetched `dev` commit. Manual work-context generation retains its explicitly tested `main` default, while CI passes its exact tested `dev` commit.
+- [x] Rewrite root README | Replaced the repository overview with the consumer journey, owner decisions, capability map, ownership boundaries, repository map and Harness-only release summary.
+- [x] Validate README | Checked all local links and anchors against the repository tree and canonical docs; confirmed the README uses direct phrasing and matches the current consumer CI pin contract.
+- [x] Repair initial task mapping | Appended the request-capture subtask so the initial task commit has a unique current task/subtask owner.
+- [x] Review PR overlap | Compared open PRs #214 and #215, active branches and dev merges since synchronization PR #196; no duplicate outcome was found.
+
 ## Pull-request allocation
 
-- Unassigned
+- PR #216
