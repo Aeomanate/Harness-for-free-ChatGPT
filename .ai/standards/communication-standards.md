@@ -117,6 +117,7 @@ Automation can support consistent writing when checks are narrow, explainable an
 - Test positive cases, clean cases, false-positive contexts, excluded paths, partial edits and error handling.
 - Validate code-comment rules against added diff lines and report exact locations.
 - Validate role definitions by their generic contract and discover role names from the role index. Validate workflow documents from their workflow index; keep the validator independent of any fixed role-name list.
+- Keep role/workflow instructions focused on current behavior. Use descriptive link labels and place reusable shell procedures in tracked scripts; concise repository commands remain suitable inline.
 - Apply context-specific citation checks to tracked text, PR descriptions and authored commit messages.
 - Run the em-dash fixer on changed text files, review its diff and validate the resulting commit. Keep the ASCII scan scoped to non-Markdown text files.
 
