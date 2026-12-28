@@ -42,9 +42,9 @@ Agents may repeat completed work, leave stale branches/tasks active, or mistake 
 ## Ordered subtasks
 
 - [x] Capture cleanup request and audit plan | Record the request, evidence standard, scope and owner/consumer boundaries.
-- [ ] Audit completed task states | Verify candidate items against merged PRs, exact-head CI and active rulesets.
-- [ ] Reconcile verified completion states | Update only task records with direct evidence.
-- [ ] Preserve unresolved blockers | Keep stable promotion, consumer acceptance and owner-only actions pending.
+- [x] Audit completed task states | Candidate items were verified against merged PRs, exact-head CI and active rulesets.
+- [x] Reconcile verified completion states | Update only task records with direct evidence.
+- [x] Preserve unresolved blockers | Keep stable promotion, consumer acceptance and owner-only actions pending.
 - [ ] Validate exact PR head | Run fast/full CI, workflow checks, repetition review and version lifecycle.
 - [ ] Merge task-state reconciliation | Merge to `dev` only after exact-head validation passes.
 
@@ -55,3 +55,18 @@ The implementation commit will record the evidence for each task file it changes
 ## Pull-request allocation
 
 - Unassigned
+
+
+## Reconciled evidence and retained blockers (2026-12-28)
+
+| Task record | Verified completion evidence | Remaining unchecked work |
+|---|---|---|
+| P0-3 ambiguous commit mapping | PR #164 merged; full CI #52075607896 and version #52075607895 passed. | None. |
+| P1-0 stale Harness PR notifications | Consumer follow-up PR #192 merged; full CI #52111161572 and version #52111161558 passed. | None in this task. |
+| P1-1 task-first traceability | PR #99 full CI #51532063231 / version #51532063268; PR #143 full CI #51958998602 / version #51958998603. | None in the two reconciled follow-ups. |
+| P1-8 dev PR uniqueness | PR #201 refreshed by #202 and merged; full CI #52132369244 and version #52132369330 passed. | None. |
+| P2-0 required checks | Active MainProtect ruleset #29922125 protects default and dev and requires `validate`. | Owner-approved credential/manual fallback for restoring a draft after a failed validation. |
+| P4-2 Problem/Impact PR validation | PRs #55, #90, #91 and #54 merged; exact-head full CI passed; no open PRs remain in Harness or Resume Builder. | Separate safe PR-branch integration helper. |
+| P0-0 consumer CI security | PRs #194 and #205 merged; both exact-head full CI and version checks passed. | Klawing dev refresh and real MainProtect acceptance on PR #28; no Harness main promotion. |
+
+Other genuine backlog remains unchanged: stable publication requires owner approval; the standalone patch-applier still needs stable-channel publication and unrelated-consumer acceptance; P4-0 still awaits user review/merge and P4-1 depends on it. This reconciliation does not close or silently waive those items.
