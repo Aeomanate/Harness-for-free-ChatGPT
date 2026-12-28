@@ -363,6 +363,10 @@ The existing rules require task-first capture, active/archive task searches and 
 
 - Harness PR #218 targets `dev` and owns the backlog inventory, task-state and task-execution workflow update.
 
+### Backlog audit finding
+
+The complete active-task inventory and archived-task ownership search found the previously discussed complex-shell-to-Python migration absent from current task records. It is captured as `.ai/tasks/P2-4-migrate-complex-harness-scripts-to-python/README.md`. The user-approved scheduling condition (Harness PR #1 and PR #2 merged) is satisfied; implementation remains pending. The existing P1-0 session patch-applier distribution task retains its separate stable-channel and independent-consumer acceptance work.
+
 ### Ordered subtasks
 
 - [x] Capture backlog-discovery failure | Record this request and its complete implementation plan.
@@ -378,3 +382,4 @@ The existing rules require task-first capture, active/archive task searches and 
 - [x] Require backlog reconciliation | Link the backlog procedure from root agent instructions.
 - [x] Record backlog PR allocation | Link the focused implementation to PR #218.
 - [x] Reconcile backlog subtasks | Record implementation progress and exact commit ownership.
+- [x] Capture deferred script migration | Restore the missing deferred modernization outcome as task P2-4.
