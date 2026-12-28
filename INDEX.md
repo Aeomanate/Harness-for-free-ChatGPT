@@ -24,6 +24,7 @@ The complete standards and workflow sets are mandatory, not optional or relevanc
 | File | Owns |
 |---|---|
 | [`.ai/standards/repository-standards.md`](.ai/standards/repository-standards.md) | Language, product maturity, documentation quality, reports and blocker handling |
+| [`.ai/standards/communication-standards.md`](.ai/standards/communication-standards.md) | Assistant responses and authored content: clarity, structure, audience fit and factual discipline |
 | [`.ai/standards/execution-standards.md`](.ai/standards/execution-standards.md) | Shell-first operations, diagnostics, safe execution and CI resource budgeting |
 | [`.ai/standards/content-ownership-standards.md`](.ai/standards/content-ownership-standards.md) | Canonical content owners and standards/workflow boundaries |
 | [`.ai/standards/evidence-standards.md`](.ai/standards/evidence-standards.md) | Evidence classes, source quality and confidence boundaries |
