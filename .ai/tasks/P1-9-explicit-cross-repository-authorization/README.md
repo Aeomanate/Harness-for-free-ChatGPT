@@ -31,7 +31,7 @@
 
 ## Subtasks
 
-- [ ] Add the cross-repository authorization boundary to the shared standard.
-- [ ] Add the Harness root instruction and navigation/reference if needed.
-- [ ] Review wording for read-only and mutating actions, including CI and cleanup.
+- [x] Add the cross-repository authorization boundary to the shared standard.
+- [x] Add the Harness root instruction and navigation/reference if needed.
+- [x] Review wording for read-only and mutating actions, including CI and cleanup.
 - [ ] Validate the changed files and PR scope.
