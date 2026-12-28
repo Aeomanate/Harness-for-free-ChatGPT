@@ -77,3 +77,4 @@ Clarification:
 | 9468f55e50c5df6e30e02d5b93edb04d8c8fa646 | Explicit cross-repository authorization | Apply declared dependency scope | The commit subject predates task-linked commit formatting; preserve the root-entrypoint dependency update. |
 | bd0de209384ca51b8c4d489359a620dc7bdb82a0 | Explicit cross-repository authorization | Align scope task checklist | The commit subject predates task-linked commit formatting; preserve the final task-label reconciliation. |
 | 4be4f5097e985e7861ca0a2aa973e89e9d175e73 | Explicit cross-repository authorization | Map exact-head validation commit | The subject omitted task metadata; map the exact validation record without rewriting its commit. |
+| e3d3750fd27b7a2c01e865df0e30bdd357806b38 | Explicit cross-repository authorization | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
