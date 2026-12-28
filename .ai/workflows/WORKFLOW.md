@@ -16,7 +16,7 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 
 ## Session summary carry-forward contract
 
-Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with a clearly labelled **MANDATORY NEXT ACTION - RELOAD CURRENT REPOSITORY INSTRUCTIONS** block. Include the following actionable instruction, not a vague reminder to “read relevant docs”:
+Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with a clearly labelled **MANDATORY NEXT ACTION - RELOAD CURRENT REPOSITORY INSTRUCTIONS** block. Use the following explicit instruction so the next session can complete the full preflight:
 
 > Before any response or repository action, reread the current repository's root `INDEX.md`, `README.md`, `AGENTS.md`, `.ai/README.md`, every standard listed in `.ai/standards/README.md`, every workflow listed in `.ai/workflows/README.md`, and the active task record. Do not rely on this summary as a substitute. Verify current branches, PRs, exact heads and CI evidence after the reading gate.
 

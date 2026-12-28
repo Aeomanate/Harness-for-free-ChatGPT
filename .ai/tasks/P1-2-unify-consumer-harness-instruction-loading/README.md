@@ -95,6 +95,7 @@ Original request:
 - [ ] Validate documentation and exact PR head | Check links, repetition, workflow consistency and Harness CI.
 
 - [x] Normalize changed Markdown punctuation | Replace em dashes in the changed task record to satisfy the current content-policy gate.
+- [x] Use direct-positive summary wording | State the mandatory next-session action directly in the summary contract.
 
 ## Historical commit mappings
 
