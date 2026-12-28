@@ -184,7 +184,7 @@ function scanCommentStyle(diffText) {
 }
 
 function changedTextFiles(root, range) {
-  if (!range) throw new Error('--diff-range is required for Markdown em-dash checks');
+  if (!range) throw new Error('--diff-range is required for em-dash checks');
   return git(root, ['diff', '--name-only', '-z', range, '--'])
     .split('\0')
     .filter(Boolean)
@@ -334,7 +334,7 @@ function main() {
   if (options.checkEmDashes) {
     if (!options.diffRange) throw new Error('--diff-range is required for --check-em-dashes');
     for (const hit of checkChangedTextEmDashes(options.root, options.diffRange)) {
-      findings.push({ category: 'Markdown em dash', ...hit, instruction: 'Run --fix-em-dashes, commit the correction and re-run CI.' });
+      findings.push({ category: 'em dash', ...hit, instruction: 'Run --fix-em-dashes, commit the correction and re-run CI.' });
     }
   }
   if (options.fixEmDashes) {
