@@ -42,4 +42,4 @@ P1 — prevents work from expanding into repositories the user did not authorize
 - [x] Record commit ownership | Resolve each authored commit to one exact task item.
 - [x] Align task record with template | Use the canonical severity, priority and PR allocation headings.
 - [x] Add task item descriptions | Give each checklist item an observable result after the separator.
-- [ ] Validate changed files and PR scope | Confirm exact-head checks and final PR diff.
+- [x] Validate changed files and PR scope | Confirm exact-head checks and final PR diff.
