@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — Mandatory instruction composition governs every consumer session and must be unambiguous before further integrations.
+P1 - Mandatory instruction composition governs every consumer session and must be unambiguous before further integrations.
 
 ## Context and constraints
 
@@ -63,7 +63,7 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - Final exact-head full CI passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970). Harness version validation [run #557] passed. PR #105 remains ready for review and unmerged.
 
 
-## Follow-up request — preserve the mandatory preflight in session summaries
+## Follow-up request - preserve the mandatory preflight in session summaries
 
 Original request:
 
@@ -93,3 +93,5 @@ Original request:
 - [x] Update root agent entrypoint | Ensure summaries cannot bypass the mandatory preflight gate.
 - [x] Check summary templates and generators | No repository-owned summary template/generator exists; the workflow defines the external summary contract.
 - [ ] Validate documentation and exact PR head | Check links, repetition, workflow consistency and Harness CI.
+
+- [x] Normalize changed Markdown punctuation | Replace em dashes in the changed task record to satisfy the current content-policy gate.
