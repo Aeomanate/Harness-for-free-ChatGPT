@@ -506,6 +506,11 @@ The release generator currently derives an interim development release's Change 
 - [x] Repair affected source PR metadata | Added editorial summaries and execution-log labels to all 22 merged PRs represented by interim development releases across current and historical windows.
 - [ ] Regenerate and audit release descriptions | Bump the schema and verify idempotent notes-only backfill.
 - [x] Add regression coverage and documentation | Added source-selection, missing-summary and length-limit tests; updated release and PR contract docs.
+- [ ] Guard closed-PR metadata edits from validation CI | Skip validation and draft-restoration actions for edited events on closed pull requests.
+
+### Deferred follow-up evidence
+
+Updating historical release-source metadata on merged PR #94 triggered the `pull_request.edited` CI path even though the PR was closed. The workflow then ran commit/body validation against an already-integrated branch and attempted to convert the closed PR to draft. Fix the event guards so closed PR edits skip validation and draft-restoration handling. This follow-up stays separate from release-summary implementation.
 
 ## Pull-request allocation
 
