@@ -6,11 +6,11 @@
 
 ## Severity
 
-Substantial — defines the repository boundary for all work.
+Substantial - defines the repository boundary for all work.
 
 ## Priority
 
-P1 — prevents work from expanding beyond the current repository boundary.
+P1 - prevents work from expanding beyond the current repository boundary.
 
 ## Context and constraints
 
@@ -25,7 +25,7 @@ P1 — prevents work from expanding beyond the current repository boundary.
 - Root instructions point to and apply the shared rule.
 - Work does not expand into independent repositories without explicit authorization.
 
-## Follow-up request — general current-repository boundary
+## Follow-up request - general current-repository boundary
 
 Original request:
 
@@ -61,6 +61,7 @@ Clarification:
 - [x] Record implementation progress | Keep task status aligned with the policy changes.
 - [x] Record commit ownership | Resolve each authored commit to one exact task item.
 - [x] Align task record with template | Use the canonical severity, priority and PR allocation headings.
+- [x] Normalize changed Markdown punctuation | Apply the current content policy to changed Markdown task records.
 - [x] Add task item descriptions | Give each checklist item an observable result after the separator.
 - [x] Validate changed files and PR scope | Confirm exact-head checks and final PR diff.
 
