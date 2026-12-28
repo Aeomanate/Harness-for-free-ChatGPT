@@ -258,7 +258,10 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-ci-report-${{ github.sha }}
-          path: snapshot/fast-checks.log
+          path: |
+            snapshot/fast-checks.log
+            snapshot/content-policy.log
+            snapshot/role-workflow-validation.log
           if-no-files-found: error
           retention-days: 14
 
@@ -270,6 +273,8 @@ jobs:
           path: |
             snapshot/commit-message-check.log
             snapshot/pr-body-check.log
+            snapshot/content-policy.log
+            snapshot/role-workflow-validation.log
           if-no-files-found: error
           retention-days: 14
 
@@ -292,6 +297,8 @@ jobs:
           path: |
             snapshot/full-checks.log
             snapshot/repetition-report.md
+            snapshot/content-policy.log
+            snapshot/role-workflow-validation.log
           if-no-files-found: warn
           retention-days: 14
 
