@@ -2,7 +2,7 @@
 
 ## Original request
 
-"Сделай пр в харнесс. Опиши эту находку и любые другие локальные инструменты"
+"Create a pull request in Harness. Describe this finding and any other local tools."
 
 ## Severity
 
