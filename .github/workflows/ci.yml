@@ -183,6 +183,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           mkdir -p snapshot
+          : > snapshot/em-dash-fix.log
           base="$CONTENT_BASE_SHA"
           head="$CONTENT_HEAD_SHA"
           if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
@@ -286,6 +287,7 @@ jobs:
             snapshot/pr-body-check.log
             snapshot/content-policy.log
             snapshot/role-workflow-validation.log
+            snapshot/em-dash-fix.log
           if-no-files-found: error
           retention-days: 14
 
@@ -310,6 +312,7 @@ jobs:
             snapshot/repetition-report.md
             snapshot/content-policy.log
             snapshot/role-workflow-validation.log
+            snapshot/em-dash-fix.log
           if-no-files-found: warn
           retention-days: 14
 
