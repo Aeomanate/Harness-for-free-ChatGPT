@@ -105,7 +105,7 @@ Harness adaptation:
 - `check_deleted_references.py` depends on per-session edit-focus state and deliberately asks a contextual question. It remains an editorial prompt rather than a static CI gate.
 - The generic source helper name `_checks.py` is not carried forward. The Harness utilities use names that state their responsibility.
 
-The utilities are registered in both fast and full standard CI. The workflow-level content gate additionally validates the exact PR diff, PR body and commit range. Existing source files with typographic output were converted to ASCII source while retaining their generated Markdown characters through code-point construction. The current exact-head draft CI passed every enabled fast check.
+The utilities are registered in both fast and full standard CI. The workflow-level content gate additionally validates the exact PR diff, PR body and commit range. Existing source files with typographic output were converted to ASCII source while retaining their generated Markdown characters through code-point construction. The current exact-head draft CI passed every enabled fast check. A separate local run of all 27 full adapter checks against the exact-head source snapshot also passed; hosted full checks remain gated while the PR is draft.
 
 ## Historical commit mappings
 
