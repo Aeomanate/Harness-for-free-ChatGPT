@@ -258,7 +258,7 @@ function selfTest() {
   const asciiRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'harness-ascii-'));
   try {
     fs.mkdirSync(path.join(asciiRoot, 'docs'));
-    fs.writeFileSync(path.join(asciiRoot, 'code.js'), 'const mark = "é";\n');
+    fs.writeFileSync(path.join(asciiRoot, 'code.js'), 'const mark = "' + String.fromCodePoint(0xE9) + '";\n');
     fs.writeFileSync(path.join(asciiRoot, 'docs', 'guide.md'), 'A typographic mark ' + EM_DASH + ' is permitted here.\n');
     assert.deepEqual(scanAscii(asciiRoot, ['code.js', 'docs/guide.md']), [
       { location: 'code.js:1', codePoint: 'U+00E9' },
