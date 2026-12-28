@@ -69,3 +69,4 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 ## Pull-request allocation
 
 - PR #216
+| 03dae1853232127de026b6f18157a192d27293ff | Rewrite the user-facing README | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
