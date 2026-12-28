@@ -49,12 +49,13 @@ P3 - Establish reusable communication guidance across assistant responses and au
 - [x] Add automation guidance | Define safe reusable style-check patterns.
 - [x] Record script investigation | Capture reusable enforcement patterns and limits.
 - [x] Record historical task mappings | Preserve exact task ownership for earlier commits.
-- [ ] Integrate context-aware content validation | Adapt useful source checks into the existing fast/full validation adapter.
+- [x] Integrate context-aware content validation | Adapt useful source checks into the existing fast/full validation adapter.
   - [x] Clarify warning inventory | Map each source predicate to a Harness rule or document why it remains editorial.
   - [x] Add named validation utilities | Implement comment-style, citation-context, role/workflow and non-Markdown ASCII checks with explicit reports.
   - [x] Add Markdown punctuation fixer | Normalize em dashes in changed text files and provide deterministic check/fix modes.
   - [x] Add regression tests | Cover allowed contexts, excluded contexts, false positives, path discovery, role extensibility and fix verification.
   - [x] Wire fast/full CI | Add the checks and self-tests to the standard adapter and validate PR metadata in the existing PR gates.
+  - [x] Normalize tracked source text | Remove literal non-ASCII characters from code and test files while preserving generated Markdown typography through code-point construction.
 - [x] Apply Markdown em-dash normalization | Replace typographic dashes in changed documentation and verify the resulting diff.
 - [x] Incorporate safe automation patterns | Define narrow checks, changed-content scope, advisory warnings, shared predicates, explicit reports and test expectations.
 - [x] Update standards index | Add the communication standard to mandatory shared reading.
@@ -103,7 +104,7 @@ Harness adaptation:
 - `check_deleted_references.py` depends on per-session edit-focus state and deliberately asks a contextual question. It remains an editorial prompt rather than a static CI gate.
 - The generic source helper name `_checks.py` is not carried forward. The Harness utilities use names that state their responsibility.
 
-The utilities are registered in both fast and full standard CI. The workflow-level content gate additionally validates the exact PR diff, PR body and commit range. The em-dash fixes are applied to the current branch and must pass the exact-head CI run.
+The utilities are registered in both fast and full standard CI. The workflow-level content gate additionally validates the exact PR diff, PR body and commit range. Existing source files with typographic output were converted to ASCII source while retaining their generated Markdown characters through code-point construction. The current exact-head draft CI passed every enabled fast check.
 
 ## Historical commit mappings
 
