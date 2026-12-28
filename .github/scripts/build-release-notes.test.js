@@ -8,7 +8,7 @@ function pr(number, sha, overrides = {}) {
     number, title: 'Feature ' + number, url: 'https://github.com/example/harness/pull/' + number,
     author: { login: 'author' + number },
     baseRefName: 'dev', mergedAt: '2026-12-26T10:00:00Z', mergeCommit: { oid: sha },
-    body: '## Problem\n\nFixes problem ' + number + '.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Substantial task ' + number + ' |\n| **Additive** | — |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Changes behavior ' + number + '.',
+    body: '## Problem\n\nFixes problem ' + number + '.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Substantial task ' + number + ' |\n| **Additive** | - |\n| **Fixes** | - |\n\n## Execution / implementation\n\n- Changes behavior ' + number + '.',
     ...overrides
   };
 }
@@ -190,7 +190,7 @@ test('empty batches and duplicate merge inputs fail', () => {
 });
 test('Markdown and HTML in source data are escaped', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', {
-    body: '## Problem\n\nUses [unsafe](https://bad).\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | — |\n| **Additive** | Escaping fixture metadata. |\n| **Fixes** | — |\n\n## Execution / implementation\n\n- Adds <img src=x> and *formatting*.'
+    body: '## Problem\n\nUses [unsafe](https://bad).\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | - |\n| **Additive** | Escaping fixture metadata. |\n| **Fixes** | - |\n\n## Execution / implementation\n\n- Adds <img src=x> and *formatting*.'
   })] });
   assert.ok(notes.includes('\\[unsafe\\]'));
   assert.ok(notes.includes('&lt;img src=x&gt;'));
@@ -201,9 +201,9 @@ test('release rows sort by severity and preserve merge order within each severit
   const make = (number, sha, severity) => {
     const body = '## Problem\n\nProblem ' + number + '.\n\n' +
       '| Severity | Original tasks |\n|---|---|\n' +
-      '| **Substantial** | ' + (severity === 'Substantial' ? 'S' : '—') + ' |\n' +
-      '| **Additive** | ' + (severity === 'Additive' ? 'A' : '—') + ' |\n' +
-      '| **Fixes** | ' + (severity === 'Fixes' ? 'F' : '—') + ' |\n\n' +
+      '| **Substantial** | ' + (severity === 'Substantial' ? 'S' : '-') + ' |\n' +
+      '| **Additive** | ' + (severity === 'Additive' ? 'A' : '-') + ' |\n' +
+      '| **Fixes** | ' + (severity === 'Fixes' ? 'F' : '-') + ' |\n\n' +
       '## Execution / implementation\n\n- Change ' + number + '.';
     return pr(number, sha, { body });
   };
@@ -228,7 +228,7 @@ test('release generation fails closed when a merged PR has no severity table', (
 test('release generation rejects a severity table with no actual original task', () => {
   const body = '## Problem\n\nProblem.\n\n' +
     '| Severity | Original tasks |\n|---|---|\n' +
-    '| **Substantial** | — |\n| **Additive** | — |\n| **Fixes** | — |\n\n' +
+    '| **Substantial** | - |\n| **Additive** | - |\n| **Fixes** | - |\n\n' +
     '## Execution / implementation\n\n- Change.';
   assert.throws(
     () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-empty-severity'], prs: [pr(27, 'm-empty-severity', { body })] }),
