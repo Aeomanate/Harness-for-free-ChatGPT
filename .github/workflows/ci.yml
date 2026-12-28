@@ -172,6 +172,44 @@ jobs:
           mkdir -p snapshot
           bash tools/harness/utilities/check_pr_body.sh --file "$PR_BODY_FILE" 2>&1 | tee snapshot/pr-body-check.log
 
+      - name: Validate content policies
+        id: content_policy
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true'
+        shell: bash
+        env:
+          CONTENT_BASE_SHA: ${{ steps.pr_context.outputs.base_sha || github.event.before }}
+          CONTENT_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
+          PR_BODY_FILE: ${{ steps.pr_context.outputs.body_file }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p snapshot
+          : > snapshot/em-dash-fix.log
+          base="$CONTENT_BASE_SHA"
+          head="$CONTENT_HEAD_SHA"
+          if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base="$(git rev-parse --verify "$head^" 2>/dev/null || true)"
+          fi
+          args=(--ascii --citations)
+          fix_status=0
+          if [[ -n "$base" ]]; then
+            range="$base..$head"
+            node tools/harness/utilities/check_content_policy.js --fix-em-dashes --diff-range "$range" 2>&1 | tee snapshot/em-dash-fix.log || fix_status=$?
+            if ! git diff --quiet; then
+              echo "[content-policy] automatic em-dash fixes need a committed change:" | tee -a snapshot/em-dash-fix.log
+              git diff --stat | tee -a snapshot/em-dash-fix.log
+              fix_status=1
+            fi
+            args+=(--diff-range "$range" --commit-range "$range" --comment-style --check-em-dashes)
+          fi
+          if [[ -n "$PR_BODY_FILE" && -s "$PR_BODY_FILE" ]]; then
+            args+=(--pr-body-file "$PR_BODY_FILE")
+          fi
+          policy_status=0
+          node tools/harness/utilities/check_content_policy.js "${args[@]}" 2>&1 | tee snapshot/content-policy.log || policy_status=$?
+          role_status=0
+          node tools/harness/utilities/validate_role_workflow_docs.js 2>&1 | tee snapshot/role-workflow-validation.log || role_status=$?
+          if ((fix_status != 0 || policy_status != 0 || role_status != 0)); then exit 1; fi
+
       - name: Validate GitHub workflow definitions
         id: workflow_validation
         if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true'
@@ -231,7 +269,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fast-ci-report-${{ github.sha }}
-          path: snapshot/fast-checks.log
+          path: |
+            snapshot/fast-checks.log
+            snapshot/content-policy.log
+            snapshot/role-workflow-validation.log
+            snapshot/em-dash-fix.log
           if-no-files-found: error
           retention-days: 14
 
@@ -243,6 +285,9 @@ jobs:
           path: |
             snapshot/commit-message-check.log
             snapshot/pr-body-check.log
+            snapshot/content-policy.log
+            snapshot/role-workflow-validation.log
+            snapshot/em-dash-fix.log
           if-no-files-found: error
           retention-days: 14
 
@@ -265,6 +310,9 @@ jobs:
           path: |
             snapshot/full-checks.log
             snapshot/repetition-report.md
+            snapshot/content-policy.log
+            snapshot/role-workflow-validation.log
+            snapshot/em-dash-fix.log
           if-no-files-found: warn
           retention-days: 14
 
@@ -315,12 +363,13 @@ jobs:
           FULL_CHECKS_OUTCOME: ${{ github.event.action == 'edited' && github.event.changes.body && !github.event.changes.title && !github.event.changes.base && 'success' || steps.full_checks.outcome }}
           COMMIT_MESSAGES_OUTCOME: ${{ steps.commit_messages.outcome }}
           PR_BODY_OUTCOME: ${{ steps.pr_body.outcome }}
+          CONTENT_POLICY_OUTCOME: ${{ steps.content_policy.outcome }}
           DEV_RELEASE_TABLE_OUTCOME: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref == 'dev' && steps.dev_release_table.outcome || 'success' }}
           DEV_SYNC_GATE_OUTCOME: ${{ steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main') && steps.dev_sync_gate.outcome || 'success' }}
         run: |
           set -Eeuo pipefail
           failed=0
-          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME" "Dev release PR header table:$DEV_RELEASE_TABLE_OUTCOME" "Dev-only merge routing gate:$DEV_SYNC_GATE_OUTCOME"; do
+          for result in "Workflow definitions:$WORKFLOW_OUTCOME" "Changed-file repetition:$REPETITION_OUTCOME" "Full repository checks:$FULL_CHECKS_OUTCOME" "PR commit messages:$COMMIT_MESSAGES_OUTCOME" "PR body format:$PR_BODY_OUTCOME" "Content policy:$CONTENT_POLICY_OUTCOME" "Dev release PR header table:$DEV_RELEASE_TABLE_OUTCOME" "Dev-only merge routing gate:$DEV_SYNC_GATE_OUTCOME"; do
             label="${result%%:*}"
             outcome="${result#*:}"
             if [[ "$outcome" == success ]]; then

@@ -9,7 +9,7 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
 - In a consuming repository, treat the target and Harness instructions as one combined mandatory set. Start with the generated work-context `INDEX.md` and `manifest.json`; read both root indexes and root agent entrypoints as the paired preflight defined there; then complete the full Harness and target reading orders and read the canonical consumer integration guide before task-specific analysis or repository action. The target index retains authority over its own required project documents; the Harness index retains authority over every shared standard and workflow.
 - Inspect nested `AGENTS.md`, `CLAUDE.md`, editor/agent files and other tool-specific instructions during the preflight; load each applicable nested instruction before acting within its documented scope. Do not assume the root entrypoint is the whole consumer instruction set.
-- After the mandatory reading set, discover the task owner through the canonical task procedure. For a known task, verify its record and live state; for backlog questions, continuation or task selection, run the complete [backlog discovery and task-state reconciliation procedure](TASKS_AND_COMMITS.md#backlog-discovery-and-task-state-reconciliation). Then read the owning task record and only the artefacts needed to establish its current state.
+- Then reread the active task record and only the artefacts needed to establish its current state.
 - Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
 - A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
@@ -25,6 +25,8 @@ For either a consuming repository or the Harness repository, use the GitHub Conn
 Follow the [target repository integration guide](../../tools/harness/integration/README.md) for the single canonical procedure covering submodule setup, AI-instruction discovery and reorganization, instruction authority, CI wiring, work-context creation and reading order. Do not duplicate those consumer-specific steps or rules in this workflow.
 
 ## Start in the Harness repository itself
+
+- After the mandatory reading set, discover the task owner through the canonical task procedure. For a known task, verify its record and live state; for backlog questions, continuation or task selection, run the complete [backlog discovery and task-state reconciliation procedure](TASKS_AND_COMMITS.md#backlog-discovery-and-task-state-reconciliation). Then read the owning task record and only the artefacts needed to establish its current state.
 
 1. Complete the mandatory reading sequence from the root `INDEX.md` before task-specific analysis; the session continuation gate above owns this order.
 2. Resolve the current branch, exact head and active PR. Use the [backlog discovery and task-state reconciliation procedure](TASKS_AND_COMMITS.md#backlog-discovery-and-task-state-reconciliation) to identify the owning task and establish its live state; then read that task record and only the artefacts needed to continue.
@@ -61,14 +63,14 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - State the proposed change, expected time/error reduction, risks and validation needed. Add accepted improvements to the owning task/backlog; do not silently expand the current PR with unrelated tooling.
 - If no useful improvement is justified, record that conclusion briefly. Do not manufacture a process change.
 - Present the user with issues found and the correction/decision path, not merely a claim that work is complete.
-- Do not hide dirty fixes or present them as clean solutions. Follow the canonical comparison and disclosure procedure in [PR_REVIEW.md](PR_REVIEW.md#dirty-fixes-and-solution-selection).
+- Do not hide dirty fixes or present them as clean solutions. Follow the canonical comparison and disclosure procedure in [PR review workflow](PR_REVIEW.md#dirty-fixes-and-solution-selection).
 - Move a PR to Ready for review only after scope completion, the fix-and-recheck loop and required validation. The user owns review, approval and merge; never infer permission to merge.
 - Run focused checks first, then relevant repository-wide checks. Record skipped checks and missing prerequisites explicitly.
 - A skipped check is not a pass. Classify each result using [the evidence standards](../standards/evidence-standards.md).
 
 ## Harness freshness failure and context refresh
 
-The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current Harness dev. Stale/fork synchronization PRs and all ordinary PRs targeting dev—including task, maintenance and documentation branches—receive the normal freshness gate.
+The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current Harness dev. Stale/fork synchronization PRs and all ordinary PRs targeting dev-including task, maintenance and documentation branches-receive the normal freshness gate.
 
 A failed `Harness freshness` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
 
@@ -135,7 +137,7 @@ The Harness uses `main <- dev <- feature/*`. This is a mandatory merge policy, n
 - Before treating this policy as enforced, inspect the active `MainProtect` ruleset and require the `validate` status check for both the default branch (`main`) and `dev`. A failing CI gate does not prevent merge unless GitHub requires that check. If it is absent, stop all merges to the protected branches and ask the repository owner to add it; do not claim that the PR gate alone enforces the policy.
 - Disposable cleanup-sink PRs are a narrow retirement mechanism only. They may merge a fully integrated source branch into a disposable sink to trigger automatic source-branch deletion, but their merge commits must never be promoted or merged into either retained branch. See [Redundant branch cleanup](#redundant-branch-cleanup).
 
-The root [README](../../README.md#branch-routing-and-cleanup) is the quick entrypoint; this workflow owns the complete procedure.
+The [repository overview](../../README.md#branch-routing-and-cleanup) is the quick entrypoint; this workflow owns the complete procedure.
 
 ## Harness development release lifecycle
 
