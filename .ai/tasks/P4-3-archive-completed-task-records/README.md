@@ -105,7 +105,15 @@ Archive these completed records, preserving their contents and any supporting fi
 ### Ordered subtasks
 
 - [x] Reconcile additional completed records | Verify task checklists, merged outcomes, active branches and open PR ownership.
-- [ ] Archive additional completed records | Move all thirteen verified folders and preserve their files.
-- [ ] Correct archived PR allocation | Record PR #116 for state-safety work and PR #107 as separate related work.
-- [ ] Validate archive and references | Check paths, links, ownership, content policies and fast repository checks.
-- [ ] Refresh PR handoff | Record current overlap review, exact-head checks and the remaining user action.
+- [x] Archive additional completed records | Move all thirteen verified folders and preserve their files.
+- [x] Correct archived PR allocation | Record PR #116 for state-safety work and PR #107 as separate related work.
+- [x] Validate archive and references | Check paths, links, ownership, content policies and fast repository checks.
+- [x] Refresh PR handoff | Record current overlap review, exact-head checks and the remaining user action.
+
+
+### Completion evidence
+
+- Thirteen additional completed task folders are archived; this PR now archives fifteen completed task records in total.
+- The P1-3 state-safety record identifies PR #116 as its implementation and keeps PR #107 as separate related work.
+- All thirteen archive destinations exist, their former active paths are absent, and the active task-record scan found no links to the moved paths.
+- The expanded PR handoff records the current overlap review and user-controlled review/merge state.
