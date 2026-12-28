@@ -115,7 +115,6 @@ The utilities are registered in both fast and full standard CI. The workflow-lev
 | f6245c6ec029e07e544520378286ab77bf787588 | Versatile answer and writing style | Add automation guidance | Preserve the automation-guidance commit under its current explicit task item. |
 | e8bf314d5c4faa5b98c9c8c753e123d7dc55f977 | Versatile answer and writing style | Record script investigation | Preserve the source-script investigation commit under its current explicit task item. |
 | 053942ac20c34ea0c4cfd02ae14f34ebc1feea19 | Versatile answer and writing style | Record historical task mappings | Preserve the exact task-history reconciliation commit. |
-
 | 3a6db59f3e2b71c4a2680c337a62d5437cec93c6 | Versatile answer and writing style | Apply Markdown em-dash normalization | Normalize punctuation in the standards index while preserving the original commit. |
 | 03764a3bb2aa1de38b688d2b09d3ff0e48812a94 | Versatile answer and writing style | Apply Markdown em-dash normalization | Normalize punctuation in the task record while preserving the original commit. |
 | 1c19f8819fca504a5cc2ca95511d10e343cbcd95 | Versatile answer and writing style | Apply Markdown em-dash normalization | Normalize punctuation in the root index while preserving the original commit. |
