@@ -18,11 +18,11 @@
 
 ## Repository scope and authorization
 
-- A work request authorizes work only in the repository explicitly identified as the current task's owner. It does not authorize access to any other repository.
-- Without a direct user command explicitly identifying another repository and authorizing the intended operation, do not inspect, search, read, snapshot, validate, test, create or change branches, open or modify PRs/issues, trigger or inspect CI, manage releases, or perform cleanup in that repository. Read-only access is also out of scope.
-- Do not infer authorization from dependency relationships, linked PRs, task references, prior sessions or summaries, repository ownership, an open backlog item, or a general instruction to continue.
-- If progress appears to require another repository, stop that cross-repository step, continue independent work in the authorized repository, and state the exact repository and action requiring authorization.
-- Authorization is limited to the repository and operations directly named by the user. Permission to inspect does not imply permission to mutate; permission for one operation does not imply permission for another. Reconfirm when the scope is ambiguous.
+- Work is authorized in the current repository and in dependencies that are part of that repository's own checkout or declared project structure.
+- Do not access or modify independent repositories outside the current repository and its in-repository dependencies unless the user explicitly authorizes that repository and the intended operation.
+- Treat reading, searching, validation, testing, CI, branch and PR operations, issue operations, releases and cleanup as repository access or actions subject to this boundary.
+- A dependency reference alone does not make an independently hosted repository part of the current repository. If its status is unclear, stop and ask before accessing it.
+- Keep work within the current repository boundary when continuing a task; do not expand scope based only on links, references, prior context or inferred relationships.
 
 ## Test design
 
