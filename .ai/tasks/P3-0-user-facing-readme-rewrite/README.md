@@ -10,7 +10,7 @@ Additive
 
 ## Priority
 
-P3 — Improve the repository's first-contact experience and make the consumer integration journey easy to understand.
+P3 - Improve the repository's first-contact experience and make the consumer integration journey easy to understand.
 
 ## Context and constraints
 
@@ -44,6 +44,7 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 - [x] Validate README | Check links, anchors, source claims, compactness and direct positive phrasing.
 - [x] Prepare PR handoff | Record overlap review, validation evidence and remaining owner actions.
 - [x] Capture original request and plan | Preserve the original request and full ordered plan before implementation.
+- [x] Normalize changed Markdown punctuation | Apply the current content policy to changed Markdown task records.
 
 ## Progress
 
