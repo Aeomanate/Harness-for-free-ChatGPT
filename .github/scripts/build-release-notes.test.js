@@ -182,7 +182,7 @@ test('distinct development merge SHAs cannot resolve to the same PR identity', (
 });
 test('missing release summary fails closed for an unpromoted development release', () => {
   const original = pr(28, 'm-no-summary');
-  const missing = { ...original, body: original.body.replace(/## Release summary[\\s\\S]*?## Execution log/, '## Execution log') };
+  const missing = { ...original, body: original.body.replace(/## Release summary[\s\S]*?## Execution log/, '## Execution log') };
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-no-summary'], prs: [missing] }), /exactly one Release summary paragraph/);
 });
 
@@ -234,7 +234,7 @@ test('release rows sort by severity and preserve merge order within each severit
 
 test('release generation fails closed when a merged PR has no severity table', () => {
   const legacy = pr(26, 'm-no-severity', {
-    body: '## Problem\n\nLegacy problem.\n\n## Execution / implementation\n\n- Legacy change.'
+    body: '## Problem\n\nLegacy problem.\n\n## Impact\n\nLegacy impact description.\n\n## Original task\n\nNo severity table.\n\n## Release summary\n\nLegacy release summary.\n\n## Execution log\n\nThis execution log records the implementation and validation work performed for this PR.\n\n- Legacy execution detail.'
   });
   assert.throws(
     () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-no-severity'], prs: [legacy] }),
@@ -248,7 +248,7 @@ test('release generation rejects a severity table with no actual original task',
     '| **Substantial** | ' + EM_DASH + ' |\n' +
     '| **Additive** | ' + EM_DASH + ' |\n' +
     '| **Fixes** | ' + EM_DASH + ' |\n\n' +
-    '## Execution / implementation\n\n- Change.';
+    '## Release summary\n\nChange.\n\n## Execution log\n\nThis execution log records the implementation and validation work performed for this PR.\n\n- Execution detail.';
   assert.throws(
     () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-empty-severity'], prs: [pr(27, 'm-empty-severity', { body })] }),
     /no actual original task/
