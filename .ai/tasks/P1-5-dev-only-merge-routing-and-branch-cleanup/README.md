@@ -183,6 +183,7 @@ Closing a cleanup PR through the GitHub Connector records the issue as closed bu
 | 53059c22172efb441a13f5e3263f2f99dd38bd5f | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
 | 292064740c81f96e0eeb7a43aa7caf94e0b8f050 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
 | 072f1c38b608a0f49c5d3408a1eb728bb99962fc | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| f703e76e026d2c5d06d4ff915b9eb0e3380493b1 | Dev-only merge routing and branch cleanup | Retire residual PR #204 restoration branch | Preserve the existing record commit whose subject omitted the required colon/detail separator; do not rewrite history. |
 
 
 ## Follow-up finding — explicit connector cleanup command (2026-12-27)
@@ -217,3 +218,16 @@ The two superseded source branches and their disposable cleanup sinks have been 
 ### Subtask
 
 - [x] Record verified cleanup completion | Mark the final source/sink retirement and exact branch inventory checks complete.
+
+
+## Follow-up finding — residual PR #204 restoration branch cleanup (2026-12-28)
+
+A final branch inventory after closing the release-consolidation proposal found one additional same-repository branch, `P1-1-restore-pr204-release-ledger-merge`. It contained one unique merge commit whose tree matched current `dev`; all useful changes were already reachable from `dev`, and no open PR referenced the branch. The repository's `delete_branch_on_merge` setting was enabled.
+
+The source was retired without touching retained history. A disposable sink was created at the source merge commit's real second parent, which exposed an existing six-commit range. PR #207 merged the source into that sink only; GitHub automatically deleted the source branch. The sink then stood two commits ahead of `dev` with zero changed files. PR #208 was closed unmerged, and the close-event merge-deleter completed successfully and removed the sink. The trusted `/delete-branch` fallback was also issued for connector reliability; it did not alter the result.
+
+The final inventory contains only protected `main` and `dev`. Both retained branch heads are unchanged, no cleanup content was merged into either, and no open PR remains.
+
+### Subtask
+
+- [x] Retire residual PR #204 restoration branch | Verify source ancestry and PR ownership, retire it through a disposable sink, remove the sink through the guarded merge-deleter, and verify retained branch heads.
