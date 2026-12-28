@@ -246,11 +246,12 @@ function selfTest() {
     execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'Reference ' + sampleCitation], { cwd: citationRoot });
     const bodyFile = path.join(citationRoot, 'pull-request-body.md');
     fs.writeFileSync(bodyFile, 'PR reference ' + sampleCitation + '.\\n');
-    const contexts = scanLineCitations(citationRoot, ['docs/guide.md'], {
+    const contexts = scanLineCitations(citationRoot, ['docs/guide.md', 'src/source.cpp'], {
       prBodyFile: bodyFile,
       commitRange: citationBase + '..HEAD',
     });
     assert.ok(contexts.some(item => item.location === 'docs/guide.md' + ':1'));
+    assert.ok(contexts.some(item => item.location === 'src/source.cpp' + ':1'));
     assert.ok(contexts.some(item => item.location === 'pull request body:1'));
     assert.ok(contexts.some(item => item.location.startsWith('commit ')));
   } finally {
