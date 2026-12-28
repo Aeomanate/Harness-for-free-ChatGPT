@@ -54,7 +54,7 @@ The implementation commit will record the evidence for each task file it changes
 
 ## Pull-request allocation
 
-- Unassigned
+- PR #212 targets `dev`; documentation-only reconciliation, draft until exact-head validation passes.
 
 
 ## Reconciled evidence and retained blockers (2026-12-28)
