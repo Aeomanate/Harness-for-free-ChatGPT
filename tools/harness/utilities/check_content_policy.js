@@ -248,7 +248,7 @@ function selfTest() {
       prBodyFile: bodyFile,
       commitRange: citationBase + '..HEAD',
     });
-    assert.ok(contexts.some(item => item.location === 'docs/guide.md:1'));
+    assert.ok(contexts.some(item => item.location === 'docs/guide.md' + ':1'));
     assert.ok(contexts.some(item => item.location === 'pull request body:1'));
     assert.ok(contexts.some(item => item.location.startsWith('commit ')));
   } finally {
@@ -282,14 +282,13 @@ function selfTest() {
     fs.writeFileSync(path.join(asciiRoot, 'code.js'), 'const mark = "' + String.fromCodePoint(0xE9) + '";\n');
     fs.writeFileSync(path.join(asciiRoot, 'docs', 'guide.md'), 'A typographic mark ' + EM_DASH + ' is permitted here.\n');
     assert.deepEqual(scanAscii(asciiRoot, ['code.js', 'docs/guide.md']), [
-      { location: 'code.js:1', codePoint: 'U+00E9' },
+      { location: 'code.js' + ':1', codePoint: 'U+00E9' },
     ]);
   } finally {
     fs.rmSync(asciiRoot, { recursive: true, force: true });
   }
   const fixRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'harness-dash-'));
   try {
-    fs.mkdirSync(fixRoot);
     execFileSync('git', ['init', '-q'], { cwd: fixRoot });
     fs.writeFileSync(path.join(fixRoot, 'guide.md'), 'One ' + EM_DASH + ' two ' + String.fromCodePoint(0xB7) + '.\n');
     fs.writeFileSync(path.join(fixRoot, 'source.cpp'), 'const value = "' + EM_DASH + '";\n');
