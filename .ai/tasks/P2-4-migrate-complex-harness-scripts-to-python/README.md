@@ -12,7 +12,7 @@ Substantial
 
 ## Priority
 
-P2 — The previously stated scheduling dependency is satisfied. This is an important maintainability and portability improvement; current P0/P1 owner actions retain precedence.
+P2 - The previously stated scheduling dependency is satisfied. This is an important maintainability and portability improvement; current P0/P1 owner actions retain precedence.
 
 ## Context and constraints
 

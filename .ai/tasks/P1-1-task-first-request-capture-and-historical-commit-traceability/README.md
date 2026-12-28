@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — foundational governance gate; it must be established before further implementation work and prevents untracked requests or unverifiable commit ownership.
+P1 - foundational governance gate; it must be established before further implementation work and prevents untracked requests or unverifiable commit ownership.
 
 ## Context and constraints
 
@@ -82,7 +82,7 @@ P1 — foundational governance gate; it must be established before further imple
 - Harness PR #102 targets `dev` and fixes pre-integration commits whose trees predate `.ai/tasks`, preserving the configured warning and append-only repair policy.
 
 
-## Follow-up request — flexible task traceability and workflow improvement
+## Follow-up request - flexible task traceability and workflow improvement
 
 Original request (2026-12-23):
 
@@ -156,7 +156,7 @@ Original request (2026-12-23):
 - Exact PR head `0a09de864511cc171cf55eb0a8140cb5f5fbbb9b` passed commit-message validation, PR body validation, workflow-definition validation, fast and full repository checks, repetition review, patch-applier contract, report uploads and exact-head snapshot build in CI run [51377975981](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51377975981).
 
 
-## Follow-up request — CI task-mapping repair hint
+## Follow-up request - CI task-mapping repair hint
 
 Original request (2026-12-24):
 
@@ -214,7 +214,7 @@ Original request (2026-12-24):
 - The run validates the repaired task label and expanded shell variables in the helper command. Full checks were skipped because the PR was still draft; run the ready-for-review gate before merge.
 
 
-## Follow-up — pre-integration commits without task trees
+## Follow-up - pre-integration commits without task trees
 
 **Trigger:** While preparing the consumer's preservation-only branch archive, exact-head CI rejected a pre-integration commit whose tree predates `.ai/tasks`, despite the consumer explicitly configuring pre-integration validation as warning-only.
 
@@ -260,7 +260,7 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - The checker resolves missing-tree commits against current PR-head task history, warns on late resolution, accepts unresolved pre-integration commits only under warning policy, and keeps enforced unresolved ownership blocking with the full-SHA repair hint.
 
 
-## Follow-up finding — promotion-discovered historical task subject mapping
+## Follow-up finding - promotion-discovered historical task subject mapping
 
 **Finding (2026-12-26):** The first `dev` → `main` promotion validation found an older task-status commit whose subject omitted the required detail separator. The current task history contains one exact task/subtask owner, but the subject parser requires an explicit full-SHA mapping for this malformed historical subject.
 
@@ -285,7 +285,7 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - [x] Correct mapping ownership | Place the SHA mapping in the README named by its original task title.
 - [x] Add remaining status mappings | Preserve each additional historical status commit with its own exact SHA mapping.
 
-## Follow-up finding — descriptive placeholder wording in commit subjects
+## Follow-up finding - descriptive placeholder wording in commit subjects
 
 **Finding (2026-12-26):** The commit-subject validator rejects the ordinary descriptive word `placeholder` anywhere in a subject. A valid, task-mapped commit that describes a historical placeholder subject is rejected even though it contains no unresolved template or missing value. The affected user-authored commit must remain unchanged.
 
@@ -320,7 +320,7 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - Both changes preserve historical commits and use append-only task mapping; no authored history was rewritten.
 
 
-## Follow-up request — make backlog discovery and task execution reliable
+## Follow-up request - make backlog discovery and task execution reliable
 
 Original request (2026-12-28):
 
@@ -383,3 +383,5 @@ The complete active-task inventory and archived-task ownership search found the 
 - [x] Record backlog PR allocation | Link the focused implementation to PR #218.
 - [x] Reconcile backlog subtasks | Record implementation progress and exact commit ownership.
 - [x] Capture deferred script migration | Restore the missing deferred modernization outcome as task P2-4.
+
+- [x] Normalize changed Markdown punctuation | Apply the current content policy to the changed task records and workflow documentation.
