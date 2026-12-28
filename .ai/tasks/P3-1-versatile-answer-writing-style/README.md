@@ -55,7 +55,7 @@ P3 - Establish reusable communication guidance across assistant responses and au
   - [x] Add Markdown punctuation fixer | Normalize em dashes in changed text files and provide deterministic check/fix modes.
   - [x] Add regression tests | Cover allowed contexts, excluded contexts, false positives, path discovery, role extensibility and fix verification.
   - [x] Wire fast/full CI | Add the checks and self-tests to the standard adapter and validate PR metadata in the existing PR gates.
-  - [x] Apply em-dash fixes | Normalize em dashes in all changed text files and verify the resulting diff.
+  - [x] Apply Markdown em-dash normalization | Replace typographic dashes in changed documentation and verify the resulting diff.
 - [x] Incorporate safe automation patterns | Define narrow checks, changed-content scope, advisory warnings, shared predicates, explicit reports and test expectations.
 - [x] Update standards index | Add the communication standard to mandatory shared reading.
 - [x] Update repository index | Identify the communication standard as a canonical owner.
