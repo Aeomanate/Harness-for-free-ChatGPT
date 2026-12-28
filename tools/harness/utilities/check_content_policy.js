@@ -26,7 +26,7 @@ const COMMENT_RULES = [
   [/^\s*here we\b/i, 'filler opener "Here we"'],
   [/^\s*this means that\b/i, 'filler opener "This means that"'],
 ];
-const CITATION_RE = /\b(?:[A-Za-z0-9_.-]+[\\/])*[A-Za-z0-9_.-]+\.[A-Za-z0-9]{1,8}:\d+(?:[-,]\d+)*\b/g;
+const CITATION_RE = /\b[A-Za-z0-9_][A-Za-z0-9_./\\-]*\.[A-Za-z0-9]{1,5}:\d+(?:[-,]\d+)*\b/g;
 const EM_DASH = '\u2014';
 
 function git(root, args, options = {}) {
