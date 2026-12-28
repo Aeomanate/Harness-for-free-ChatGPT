@@ -4,10 +4,13 @@
 
 "Without my direct command don't touch other repos - write to rules"
 
-## Severity and priority
+## Severity
 
-- Severity: Substantial — establishes an authorization boundary for repository access and mutations.
-- Priority: P1 — prevents work from expanding into repositories the user did not authorize.
+Substantial — establishes an authorization boundary for repository access and mutations.
+
+## Priority
+
+P1 — prevents work from expanding into repositories the user did not authorize.
 
 ## Context and constraints
 
@@ -25,9 +28,9 @@
 - A continuation cannot expand into another repository based only on backlog or dependency context.
 - No other repository is accessed or changed while implementing this rule.
 
-## PR allocation
+## Pull-request allocation
 
-- One Harness-only PR targeting `dev`.
+- PR #214 targeting `dev`.
 
 ## Subtasks
 
@@ -37,4 +40,5 @@
 - [x] Add authorization boundary
 - [x] Record implementation progress
 - [x] Record commit ownership
+- [x] Align task record with template
 - [ ] Validate changed files and PR scope
