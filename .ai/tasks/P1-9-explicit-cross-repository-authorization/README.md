@@ -14,10 +14,10 @@ P1 — prevents work from expanding beyond the current repository boundary.
 
 ## Context and constraints
 
-- Work is authorized in the current repository and in dependencies that are part of its checkout or declared project structure.
-- Independent repositories outside that boundary require explicit user authorization before any access or operation.
-- Reading, searching, testing, validation, CI, branch and PR operations, issue operations, releases and cleanup are all subject to the same boundary.
-- A dependency reference alone does not make an independently hosted repository part of the current repository; ask if the boundary is unclear.
+- Work is authorized in the current repository and any dependencies it declares or includes as part of its own project, including checked-out submodules.
+- Unrelated independent repositories require explicit user authorization before access or operations.
+- Reading, searching, testing, validation, CI, branch and PR operations, issue operations, releases and cleanup follow the same boundary.
+- A mere mention or link does not make another repository a dependency; ask if the dependency status is unclear.
 
 ## Acceptance criteria
 
@@ -32,9 +32,9 @@ P1 — prevents work from expanding beyond the current repository boundary.
 ## Subtasks
 
 - [x] Capture scope and acceptance criteria | Record the user's request, scope, constraints and acceptance criteria.
-- [x] Add repository scope boundary | Require direct authorization for every additional repository and operation.
-- [x] Enforce single-repository scope at startup | Apply the shared boundary from the Harness root instructions.
-- [x] Add authorization boundary | Cover read-only discovery, CI, PRs, releases and cleanup.
+- [x] Define repository boundary | Include the current repository and its declared or included dependencies.
+- [x] Apply repository boundary at startup | Point root instructions to the shared standard.
+- [x] Cover repository operations | Apply the same boundary to reads, checks, CI, collaboration and release operations.
 - [x] Record implementation progress | Keep task status aligned with the policy changes.
 - [x] Record commit ownership | Resolve each authored commit to one exact task item.
 - [x] Align task record with template | Use the canonical severity, priority and PR allocation headings.
