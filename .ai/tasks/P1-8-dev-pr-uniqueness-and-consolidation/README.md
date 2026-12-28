@@ -43,7 +43,7 @@ One dev release can contain repeated PRs for the same defect. The repository acc
 - [x] Update PR body template and structural validator | Require the overlap-review subsection without claiming semantic automation.
 - [x] Add behavior tests | Cover missing, distinct, duplicate and consolidated work cases.
 - [x] Verify current open and unmerged work inventory | Ensure no existing duplicate work is carried into this PR.
-- [ ] Run exact-head fast/full validation and repetition review | Verify the final PR head.
+- [x] Run exact-head fast/full validation and repetition review | PR #201's refreshed exact head passed full CI and repetition review.
 
 
 ## Verification evidence (2026-12-27)
@@ -56,3 +56,10 @@ One dev release can contain repeated PRs for the same defect. The repository acc
 - Exact-head local `check_pr_body.sh --self-test` passed, including missing/incomplete overlap reports and explicit consolidation disposition. Full standard adapter suite passed 22/22.
 - Post-refresh hosted push CI passed (run 2753); Harness version validation passed (run 1516).
 - Full ready-for-review PR validation remains the final gate.
+
+
+## Final validation evidence (2026-12-28)
+
+- PR #201 was refreshed with current `dev` through maintenance PR #202, then merged to `dev`.
+- Exact-head full CI and repetition review passed in run #52132369244; Harness version validation passed in run #52132369330.
+- The post-merge semantic overlap scan found no duplicate implementation among remaining active work.
