@@ -126,7 +126,8 @@ Choose one stable path; examples use `.harness/`.
 
 ~~~sh
 git submodule add https://github.com/Aeomanate/Harness-for-free-ChatGPT.git .harness
-git -C .harness checkout main
+git -C .harness fetch origin dev
+git -C .harness checkout --detach FETCH_HEAD
 git add .gitmodules .harness
 git commit -m "Add shared work harness submodule"
 ~~~

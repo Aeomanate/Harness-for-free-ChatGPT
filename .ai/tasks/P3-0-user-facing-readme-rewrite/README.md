@@ -39,10 +39,14 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 
 ## Subtasks
 
-- [ ] Verify consumer pin contract | Compare integration guide, CI freshness gate, work-context builder and regression test; resolve any contradiction in the canonical owner.
+- [x] Verify consumer pin contract | Compare integration guide, CI freshness gate, work-context builder and regression test; resolve any contradiction in the canonical owner.
 - [ ] Rewrite root README | Present purpose, integration waypoints, decisions, capabilities, ownership, repository map and Harness lifecycle.
 - [ ] Validate README | Check links, anchors, source claims, compactness and direct positive phrasing.
 - [ ] Prepare PR handoff | Record overlap review, validation evidence and remaining owner actions.
+
+## Progress
+
+- [x] Verify consumer pin contract | Consumer CI requires the submodule gitlink and reusable-workflow callers to use the same exact current Harness `dev` commit. The integration guide's initial `main` checkout example could not satisfy that gate; it now pins the fetched `dev` commit. Manual work-context generation retains its explicitly tested `main` default, while CI passes its exact tested `dev` commit.
 
 ## Pull-request allocation
 
