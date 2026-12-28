@@ -52,10 +52,10 @@ P3 - Establish reusable communication guidance across assistant responses and au
 - [ ] Integrate context-aware content validation | Adapt useful source checks into the existing fast/full validation adapter.
   - [x] Clarify warning inventory | Map each source predicate to a Harness rule or document why it remains editorial.
   - [x] Add named validation utilities | Implement comment-style, citation-context, role/workflow and non-Markdown ASCII checks with explicit reports.
-  - [x] Add Markdown punctuation fixer | Normalize em dashes in changed Markdown and provide deterministic check/fix modes.
+  - [x] Add Markdown punctuation fixer | Normalize em dashes in changed text files and provide deterministic check/fix modes.
   - [x] Add regression tests | Cover allowed contexts, excluded contexts, false positives, path discovery, role extensibility and fix verification.
   - [x] Wire fast/full CI | Add the checks and self-tests to the standard adapter and validate PR metadata in the existing PR gates.
-  - [x] Apply Markdown em-dash fixes | Normalize em dashes in all changed Markdown files and verify the resulting diff.
+  - [x] Apply em-dash fixes | Normalize em dashes in all changed text files and verify the resulting diff.
 - [x] Incorporate safe automation patterns | Define narrow checks, changed-content scope, advisory warnings, shared predicates, explicit reports and test expectations.
 - [x] Update standards index | Add the communication standard to mandatory shared reading.
 - [x] Update repository index | Identify the communication standard as a canonical owner.
@@ -101,7 +101,7 @@ Harness adaptation:
 - `check_deleted_references.py` depends on per-session edit-focus state and deliberately asks a contextual question. It remains an editorial prompt rather than a static CI gate.
 - The generic source helper name `_checks.py` is not carried forward. The Harness utilities use names that state their responsibility.
 
-The utilities are registered in both fast and full standard CI. The workflow-level content gate additionally validates the exact PR diff, PR body and commit range. The Markdown fixes are applied to the current branch and must pass the exact-head CI run.
+The utilities are registered in both fast and full standard CI. The workflow-level content gate additionally validates the exact PR diff, PR body and commit range. The em-dash fixes are applied to the current branch and must pass the exact-head CI run.
 
 ## Historical commit mappings
 
