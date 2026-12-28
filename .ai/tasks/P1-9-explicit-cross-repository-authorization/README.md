@@ -34,5 +34,7 @@
 - [x] Capture scope and acceptance criteria
 - [x] Add repository scope boundary
 - [x] Enforce single-repository scope at startup
+- [x] Add authorization boundary
 - [x] Record implementation progress
+- [x] Record commit ownership
 - [ ] Validate changed files and PR scope
