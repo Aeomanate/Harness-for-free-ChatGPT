@@ -8,8 +8,8 @@ The user agreed to prevent validation-evidence updates from creating commits tha
 
 ## Classification
 
-- Severity: **Substantial** — changes the authoritative commit/evidence lifecycle.
-- Priority: **P1** — prevents repeatable CI failures and protects the task-to-commit integrity gate.
+- Severity: **Substantial** - changes the authoritative commit/evidence lifecycle.
+- Priority: **P1** - prevents repeatable CI failures and protects the task-to-commit integrity gate.
 
 ## PR allocation
 

@@ -12,7 +12,7 @@ Substantial
 
 ## Priority
 
-P1 — A non-essential notification action must not fail the `dev` CI entrypoint or mutate PR review state.
+P1 - A non-essential notification action must not fail the `dev` CI entrypoint or mutate PR review state.
 
 ## Problem
 
@@ -44,8 +44,8 @@ P1 — A non-essential notification action must not fail the `dev` CI entrypoint
 
 ## Pull-request allocation
 
-- One focused Harness PR targeting `dev`.
-- PR #107 merged to `dev` as `12d912a81142f87829ac80e905ec7b3c046a5dc7`; it implemented the separate exact main-to-dev synchronization exemption.
+- [PR #116](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/116) merged to `dev`; it removed draft mutation from stale notifications and added ready-PR regression coverage.
+- [PR #107](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/107) is separate related work for the exact consumer main-to-dev synchronization exemption.
 
 ## Verification
 

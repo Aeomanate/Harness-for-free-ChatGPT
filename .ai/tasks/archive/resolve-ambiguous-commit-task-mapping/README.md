@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P0 — A valid task-prefixed historical commit is rejected when its original commit tree contains duplicate task/subtask rows, even when the current task history has an exact SHA mapping that identifies one canonical owner.
+P0 - A valid task-prefixed historical commit is rejected when its original commit tree contains duplicate task/subtask rows, even when the current task history has an exact SHA mapping that identifies one canonical owner.
 
 ## Problem and evidence
 

@@ -10,7 +10,7 @@ Additive
 
 ## Priority
 
-P2 — Improves the signal and reliability of tests without blocking current release work.
+P2 - Improves the signal and reliability of tests without blocking current release work.
 
 ## Context and constraints
 
@@ -36,7 +36,7 @@ P2 — Improves the signal and reliability of tests without blocking current rel
 
 ## Pull-request allocation
 
-- PR #135 — merged to `dev`; canonical policy in `.ai/standards/repository-standards.md`.
+- PR #135 - merged to `dev`; canonical policy in `.ai/standards/repository-standards.md`.
 
 
 ## Verification and handoff (2026-12-28)
