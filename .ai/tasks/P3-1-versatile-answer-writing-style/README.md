@@ -50,12 +50,12 @@ P3 - Establish reusable communication guidance across assistant responses and au
 - [x] Record script investigation | Capture reusable enforcement patterns and limits.
 - [x] Record historical task mappings | Preserve exact task ownership for earlier commits.
 - [ ] Integrate context-aware content validation | Adapt useful source checks into the existing fast/full validation adapter.
-  - [ ] Clarify warning inventory | Map each source predicate to a Harness rule or document why it remains editorial.
-  - [ ] Add named validation utilities | Implement comment-style, citation-context, role/workflow and non-Markdown ASCII checks with explicit reports.
-  - [ ] Add Markdown punctuation fixer | Normalize em dashes in changed Markdown and provide deterministic check/fix modes.
-  - [ ] Add regression tests | Cover allowed contexts, excluded contexts, false positives, path discovery, role extensibility and fix verification.
-  - [ ] Wire fast/full CI | Add the checks and self-tests to the standard adapter and validate PR metadata in the existing PR gates.
-  - [ ] Apply and verify fixes | Review the current PR diff, commit any Markdown em-dash corrections, then validate the exact resulting commit.
+  - [x] Clarify warning inventory | Map each source predicate to a Harness rule or document why it remains editorial.
+  - [x] Add named validation utilities | Implement comment-style, citation-context, role/workflow and non-Markdown ASCII checks with explicit reports.
+  - [x] Add Markdown punctuation fixer | Normalize em dashes in changed Markdown and provide deterministic check/fix modes.
+  - [x] Add regression tests | Cover allowed contexts, excluded contexts, false positives, path discovery, role extensibility and fix verification.
+  - [x] Wire fast/full CI | Add the checks and self-tests to the standard adapter and validate PR metadata in the existing PR gates.
+  - [x] Apply Markdown em-dash fixes | Normalize em dashes in all changed Markdown files and verify the resulting diff.
 - [x] Incorporate safe automation patterns | Define narrow checks, changed-content scope, advisory warnings, shared predicates, explicit reports and test expectations.
 - [x] Update standards index | Add the communication standard to mandatory shared reading.
 - [x] Update repository index | Identify the communication standard as a canonical owner.
@@ -77,7 +77,31 @@ Source repository: `Aeomanate/ClaudeTooling`.
 - `claude/hooks/check_deleted_references.py`: contextual, question-form reminder deferred until the author switches files; useful for reducing repeated warnings and preserving legitimate exceptions.
 - `claude/hooks/check_em_dash.py`: automatic replacement of em dashes in touched files. Harness will expose a scoped Markdown fixer and verify the committed result; non-Markdown files are covered by the ASCII policy.
 
-Adaptation: the canonical standard now documents safe automation patterns. No new runtime style linter is added: broad prose-quality heuristics have substantial false-positive risk, and the source predicates are mostly Claude skill-tree or code-comment specific. Human review remains responsible for semantic style.
+### Source warning inventory and Harness adaptation
+
+`check_content.py` reads the PostToolUse event, inspects only the newly inserted Edit text or complete Write content, and emits one combined, non-blocking warning. Its shared predicates report:
+
+1. Historical-state narration in canonical role instructions, such as temporary phase/commit history and references to recently changed rules.
+2. First-person-plural wording and filler openers in code comments.
+3. Cross-directory relative Markdown links.
+4. Link labels that contain only a Markdown filename.
+5. Shell command examples embedded in canonical role instructions where a reusable script is preferred.
+6. Missing required sections when a complete role-instruction file is written.
+7. A source-specific heading level for role workflow files.
+8. Claude-specific agent frontmatter, model declarations and dispatch metadata.
+
+Harness adaptation:
+
+- The mechanical comment rules and four-line comment-block limit are enforced against added code-comment lines by `check_content_policy.js`.
+- Role documents are discovered from `.ai/roles/README.md` and must contain Purpose, Inputs, Required work, Output and Boundaries. New role names need no code changes.
+- Workflow documents are discovered from `.ai/workflows/README.md`; their local links, title and section hierarchy are validated. Nested role workflow documents are discovered recursively.
+- Numeric source-line locators are rejected in tracked text, PR descriptions and authored commit messages. This applies to code files and documentation, with each context checked at its own boundary.
+- Tracked non-Markdown text files must be ASCII. Changed Markdown receives an em-dash fixer and a CI verification pass; other Unicode punctuation remains available in Markdown.
+- Source-specific link-shape bans, fixed command allowlists, history phrase bans and model/frontmatter rules are not copied. Harness uses relative links, runnable shell examples and current-state documentation; the existing Markdown link checker validates real targets.
+- `check_deleted_references.py` depends on per-session edit-focus state and deliberately asks a contextual question. It remains an editorial prompt rather than a static CI gate.
+- The generic source helper name `_checks.py` is not carried forward. The Harness utilities use names that state their responsibility.
+
+The utilities are registered in both fast and full standard CI. The workflow-level content gate additionally validates the exact PR diff, PR body and commit range. The Markdown fixes are applied to the current branch and must pass the exact-head CI run.
 
 ## Historical commit mappings
 
@@ -89,3 +113,5 @@ Adaptation: the canonical standard now documents safe automation patterns. No ne
 | f6245c6ec029e07e544520378286ab77bf787588 | Versatile answer and writing style | Add automation guidance | Preserve the automation-guidance commit under its current explicit task item. |
 | e8bf314d5c4faa5b98c9c8c753e123d7dc55f977 | Versatile answer and writing style | Record script investigation | Preserve the source-script investigation commit under its current explicit task item. |
 | 053942ac20c34ea0c4cfd02ae14f34ebc1feea19 | Versatile answer and writing style | Record historical task mappings | Preserve the exact task-history reconciliation commit. |
+
+| a262242b3c368bb33121b1e5a2425983b5f182fd | Versatile answer and writing style | Integrate context-aware content validation | Capture the expanded CI scope and context-specific content policies before implementation. |
