@@ -45,8 +45,8 @@ Agents may repeat completed work, leave stale branches/tasks active, or mistake 
 - [x] Audit completed task states | Candidate items were verified against merged PRs, exact-head CI and active rulesets.
 - [x] Reconcile verified completion states | Update only task records with direct evidence.
 - [x] Preserve unresolved blockers | Keep stable promotion, consumer acceptance and owner-only actions pending.
-- [ ] Validate exact PR head | Run fast/full CI, workflow checks, repetition review and version lifecycle.
-- [ ] Merge task-state reconciliation | Merge to `dev` only after exact-head validation passes.
+- [x] Validate exact PR head | PR #212 exact-head full CI, workflow checks, repetition review and version lifecycle passed.
+- [x] Merge task-state reconciliation | PR #212 merged to `dev` after exact-head validation passed.
 
 ## Audit findings
 
@@ -54,7 +54,7 @@ The implementation commit will record the evidence for each task file it changes
 
 ## Pull-request allocation
 
-- PR #212 targets `dev`; documentation-only reconciliation, draft until exact-head validation passes.
+- PR #212 merged to `dev` on 2026-12-28 after exact-head validation passed.
 
 
 ## Reconciled evidence and retained blockers (2026-12-28)
@@ -70,3 +70,14 @@ The implementation commit will record the evidence for each task file it changes
 | P0-0 consumer CI security | PRs #194 and #205 merged; both exact-head full CI and version checks passed. | Klawing dev refresh and real MainProtect acceptance on PR #28; no Harness main promotion. |
 
 Other genuine backlog remains unchanged: stable publication requires owner approval; the standalone patch-applier still needs stable-channel publication and unrelated-consumer acceptance; P4-0 still awaits user review/merge and P4-1 depends on it. This reconciliation does not close or silently waive those items.
+
+
+## Final verification and closure (2026-12-28)
+
+- PR #212 exact-head full CI run #52248239382 and version validation run #52248239361 completed successfully.
+- The merged `dev` push CI run #52248402874 and version validation run #52248402828 completed successfully.
+- Development prerelease `1.23.11-dev` was published for PR #212; publisher run #52248402877 completed successfully.
+- Final Harness branch inventory contains only protected `main` and `dev`; no open PRs remain. `main` is unchanged.
+- No stable release, tag or stable history was modified.
+
+The task is complete. The unresolved items listed above remain in their owning task records and were not waived by this reconciliation.
