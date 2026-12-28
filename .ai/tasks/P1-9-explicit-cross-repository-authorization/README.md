@@ -13,8 +13,8 @@
 
 - The active task/repository is the only repository authorized by the current request.
 - A request to continue work in one repository does not authorize inspection, validation, branch/PR operations, edits, CI actions or cleanup in another repository.
-- A separate repository becomes in scope only after the user directly names or otherwise unambiguously authorizes it.
-- Do not infer cross-repository authorization from dependency relationships, linked PRs, stale backlog entries, prior sessions or a general request to continue.
+- A separate repository becomes in scope only after the user directly names it and authorizes the intended operation.
+- Do not infer authorization from dependency relationships, linked PRs, task references, prior sessions or summaries, repository ownership, an open backlog item, or a general instruction to continue.
 - Read-only discovery in another repository is also out of scope without direct authorization.
 - This task changes Harness policy only; it does not authorize work in any consumer repository.
 
@@ -31,7 +31,8 @@
 
 ## Subtasks
 
-- [x] Add the cross-repository authorization boundary to the shared standard.
-- [x] Add the Harness root instruction and navigation/reference if needed.
-- [x] Review wording for read-only and mutating actions, including CI and cleanup.
-- [ ] Validate the changed files and PR scope.
+- [x] Capture scope and acceptance criteria
+- [x] Add repository scope boundary
+- [x] Enforce single-repository scope at startup
+- [x] Record implementation progress
+- [ ] Validate changed files and PR scope
