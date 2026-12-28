@@ -44,4 +44,4 @@ Harness owns shared standards, workflows, tools, baseline adapter, reusable CI a
 
 Harness uses `main ← dev ← feature/*`: feature PRs target `dev`, each accepted development merge publishes a pre-release, and a separate promotion moves reviewed `dev` to stable `main`. Stable promotion is an explicit release decision; `main` is synchronized back into `dev` before the next feature integration.
 
-Consumers choose their own branch, PR, CI and release models. See the [Harness release flow](INDEX.md#harness-release-flow) for versioning and publication details.
+Consumers choose their own branch, PR, CI and release models. See [publish-version.yml](.github/workflows/publish-version.yml) for versioning and publication details.
