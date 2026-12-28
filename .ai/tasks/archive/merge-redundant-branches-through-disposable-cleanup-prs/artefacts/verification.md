@@ -1,6 +1,6 @@
 # PR #111 verification evidence
 
-This report preserves the detailed evidence recorded during implementation. Those results apply to the exact heads and repository states stated below; the PR branch has since been synchronized with current Harness `dev`, so its updated head requires a fresh full run before merge.
+This report preserves the detailed evidence recorded during implementation. PR #111 subsequently merged into Harness `dev`; the pre-merge run requirement described in the historical evidence below was satisfied before merge.
 
 - Consumer cleanup candidate: `Aeomanate/Vacancy-Progress` branch `docs/project-charter-and-learning-path` pointed to `22fc3d49b3416a8e3d3229fc3310f6c9c9cd91b9`, was 57 commits behind and 0 ahead of `dev`, had no open PR reference and was not protected. Repository delete-after-merge was enabled; PR #1 was closed.
 - [Vacancy Progress PR #9](https://github.com/Aeomanate/Vacancy-Progress/pull/9) merged into the disposable sink. GitHub automatically removed `docs/project-charter-and-learning-path`; the branch lookup returned 404.

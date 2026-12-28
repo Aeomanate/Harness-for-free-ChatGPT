@@ -42,10 +42,7 @@ P4 — housekeeping that corrects completed task state and keeps the active back
 ## Subtasks
 
 - [x] Capture follow-up and plan | Record the request, evidence and ordered archival scope.
-- [ ] Reconcile P2-1 completion | Record merged PR #111 and complete its final review/merge state.
-- [ ] Reconcile P4-0 completion | Record merged PR #52 and complete its final review/merge state.
-- [ ] Archive P2-1 task record | Move its README and verification artefact to the unprefixed archive path.
-- [ ] Archive P4-0 task record | Move its README and repetition-review artefact to the unprefixed archive path.
+- [x] Reconcile and archive completed records | Record merged PRs #111/#52 and move both task folders with their artefacts.
 - [ ] Validate archived task inventory | Check paths, links, task ownership and repository checks.
 - [ ] Complete PR handoff | Record exact-head validation and remaining owner action.
 

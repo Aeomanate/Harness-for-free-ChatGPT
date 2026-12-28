@@ -14,10 +14,10 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 
 ## Context and constraints
 
-- Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../workflows/TASKS_AND_COMMITS.md#task-records).
+- Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../../workflows/TASKS_AND_COMMITS.md#task-records).
 - `N` is a subpriority within its selected `P`, not a task number or stable identifier. It may repeat under another priority and may be reassigned when a task moves or its order changes.
 - Active priorities are assigned manually: P0 — consumer CI security and reliability; P1 — portable session patch-applier distribution; P2 — Harness CI restoration; session continuation and backlog capture are completed by PR #49 and excluded from active priorities; P3 — unused; P4 — this migration.
-- This migration is `P4-0` and remains intentionally the final PR in the current merge sequence. The next P4 task is `P4-1` — [Task-based pull-request naming and priority labels](../P4-1-task-based-pr-naming/README.md); it must be implemented separately after this priority migration. It does not alter the other PR branches or their readiness states.
+- This migration is `P4-0` and remains intentionally the final PR in the current merge sequence. The next P4 task is `P4-1` — [Task-based pull-request naming and priority labels](../../P4-1-task-based-pr-naming/README.md); it must be implemented separately after this priority migration. It does not alter the other PR branches or their readiness states.
 
 ## Acceptance criteria
 
@@ -47,7 +47,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Record PR naming and priority-label follow-up | Capture task-based `[N] <task>` titles, priority labels and conditional consumer guidance as P4-1, not as part of this migration.
 - [x] Align task item with commit mapping | Keep the exact backlog item label available for commit-range validation.
 - [x] Reconcile P0 task after PR51 | After PR #51 merges, fold its current Task 04 evidence into P0-0 and remove the duplicate legacy task path before final migration validation.
-- [ ] User review and merge | Await the user's review and explicit merge decision.
+- [x] User review and merge | Await the user's review and explicit merge decision.
 
 ## Review evidence
 
@@ -55,7 +55,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 
 ## Pull-request allocation
 
-- Dedicated Harness PR targeting `dev`; independent of the open consumer and Harness implementation PRs.
+- [PR #52](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/52) — merged into `dev`.
 
 ## Handoff
 
@@ -63,11 +63,11 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - Pre-conflict exact-head push CI [run 50822358534](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/50822358534) passed before the current-dev merge.
 - Final exact-head push CI [run 51124149801](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51124149801) on head `f07ca6a31209728e361493628baf021a289844e7` passed commit/body gates, workflow validation, all 12 fast checks, full repository checks, repetition review, patch-applier contract, exact-head snapshot and full-validation enforcement.
 - Independent Markdown link validation scanned 51 Markdown files and 95 local targets: 0 missing and 0 undefined references. Obsolete task-path, duplicate priority-index and legacy task-number scans are clean.
-- PR is ready for review; merge remains user-controlled.
+- PR #52 merged into `dev`; user review and merge are complete.
 - The migration is intentionally last in the merge sequence to avoid task-path conflicts with other open PRs; it does not alter their branches or readiness states.
 
 
-## Current PR handoff
+## Historical PR handoff at review time
 
 - GitHub merge conflict is resolved against current `dev`; the branch preserves the clean P4-0 implementation history and incorporates the latest P0/P1/P2 task state.
 - The PR description follows the current checker contract: exactly three top-level sections. Problem and Impact stay as `###` subsections under Original task until PR #53 updates the canonical checker and reaches `dev`.
