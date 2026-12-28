@@ -249,7 +249,17 @@ function selfTest() {
     write('.ai/roles/README.md', '# Roles\n\n- [Reviewer role](REVIEWER.md)\n- [Analyst role](ANALYST.md)\n- [Missing role](MISSING.md)\n');
     assert.ok(validate(root).some(item => item.reason.includes('broken local link')));
 
-    write('.ai/roles/README.md', '# Roles\n\n- [REVIEWER.md](REVIEWER.md)\n- [ANALYST.md](ANALYST.md)\n');
+    write('.ai/roles/README.md', '# Roles\n\n- [Reviewer role](REVIEWER.md)\n- [Analyst role](ANALYST.md)\n');
+    write('.ai/workflows/REVIEW.md', '# Review workflow\n\nThis was added in Phase A.\n');
+    assert.ok(validate(root).some(item => item.reason.includes('history narration')));
+    write('.ai/workflows/REVIEW.md', '# Review workflow\n\nSee [README.md](README.md).\n');
+    assert.ok(validate(root).some(item => item.reason.includes('link label is only a filename')));
+    write('.ai/workflows/REVIEW.md', '# Review workflow\n\n```bash\npython -m pip install package\n```\n');
+    assert.ok(validate(root).some(item => item.reason.includes('inline shell command')));
+
+    write('.ai/standards/README.md', '# Standards\n');
+    write('.ai/workflows/REVIEW.md', '# Review workflow\n\nSee [standards](../standards/README.md).\n\n```bash\nbash scripts/inspect.sh\n```\n');
+    write('scripts/inspect.sh', '#!/bin/sh\n');
     write('.ai/roles/ANALYST/workflows/RESEARCH.md', '# Research\n\n## Procedure\n');
     assert.deepEqual(validate(root), []);
   } finally {
@@ -289,4 +299,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { validate, checkRoleDocument, checkWorkflowDocument, checkIndex };
+module.exports = { validate, checkRoleDocument, checkWorkflowDocument, checkIndex, checkDescriptiveLinks, checkHistoryNarrative, checkInlineCommands };
