@@ -10,14 +10,14 @@ Substantial
 
 ## Priority
 
-P4 — repository housekeeping; schedule after higher-priority implementation and integration work.
+P4 - repository housekeeping; schedule after higher-priority implementation and integration work.
 
 ## Context and constraints
 
 - Canonical folder naming, priority semantics and ordering are owned by [TASKS_AND_COMMITS.md](../../../workflows/TASKS_AND_COMMITS.md#task-records).
 - `N` is a subpriority within its selected `P`, not a task number or stable identifier. It may repeat under another priority and may be reassigned when a task moves or its order changes.
-- Active priorities are assigned manually: P0 — consumer CI security and reliability; P1 — portable session patch-applier distribution; P2 — Harness CI restoration; session continuation and backlog capture are completed by PR #49 and excluded from active priorities; P3 — unused; P4 — this migration.
-- This migration is `P4-0` and remains intentionally the final PR in the current merge sequence. The next P4 task is `P4-1` — [Task-based pull-request naming and priority labels](../../P4-1-task-based-pr-naming/README.md); it must be implemented separately after this priority migration. It does not alter the other PR branches or their readiness states.
+- Active priorities are assigned manually: P0 - consumer CI security and reliability; P1 - portable session patch-applier distribution; P2 - Harness CI restoration; session continuation and backlog capture are completed by PR #49 and excluded from active priorities; P3 - unused; P4 - this migration.
+- This migration is `P4-0` and remains intentionally the final PR in the current merge sequence. The next P4 task is `P4-1` - [Task-based pull-request naming and priority labels](../../P4-1-task-based-pr-naming/README.md); it must be implemented separately after this priority migration. It does not alter the other PR branches or their readiness states.
 
 ## Acceptance criteria
 
@@ -47,7 +47,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 - [x] Record PR naming and priority-label follow-up | Capture task-based `[N] <task>` titles, priority labels and conditional consumer guidance as P4-1, not as part of this migration.
 - [x] Align task item with commit mapping | Keep the exact backlog item label available for commit-range validation.
 - [x] Reconcile P0 task after PR51 | After PR #51 merges, fold its current Task 04 evidence into P0-0 and remove the duplicate legacy task path before final migration validation.
-- [x] User review and merge | Await the user's review and explicit merge decision.
+- [x] User review and merge | Record completed PR #52 review and merge.
 
 ## Review evidence
 
@@ -55,7 +55,7 @@ P4 — repository housekeeping; schedule after higher-priority implementation an
 
 ## Pull-request allocation
 
-- [PR #52](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/52) — merged into `dev`.
+- [PR #52](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/52) - merged into `dev`.
 
 ## Handoff
 

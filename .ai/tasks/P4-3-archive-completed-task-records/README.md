@@ -8,8 +8,8 @@
 
 The current backlog review found two task records whose implementation PRs are already merged while their records still show pending review/merge:
 
-- P2-1 — Merge redundant branches through disposable cleanup PRs; implementation PR #111 merged into `dev`.
-- P4-0 — Granular task priorities and folder migration; implementation PR #52 merged into `dev`.
+- P2-1 - Merge redundant branches through disposable cleanup PRs; implementation PR #111 merged into `dev`.
+- P4-0 - Granular task priorities and folder migration; implementation PR #52 merged into `dev`.
 
 Reconcile their final state, preserve their supporting artefacts and move both records to the canonical archive.
 
@@ -19,7 +19,7 @@ Fixes
 
 ## Priority
 
-P4 — housekeeping that corrects completed task state and keeps the active backlog accurate.
+P4 - housekeeping that corrects completed task state and keeps the active backlog accurate.
 
 ## Scope and constraints
 
@@ -43,7 +43,7 @@ P4 — housekeeping that corrects completed task state and keeps the active back
 
 - [x] Capture follow-up and plan | Record the request, evidence and ordered archival scope.
 - [x] Reconcile and archive completed records | Record merged PRs #111/#52 and move both task folders with their artefacts.
-- [ ] Validate archived task inventory | Check paths, links, task ownership and repository checks.
+- [ ] Validate archived task inventory | Normalize changed Markdown punctuation, then check paths, links, task ownership and repository checks.
 - [ ] Complete PR handoff | Record exact-head validation and remaining owner action.
 
 ## Pull-request allocation

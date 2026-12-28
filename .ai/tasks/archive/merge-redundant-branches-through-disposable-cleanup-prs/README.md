@@ -11,7 +11,7 @@ Additive
 
 ## Priority
 
-P2 — Adds a reusable cleanup procedure without blocking current release or feature work.
+P2 - Adds a reusable cleanup procedure without blocking current release or feature work.
 
 ## Context and constraints
 
@@ -54,7 +54,7 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 ## Pull-request allocation
 
-- [PR #111](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/111) — merged into `dev`.
+- [PR #111](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/111) - merged into `dev`.
 
 
 ## Verification summary
