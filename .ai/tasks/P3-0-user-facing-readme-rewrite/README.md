@@ -62,6 +62,7 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 | 4dcf5adab82ba65e1f6f5f0acbad50ac09c4a97b | Rewrite the user-facing README | Verify consumer pin contract | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
 | 4d40b1c7a9d2b2c4183da27c5fb821da4869722f | Rewrite the user-facing README | Rewrite root README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
 | 2733c2b5dc310a58b661a891be98e30b75423b95 | Rewrite the user-facing README | Rewrite root README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
+| ae62203697097d73300fc902635dbcf8ef8e3315 | Rewrite the user-facing README | Rewrite root README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
 | 367a1469542f24f9637cae78b2916cf6b54b265d | Rewrite the user-facing README | Validate README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
 
 ## Pull-request allocation
