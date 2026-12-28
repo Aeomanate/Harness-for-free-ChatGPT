@@ -20,6 +20,31 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 
 For either a consuming repository or the Harness repository, use the GitHub Connector to resolve the default branch, active branch/head and active pull request. Record the exact head SHA before inspecting or changing files.
 
+## Local tool discovery and capability verification
+
+Before reporting a task-required capability as unavailable, inspect the current execution environment. The inventory is task-scoped; do not dump the complete PATH or assume that the local session and hosted CI runner have identical tools.
+
+1. Identify the concrete capability needed by the task, such as a shell, version-control client, language runtime, build system, test runner, browser, document converter or media utility.
+2. Check relevant executables with `command -v` (or the platform equivalent). Record the resolved path and query the tool's version. Check relevant libraries separately through their runtime's import or package-resolution mechanism.
+3. Verify the capability at the level the task needs. A version string proves that an executable responds; a minimal command, test or runtime probe establishes whether it can perform the required operation.
+4. For browser automation, inspect the automation library and browser executable independently. Playwright's managed-browser listing describes its own browser cache; also check system-installed Chromium/Chrome/Firefox binaries. When using a system browser, pass its exact executable path to the automation library and run a minimal page-navigation or DOM smoke test. Record the browser version returned by the launched process.
+5. Classify each relevant result as locally runtime-verified, installed but not runtime-verified, available only in hosted CI, or unavailable in the inspected environment. Do not infer local availability from a CI workflow or CI availability from a local installation.
+6. Report only the relevant subset, with paths, versions and verification results. Keep environment-specific inventories in the owning task artefact; shared workflow documentation describes the method rather than promising a fixed toolset.
+7. Do not install packages, download browser binaries or change the environment without explicit user approval. If a required capability is absent, first check for an already-installed equivalent before reporting the blocker.
+
+A useful shell preflight is:
+
+```sh
+for name in chromium chromium-browser google-chrome firefox git node npm python3 pytest playwright; do
+  path=$(command -v "$name" 2>/dev/null || true)
+  if [ -n "$path" ]; then
+    printf '%-18s %s\n' "$name" "$path"
+  fi
+done
+```
+
+For example, `chromium --version` and `playwright --version` establish separate executable versions. A successful Playwright launch with an explicit system-browser path establishes that the two tools work together in the current environment.
+
 ## Start in a consuming repository
 
 Follow the [target repository integration guide](../../tools/harness/integration/README.md) for the single canonical procedure covering submodule setup, AI-instruction discovery and reorganization, instruction authority, CI wiring, work-context creation and reading order. Do not duplicate those consumer-specific steps or rules in this workflow.
