@@ -54,6 +54,12 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 - [x] Review PR overlap | Compared open PRs #214 and #215, active branches and dev merges since synchronization PR #196; no duplicate outcome was found.
 - [ ] Complete PR handoff | PR #216 is open as a draft; exact-head hosted validation is pending.
 
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 41e7818ff67246c2844e0c3a4d26092312129572 | Rewrite the user-facing README | Capture original request and plan | Preserve the initial task-capture commit's exact ownership despite its missing subject metadata. |
+
 ## Pull-request allocation
 
 - PR #216
