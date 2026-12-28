@@ -56,8 +56,8 @@ Consumers need a traceable stable promotion.
 | Severity | Original tasks |
 |---|---|
 | **Substantial** | Promote the validated development history. |
-| **Additive** | — |
-| **Fixes** | — |
+| **Additive** | - |
+| **Fixes** | - |
 
 ## Execution / implementation
 
@@ -83,8 +83,8 @@ const modernPromotion = {
     '| Severity | Original tasks |',
     '|---|---|',
     '| **Substantial** | Promote the validated development history. |',
-    '| **Additive** | — |',
-    '| **Fixes** | — |',
+    '| **Additive** | - |',
+    '| **Fixes** | - |',
     '',
     '## Execution / implementation', '',
     '- Promote the validated development history.', '',
