@@ -44,6 +44,7 @@ P3 — Establish reusable communication guidance across assistant responses and 
 - [x] Write canonical communication standard | Define model-independent guidance with context-sensitive formatting.
 - [x] Add automation guidance | Define safe reusable style-check patterns.
 - [x] Record script investigation | Capture reusable enforcement patterns and limits.
+- [x] Record historical task mappings | Preserve exact task ownership for earlier commits.
 - [x] Incorporate safe automation patterns | Define narrow checks, changed-content scope, advisory warnings, shared predicates, explicit reports and test expectations.
 - [x] Update standards index | Add the communication standard to mandatory shared reading.
 - [x] Update repository index | Identify the communication standard as a canonical owner.
@@ -76,3 +77,4 @@ Adaptation: the canonical standard now documents safe automation patterns. No ne
 | be9d75682251ed7fde788559c4dce9873f8707bb | Versatile answer and writing style | Update repository index | Preserve the root-index commit under its current explicit task item. |
 | f6245c6ec029e07e544520378286ab77bf787588 | Versatile answer and writing style | Add automation guidance | Preserve the automation-guidance commit under its current explicit task item. |
 | e8bf314d5c4faa5b98c9c8c753e123d7dc55f977 | Versatile answer and writing style | Record script investigation | Preserve the source-script investigation commit under its current explicit task item. |
+| 053942ac20c34ea0c4cfd02ae14f34ebc1feea19 | Versatile answer and writing style | Record historical task mappings | Preserve the exact task-history reconciliation commit. |
