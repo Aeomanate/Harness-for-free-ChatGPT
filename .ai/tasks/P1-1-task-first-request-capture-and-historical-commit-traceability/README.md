@@ -359,6 +359,10 @@ The existing rules require task-first capture, active/archive task searches and 
 - Implementation order is explicit: task plan commit, ordered subtasks, validation, overlap review, handoff and archive after verified completion.
 - Documentation links, task/commit checks, workflow validation and applicable Harness fast checks pass.
 
+### Pull-request allocation
+
+- Harness PR #218 targets `dev` and owns the backlog inventory, task-state and task-execution workflow update.
+
 ### Ordered subtasks
 
 - [x] Capture backlog-discovery failure | Record this request and its complete implementation plan.
@@ -372,3 +376,4 @@ The existing rules require task-first capture, active/archive task searches and 
 - [x] Define backlog discovery | Add canonical inventory, state derivation and selection workflow.
 - [x] Unify session task discovery | Align startup order and require live backlog reconciliation.
 - [x] Require backlog reconciliation | Link the backlog procedure from root agent instructions.
+- [x] Record backlog PR allocation | Link the focused implementation to PR #218.
