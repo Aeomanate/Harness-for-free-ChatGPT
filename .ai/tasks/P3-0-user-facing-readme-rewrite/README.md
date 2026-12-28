@@ -47,12 +47,12 @@ P3 — Improve the repository's first-contact experience and make the consumer i
 
 ## Progress
 
-- [x] Verify consumer pin contract | Consumer CI requires the submodule gitlink and reusable-workflow callers to use the same exact current Harness `dev` commit. The integration guide's initial `main` checkout example could not satisfy that gate; it now pins the fetched `dev` commit. Manual work-context generation retains its explicitly tested `main` default, while CI passes its exact tested `dev` commit.
-- [x] Rewrite root README | Replaced the repository overview with the consumer journey, owner decisions, capability map, ownership boundaries, repository map and Harness-only release summary.
-- [x] Validate README | Checked every local link and anchor against the repository tree and canonical docs; confirmed direct phrasing and alignment with the consumer CI pin contract.
-- [x] Repair initial task mapping | Appended the request-capture subtask so the initial task commit has a unique current task/subtask owner.
-- [x] Review PR overlap | Compared open PRs #214 and #215, active branches and dev merges since synchronization PR #196; no duplicate outcome was found.
-- [ ] Complete PR handoff | PR #216 is open as a draft; exact-head hosted validation is pending.
+- Consumer pin contract: consumer CI requires the submodule gitlink and reusable-workflow callers to use the same exact current Harness `dev` commit. The integration guide's initial `main` checkout example now fetches and pins `dev`; manual work-context generation retains its tested `main` default.
+- README: added the consumer journey, owner decisions, capabilities, ownership boundaries, repository map and Harness release summary.
+- Validation: all local README links and anchors resolve; source claims match the current consumer CI and work-context contracts; direct positive phrasing is used throughout.
+- Task ownership: added an exact SHA mapping for the initial capture commit.
+- Overlap: reviewed open PRs #214 and #215, active branches and dev merges since synchronization PR #196; no duplicate outcome was found.
+- PR handoff: PR #216 remains a draft while exact-head hosted validation is completed.
 
 ## Historical commit mappings
 
