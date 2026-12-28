@@ -186,7 +186,7 @@ Original request (2026-12-24):
 - [x] Add actionable missing-mapping diagnostics | Print exact SHA and copyable append-only repair command.
 - [x] Add focused checker tests | Verify missing metadata, ambiguity, unrelated failures and command formatting.
 - [x] Run helper self-test and Harness fast checks | Confirm existing helper behavior remains intact.
-- [ ] Run exact-head CI and review | Validate full diff, workflow and both CI paths.
+- [x] Run exact-head CI and review | PR #99 exact-head full CI and version validation passed.
 
 - [x] Fix repair-hint self-test setup | Initialize the failing fixture SHA before checking the CI hint.
 - [x] Add CI task-mapping repair hint | Preserve the exact task label used by the initial task-record commit and implementation.
@@ -310,4 +310,11 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - [x] Record false-positive finding | Preserve exact evidence and the no-rewrite constraint.
 - [x] Narrow placeholder detection | Reject unresolved placeholder values without rejecting descriptive prose.
 - [x] Add regression coverage | Test the historical descriptive subject and existing negative cases.
-- [ ] Validate exact PR head | Run focused checker tests and full Harness CI.
+- [x] Validate exact PR head | PR #143 exact-head full CI and version validation passed.
+
+
+## Follow-up validation reconciliation (2026-12-28)
+
+- The CI task-mapping repair-hint follow-up merged as PR #99; exact-head full CI run #51532063231 and version validation run #51532063268 passed.
+- The descriptive-placeholder follow-up merged as PR #143; exact-head full CI run #51958998602 and version validation run #51958998603 passed.
+- Both changes preserve historical commits and use append-only task mapping; no authored history was rewritten.
