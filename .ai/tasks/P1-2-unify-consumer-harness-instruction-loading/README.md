@@ -61,3 +61,35 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - Implementation head `97f147ec5465e8c49aae13d1a92d1273b286a51c`: CI run #1425 passed full repository checks, paired instruction loading, mandatory integration-guide ordering, package path-mapping/fallback tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
 - Harness version validation run #557 passed.
 - Final exact-head full CI passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970). Harness version validation [run #557] passed. PR #105 remains ready for review and unmerged.
+
+
+## Follow-up request — preserve the mandatory preflight in session summaries
+
+Original request:
+
+> Add another rule to the rule about reading harness repo and consumer's instructions before starting or continuing the work when session summary is available - this instruction must be present in the session summary too, because I see you just continue the work without re-reading imporant rules and workflows
+
+### Scope and constraints
+
+- Keep the existing complete mandatory reading gate; do not weaken or replace it.
+- Every assistant-generated session summary, compaction summary or handoff that may be used to continue repository work must carry an explicit, prominent instruction to perform the complete current repository preflight before any response or repository action.
+- For consumer work, the summary must explicitly require the paired target + Harness preflight, including the generated package index/manifest, both root instruction entrypoints, both complete mandatory reading sets and the canonical integration guide.
+- The summary must state that it is a navigation aid only and cannot replace source reads or current-state verification.
+- Do not claim that the next session has already completed the preflight.
+
+### Acceptance criteria
+
+- The canonical session workflow defines the required summary content and makes it mandatory for every generated summary/handoff.
+- The root agent entrypoint points agents to the summary contract before continuation.
+- The required summary instruction is concise, prominent and directly actionable; it is not buried in a list of historical status details.
+- A session-summary template or generator is updated if the repository owns one; otherwise the canonical workflow clearly defines the contract for externally generated summaries.
+- Documentation links and applicable Harness validation pass.
+
+### Ordered subtasks
+
+- [x] Capture summary preflight requirement | Preserve this follow-up request and its acceptance criteria before implementation.
+- [ ] Define summary handoff contract | Require a prominent mandatory preflight block in every continuation summary.
+- [ ] Update canonical session workflow | Make summary carry-forward explicit without duplicating the full reading procedure.
+- [ ] Update root agent entrypoint | Ensure summaries cannot bypass the mandatory preflight gate.
+- [ ] Check summary templates and generators | Update any repository-owned summary format or document external ownership.
+- [ ] Validate documentation and exact PR head | Check links, repetition, workflow consistency and Harness CI.
