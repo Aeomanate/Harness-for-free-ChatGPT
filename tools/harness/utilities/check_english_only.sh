@@ -28,7 +28,7 @@ scan(){
 if ((SELF_TEST)); then
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
   mkdir -p "$tmp/positive" "$tmp/negative"
-  printf 'English prose with café, middle dot · and em dash — valid.\n' > "$tmp/positive/valid.md"
+  printf 'English prose with cafe, middle dot %b and em dash %b valid.\n' '\\302\\267' '\\342\\200\\224' > "$tmp/positive/valid.md"
   printf 'Non-English script: %b\n' '\xD0\x90' > "$tmp/negative/cyrillic.md"
   printf 'Non-English script: %b\n' '\xE4\xB8\xAD' > "$tmp/negative/han.md"
   printf 'Non-English script: %b\n' '\xCE\xA9' > "$tmp/negative/greek.md"
