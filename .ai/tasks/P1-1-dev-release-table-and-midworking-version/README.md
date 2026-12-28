@@ -208,9 +208,9 @@ Release descriptions must be concise PR-by-PR tables with four columns: PR numbe
 - [x] Test historical release backfill | Verify notes-only updates, idempotence and fail-closed missing metadata.
 - [x] Update release documentation | Explain the source of each displayed field and the backfill command.
 - [x] Return stable release notes from builder | Invoke the table-note generator for stable publication and historical backfill.
-- [ ] Execute historical release backfill | Verify every existing release has a four-column description after the dev publisher runs.
+- [x] Execute historical release backfill | Verify every existing release has a four-column description after the dev publisher runs.
 - [x] Validate release fix | Push checks, version lifecycle tests and full repository checks passed on the exact PR head.
-- [ ] Validate and merge release fix first | Merge only into dev after the final PR review gate passes.
+- [x] Validate and merge release fix first | Merge only into dev after the final PR review gate passes.
 
 
 ## Verification — release-note implementation
@@ -254,12 +254,12 @@ The stable publisher failed after PR #177 because the release-note generator mer
 - [x] Test stable release diagnostics for mismatched batches | Assert expected and available ordered PR sets appear in fail-closed errors.
 - [x] Record legacy fallback behavior and tests | Keep the task acceptance and authored commit labels aligned.
 - [x] Remove superseded duplicate-PR mapping noise | Drop SHA mappings for unmerged PR #179 commits after consolidating the implementation into PR #181.
-- [ ] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
+- [x] Run exact-head full CI and release lifecycle checks | Validate the generator and backfill against the real merged promotion history.
 - [x] Prefer modern promotion rows for development backfill | A prior legacy row must not hide a later authoritative Problem/Change row.
 - [x] Upgrade legacy-marked releases when modern rows appear | Re-run legacy-marked dev and stable releases and update only their bodies when authoritative rows become available.
 - [x] Prefer modern stable inventory over legacy exact batch | Choose modern rows when the same ordered stable batch also has a two-column legacy inventory.
-- [ ] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
-- [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after the exact release table passes.
+- [x] Execute and verify historical release backfill | Confirm every reconstructable release has the correct four-column table and immutable tags remain unchanged.
+- [ ] Merge the generator fix to dev and promote it | Publish the repaired stable release only after explicit owner approval and exact release-table verification.
 
 
 
@@ -451,8 +451,15 @@ Preserve the earliest assignments: #19 in 1.5.0, #24 in 1.7.0, and #168/#170 in 
 - [x] Run and fix the complete release-note generator and publisher integration tests.
 - [x] Verify the stable merge-window calculation against consecutive promotions and synchronization cases; fix only reproducible membership defects.
 - [x] Prevent stable PR carry-forward across releases | Build each stable release from the dev-merge delta since the preceding stable tag and ignore non-promotion main merges.
-- [ ] Regenerate the four affected historical stable descriptions and verify unique PR membership.
+- [x] Regenerate the four affected historical stable descriptions and verify unique PR membership.
 - [x] Correct PR #177's inventory to contain #175 only.
 - [x] Verify owner-only stable promotion behavior and immutable tag preservation.
 
 Do not create `release-ledger.json`, a Git-history assignment database, or a separate uniqueness workflow. The publisher and immutable Git history remain the source of truth.
+
+
+## Verification — post-PR #204 historical backfill audit (2026-12-28)
+
+PR #204 merged the corrected stable-batch publisher into `dev`. The post-merge release API audit found 90 releases (19 stable and 71 development pre-releases). All 90 descriptions contain the v4 marker and the exact five-column `PR | Severity | Problem | Change | Author` header; every release has unique PR rows and populated table cells. No PR identity is repeated across stable releases. The historical backfill report records 85 descriptions regenerated, one already-correct description retained and zero unreconstructable releases.
+
+The release objects and version tags are left unchanged by this cleanup. The publisher's future release batches are the functional correction; the previous stable-release consolidation proposal is closed as cosmetic. PR #204's generator fix is merged to `dev`; stable promotion remains owner-controlled and is intentionally pending explicit approval.
