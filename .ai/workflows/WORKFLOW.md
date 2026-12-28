@@ -12,9 +12,21 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Then reread the active task record and only the artefacts needed to establish its current state.
 - Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
-- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
+- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state. Every generated summary must carry forward the mandatory first-action block defined below.
 - Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
+
+## Session summary carry-forward contract
+
+Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with a clearly labelled **MANDATORY NEXT ACTION — RELOAD CURRENT REPOSITORY INSTRUCTIONS** block. Include the following actionable instruction, not a vague reminder to “read relevant docs”:
+
+> Before any response or repository action, reread the current repository's root `INDEX.md`, `README.md`, `AGENTS.md`, `.ai/README.md`, every standard listed in `.ai/standards/README.md`, every workflow listed in `.ai/workflows/README.md`, and the active task record. Do not rely on this summary as a substitute. Verify current branches, PRs, exact heads and CI evidence after the reading gate.
+
+For work in a consuming repository, the same summary block must additionally say:
+
+> Start with the generated work-context `INDEX.md` and `manifest.json`. Read both the target and Harness root indexes and root agent entrypoints, complete both repositories' full mandatory reading sets, read the canonical Harness integration guide, and discover/load applicable nested agent instructions before task-specific analysis or repository action.
+
+The block must appear at the top of the summary, before task status, plans or historical detail. It must be present even when the summary is brief or generated automatically. A summary may identify likely files and last-known status, but must state that these are navigation hints requiring fresh verification. It must never imply that the next session has completed the preflight; only the continuing session can report completion after actually rereading the sources. If a summary format or generator is introduced later, it must emit this block by default.
 
 ## Resolve repository state
 

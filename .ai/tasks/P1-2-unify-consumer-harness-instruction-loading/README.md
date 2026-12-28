@@ -88,8 +88,8 @@ Original request:
 ### Ordered subtasks
 
 - [x] Capture summary preflight requirement | Preserve this follow-up request and its acceptance criteria before implementation.
-- [ ] Define summary handoff contract | Require a prominent mandatory preflight block in every continuation summary.
-- [ ] Update canonical session workflow | Make summary carry-forward explicit without duplicating the full reading procedure.
-- [ ] Update root agent entrypoint | Ensure summaries cannot bypass the mandatory preflight gate.
-- [ ] Check summary templates and generators | Update any repository-owned summary format or document external ownership.
+- [x] Define summary handoff contract | Require a prominent mandatory preflight block in every continuation summary.
+- [x] Update canonical session workflow | Make summary carry-forward explicit without duplicating the full reading procedure.
+- [x] Update root agent entrypoint | Ensure summaries cannot bypass the mandatory preflight gate.
+- [x] Check summary templates and generators | No repository-owned summary template/generator exists; the workflow defines the external summary contract.
 - [ ] Validate documentation and exact PR head | Check links, repetition, workflow consistency and Harness CI.
