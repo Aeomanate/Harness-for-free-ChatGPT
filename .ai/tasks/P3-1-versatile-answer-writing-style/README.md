@@ -36,10 +36,11 @@ P3 — Establish reusable communication guidance across assistant responses and 
 ## Subtasks
 
 - [x] Capture request and plan | Record source, scope, constraints, acceptance criteria and ordered implementation plan.
-- [ ] Extract reusable principles | Compare the source style rules with current Harness standards.
-- [ ] Write canonical style standard | Define model-independent guidance with context-sensitive formatting.
-- [ ] Update mandatory navigation | Add the standard to both canonical indexes.
-- [ ] Validate consistency and links | Check ownership, overlap, wording, links and repository checks.
+- [x] Extract reusable principles | Compare the source style rules with current Harness standards.
+- [x] Write canonical communication standard | Define model-independent guidance with context-sensitive formatting.
+- [x] Update standards index | Add the communication standard to mandatory shared reading.
+- [x] Update repository index | Identify the communication standard as a canonical owner.
+- [x] Validate consistency and links | Inspect ownership, wording, navigation and local references; await hosted CI checks.
 - [ ] Prepare review PR | Record implementation and validation evidence in the PR.
 
 ## Pull-request allocation
