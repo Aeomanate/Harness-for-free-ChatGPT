@@ -66,6 +66,61 @@
       ]
     },
     {
+      "name": "content policy checker contract",
+      "command": [
+        "node",
+        "tools/harness/utilities/check_content_policy.js",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_content_policy.js"
+      ]
+    },
+    {
+      "name": "role and workflow validator contract",
+      "command": [
+        "node",
+        "tools/harness/utilities/validate_role_workflow_docs.js",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/validate_role_workflow_docs.js"
+      ]
+    },
+    {
+      "name": "tracked source ASCII policy",
+      "command": [
+        "node",
+        "tools/harness/utilities/check_content_policy.js",
+        "--ascii"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_content_policy.js"
+      ]
+    },
+    {
+      "name": "line-citation policy",
+      "command": [
+        "node",
+        "tools/harness/utilities/check_content_policy.js",
+        "--citations"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_content_policy.js"
+      ]
+    },
+    {
+      "name": "role and workflow definitions",
+      "command": [
+        "node",
+        "tools/harness/utilities/validate_role_workflow_docs.js"
+      ],
+      "required_paths": [
+        ".ai/roles/README.md",
+        ".ai/workflows/README.md"
+      ]
+    },
+    {
       "name": "task mapping recorder contract",
       "command": [
         "bash",
@@ -280,6 +335,61 @@
       "command": [
         "bash",
         "tools/harness/utilities/check_english_only.sh"
+      ]
+    },
+    {
+      "name": "content policy checker contract",
+      "command": [
+        "node",
+        "tools/harness/utilities/check_content_policy.js",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_content_policy.js"
+      ]
+    },
+    {
+      "name": "role and workflow validator contract",
+      "command": [
+        "node",
+        "tools/harness/utilities/validate_role_workflow_docs.js",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/validate_role_workflow_docs.js"
+      ]
+    },
+    {
+      "name": "tracked source ASCII policy",
+      "command": [
+        "node",
+        "tools/harness/utilities/check_content_policy.js",
+        "--ascii"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_content_policy.js"
+      ]
+    },
+    {
+      "name": "line-citation policy",
+      "command": [
+        "node",
+        "tools/harness/utilities/check_content_policy.js",
+        "--citations"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_content_policy.js"
+      ]
+    },
+    {
+      "name": "role and workflow definitions",
+      "command": [
+        "node",
+        "tools/harness/utilities/validate_role_workflow_docs.js"
+      ],
+      "required_paths": [
+        ".ai/roles/README.md",
+        ".ai/workflows/README.md"
       ]
     },
     {
