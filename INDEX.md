@@ -6,11 +6,11 @@ This index defines repository ownership and the mandatory reading order. A gener
 
 Load these files in order. Do not answer or take repository action until the complete shared reading set is loaded.
 
-1. [`README.md`](README.md) — repository overview.
-2. [`AGENTS.md`](AGENTS.md) — repository instructions.
-3. [`.ai/README.md`](.ai/README.md) — assistant operations and ownership map.
-4. [`.ai/standards/README.md`](.ai/standards/README.md) — shared standards index.
-5. [`.ai/workflows/README.md`](.ai/workflows/README.md) — workflow index.
+1. [`README.md`](README.md) - repository overview.
+2. [`AGENTS.md`](AGENTS.md) - repository instructions.
+3. [`.ai/README.md`](.ai/README.md) - assistant operations and ownership map.
+4. [`.ai/standards/README.md`](.ai/standards/README.md) - shared standards index.
+5. [`.ai/workflows/README.md`](.ai/workflows/README.md) - workflow index.
 6. **Every standard** listed in `.ai/standards/README.md`.
 7. **Every workflow** listed in `.ai/workflows/README.md`.
 8. The active task record and only the task artefacts needed to establish current state.
