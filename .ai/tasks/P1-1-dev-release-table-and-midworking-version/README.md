@@ -498,3 +498,53 @@ This is a proposal only. No GitHub Release objects or tags are deleted by this m
 - Delete 11 redundant GitHub Release objects: 1.6.0, 1.8.0, 1.9.0, 1.11.0, 1.12.0, 1.13.0, 1.16.0, 1.17.0, 1.20.0, 1.21.0 and 1.22.0.
 - Preserve all 19 version tags and their commit targets. The retained release descriptions become cumulative across each approved group.
 - [ ] Apply approved stable release consolidation | Update retained release descriptions and delete redundant GitHub Release objects only after owner approval; preserve immutable tags.
+
+
+## Follow-up request — consolidate stable releases and remap development prereleases (2026-12-28)
+
+> You can delete tags, we have no consumers now, only we. Continue and make releases history consistent. Gather all tied tasks into one release. Don't reorder and don't rebase any history on dev. Just remake main releases and appropriate dev ones. I expect more dev and less main releases.
+
+### Scope and constraints
+
+- Rebuild the published release history from existing Git merge commits; do not rewrite, rebase, reorder, squash or amend any commit or branch history.
+- Delete and recreate release tags when required. The user explicitly authorizes tag deletion because there are no external consumers.
+- Keep one development prerelease per merged development PR; retain all 71 development release events and recalculate their version names against the consolidated stable boundaries.
+- Consolidate the 19 current stable releases into eight stable releases, grouping only the exact adjacent promotion batches below. Each stable release's membership remains derived from dev merge history between the preceding and current stable release source commits; do not maintain a second PR-membership ledger.
+- Retain the original merge commit for each selected stable boundary. Remove the intermediate stable tags/releases, then recreate the compact stable and dev tags on their original merge commits.
+- Preserve all commit objects, branch refs, PRs and first-parent ordering. No branch movement, history rewrite or consumer pin update is in scope.
+- Make the publisher understand the grouped stable boundaries so future pushes do not recreate removed stable releases or reset dev numbering at intermediate promotions.
+
+### Stable release grouping plan
+
+| New stable release | Final promotion PR | Included existing stable batches | Development PR membership |
+|---|---:|---|---|
+| 1.5.0 | #21 | 1.5.0 | #19 |
+| 1.6.0 | #26 | 1.7.0 | #24 |
+| 1.7.0 | #41 | 1.9.0 + 1.10.0 | #28, #36, #17, #38, #34, #40 |
+| 1.8.0 | #103 | 1.11.0 + 1.12.0 + 1.13.0 + 1.14.0 | #51, #49, #52, #89, #56, #55, #90, #45, #47, #91, #94, #95, #97, #99, #102 |
+| 1.9.0 | #133 | 1.15.0 + 1.16.0 | #105, #106, #110, #108, #115, #111, #114, #107, #116, #117, #119, #122, #124, #126, #128, #131, #132 |
+| 1.10.0 | #167 | 1.17.0 + 1.18.0 | #136, #135, #150, #146, #140, #143, #153, #156, #155, #164, #162, #160, #163, #166 |
+| 1.11.0 | #176 | 1.19.0 | #168, #170 |
+| 1.12.0 | #195 | 1.20.0 + 1.21.0 + 1.22.0 + 1.23.0 | #175, #181, #182, #185, #186, #192, #193, #194 |
+
+The two empty stable releases (1.6.0 and 1.8.0) are not retained. Their main-only fixes remain in the commit ancestry of later stable release commits. The final stable boundaries above preserve the chronological order of all development PR merges.
+
+### Acceptance criteria
+
+- The eight stable tags point respectively to the existing merge commits for promotion PRs #21, #26, #41, #103, #133, #167, #176 and #195.
+- Every existing dev merge retains exactly one prerelease, retagged as `1.M.D-dev` where M advances only at the eight selected stable boundaries and D advances in original dev first-parent merge order until the next selected stable boundary.
+- Intermediate promotions and main-only merges do not create stable releases or reset D.
+- Stable descriptions contain the complete, ordered dev PR batch since the previous selected stable source; no PR is omitted, repeated or moved between batches.
+- Release/tag deletion and recreation is idempotent and fail-closed: verify every target commit and generated description before destructive cleanup; if a source PR, merge boundary or target cannot be resolved uniquely, abort without deleting anything.
+- After rebuild, verify all 8 stable and 71 dev releases, exact tag-to-merge targets, PR uniqueness, release-note schema/columns/severity ordering and unchanged commit/branch histories.
+- Update the canonical release policy and add behavioral tests for grouped boundaries, intermediate promotions, main-to-dev synchronization, version counters, retries and partial failure recovery.
+- Do not update consumer repositories or pins.
+
+### Subtasks
+
+- [ ] Capture approved grouping and exact merge boundaries | Record the eight stable cut PRs and their original merge commits before editing publisher logic.
+- [ ] Implement grouped stable-boundary versioning | Count M only at selected stable cuts; keep D continuous across intermediate promotions and syncs.
+- [ ] Add fail-closed release-history rebuild | Verify the full plan before deleting old release objects/tags; recreate all release refs at unchanged merge commits.
+- [ ] Add behavioral regression coverage | Test stable membership, dev numbering, sync behavior, idempotence and partial rebuild recovery.
+- [ ] Validate exact source history and generated release bodies | Confirm all 8 stable and 71 dev releases match the plan with no commit/branch changes.
+- [ ] Publish the release-history rebuild through the owner-approved stable promotion | Execute only after the exact dev PR and stable promotion pass validation.
