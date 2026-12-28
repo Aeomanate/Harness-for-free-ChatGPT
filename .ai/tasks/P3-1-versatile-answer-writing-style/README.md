@@ -32,7 +32,7 @@ P3 - Establish reusable communication guidance across assistant responses and au
 - Useful script patterns are captured with their limits; destructive rewriting and low-precision global bans are excluded.
 - CI validates context-specific line-citation restrictions across PR bodies, commit messages, code and documentation.
 - Non-Markdown tracked text files use ASCII characters; Markdown may retain typographic characters.
-- Em dashes in changed Markdown are automatically normalized before commit, and the resulting commit is revalidated.
+- Em dashes in changed text files are automatically normalized before commit; other Unicode remains allowed in Markdown.
 - Role/workflow validation discovers role definitions dynamically and uses generic role terminology.
 - Automation guidance distinguishes incremental advisory feedback, deterministic checks and human editorial judgment.
 - The standards index and root repository index identify the new standard in the mandatory reading set.
@@ -75,7 +75,7 @@ Source repository: `Aeomanate/ClaudeTooling`.
 - `claude/hooks/check_line_citations.py`: read-only detection of `file:line` references. Harness policy applies by context: PR bodies, commit messages, code files and Markdown documentation are checked explicitly.
 - `git_hooks_impl/entry_points/commands/validate_skill_conventions.py`: explicit check registry, whole-document validation, role-file structure, link checks and structured issue counts. Harness validation will discover roles and workflows from its own indexes and directory structure.
 - `claude/hooks/check_deleted_references.py`: contextual, question-form reminder deferred until the author switches files; useful for reducing repeated warnings and preserving legitimate exceptions.
-- `claude/hooks/check_em_dash.py`: automatic replacement of em dashes in touched files. Harness will expose a scoped Markdown fixer and verify the committed result; non-Markdown files are covered by the ASCII policy.
+- `claude/hooks/check_em_dash.py`: automatic replacement of em dashes in touched files. Harness exposes a changed-text fixer and verifies the committed result; non-Markdown files also pass the ASCII policy.
 
 ### Source warning inventory and Harness adaptation
 
@@ -96,7 +96,7 @@ Harness adaptation:
 - Role documents are discovered from `.ai/roles/README.md` and must contain Purpose, Inputs, Required work, Output and Boundaries. New role names need no code changes.
 - Workflow documents are discovered from `.ai/workflows/README.md`; their local links, title and section hierarchy are validated. Nested role workflow documents are discovered recursively.
 - Numeric source-line locators are rejected in tracked text, PR descriptions and authored commit messages. This applies to code files and documentation, with each context checked at its own boundary.
-- Tracked non-Markdown text files must be ASCII. Changed Markdown receives an em-dash fixer and a CI verification pass; other Unicode punctuation remains available in Markdown.
+- Tracked non-Markdown text files must be ASCII. Changed text files receive an em-dash fixer and a CI verification pass; other Unicode punctuation remains available in Markdown.
 - Source-specific link-shape bans, fixed command allowlists, history phrase bans and model/frontmatter rules are not copied. Harness uses relative links, runnable shell examples and current-state documentation; the existing Markdown link checker validates real targets.
 - `check_deleted_references.py` depends on per-session edit-focus state and deliberately asks a contextual question. It remains an editorial prompt rather than a static CI gate.
 - The generic source helper name `_checks.py` is not carried forward. The Harness utilities use names that state their responsibility.
