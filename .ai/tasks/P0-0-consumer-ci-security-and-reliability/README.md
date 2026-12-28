@@ -369,7 +369,7 @@ Acceptance criteria:
 - [x] Add Harness source-ref metadata | Record the actual selected ref in work-context manifest and index.
 - [x] Pass dev ref from consumer CI | Pair `--harness-ref dev` with the exact selected workflow SHA.
 - [x] Test work-context provenance | Cover default main, explicit dev and an unlabelled exact commit by behavior.
-- [x] Validate exact PR head | PR #194 exact-head full CI and version validation passed.
+- [x] Validate exact PR head | PR #168 exact-head full CI and version validation passed.
 
 ### Evidence at discovery
 
@@ -451,6 +451,7 @@ The new publisher cannot be exercised by Klawing while it remains only on this H
 
 ## Merged Harness fixes and remaining consumer gate (2026-12-28)
 
+- The earlier dev-first provenance follow-up merged as PR #168; exact-head full CI run #52082558669 and version validation run #52082558657 passed.
 - PR #194 merged to `dev`; exact-head full CI run #52114959249 and version validation run #52114959220 passed.
 - PR #205 merged to `dev`; exact-head full CI run #52162513617 and version validation run #52162513685 passed.
 - The remaining blocker is consumer-side acceptance: refresh Klawing `dev` to the merged Harness `dev` and verify that the newest `Harness freshness` check satisfies Klawing `MainProtect` on PR #28. The latest `Verify real consumer required check` subtask remains unchecked; no Harness `main` promotion is authorized by this task.
