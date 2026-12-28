@@ -6,4 +6,4 @@ Load every workflow in this index before responding or acting on repository work
 - [PR review procedure](PR_REVIEW.md) — portable staged PR review procedure, evidence and finding disposition.
 - [Task and commit workflow](TASKS_AND_COMMITS.md) — task ownership and capture, severity, checklist organization, commit subjects and pull-request records.
 - [Documentation maintenance workflow](DOCUMENTATION_MAINTENANCE.md) — owner-first content changes, link validation, repetition review and safe densification.
-- [RESEARCH.md](RESEARCH.md) — source inspection, evidence capture and decision support.
+- [Research workflow](RESEARCH.md) — source inspection, evidence capture and decision support.
