@@ -183,6 +183,7 @@ Closing a cleanup PR through the GitHub Connector records the issue as closed bu
 | 53059c22172efb441a13f5e3263f2f99dd38bd5f | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
 | 292064740c81f96e0eeb7a43aa7caf94e0b8f050 | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
 | 072f1c38b608a0f49c5d3408a1eb728bb99962fc | Dev-only merge routing and branch cleanup | Add guarded connector cleanup command | The commit tree contained duplicate task labels; this exact SHA maps it to the single canonical current item. |
+| f703e76e026d2c5d06d4ff915b9eb0e3380493b1 | Dev-only merge routing and branch cleanup | Retire residual PR #204 restoration branch | Preserve the existing record commit whose subject omitted the required colon/detail separator; do not rewrite history. |
 
 
 ## Follow-up finding — explicit connector cleanup command (2026-12-27)
