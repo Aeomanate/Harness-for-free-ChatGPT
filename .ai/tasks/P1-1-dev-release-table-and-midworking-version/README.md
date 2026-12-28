@@ -503,7 +503,7 @@ The release generator currently derives an interim development release's Change 
 - [x] Define and enforce the PR release-summary contract | Added the explicit Release summary section and renamed Execution log with its purpose.
 - [x] Remove execution-log extraction from release generation | Interim dev Change text comes from the PR Release summary.
 - [x] Preserve promotion inventory authority | Exact promotion rows remain authoritative for stable releases and promoted dev summaries.
-- [x] Repair affected source PR metadata | Added editorial summaries and execution-log labels to all 13 merged PRs in the outstanding interim window.
+- [x] Repair affected source PR metadata | Added editorial summaries and execution-log labels to all 22 merged PRs represented by interim development releases across current and historical windows.
 - [ ] Regenerate and audit release descriptions | Bump the schema and verify idempotent notes-only backfill.
 - [x] Add regression coverage and documentation | Added source-selection, missing-summary and length-limit tests; updated release and PR contract docs.
 
