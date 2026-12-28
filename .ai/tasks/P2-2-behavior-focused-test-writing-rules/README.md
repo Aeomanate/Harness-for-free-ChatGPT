@@ -31,9 +31,18 @@ P2 — Improves the signal and reliability of tests without blocking current rel
 
 - [x] Capture user request | Record the original request, constraints and acceptance criteria.
 - [x] Define behavior-focused test policy | Add the canonical test-writing rule and explicit text-analysis exception.
-- [ ] Validate standards navigation | Check the updated standard and all affected links.
-- [ ] Review and hand off PR | Inspect the complete diff and report validation evidence.
+- [x] Validate standards navigation | Check the updated standard and all affected links.
+- [x] Review and hand off PR | Inspect the complete diff and report validation evidence.
 
 ## Pull-request allocation
 
-- Unassigned
+- PR #135 — merged to `dev`; canonical policy in `.ai/standards/repository-standards.md`.
+
+
+## Verification and handoff (2026-12-28)
+
+- PR #135 added the behavior-focused test policy to the canonical repository standards and merged to `dev` on 2026-12-26.
+- The standard prohibits tests whose only purpose is checking literal/formula presence in an individual source or document file; it directs tests to observable behavior, branches, boundaries and meaningful combinations. Repository-wide text-analysis tests and exact observable-output assertions remain allowed.
+- Navigation verified: root `INDEX.md` links to `.ai/standards/README.md`; that index links to `repository-standards.md`.
+- PR #135 exact-head CI run #51957492360 and Harness version validation run #51957492375 both completed successfully.
+- No additional implementation or test infrastructure is required; this task is complete.
