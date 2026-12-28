@@ -78,7 +78,8 @@ These standards govern assistant responses and human-authored content across tas
 - Include history when it explains a current constraint, compatibility requirement, incident or decision.
 - Avoid change narration when the reader only needs the current state.
 - Use stable terminology and define an abbreviation or domain-specific label when it first matters.
-- Refer to code and documents by meaningful names. Use precise line or symbol references when they materially help technical verification.
+- Refer to code and documents by meaningful file, class, function or symbol names.
+- Avoid numeric source-line locators in pull request descriptions, Git commit messages, code files and documentation.
 
 ### Write useful comments and labels
 
@@ -96,7 +97,8 @@ These standards govern assistant responses and human-authored content across tas
 - **Status report:** Summarize outcome, evidence, blockers and next action without repeating the same facts in prose and tables.
 - **Procedure:** Give ordered, executable steps with expected outcomes and recovery guidance where useful.
 - **Long-form document:** Establish purpose and scope, build concepts in reading order, and keep each section focused.
-- **Code and configuration:** Preserve exact syntax, use consistent naming and make examples runnable or label any required placeholders.
+- **Code and configuration:** Preserve exact syntax, use consistent naming and make examples runnable or label any required placeholders. Keep tracked non-Markdown text files ASCII-only.
+- **Markdown:** Typographic punctuation and other Unicode symbols are permitted. Normalize em dashes in changed Markdown with the repository fixer before committing.
 - **Code review or defect report:** State the observed behavior, evidence, impact, required correction and verification condition.
 
 ## Automated assistance
@@ -113,6 +115,10 @@ Automation can support consistent writing when checks are narrow, explainable an
 - Design warning hooks to fail open on malformed input, unavailable files and unrelated events. A style warning should not interrupt unrelated work.
 - Aggregate related findings into a concise report. Track issue counts as structured results rather than reconstructing them from formatted output.
 - Test positive cases, clean cases, false-positive contexts, excluded paths, partial edits and error handling.
+- Validate code-comment rules against added diff lines and report exact locations.
+- Validate role definitions by their generic contract and discover role names from the role index. Validate workflow documents from their workflow index; keep the validator independent of any fixed role-name list.
+- Apply context-specific citation checks to tracked text, PR descriptions and authored commit messages.
+- Run the Markdown em-dash fixer on changed Markdown, review its diff and validate the resulting commit. Keep the ASCII scan scoped to non-Markdown text files.
 
 A useful automation split is a fast, non-blocking warning during editing, followed by a deterministic diff or document check at an appropriate review boundary. Nuanced qualities remain part of editorial review.
 
