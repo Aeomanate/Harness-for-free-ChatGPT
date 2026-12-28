@@ -65,8 +65,8 @@ The consumer scanner must keep check creation/update mandatory and fail-closed, 
 - [x] Plan consumer notification follow-up | Record the Klawing dev-push failure and the matching best-effort behavior already used by the Harness-owned scanner.
 - [x] Make consumer comment notification best-effort | Catch only HTTP 403 or `Resource not accessible by integration` from optional comment listing/creation after the freshness check is written; emit a PR-specific warning.
 - [x] Add consumer notifier behavior tests | Cover list/create 403 as non-blocking and list/create HTTP 500 as propagated failures.
-- [ ] Validate exact PR head | Run focused tests, fast Harness CI, workflow checks and ready-only full CI.
-- [ ] Merge consumer notification fix to dev | Merge only after exact-head checks pass.
+- [x] Validate exact PR head | PR #192 exact-head full CI passed; see run #52111161572.
+- [x] Merge consumer notification fix to dev | PR #192 merged to `dev` after exact-head checks passed.
 
 ### PR allocation — consumer notification follow-up
 
@@ -74,3 +74,10 @@ The consumer scanner must keep check creation/update mandatory and fail-closed, 
 - Base: `dev`
 - [x] Record consumer notification PR allocation | Link PR #192 and its canonical Problem/Impact/Original task/Execution/Handoff body structure.
 - PR: [#192](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/192).
+
+
+## Consumer notification follow-up completion evidence (2026-12-28)
+
+- PR #192 merged to `dev` on 2026-12-27.
+- Exact-head full CI run #52111161572 and Harness version validation run #52111161558 both passed.
+- The required freshness check remains fail-closed; only optional comment listing/creation permission failures are non-blocking.
