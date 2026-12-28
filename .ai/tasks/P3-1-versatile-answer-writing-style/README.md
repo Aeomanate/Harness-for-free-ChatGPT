@@ -30,6 +30,10 @@ P3 — Establish reusable communication guidance across assistant responses and 
 - Rules adapt to the user's requested format and the task's needs.
 - Model-specific tools, role mechanics and inflexible stylistic bans are excluded.
 - Useful script patterns are captured with their limits; destructive rewriting and low-precision global bans are excluded.
+- CI validates context-specific line-citation restrictions across PR bodies, commit messages, code and documentation.
+- Non-Markdown tracked text files use ASCII characters; Markdown may retain typographic characters.
+- Em dashes in changed Markdown are automatically normalized before commit, and the resulting commit is revalidated.
+- Role/workflow validation discovers role definitions dynamically and uses generic role terminology.
 - Automation guidance distinguishes incremental advisory feedback, deterministic checks and human editorial judgment.
 - The standards index and root repository index identify the new standard in the mandatory reading set.
 - Related existing standards remain authoritative for evidence, documentation maintenance and repository reporting.
@@ -45,6 +49,13 @@ P3 — Establish reusable communication guidance across assistant responses and 
 - [x] Add automation guidance | Define safe reusable style-check patterns.
 - [x] Record script investigation | Capture reusable enforcement patterns and limits.
 - [x] Record historical task mappings | Preserve exact task ownership for earlier commits.
+- [ ] Integrate context-aware content validation | Adapt useful source checks into the existing fast/full validation adapter.
+  - [ ] Clarify warning inventory | Map each source predicate to a Harness rule or document why it remains editorial.
+  - [ ] Add named validation utilities | Implement comment-style, citation-context, role/workflow and non-Markdown ASCII checks with explicit reports.
+  - [ ] Add Markdown punctuation fixer | Normalize em dashes in changed Markdown and provide deterministic check/fix modes.
+  - [ ] Add regression tests | Cover allowed contexts, excluded contexts, false positives, path discovery, role extensibility and fix verification.
+  - [ ] Wire fast/full CI | Add the checks and self-tests to the standard adapter and validate PR metadata in the existing PR gates.
+  - [ ] Apply and verify fixes | Review the current PR diff, commit any Markdown em-dash corrections, then validate the exact resulting commit.
 - [x] Incorporate safe automation patterns | Define narrow checks, changed-content scope, advisory warnings, shared predicates, explicit reports and test expectations.
 - [x] Update standards index | Add the communication standard to mandatory shared reading.
 - [x] Update repository index | Identify the communication standard as a canonical owner.
@@ -59,12 +70,12 @@ P3 — Establish reusable communication guidance across assistant responses and 
 
 Source repository: `Aeomanate/ClaudeTooling`.
 
-- `claude/hooks/check_content.py` and `claude/hooks/_checks.py`: incremental warnings over newly inserted text, with shared check predicates.
+- `claude/hooks/check_content.py` and `claude/hooks/_checks.py`: incremental warnings over newly inserted text. Predicates cover history narration, code-comment register, cross-directory links, bare filename link labels, inline commands, instruction section presence, workflow heading hierarchy and agent frontmatter. The generic helper name is not reused; Harness utilities will have descriptive names.
 - `git_hooks_impl/entry_points/commands/check_comment_style.py`: deterministic diff scanning for narrow comment-style rules; it explicitly separates mechanical checks from semantic proportionality review.
-- `claude/hooks/check_line_citations.py`: read-only, fail-open detection with actionable line reporting.
-- `git_hooks_impl/entry_points/commands/validate_skill_conventions.py`: explicit check registry, whole-document validation and structured issue counts.
+- `claude/hooks/check_line_citations.py`: read-only detection of `file:line` references. Harness policy applies by context: PR bodies, commit messages, code files and Markdown documentation are checked explicitly.
+- `git_hooks_impl/entry_points/commands/validate_skill_conventions.py`: explicit check registry, whole-document validation, role-file structure, link checks and structured issue counts. Harness validation will discover roles and workflows from its own indexes and directory structure.
 - `claude/hooks/check_deleted_references.py`: contextual, question-form reminder deferred until the author switches files; useful for reducing repeated warnings and preserving legitimate exceptions.
-- `claude/hooks/check_em_dash.py`: automatic rewrite of existing file content beyond the edited fragment; unsuitable as a general style-enforcement pattern.
+- `claude/hooks/check_em_dash.py`: automatic replacement of em dashes in touched files. Harness will expose a scoped Markdown fixer and verify the committed result; non-Markdown files are covered by the ASCII policy.
 
 Adaptation: the canonical standard now documents safe automation patterns. No new runtime style linter is added: broad prose-quality heuristics have substantial false-positive risk, and the source predicates are mostly Claude skill-tree or code-comment specific. Human review remains responsible for semantic style.
 
