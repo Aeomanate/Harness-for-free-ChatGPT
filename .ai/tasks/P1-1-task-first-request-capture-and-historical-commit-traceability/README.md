@@ -318,3 +318,54 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - The CI task-mapping repair-hint follow-up merged as PR #99; exact-head full CI run #51532063231 and version validation run #51532063268 passed.
 - The descriptive-placeholder follow-up merged as PR #143; exact-head full CI run #51958998602 and version validation run #51958998603 passed.
 - Both changes preserve historical commits and use append-only task mapping; no authored history was rewritten.
+
+
+## Follow-up request — make backlog discovery and task execution reliable
+
+Original request (2026-12-28):
+
+> Ok. Find the reason why you didn't answer me about current backlog. Provide another plan for fixing these instructions. You must know how to tackle the backlog and tasks.
+
+Follow-up authorization:
+
+> Ok. Proceed with changes.
+
+### Finding
+
+The existing rules require task-first capture, active/archive task searches and PR-overlap checks. The agent failed because it did not execute a complete repository inventory before answering a current-backlog question. The workflow also lacked a dedicated procedure for deriving task state from task records and live GitHub state, presenting a complete backlog, and selecting the next task.
+
+### Scope and constraints
+
+- Make `TASKS_AND_COMMITS.md` the canonical owner of backlog discovery, task selection, task-state interpretation and task execution order.
+- Make `WORKFLOW.md` require backlog discovery before answering backlog questions, resuming work or selecting a task.
+- Preserve the existing task folder format, priority/subpriority ordering, append-only history, task-first commit gate and no-standalone-PR rule for backlog-only capture.
+- Use task records as the source of original requests, scope, dependencies, acceptance criteria and progress.
+- Derive current execution state from task checklists, dependencies, active branches, open PRs, merged PRs and exact current repository state.
+- Inspect all active task records for a complete backlog answer. Search archived records when establishing ownership, recovering prior decisions or checking whether a request was already completed.
+- Compare open PRs, unmerged task branches and merged PRs in the current development release window before selecting or opening work.
+- Keep semantic task ownership and state classification under agent/reviewer judgment. Add automation only when it can deterministically reduce repeated mechanical work.
+- Keep Harness repository work within this repository and preserve user review, readiness and merge authority.
+
+### Acceptance criteria
+
+- A current-backlog question triggers a complete active-task inventory and a live PR/branch/release-window reconciliation before the answer.
+- A task continuation triggers current task-record, branch, PR and dependency verification before implementation resumes.
+- The workflow defines consistent derived states: Ready, In progress, Blocked, Deferred, Awaiting review and Complete, with evidence required for each.
+- Backlog reports include task link, priority/subpriority, derived state, remaining work, dependencies and current PR/branch or required owner action.
+- Task selection always checks existing active and archived owners, current PRs, unmerged branches and merged work in the current release window.
+- Existing matching tasks receive follow-up scope while preserving their original request and historical subtask labels.
+- New task creation requires a distinct independently reviewable user-requested outcome with no suitable existing owner.
+- The session workflow has one consistent preflight order: mandatory shared reading set, live repository state, task discovery/current-state reconciliation, then task-specific work.
+- Implementation order is explicit: task plan commit, ordered subtasks, validation, overlap review, handoff and archive after verified completion.
+- Documentation links, task/commit checks, workflow validation and applicable Harness fast checks pass.
+
+### Ordered subtasks
+
+- [ ] Capture backlog-discovery failure | Record this request and its complete implementation plan.
+- [ ] Define task-state interpretation | Derive state from task records, dependencies and GitHub evidence.
+- [ ] Define complete backlog inventory | Require active-task, PR, branch and release-window reconciliation.
+- [ ] Define task selection and resumption | Extend existing owners and resume work using verified state.
+- [ ] Unify session startup order | Resolve the full preflight before task-specific discovery.
+- [ ] Define backlog reporting contract | Show remaining work, dependencies and owner actions with evidence.
+- [ ] Validate workflow consistency | Check links, task rules, workflow structure and relevant tests.
+- [ ] Review final diff and handoff | Confirm scope, overlap, exact-head checks and owner review state.
