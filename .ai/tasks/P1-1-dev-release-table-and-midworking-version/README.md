@@ -302,6 +302,8 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 | 4a075ab1fe6d7f0ece6b19c7852522021599deb0 | Dev release table and mid-working version | Capture and map the release-summary follow-up request | Captured the user's request, scope and acceptance criteria before implementation. |
 | a56de5fde525db176f2bc29e93f1ef9cbe5f69ba | Dev release table and mid-working version | Define and enforce the PR release-summary contract | Added the explicit PR release summary, separated execution-log content and changed interim release source selection. |
 | 14d12b40659719cb8b3a5b1e86c9d897b85a8c31 | Dev release table and mid-working version | Add regression coverage and documentation | Updated release-note fixtures, version marker and operating documentation. |
+| 31cf1e0681be30b096451e18f1ca4d12b7d70d67 | Dev release table and mid-working version | Add regression coverage and documentation | Committed the content-policy punctuation repair and mapped the release-summary implementation commits. |
+| 218c028cb8c7093e2763504ffbd44aec012ca139 | Dev release table and mid-working version | Add regression coverage and documentation | Corrected the task title in the ownership map and preserved exact commit traceability. |
 
 ## Follow-up finding - synchronization must preserve unpromoted dev PRs (2026-12-27)
 
