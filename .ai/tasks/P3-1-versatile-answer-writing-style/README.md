@@ -10,7 +10,7 @@ Additive
 
 ## Priority
 
-P3 — Establish reusable communication guidance across assistant responses and authored work.
+P3 - Establish reusable communication guidance across assistant responses and authored work.
 
 ## Context and constraints
 
