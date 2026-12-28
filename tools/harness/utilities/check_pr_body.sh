@@ -61,8 +61,8 @@ The current process cannot identify the required outcome from the existing pull 
 | Severity | Original tasks |
 |---|---|
 | **Substantial** | A |
-| **Additive** | — |
-| **Fixes** | — |
+| **Additive** | - |
+| **Fixes** | - |
 
 ## Execution / implementation
 
