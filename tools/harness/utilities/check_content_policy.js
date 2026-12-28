@@ -183,13 +183,13 @@ function scanCommentStyle(diffText) {
   return findings;
 }
 
-function changedMarkdownFiles(root, range) {
+function changedTextFiles(root, range) {
   if (!range) throw new Error('--diff-range is required for Markdown em-dash checks');
   return git(root, ['diff', '--name-only', '-z', range, '--'])
     .split('\0')
     .filter(Boolean)
-    .filter(file => MARKDOWN_EXTENSIONS.has(path.extname(file).toLowerCase()))
-    .filter(file => fs.existsSync(path.join(root, file)));
+    .filter(file => fs.existsSync(path.join(root, file)))
+    .filter(file => { try { return readText(root, file) !== null; } catch { return false; } });
 }
 
 function findEmDashes(text) {
@@ -202,9 +202,9 @@ function findEmDashes(text) {
   return findings;
 }
 
-function fixMarkdownEmDashes(root, range) {
+function fixChangedTextEmDashes(root, range) {
   const changed = [];
-  for (const relativePath of changedMarkdownFiles(root, range)) {
+  for (const relativePath of changedTextFiles(root, range)) {
     const absolutePath = path.join(root, relativePath);
     const original = fs.readFileSync(absolutePath, 'utf8');
     const findings = findEmDashes(original);
@@ -215,9 +215,9 @@ function fixMarkdownEmDashes(root, range) {
   return changed;
 }
 
-function checkMarkdownEmDashes(root, range) {
+function checkChangedTextEmDashes(root, range) {
   const findings = [];
-  for (const relativePath of changedMarkdownFiles(root, range)) {
+  for (const relativePath of changedTextFiles(root, range)) {
     const text = fs.readFileSync(path.join(root, relativePath), 'utf8');
     for (const hit of findEmDashes(text)) {
       findings.push({ location: relativePath + ':' + hit.line, count: hit.count });
@@ -270,16 +270,20 @@ function selfTest() {
   try {
     fs.mkdirSync(fixRoot);
     execFileSync('git', ['init', '-q'], { cwd: fixRoot });
-    fs.writeFileSync(path.join(fixRoot, 'guide.md'), 'One ' + EM_DASH + ' two.\n');
-    execFileSync('git', ['add', 'guide.md'], { cwd: fixRoot });
+    fs.writeFileSync(path.join(fixRoot, 'guide.md'), 'One ' + EM_DASH + ' two ' + String.fromCodePoint(0xB7) + '.\n');
+    fs.writeFileSync(path.join(fixRoot, 'source.cpp'), 'const value = "' + EM_DASH + '";\n');
+    execFileSync('git', ['add', 'guide.md', 'source.cpp'], { cwd: fixRoot });
     execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base'], { cwd: fixRoot });
-    fs.writeFileSync(path.join(fixRoot, 'guide.md'), 'One ' + EM_DASH + ' two updated.\n');
-    execFileSync('git', ['add', 'guide.md'], { cwd: fixRoot });
+    fs.writeFileSync(path.join(fixRoot, 'guide.md'), 'One ' + EM_DASH + ' two updated ' + String.fromCodePoint(0xB7) + '.\n');
+    fs.writeFileSync(path.join(fixRoot, 'source.cpp'), 'const value = "' + EM_DASH + ' updated";\n');
+    execFileSync('git', ['add', 'guide.md', 'source.cpp'], { cwd: fixRoot });
     execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'head'], { cwd: fixRoot });
     const range = git(fixRoot, ['rev-parse', 'HEAD^']).trim() + '..HEAD';
-    assert.equal(checkMarkdownEmDashes(fixRoot, range).length, 1);
-    assert.equal(fixMarkdownEmDashes(fixRoot, range).length, 1);
-    assert.equal(checkMarkdownEmDashes(fixRoot, range).length, 0);
+    assert.equal(checkChangedTextEmDashes(fixRoot, range).length, 2);
+    assert.equal(fixChangedTextEmDashes(fixRoot, range).length, 2);
+    assert.equal(checkChangedTextEmDashes(fixRoot, range).length, 0);
+    assert.deepEqual(scanAscii(fixRoot, ['source.cpp']), []);
+    assert.equal(fs.readFileSync(path.join(fixRoot, 'guide.md'), 'utf8').includes(String.fromCodePoint(0xB7)), true);
   } finally {
     fs.rmSync(fixRoot, { recursive: true, force: true });
   }
@@ -329,15 +333,15 @@ function main() {
   }
   if (options.checkEmDashes) {
     if (!options.diffRange) throw new Error('--diff-range is required for --check-em-dashes');
-    for (const hit of checkMarkdownEmDashes(options.root, options.diffRange)) {
+    for (const hit of checkChangedTextEmDashes(options.root, options.diffRange)) {
       findings.push({ category: 'Markdown em dash', ...hit, instruction: 'Run --fix-em-dashes, commit the correction and re-run CI.' });
     }
   }
   if (options.fixEmDashes) {
     if (!options.diffRange) throw new Error('--diff-range is required for --fix-em-dashes');
-    const fixed = fixMarkdownEmDashes(options.root, options.diffRange);
+    const fixed = fixChangedTextEmDashes(options.root, options.diffRange);
     if (!fixed.length) {
-      console.log('[content-policy] no em dashes found in changed Markdown files');
+      console.log('[content-policy] no em dashes found in changed text files');
       return 0;
     }
     for (const file of fixed) {
@@ -375,7 +379,7 @@ module.exports = {
   scanLineCitations,
   scanLineCitationsInText,
   scanCommentStyle,
-  checkMarkdownEmDashes,
-  fixMarkdownEmDashes,
+  checkChangedTextEmDashes,
+  fixChangedTextEmDashes,
   parseAddedCommentLines,
 };
