@@ -1,32 +1,29 @@
-# Explicit cross-repository authorization
+# Current repository work scope
 
 ## Original request
 
-"Without my direct command don't touch other repos - write to rules"
+"Work in the current repository and its in-repository dependencies; do not access independent repositories outside that boundary without explicit authorization."
 
 ## Severity
 
-Substantial — establishes an authorization boundary for repository access and mutations.
+Substantial — defines the repository boundary for all work.
 
 ## Priority
 
-P1 — prevents work from expanding into repositories the user did not authorize.
+P1 — prevents work from expanding beyond the current repository boundary.
 
 ## Context and constraints
 
-- The active task/repository is the only repository authorized by the current request.
-- A request to continue work in one repository does not authorize inspection, validation, branch/PR operations, edits, CI actions or cleanup in another repository.
-- A separate repository becomes in scope only after the user directly names it and authorizes the intended operation.
-- Do not infer authorization from dependency relationships, linked PRs, task references, prior sessions or summaries, repository ownership, an open backlog item, or a general instruction to continue.
-- Read-only discovery in another repository is also out of scope without direct authorization.
-- This task changes Harness policy only; it does not authorize work in any consumer repository.
+- Work is authorized in the current repository and in dependencies that are part of its checkout or declared project structure.
+- Independent repositories outside that boundary require explicit user authorization before any access or operation.
+- Reading, searching, testing, validation, CI, branch and PR operations, issue operations, releases and cleanup are all subject to the same boundary.
+- A dependency reference alone does not make an independently hosted repository part of the current repository; ask if the boundary is unclear.
 
 ## Acceptance criteria
 
-- Shared Harness standards state the explicit cross-repository authorization rule.
-- Harness root instructions point to the shared rule and prohibit unauthorized cross-repository access/actions.
-- A continuation cannot expand into another repository based only on backlog or dependency context.
-- No other repository is accessed or changed while implementing this rule.
+- Shared standards define the current-repository boundary and cover its in-repository dependencies.
+- Root instructions point to and apply the shared rule.
+- Work does not expand into independent repositories without explicit authorization.
 
 ## Pull-request allocation
 
