@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { TextDecoder } = require('node:util');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '../../..');
 const MARKDOWN_EXTENSIONS = new Set(['.md', '.mdx']);
@@ -45,7 +46,8 @@ function trackedFiles(root) {
 function readText(root, relativePath) {
   const bytes = fs.readFileSync(path.join(root, relativePath));
   if (bytes.includes(0)) return null;
-  return bytes.toString('utf8');
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { return null; }
 }
 
 function scanAscii(root, files = trackedFiles(root)) {
