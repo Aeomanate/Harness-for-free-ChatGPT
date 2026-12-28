@@ -135,7 +135,7 @@ The Harness uses `main <- dev <- feature/*`. This is a mandatory merge policy, n
 - Before treating this policy as enforced, inspect the active `MainProtect` ruleset and require the `validate` status check for both the default branch (`main`) and `dev`. A failing CI gate does not prevent merge unless GitHub requires that check. If it is absent, stop all merges to the protected branches and ask the repository owner to add it; do not claim that the PR gate alone enforces the policy.
 - Disposable cleanup-sink PRs are a narrow retirement mechanism only. They may merge a fully integrated source branch into a disposable sink to trigger automatic source-branch deletion, but their merge commits must never be promoted or merged into either retained branch. See [Redundant branch cleanup](#redundant-branch-cleanup).
 
-The root [README](../../README.md#branch-routing-and-cleanup) is the quick entrypoint; this workflow owns the complete procedure.
+The [repository overview](../../README.md#branch-routing-and-cleanup) is the quick entrypoint; this workflow owns the complete procedure.
 
 ## Harness development release lifecycle
 
