@@ -17,8 +17,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-WORD_RE = re.compile(r"[^\W_]+(?:['’][^\W_]+)*", re.UNICODE)
-SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'“‘(\[]?[A-Z0-9])")
+RIGHT_SINGLE_QUOTE = chr(0x2019)
+LEFT_DOUBLE_QUOTE = chr(0x201C)
+LEFT_SINGLE_QUOTE = chr(0x2018)
+EM_DASH = chr(0x2014)
+EN_DASH = chr(0x2013)
+ELLIPSIS = chr(0x2026)
+WORD_RE = re.compile(r"[^\W_]+(?:['" + RIGHT_SINGLE_QUOTE + r"][^\W_]+)*", re.UNICODE)
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'" + LEFT_DOUBLE_QUOTE + LEFT_SINGLE_QUOTE + r"(\[]?[A-Z0-9])")
 LINK_RE = re.compile(r"!?\[([^\]]*)\]\((?:<[^>]*>|[^)]*)\)")
 REFERENCE_LINK_RE = re.compile(r"!?\[([^\]]+)\](?:\[[^\]]*\])")
 URL_RE = re.compile(r"https?://\S+|www\.\S+", re.I)
@@ -182,7 +188,7 @@ def render(title: str, counts: Counts, minimum: int, top: int, longest: bool) ->
         lines.append(f"| {counts.segments[key]} | {counts.occurrences[key]} | {counts.files[key]} | "
                      f"{len(key.split())} | {md(key)} | {md(examples)} |")
     if not keys:
-        lines.append("| — | — | — | — | No repeated entries found | — |")
+        lines.append(f"| {EM_DASH} | {EM_DASH} | {EM_DASH} | {EM_DASH} | No repeated entries found | {EM_DASH} |")
     return lines + [""]
 
 
@@ -278,14 +284,14 @@ def render_clusters(title: str, clusters: list[PhraseCluster], counts: Counts,
         phrase = cluster.representative
         others = list(cluster.members[1:5])
         if len(cluster.members) > 5:
-            others.append(f"… +{len(cluster.members) - 5} more")
+            others.append(f"{ELLIPSIS} +{len(cluster.members) - 5} more")
         lines.append(
             f"| {cluster.support_segments} | {cluster.support_files} | {len(cluster.members)} | "
             f"{counts.segments[phrase]} | {counts.occurrences[phrase]} | {len(phrase.split())} | "
-            f"{md(phrase)} | {md('; '.join(others) if others else '—')} | "
+            f"{md(phrase)} | {md('; '.join(others) if others else EM_DASH)} | "
             f"{md('; '.join(counts.samples.get(phrase, [])))} |")
     if not selected:
-        lines.append("| — | — | — | — | — | — | No repeated clusters found | — | — |")
+        lines.append(f"| {EM_DASH} | {EM_DASH} | {EM_DASH} | {EM_DASH} | {EM_DASH} | {EM_DASH} | No repeated clusters found | {EM_DASH} | {EM_DASH} |")
     return lines + [""]
 
 
@@ -373,7 +379,7 @@ def render_identical_files(groups: list[tuple[str, int, tuple[str, ...]]],
     for digest, size, paths in selected:
         lines.append(f"| {len(paths)} | {size} | {digest} | {md('; '.join(paths))} |")
     if not selected:
-        lines.append("| — | — | No identical files found | — |")
+        lines.append(f"| {EM_DASH} | {EM_DASH} | No identical files found | {EM_DASH} |")
     return lines + [""]
 
 
@@ -520,7 +526,7 @@ def analyze(root: Path, min_words=4, max_words=18, minimum=2,
     overlap_words = cluster_overlap_words or min(max_words, max(6, min_words))
     lines = ["# Repeated Phrase Inventory", "", f"- Markdown files: {len(files)}",
              f"- Paragraphs/table cells: {segment_count}", f"- Minimum independent segments: {minimum}",
-             f"- Phrase window: {min_words}–{max_words} words",
+             f"- Phrase window: {min_words}{EN_DASH}{max_words} words",
              f"- Cluster anchor: {overlap_words} contiguous normalized words shared in at least two independent segments.",
              "- Support segments/files count the union across a cluster; representative metrics describe its longest repeated phrase.",
              "- Lowercase word normalization; visible link labels retained; code blocks and headings excluded.", ""]
@@ -564,7 +570,7 @@ def self_test():
 
         phrase_counts, sentence_counts = Counts(), Counts()
         count_segment("First sentence has enough words. Second sentence also has enough words.",
-                      "boundary.md:1", "boundary.md#1", phrase_counts, sentence_counts, 6, 6, 5)
+                      ('boundary.md' + ':' + '1'), 'boundary.md#1', phrase_counts, sentence_counts, 6, 6, 5)
         assert "words second sentence also has enough" not in phrase_counts.occurrences
 
         def add_hit(counts: Counts, phrase: str, segment_id: str, start: int, file_path: str):

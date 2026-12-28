@@ -61,14 +61,14 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 - State the proposed change, expected time/error reduction, risks and validation needed. Add accepted improvements to the owning task/backlog; do not silently expand the current PR with unrelated tooling.
 - If no useful improvement is justified, record that conclusion briefly. Do not manufacture a process change.
 - Present the user with issues found and the correction/decision path, not merely a claim that work is complete.
-- Do not hide dirty fixes or present them as clean solutions. Follow the canonical comparison and disclosure procedure in [PR_REVIEW.md](PR_REVIEW.md#dirty-fixes-and-solution-selection).
+- Do not hide dirty fixes or present them as clean solutions. Follow the canonical comparison and disclosure procedure in [PR review workflow](PR_REVIEW.md#dirty-fixes-and-solution-selection).
 - Move a PR to Ready for review only after scope completion, the fix-and-recheck loop and required validation. The user owns review, approval and merge; never infer permission to merge.
 - Run focused checks first, then relevant repository-wide checks. Record skipped checks and missing prerequisites explicitly.
 - A skipped check is not a pass. Classify each result using [the evidence standards](../standards/evidence-standards.md).
 
 ## Harness freshness failure and context refresh
 
-The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current Harness dev. Stale/fork synchronization PRs and all ordinary PRs targeting dev—including task, maintenance and documentation branches—receive the normal freshness gate.
+The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current Harness dev. Stale/fork synchronization PRs and all ordinary PRs targeting dev-including task, maintenance and documentation branches-receive the normal freshness gate.
 
 A failed `Harness freshness` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
 
@@ -135,7 +135,7 @@ The Harness uses `main <- dev <- feature/*`. This is a mandatory merge policy, n
 - Before treating this policy as enforced, inspect the active `MainProtect` ruleset and require the `validate` status check for both the default branch (`main`) and `dev`. A failing CI gate does not prevent merge unless GitHub requires that check. If it is absent, stop all merges to the protected branches and ask the repository owner to add it; do not claim that the PR gate alone enforces the policy.
 - Disposable cleanup-sink PRs are a narrow retirement mechanism only. They may merge a fully integrated source branch into a disposable sink to trigger automatic source-branch deletion, but their merge commits must never be promoted or merged into either retained branch. See [Redundant branch cleanup](#redundant-branch-cleanup).
 
-The root [README](../../README.md#branch-routing-and-cleanup) is the quick entrypoint; this workflow owns the complete procedure.
+The [repository overview](../../README.md#branch-routing-and-cleanup) is the quick entrypoint; this workflow owns the complete procedure.
 
 ## Harness development release lifecycle
 
