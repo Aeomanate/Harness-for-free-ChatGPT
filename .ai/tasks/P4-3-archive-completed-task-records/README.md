@@ -50,3 +50,62 @@ P4 - housekeeping that corrects completed task state and keeps the active backlo
 ## Pull-request allocation
 
 - [PR #219](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/219) - draft, targeting `dev`; the user controls readiness and merge.
+
+
+## Follow-up request - verify open PRs and continue with backlog (2026-12-28)
+
+Original request:
+
+> Verify other opened prs and continue with backlog
+
+### Inventory findings
+
+- Reconciled all 23 active task records on current `dev`, all five open PRs, the complete branch inventory and merged implementation PRs.
+- Thirteen task records have all subtasks complete, their implementation outcomes are integrated or their work is documentation-only, and no open PR or unmerged task branch owns remaining work in those records.
+- The P1-3 stale-notification state-safety implementation is PR #116. PR #107 is the separate consumer synchronization exemption and remains referenced as related work.
+- PR #208 was intentionally closed unmerged after the disposable cleanup sink was verified empty and removed.
+- Active task records contain no cross-links to the thirteen candidate folders.
+- The remaining active tasks retain their open subtasks, explicit owner actions or open-PR follow-ups.
+
+### Additional archival scope
+
+Archive these completed records, preserving their contents and any supporting files:
+
+- `P0-1-fix-consumer-ci-event-routing` - PRs #160 and #163 merged.
+- `P0-3-resolve-ambiguous-commit-task-mapping` - PR #164 merged.
+- `P1-0-keep-stale-harness-pr-notifications-nonblocking` - PRs #166 and #192 merged.
+- `P1-2-allow-github-actions-snapshot-commits` - PRs #146 and #156 merged.
+- `P1-2-no-unsolicited-compatibility` - PR #106 merged.
+- `P1-3-stale-pr-notification-state-safety` - PR #116 merged; PR #107 is separate related work.
+- `P1-4-validation-evidence-lifecycle` - PR #108 merged.
+- `P1-5-dev-only-merge-routing-and-branch-cleanup` - all required cleanup outcomes verified; PR #208 closed after sink removal.
+- `P1-8-dev-pr-uniqueness-and-consolidation` - PR #201 merged; PR #202 completed its maintenance refresh.
+- `P2-0-task-and-ci-evidence` - its single documentation-only subtask is complete.
+- `P2-2-behavior-focused-test-writing-rules` - PR #135 merged.
+- `P2-3-reconcile-completed-task-checklists` - PR #213 merged.
+- `P3-1-versatile-answer-writing-style` - PR #217 merged.
+
+### Scope and constraints
+
+- Preserve original task titles, requests, priorities, checklist labels, decisions, historical mappings and supporting files.
+- Move each complete folder under `.ai/tasks/archive/<task-name>/` without its priority prefix.
+- Correct the P1-3 task's implementation allocation to PR #116 and retain PR #107 as separate related work.
+- Preserve the original P2-1 and P4-0 archival work already present in this PR.
+- Keep tasks with open acceptance items, owner actions or open-PR follow-ups active.
+- Keep PR readiness and merge decisions under user control.
+
+### Acceptance criteria
+
+- All thirteen verified completed task folders are archived with every file preserved.
+- The P1-3 archived record accurately identifies PR #116 as its implementation.
+- No active task record or maintained link points to the moved paths.
+- Every archived folder and its files are present at the canonical archive path.
+- Task ownership, Markdown links, content policies, fast checks and exact-head snapshot validation pass.
+
+### Ordered subtasks
+
+- [x] Reconcile additional completed records | Verify task checklists, merged outcomes, active branches and open PR ownership.
+- [ ] Archive additional completed records | Move all thirteen verified folders and preserve their files.
+- [ ] Correct archived PR allocation | Record PR #116 for state-safety work and PR #107 as separate related work.
+- [ ] Validate archive and references | Check paths, links, ownership, content policies and fast repository checks.
+- [ ] Refresh PR handoff | Record current overlap review, exact-head checks and the remaining user action.
