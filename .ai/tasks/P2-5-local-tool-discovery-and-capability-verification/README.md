@@ -42,4 +42,4 @@ P2 - Improves reliable use of the current execution environment; higher-priority
 
 ## Pull-request allocation
 
-- Unassigned
+- Harness PR #220 targets `dev`.
