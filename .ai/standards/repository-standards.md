@@ -16,6 +16,14 @@
 - Use explicit unknown/not-applicable values rather than guessing.
 - Include dates and versions only when they materially support a decision or traceability; identify what a date/version refers to.
 
+## Repository scope and authorization
+
+- A work request authorizes work only in the repository explicitly identified as the current task's owner. It does not authorize access to any other repository.
+- Without a direct user command explicitly identifying another repository and authorizing the intended operation, do not inspect, search, read, snapshot, validate, test, create or change branches, open or modify PRs/issues, trigger or inspect CI, manage releases, or perform cleanup in that repository. Read-only access is also out of scope.
+- Do not infer authorization from dependency relationships, linked PRs, task references, prior sessions or summaries, repository ownership, an open backlog item, or a general instruction to continue.
+- If progress appears to require another repository, stop that cross-repository step, continue independent work in the authorized repository, and state the exact repository and action requiring authorization.
+- Authorization is limited to the repository and operations directly named by the user. Permission to inspect does not imply permission to mutate; permission for one operation does not imply permission for another. Reconfirm when the scope is ambiguous.
+
 ## Test design
 
 - Tests must verify observable behavior, decision branches, boundary conditions and meaningful combinations of inputs or state.
