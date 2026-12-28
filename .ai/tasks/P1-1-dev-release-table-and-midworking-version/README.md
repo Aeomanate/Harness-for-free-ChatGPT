@@ -299,11 +299,12 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 | 4c6f299f6a5203e818293bc9e5fce89941323356 | Dev release table and mid-working version | Consolidate release uniqueness plan | Removed superseded ledger proposals from the active task direction. |
 | 0ba68d0d3021c0277fc7f20c4f5cdda60256119d | Dev release table and mid-working version | Preserve batch test coverage | Preserved generator batch tests; dev batch cardinality remains enforced by the publisher. |
 | 1781b9279b5827aa44c5d4d7ea24ca25d0ae0abd | Dev release table and mid-working version | Map historical task commits | Mapped the historical commits to their canonical task items. |
-| 4a075ab1fe6d7f0ece6b19c7852522021599deb0 | Dev release table and mid-working version | Capture and map the release-summary follow-up request | Captured the user's request, scope and acceptance criteria before implementation. |
+| 4a075ab1fe6d7f0ece6b19c7852522021599deb0 | Dev release table and mid-working version | Define and enforce the PR release-summary contract | Captured the user's request, scope and acceptance criteria before implementation. |
 | a56de5fde525db176f2bc29e93f1ef9cbe5f69ba | Dev release table and mid-working version | Define and enforce the PR release-summary contract | Added the explicit PR release summary, separated execution-log content and changed interim release source selection. |
 | 14d12b40659719cb8b3a5b1e86c9d897b85a8c31 | Dev release table and mid-working version | Add regression coverage and documentation | Updated release-note fixtures, version marker and operating documentation. |
 | 31cf1e0681be30b096451e18f1ca4d12b7d70d67 | Dev release table and mid-working version | Add regression coverage and documentation | Committed the content-policy punctuation repair and mapped the release-summary implementation commits. |
 | 218c028cb8c7093e2763504ffbd44aec012ca139 | Dev release table and mid-working version | Add regression coverage and documentation | Corrected the task title in the ownership map and preserved exact commit traceability. |
+| 9e91a0eaba5456f4b52d084e2398f67a66f2a1bf | Dev release table and mid-working version | Repair affected source PR metadata | Recorded the closed-PR validation issue discovered while updating historical source PR bodies. |
 
 ## Follow-up finding - synchronization must preserve unpromoted dev PRs (2026-12-27)
 
@@ -499,18 +500,16 @@ The release generator currently derives an interim development release's Change 
 
 ### Subtasks
 
-- [x] Capture and map the release-summary follow-up request | Captured the user's request, scope and acceptance criteria before implementation.
 - [x] Define and enforce the PR release-summary contract | Added the explicit Release summary section and renamed Execution log with its purpose.
 - [x] Remove execution-log extraction from release generation | Interim dev Change text comes from the PR Release summary.
 - [x] Preserve promotion inventory authority | Exact promotion rows remain authoritative for stable releases and promoted dev summaries.
 - [x] Repair affected source PR metadata | Added editorial summaries and execution-log labels to all 22 merged PRs represented by interim development releases across current and historical windows.
 - [ ] Regenerate and audit release descriptions | Bump the schema and verify idempotent notes-only backfill.
 - [x] Add regression coverage and documentation | Added source-selection, missing-summary and length-limit tests; updated release and PR contract docs.
-- [ ] Guard closed-PR metadata edits from validation CI | Skip validation and draft-restoration actions for edited events on closed pull requests.
 
 ### Deferred follow-up evidence
 
-Updating historical release-source metadata on merged PR #94 triggered the `pull_request.edited` CI path even though the PR was closed. The workflow then ran commit/body validation against an already-integrated branch and attempted to convert the closed PR to draft. Fix the event guards so closed PR edits skip validation and draft-restoration handling. This follow-up stays separate from release-summary implementation.
+- **Closed-PR validation guard:** Updating historical release-source metadata on merged PR #94 triggered the `pull_request.edited` CI path even though the PR was closed. The workflow then ran commit/body validation against an already-integrated branch and attempted to convert the closed PR to draft. Fix the event guards so closed PR edits skip validation and draft-restoration handling. This follow-up stays separate from release-summary implementation.
 
 ## Pull-request allocation
 
