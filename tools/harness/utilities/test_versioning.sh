@@ -158,7 +158,7 @@ assert_tag 1.0 "$initial_sha"
 assert_tag 1.4.1-dev "$merge_one"
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
 assert_release 1.4.1-dev true
-assert_release_notes 1.4.1-dev 'Implements feature/one.'
+assert_release_notes 1.4.1-dev 'Implements feature/one behavior.'
 assert_release_notes 1.4.1-dev '@test-author'
 assert_release_notes 1.4.1-dev '| PR | Severity | Problem | Change | Author |'
 log 'second dev merge advances D and publishes its own pre-release immediately'
@@ -166,7 +166,7 @@ merge_two="$(merge_feature feature/two two.txt two dev)"
 publish dev "$merge_two"
 assert_tag 1.4.2-dev "$merge_two"
 assert_release 1.4.2-dev true
-assert_release_notes 1.4.2-dev 'Implements feature/two.'
+assert_release_notes 1.4.2-dev 'Implements feature/two behavior.'
 if git --git-dir="$remote" show-ref --verify --quiet refs/tags/1.4.0; then fail 'dev event unexpectedly published baseline tag 1.4.0'; fi
 log 'dev-to-main promotion publishes the stable release and verifies existing dev pre-releases'
 git -C "$repo" fetch -q origin main dev
@@ -182,16 +182,16 @@ assert_tag 1.5.0 "$main_merge"
 assert_tag 1.4.1-dev "$merge_one"
 assert_tag 1.4.2-dev "$merge_two"
 assert_release 1.5.0 false
-assert_release_notes 1.5.0 'Implements feature/one.'
+assert_release_notes 1.5.0 'Implements feature/one behavior.'
 assert_release_notes 1.5.0 '@test-author'
 assert_release_notes 1.5.0 '| PR | Severity | Problem | Change | Author |'
-assert_release_notes 1.5.0 'Implements feature/two.'
+assert_release_notes 1.5.0 'Implements feature/two behavior.'
 assert_release 1.4.1-dev true
 assert_release 1.4.2-dev true
 log 'main publication is idempotent and does not create branch commits'
 publish main "$main_merge"
 assert_release 1.5.0 false
-assert_release_notes 1.5.0 'Implements feature/one.'
+assert_release_notes 1.5.0 'Implements feature/one behavior.'
 log 'main-only merges do not publish stable releases or repeat an earlier dev batch'
 git -C "$repo" fetch -q origin main
 git -C "$repo" checkout -q main
@@ -228,7 +228,7 @@ merge_three="$(merge_feature feature/three three.txt three dev)"
 publish dev "$merge_three"
 assert_tag 1.6.1-dev "$merge_three"
 assert_release 1.6.1-dev true
-assert_release_notes 1.6.1-dev 'Implements feature/three.'
+assert_release_notes 1.6.1-dev 'Implements feature/three behavior.'
 log 'main accepts an integrated feature source outside dev first-parent history'
 git -C "$repo" fetch -q origin main dev
 git -C "$repo" checkout -q dev
@@ -242,7 +242,7 @@ git -C "$repo" checkout -q dev
 git -C "$repo" merge --no-ff -qm 'Merge feature source into dev' "$integrated_source"
 git -C "$repo" push -q origin dev
 integrated_dev_merge="$(git -C "$repo" rev-parse HEAD)"
-node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const empty=String.fromCharCode(0x2014);const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates a feature source.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Original task\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+empty+' |\\n| **Additive** | Exercise integrated-source acceptance. |\\n| **Fixes** | '+empty+' |\\n\\n## Release summary\\n\\nIntegrates the feature source into development.\\n\\n## Execution log\\n\\nThis execution log records the implementation and validation work performed for this PR.\\n\\n- Internal integration step.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
+node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PR_DATA;const rows=fs.readFileSync(p,'utf8').split('\\n').filter(Boolean);const n=rows.length+1;const sha=process.argv[1];const empty=String.fromCharCode(0x2014);const pr={number:n,title:'Integrated feature source',author:{login:'test-author'},url:'https://github.com/example/harness/pull/'+n,baseRefName:'dev',mergedAt:'2026-12-26T10:10:00Z',mergeCommit:{oid:sha},body:'## Problem\\n\\nIntegrates the feature source into development.\\n\\n## Impact\\n\\nKeeps dev and stable histories aligned.\\n\\n## Original task\\n\\n| Severity | Original tasks |\\n|---|---|\\n| **Substantial** | '+empty+' |\\n| **Additive** | Exercise integrated-source acceptance. |\\n| **Fixes** | '+empty+' |\\n\\n## Release summary\\n\\nIntegrates the feature source into development.\\n\\n## Execution log\\n\\nThis execution log records the implementation and validation work performed for this PR.\\n\\n- Internal integration step.'};fs.appendFileSync(p,JSON.stringify(pr)+'\\n');" "$integrated_dev_merge"
 publish dev "$integrated_dev_merge"
 assert_tag 1.6.2-dev "$integrated_dev_merge"
 git -C "$repo" checkout -q main
@@ -255,8 +255,8 @@ node -e "const fs=require('node:fs');const p=process.env.MOCK_GH_PROMOTION_DATA;
 publish main "$integrated_main_merge"
 assert_tag 1.7.0 "$integrated_main_merge"
 assert_release 1.7.0 false
-assert_release_notes 1.7.0 'Implements feature/three.'
-assert_release_notes 1.7.0 'Integrates a feature source.'
+assert_release_notes 1.7.0 'Implements feature/three behavior.'
+assert_release_notes 1.7.0 'Integrates the feature source into development.'
 [[ "$(grep -F -o '[#3]' "$mock_releases/1.7.0.notes" | wc -l)" -eq 1 ]] || fail 'stable backfill did not deduplicate a repeated PR identity within the release'
 log 'historical backfill skips pre-feature stable releases without inventing PR rows'
 legacy_tree="$(git -C "$repo" rev-parse "$baseline_sha^{tree}")"
@@ -281,9 +281,9 @@ assert_release_notes 1.7.0 '| PR | Severity | Problem | Change | Author |'
 for tag in 1.4.1-dev 1.4.2-dev 1.6.1-dev 1.6.2-dev; do
   assert_release_notes "$tag" '| PR | Severity | Problem | Change | Author |'
 done
-assert_release_notes 1.6.1-dev 'Implements feature/three.'
+assert_release_notes 1.6.1-dev 'Implements feature/three behavior.'
 assert_release_notes 1.6.2-dev '<!-- harness-release-notes:v5;source=table -->'
-assert_release_notes 1.6.2-dev 'Integrates a feature source.'
+assert_release_notes 1.6.2-dev 'Integrates the feature source into development.'
 tags_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(objectname)' refs/tags | LC_ALL=C sort)"
 [[ "$tags_before" == "$tags_after" ]] || fail 'historical backfill changed immutable tag refs'
 publish main "$integrated_main_merge" "Aeomanate/Harness-for-free-ChatGPT"
