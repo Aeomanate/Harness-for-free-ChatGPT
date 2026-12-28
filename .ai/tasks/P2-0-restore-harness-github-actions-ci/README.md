@@ -65,7 +65,7 @@ P2 — First within P2; core CI is restored, with owner-only permissions work re
 - [x] Preserve migration state | Carry PR #49's latest revalidation evidence and owner-action status into P2-0.
 - [x] Complete review pass 4 | Review all eight implementation files and 22 authored commits; record remaining non-blocking permission and follow-up boundaries.
 - [x] Revalidate consumer-CI fixes | Run PR #7 and corrected PR #10 through hosted CI after the Harness workflow is available on their base.
-- [ ] Enforce required checks | Main remains unprotected; configure required checks only after status behavior is stable and permissions allow it.
+- [x] Enforce required checks | Active MainProtect ruleset protects the default branch and `dev` and requires the `validate` status context.
 
 ## Consumer-CI revalidation
 
@@ -83,3 +83,10 @@ P2 — First within P2; core CI is restored, with owner-only permissions work re
 - PR #7 and PR #10 are closed; hosted revalidation completed after CI restoration (exact-head runs are linked above).
 - PR #8 was closed as superseded by PR #10; the corrected PR uses the same tree on the intended branch.
 - P0 consumer CI security and reliability owns real-consumer acceptance; Resume Builder PR #38 completed it using the PR #51 candidate [full run 50786633143](https://github.com/Aeomanate/ChatGPT-Resume-Builder/actions/runs/50786633143).
+
+
+## Required-check configuration evidence (2026-12-28)
+
+- Repository ruleset `MainProtect` (ID 29922125) is active for `~DEFAULT_BRANCH` and `refs/heads/dev`.
+- The ruleset requires status context `validate` for both protected branch targets.
+- The separate draft-restoration item remains pending: the prior GITHUB_TOKEN attempt was denied and still requires an owner-approved credential or manual fallback.

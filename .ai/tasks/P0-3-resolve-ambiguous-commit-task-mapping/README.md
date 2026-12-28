@@ -46,7 +46,7 @@ This blocks PR #161 because an earlier task-record commit accidentally contained
 - [x] Pass fast checker self-tests | The exact-head fast repository checks passed after the 45-case checker suite.
 - [x] Run checker self-tests in full CI | Full adapter suite passed on Ready for review (run #52075224897).
 - [x] Verify PR #161 history | Confirm commit 158e08dcebcb39fa9bfc9ab45722608f50134ea5 passes with an exact mapping; no history rewrite.
-- [ ] Merge fix to dev | Merge only after exact-head validation passes.
+- [x] Merge fix to dev | PR #164 merged to `dev` after exact-head full CI passed.
 
 ## PR allocation
 
@@ -62,3 +62,10 @@ This blocks PR #161 because an earlier task-record commit accidentally contained
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 94d9ee1e9e8b35f7748d65ce2f8be51dff99d9d1 | Resolve ambiguous historical commit ownership by exact SHA mapping | Run checker self-tests in full CI | The verification-evidence commit used a descriptive subject label; preserve its exact SHA and map it to the canonical full-CI validation subtask. |
+
+
+## Merge completion evidence (2026-12-28)
+
+- PR #164 merged to `dev` on 2026-12-27.
+- Exact-head full CI run #52075607896 passed commit/body gates, workflow validation, fast/full repository checks and enforcement; version lifecycle run #52075607895 passed.
+- Historical commits and their subjects were preserved; no history rewrite was used.
