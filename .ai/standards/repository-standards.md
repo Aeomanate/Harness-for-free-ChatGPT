@@ -18,11 +18,11 @@
 
 ## Repository scope and authorization
 
-- Work is authorized in the current repository and in dependencies that are part of that repository's own checkout or declared project structure.
-- Do not access or modify independent repositories outside the current repository and its in-repository dependencies unless the user explicitly authorizes that repository and the intended operation.
-- Treat reading, searching, validation, testing, CI, branch and PR operations, issue operations, releases and cleanup as repository access or actions subject to this boundary.
-- A dependency reference alone does not make an independently hosted repository part of the current repository. If its status is unclear, stop and ask before accessing it.
-- Keep work within the current repository boundary when continuing a task; do not expand scope based only on links, references, prior context or inferred relationships.
+- Work is authorized in the current repository and in any dependencies it declares or includes as part of its own project, including checked-out submodules.
+- Do not access or modify independent repositories that are not part of the current repository or its declared dependencies unless the user explicitly authorizes that work.
+- Apply this boundary to reading, searching, validation, testing, CI, branch and PR operations, issue operations, releases and cleanup.
+- A mere mention or link to another repository does not make it a dependency. If dependency status is unclear, stop and ask before accessing it.
+- Keep work within this boundary when continuing a task; do not expand scope based only on links, references, prior context or inferred relationships.
 
 ## Test design
 
