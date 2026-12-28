@@ -385,3 +385,9 @@ The complete active-task inventory and archived-task ownership search found the 
 - [x] Capture deferred script migration | Restore the missing deferred modernization outcome as task P2-4.
 
 - [x] Normalize changed Markdown punctuation | Apply the current content policy to the changed task records and workflow documentation.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 6f46f41035bebe5dc8c3790ec30c134babb42234 | Task-first request capture and historical commit traceability | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
