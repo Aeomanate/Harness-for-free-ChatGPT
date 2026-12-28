@@ -88,6 +88,104 @@ function walkMarkdown(directory, relativeRoot, result = []) {
   return result.sort();
 }
 
+
+const HISTORY_PATTERNS = [
+  /\(NEW\)/i,
+  /\(this turn\)/i,
+  /\(just landed\)/i,
+  /\(just added\)/i,
+  /\bas of commit [a-f0-9]+\b/i,
+  /\bas of Phase [A-Z]\b/i,
+  /\bwas added in commit\b/i,
+  /\bwas added in Phase\b/i,
+  /\btightening from Phase\b/i,
+  /\(landed in commit\b/i,
+  /\(landed in Phase\b/i,
+  /\bpreviously the rule\b/i,
+  /\bpreviously this clause\b/i,
+  /\bpreviously this rule\b/i,
+  /\bprevious version of this rule\b/i,
+  /\(Phase [ABCD]\)/i,
+  /\bPhase [ABCD] (?:commit|landed|added|tightened|deprecated|finished)\b/i,
+  /\brecently added\b/i,
+  /\brecently landed\b/i,
+  /\brecently tightened\b/i,
+  /\bjust added in this\b/i,
+  /\bmigrated from .* to\b/i,
+];
+
+function checkDescriptiveLinks(root, relativePath) {
+  const content = fs.readFileSync(path.join(root, relativePath), 'utf8');
+  const findings = [];
+  const expression = /\[([^\]]+)\]\(([^)#]+\.md)(?:#[^)]*)?\)/g;
+  for (const match of content.matchAll(expression)) {
+    if (/^(?:https?:)?\/\//i.test(match[2])) continue;
+    if (match[1].trim().toLowerCase() === path.basename(match[2]).toLowerCase()) {
+      findings.push({
+        location: relativePath,
+        reason: 'link label is only a filename: ' + match[1],
+      });
+    }
+  }
+  return findings;
+}
+
+function checkHistoryNarrative(root, relativePath) {
+  const content = fs.readFileSync(path.join(root, relativePath), 'utf8');
+  const findings = [];
+  const lines = content.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    if (lines[index].includes('<!-- VALIDATED -->')) continue;
+    for (const pattern of HISTORY_PATTERNS) {
+      if (pattern.test(lines[index])) {
+        findings.push({
+          location: relativePath + ':' + (index + 1),
+          reason: 'history narration in canonical role/workflow content: ' + pattern.source,
+        });
+        break;
+      }
+    }
+  }
+  return findings;
+}
+
+function inlineCommandAllowed(root, command) {
+  const value = command.trim().replace(/^\$\s*/, '');
+  if (!value || value.startsWith('#') || value.includes('VALIDATED')) return true;
+  if (/^(?:if\b|then\b|else\b|fi\b|for\b|done\b|do\b|case\b|esac\b|export\b|set\b|[A-Z_][A-Z0-9_]*=|&&|\|\|)/.test(value)) return true;
+  if (/^(?:git|gh|glab|jira|curl|echo|printf)\b/.test(value)) return true;
+  const script = value.match(/^(?:bash|node|python3?)\s+([^\s]+)/);
+  if (script) return fs.existsSync(path.resolve(root, script[1]));
+  return false;
+}
+
+function checkInlineCommands(root, relativePath) {
+  const content = fs.readFileSync(path.join(root, relativePath), 'utf8');
+  const findings = [];
+  const lines = content.split(/\r?\n/);
+  let inBash = false;
+  const fence = String.fromCharCode(96).repeat(3);
+  for (let index = 0; index < lines.length; index += 1) {
+    const current = lines[index].trim();
+    if (current.startsWith(fence + 'bash')) {
+      inBash = true;
+      continue;
+    }
+    if (current.startsWith(fence)) {
+      inBash = false;
+      continue;
+    }
+    if (!inBash) continue;
+    if (!inlineCommandAllowed(root, lines[index])) {
+      findings.push({
+        location: relativePath + ':' + (index + 1),
+        reason: 'inline shell command should use a tracked script or approved repository command',
+      });
+    }
+  }
+  return findings;
+}
+
 function validate(root) {
   const findings = [];
   const rolesDirectory = path.join(root, '.ai', 'roles');
@@ -100,6 +198,16 @@ function validate(root) {
 
   for (const roleFile of roleFiles) findings.push(...checkRoleDocument(root, roleFile));
   for (const workflowFile of workflowFiles) findings.push(...checkWorkflowDocument(root, workflowFile));
+
+  const canonicalFiles = [
+    ...walkMarkdown(rolesDirectory, root),
+    ...walkMarkdown(workflowsDirectory, root),
+  ];
+  for (const relativePath of canonicalFiles) {
+    findings.push(...checkDescriptiveLinks(root, relativePath));
+    findings.push(...checkHistoryNarrative(root, relativePath));
+    findings.push(...checkInlineCommands(root, relativePath));
+  }
 
   const nestedRoleWorkflows = walkMarkdown(rolesDirectory, root)
     .filter(file => file.split('/').includes('workflows'));
@@ -119,7 +227,7 @@ function selfTest() {
     fs.writeFileSync(target, content, 'utf8');
   };
   try {
-    write('.ai/roles/README.md', '# Roles\n\n- [REVIEWER.md](REVIEWER.md)\n');
+    write('.ai/roles/README.md', '# Roles\n\n- [Reviewer role](REVIEWER.md)\n');
     write('.ai/roles/REVIEWER.md', [
       '# Reviewer',
       '## Purpose',
@@ -128,17 +236,17 @@ function selfTest() {
       '## Output',
       '## Boundaries',
     ].join('\n'));
-    write('.ai/workflows/README.md', '# Workflows\n\n- [REVIEW.md](REVIEW.md)\n');
+    write('.ai/workflows/README.md', '# Workflows\n\n- [Review workflow](REVIEW.md)\n');
     write('.ai/workflows/REVIEW.md', '# Review workflow\n\n## Procedure\n\n1. Review.\n');
     assert.deepEqual(validate(root), []);
 
     write('.ai/roles/ANALYST.md', '# Analyst\n\n## Purpose\n## Inputs\n## Required work\n## Boundaries\n');
     assert.ok(validate(root).some(item => item.reason.includes('ANALYST.md')));
-    write('.ai/roles/README.md', '# Roles\n\n- [REVIEWER.md](REVIEWER.md)\n- [ANALYST.md](ANALYST.md)\n');
+    write('.ai/roles/README.md', '# Roles\n\n- [Reviewer role](REVIEWER.md)\n- [Analyst role](ANALYST.md)\n');
     assert.ok(validate(root).some(item => item.reason.includes('Output')));
 
     write('.ai/roles/ANALYST.md', '# Analyst\n\n## Purpose\n## Inputs\n## Required work\n## Output\n## Boundaries\n');
-    write('.ai/roles/README.md', '# Roles\n\n- [REVIEWER.md](REVIEWER.md)\n- [ANALYST.md](ANALYST.md)\n- [MISSING.md](MISSING.md)\n');
+    write('.ai/roles/README.md', '# Roles\n\n- [Reviewer role](REVIEWER.md)\n- [Analyst role](ANALYST.md)\n- [Missing role](MISSING.md)\n');
     assert.ok(validate(root).some(item => item.reason.includes('broken local link')));
 
     write('.ai/roles/README.md', '# Roles\n\n- [REVIEWER.md](REVIEWER.md)\n- [ANALYST.md](ANALYST.md)\n');
