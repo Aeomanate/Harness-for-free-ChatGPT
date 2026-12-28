@@ -97,7 +97,7 @@ function scanLineCitations(root, files = trackedFiles(root), options = {}) {
   }
 
   if (options.commitRange) {
-    const commits = git(root, ['log', '--no-merges', '--format=%H', options.commitRange])
+    const commits = git(root, ['log', '--format=%H', options.commitRange])
       .split(/\r?\n/).filter(Boolean);
     for (const sha of commits) {
       const message = git(root, ['show', '-s', '--format=%B', sha]);
@@ -233,6 +233,27 @@ function selfTest() {
     { location: 'fixture:1', citation: sampleCitation },
   ]);
   assert.deepEqual(scanLineCitationsInText('See service.cpp without a line.', 'fixture'), []);
+  const citationRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'harness-citations-'));
+  try {
+    fs.mkdirSync(path.join(citationRoot, 'docs'));
+    fs.writeFileSync(path.join(citationRoot, 'docs', 'guide.md'), 'See ' + sampleCitation + '.\\n');
+    execFileSync('git', ['init', '-q'], { cwd: citationRoot });
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'add', 'docs/guide.md'], { cwd: citationRoot });
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base'], { cwd: citationRoot });
+    const citationBase = git(citationRoot, ['rev-parse', 'HEAD']).trim();
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'Reference ' + sampleCitation], { cwd: citationRoot });
+    const bodyFile = path.join(citationRoot, 'pull-request-body.md');
+    fs.writeFileSync(bodyFile, 'PR reference ' + sampleCitation + '.\\n');
+    const contexts = scanLineCitations(citationRoot, ['docs/guide.md'], {
+      prBodyFile: bodyFile,
+      commitRange: citationBase + '..HEAD',
+    });
+    assert.ok(contexts.some(item => item.location === 'docs/guide.md:1'));
+    assert.ok(contexts.some(item => item.location === 'pull request body:1'));
+    assert.ok(contexts.some(item => item.location.startsWith('commit ')));
+  } finally {
+    fs.rmSync(citationRoot, { recursive: true, force: true });
+  }
   const diff = [
     'diff --git a/src/example.cpp b/src/example.cpp',
     '--- a/src/example.cpp',
