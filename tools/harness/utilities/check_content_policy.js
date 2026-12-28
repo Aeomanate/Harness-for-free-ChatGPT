@@ -238,9 +238,11 @@ function selfTest() {
   const citationRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'harness-citations-'));
   try {
     fs.mkdirSync(path.join(citationRoot, 'docs'));
+    fs.mkdirSync(path.join(citationRoot, 'src'));
     fs.writeFileSync(path.join(citationRoot, 'docs', 'guide.md'), 'See ' + sampleCitation + '.\\n');
+    fs.writeFileSync(path.join(citationRoot, 'src', 'source.cpp'), 'See ' + sampleCitation + '.\\n');
     execFileSync('git', ['init', '-q'], { cwd: citationRoot });
-    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'add', 'docs/guide.md'], { cwd: citationRoot });
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'add', 'docs/guide.md', 'src/source.cpp'], { cwd: citationRoot });
     execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base'], { cwd: citationRoot });
     const citationBase = git(citationRoot, ['rev-parse', 'HEAD']).trim();
     execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'Reference ' + sampleCitation], { cwd: citationRoot });
