@@ -196,8 +196,11 @@ jobs:
           if [[ -n "$PR_BODY_FILE" && -s "$PR_BODY_FILE" ]]; then
             args+=(--pr-body-file "$PR_BODY_FILE")
           fi
-          node tools/harness/utilities/check_content_policy.js "${args[@]}" 2>&1 | tee snapshot/content-policy.log
-          node tools/harness/utilities/validate_role_workflow_docs.js 2>&1 | tee snapshot/role-workflow-validation.log
+          policy_status=0
+          node tools/harness/utilities/check_content_policy.js "${args[@]}" 2>&1 | tee snapshot/content-policy.log || policy_status=$?
+          role_status=0
+          node tools/harness/utilities/validate_role_workflow_docs.js 2>&1 | tee snapshot/role-workflow-validation.log || role_status=$?
+          if ((policy_status != 0 || role_status != 0)); then exit 1; fi
 
       - name: Validate GitHub workflow definitions
         id: workflow_validation
