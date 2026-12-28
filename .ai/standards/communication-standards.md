@@ -99,6 +99,23 @@ These standards govern assistant responses and human-authored content across tas
 - **Code and configuration:** Preserve exact syntax, use consistent naming and make examples runnable or label any required placeholders.
 - **Code review or defect report:** State the observed behavior, evidence, impact, required correction and verification condition.
 
+## Automated assistance
+
+Automation can support consistent writing when checks are narrow, explainable and tested.
+
+- Prefer checks for objective properties with clear scope, such as malformed links, missing required sections, or prohibited syntax in a specific artifact type.
+- Scope incremental checks to newly added or changed content. Run whole-document checks only when the complete document is available.
+- Keep one implementation of each check and reuse it from incremental feedback and full-document or diff validation.
+- Make subjective style findings advisory. Report the location, the matched text and the reason so the author can judge context.
+- Keep human review responsible for meaning, tone, audience fit, relevance, factual accuracy, proportionality and legitimate exceptions.
+- Do not automatically rewrite prose or comments to satisfy a style heuristic. Suggest a correction and preserve the author's intended meaning.
+- Avoid broad phrase bans when the same wording can be correct in examples, quotations, technical explanations or other contexts.
+- Design warning hooks to fail open on malformed input, unavailable files and unrelated events. A style warning should not interrupt unrelated work.
+- Aggregate related findings into a concise report. Track issue counts as structured results rather than reconstructing them from formatted output.
+- Test positive cases, clean cases, false-positive contexts, excluded paths, partial edits and error handling.
+
+A useful automation split is a fast, non-blocking warning during editing, followed by a deterministic diff or document check at an appropriate review boundary. Nuanced qualities remain part of editorial review.
+
 ## Application
 
 These principles guide style choices; they do not prescribe a fixed sentence length, paragraph size, number of headings, citation format or list/table ratio. Use the form that communicates the requested content accurately and efficiently. Task-specific templates and repository standards remain authoritative for their own deliverables.
