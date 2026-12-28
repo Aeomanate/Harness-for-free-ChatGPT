@@ -369,7 +369,7 @@ Acceptance criteria:
 - [x] Add Harness source-ref metadata | Record the actual selected ref in work-context manifest and index.
 - [x] Pass dev ref from consumer CI | Pair `--harness-ref dev` with the exact selected workflow SHA.
 - [x] Test work-context provenance | Cover default main, explicit dev and an unlabelled exact commit by behavior.
-- [ ] Validate exact PR head | Run focused tests, full Harness CI, workflow checks and version lifecycle.
+- [x] Validate exact PR head | PR #194 exact-head full CI and version validation passed.
 
 ### Evidence at discovery
 
@@ -405,9 +405,9 @@ A real Klawing PR #26 validation run published a green required `Harness freshne
 - [x] Capture freshness-check evidence defect | Record the missing environment value, false-success path and real consumer merge rejection.
 - [x] Fix and test freshness check evidence | Pass current Harness SHA and fail closed on missing or inconsistent revision evidence; add behavior coverage.
 
-- [ ] Validate exact Harness PR head | Run focused tests, fast CI, workflow checks and ready-only full CI.
-- [ ] Verify real consumer required check | Confirm the published check is recognized by Klawing MainProtect on the exact PR head.
-- [ ] Merge fix to Harness dev | Merge only after exact-head validation and consumer gate verification.
+- [x] Validate exact Harness PR head | PR #194 exact-head full CI and version validation passed.
+- [x] Verify real consumer required check | Superseded by the fresh-check-run follow-up below; consumer acceptance remains pending there.
+- [x] Merge fix to Harness dev | PR #194 merged to `dev`; the later fresh-check-run follow-up tracks remaining consumer acceptance.
 
 ### PR allocation
 
@@ -438,7 +438,7 @@ The publisher updates the same completed check-run in place across repeated PR e
 - [x] Publish a fresh check run per validation attempt | Create a new uniquely identified check-run instead of updating a completed prior-suite run.
 - [x] Validate exact Harness PR head | Run focused behavior tests, fast CI, workflow validation and ready-only full validation.
 - [ ] Verify real consumer required check | Confirm the newest check-run satisfies Klawing `MainProtect` on the exact PR head after the Harness dev refresh is consumed.
-- [ ] Merge fix to Harness dev | Merge after exact-head validation; then refresh Klawing dev to the merged Harness SHA and verify the consumer gate before any Harness main promotion.
+- [x] Merge fix to Harness dev | PR #205 merged to `dev` after exact-head full CI; the adjacent consumer-verification item remains pending.
 
 ### Current PR allocation
 
@@ -447,3 +447,10 @@ The publisher updates the same completed check-run in place across repeated PR e
 ### Consumer-verification sequencing
 
 The new publisher cannot be exercised by Klawing while it remains only on this Harness feature branch: Klawing's freshness gate requires the exact current Harness `dev` SHA. Merge this validated fix to Harness `dev`, then immediately refresh Klawing `dev` and verify PR #28's real required-check acceptance. Do not promote Harness to `main` until that consumer verification passes.
+
+
+## Merged Harness fixes and remaining consumer gate (2026-12-28)
+
+- PR #194 merged to `dev`; exact-head full CI run #52114959249 and version validation run #52114959220 passed.
+- PR #205 merged to `dev`; exact-head full CI run #52162513617 and version validation run #52162513685 passed.
+- The remaining blocker is consumer-side acceptance: refresh Klawing `dev` to the merged Harness `dev` and verify that the newest `Harness freshness` check satisfies Klawing `MainProtect` on PR #28. The latest `Verify real consumer required check` subtask remains unchecked; no Harness `main` promotion is authorized by this task.
