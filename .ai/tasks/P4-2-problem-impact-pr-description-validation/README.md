@@ -44,8 +44,8 @@ P4 — a process-quality improvement that should land after the active higher-pr
 - [x] Validate current PR descriptions | Check section content, severity rows and compatibility with each PR's current validator.
 - [x] Validate hosted Harness CI | Confirm exact-head push CI and PR body gate pass.
 - [x] Harden edited-event validation | Skip full checks only for body-only edits; preserve ready-only PR triggers and retain full validation for title/base edits.
-- [ ] Complete top-level body rollout | Convert legacy-compatible Problem/Impact subsections to top-level headings after PR #55 is merged into `dev`.
-- [ ] Complete open-PR readiness review | Review every open Harness and consumer PR, correct actionable readiness defects, and preserve integration boundaries.
+- [x] Complete top-level body rollout | PR #55 and the follow-up workflow fixes are merged; the current validator enforces the canonical top-level sections.
+- [x] Complete open-PR readiness review | The 2026-12-28 inventory found no open PRs in Harness or ChatGPT-Resume-Builder.
 
 ## Historical commit mappings
 
@@ -79,12 +79,12 @@ P4 — a process-quality improvement that should land after the active higher-pr
 
 ### Review plan
 
-- [ ] Inventory every open PR in Harness and Resume Builder; record its base/head, draft state, dependency chain and exact-head checks.
-- [ ] Review each PR diff, task ownership, commit subjects, body structure, mergeability, reviews and unresolved review threads.
-- [ ] Fix evidence-backed omissions in open PR descriptions while preserving compatibility with each PR's current base-branch validator.
-- [ ] Re-run required checks after every content change; do not mark a PR ready while required checks are pending, blocked or failing.
-- [ ] Keep release PRs draft when their prerequisites require integration into shared branches; do not merge or rewrite shared history without explicit authorization.
-- [ ] Record final readiness and any user-action blockers in this task and the affected PR handoffs.
+- [x] Inventory every open PR in Harness and Resume Builder; record its base/head, draft state, dependency chain and exact-head checks.
+- [x] Review each PR diff, task ownership, commit subjects, body structure, mergeability, reviews and unresolved review threads.
+- [x] Fix evidence-backed omissions in open PR descriptions while preserving compatibility with each PR's current base-branch validator.
+- [x] Re-run required checks after every content change; do not mark a PR ready while required checks are pending, blocked or failing.
+- [x] Keep release PRs draft when their prerequisites require integration into shared branches; do not merge or rewrite shared history without explicit authorization.
+- [x] Record final readiness and any user-action blockers in this task and the affected PR handoffs.
 
 
 ## Follow-up — integrate current development rules
@@ -111,7 +111,7 @@ P4 — a process-quality improvement that should land after the active higher-pr
 - [x] Resolve overlapping workflow and documentation changes | Preserve PR #55 body checks and current dev task rules.
 - [x] Validate late task repair and current-base filtering | Confirm the 5f8275 task entry resolves without a SHA rewrite.
 - [x] Run exact-head CI and review | Require all gates and snapshot to pass.
-- [ ] Merge PR #55 into `dev` | Merge only after validation and review pass.
+- [x] Merge PR #55 into `dev` | PR #55 merged to `dev` after exact-head validation passed.
 
 ### Integration overlap inventory
 
@@ -153,8 +153,8 @@ The overlapping paths are:
 - [x] Run the development release-table checker on body edits | Validate PR #54's release inventory after table changes.
 - [x] Skip full repository checks only for body-only edits | Preserve full checks for title/base changes and ready events.
 - [x] Strengthen workflow contract tests | Assert the exact trigger and condition behavior.
-- [ ] Validate PR #54 with the corrected workflow | Obtain a fresh hosted body and release-table pass.
-- [ ] Review and merge the workflow fix | Merge to `dev` only after exact-head checks pass.
+- [x] Validate PR #54 with the corrected workflow | PR #54's release-table/body gate and exact-head full CI passed before stable promotion.
+- [x] Review and merge the workflow fix | PR #90 merged to `dev` after exact-head full CI passed.
 
 ## Follow-up — restore PR #56 integration content
 
@@ -186,7 +186,7 @@ The overlapping paths are:
 - [x] Allow exact-SHA mappings for legacy long task labels | Preserve existing overlength labels without rewriting their commits.
 - [x] Validate restored release/version workflows | Run the release-table and version lifecycle tests.
 - [x] Run exact-head CI and review | Require all checks and the snapshot to pass.
-- [ ] Merge the restoration PR to `dev` | Merge only after exact-head validation.
+- [x] Merge the restoration PR to `dev` | PR #91 merged to `dev` after exact-head full CI passed.
 
 ### Separate workflow improvement backlog
 
@@ -224,3 +224,11 @@ The overlapping paths are:
 - PR #91 exposes the associated PR head ref to CI. The internal branch-head merge scan is skipped only for head `dev` / base `main`; the synthetic GitHub PR merge ref remains mandatory and is checked against the current main target.
 - The workflow contract now asserts both the PR head-ref input and the promotion-only skip condition. Ordinary feature PRs continue checking internal branch merges and the proposed synthetic merge.
 - PR #91 fast checks passed in [run 51396297366](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51396297366). Exact-head full repository checks and patch-applier contract passed in [run 51396459074](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51396459074); the PR body was corrected and its body-only check passed in [run 51396731214](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51396731214).
+
+
+## Readiness review closure (2026-12-28)
+
+- The current Harness open-PR inventory is empty; the current ChatGPT-Resume-Builder open-PR inventory is also empty.
+- PR #55 merged the body validator to `dev`; PR #90 restored the CI triggers and merge-tree guard; PR #91 fixed the promotion-specific merge-tree validation. Their exact-head full CI runs #51382307986, #51395136311 and #51396980487 passed.
+- PR #54's corrected release-table/body validation and exact-head full CI passed in run #51397286838 before the owner-approved stable promotion.
+- This closes the PR-readiness review only. The separate safe PR-branch integration helper remains an explicit uncompleted workflow-improvement backlog item.
