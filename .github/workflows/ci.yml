@@ -189,8 +189,15 @@ jobs:
             base="$(git rev-parse --verify "$head^" 2>/dev/null || true)"
           fi
           args=(--ascii --citations)
+          fix_status=0
           if [[ -n "$base" ]]; then
             range="$base..$head"
+            node tools/harness/utilities/check_content_policy.js --fix-em-dashes --diff-range "$range" 2>&1 | tee snapshot/em-dash-fix.log || fix_status=$?
+            if ! git diff --quiet; then
+              echo "[content-policy] automatic em-dash fixes need a committed change:" | tee -a snapshot/em-dash-fix.log
+              git diff --stat | tee -a snapshot/em-dash-fix.log
+              fix_status=1
+            fi
             args+=(--diff-range "$range" --commit-range "$range" --comment-style --check-em-dashes)
           fi
           if [[ -n "$PR_BODY_FILE" && -s "$PR_BODY_FILE" ]]; then
@@ -200,7 +207,7 @@ jobs:
           node tools/harness/utilities/check_content_policy.js "${args[@]}" 2>&1 | tee snapshot/content-policy.log || policy_status=$?
           role_status=0
           node tools/harness/utilities/validate_role_workflow_docs.js 2>&1 | tee snapshot/role-workflow-validation.log || role_status=$?
-          if ((policy_status != 0 || role_status != 0)); then exit 1; fi
+          if ((fix_status != 0 || policy_status != 0 || role_status != 0)); then exit 1; fi
 
       - name: Validate GitHub workflow definitions
         id: workflow_validation
@@ -265,6 +272,7 @@ jobs:
             snapshot/fast-checks.log
             snapshot/content-policy.log
             snapshot/role-workflow-validation.log
+            snapshot/em-dash-fix.log
           if-no-files-found: error
           retention-days: 14
 
