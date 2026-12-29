@@ -3,6 +3,32 @@
 const STATUS_CONTEXT = 'Harness freshness';
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 
+function validSha(value) {
+  return SHA_PATTERN.test(String(value || ''));
+}
+
+function formatStatusDescription(state, evidence = {}) {
+  const currentBaseSha = evidence.currentBaseSha || evidence.CURRENT_BASE_SHA || evidence.TARGET_BASE_SHA;
+  const harnessTestedSha = evidence.harnessTestedSha || evidence.HARNESS_TESTED_SHA;
+  const currentHarnessSha = evidence.currentHarnessSha || evidence.CURRENT_HARNESS_SHA;
+  const value = (sha) => validSha(sha) ? sha : '-';
+  return (state === 'success' ? 'PASS' : 'FAIL')
+    + ' b=' + value(currentBaseSha)
+    + ' t=' + value(harnessTestedSha)
+    + ' c=' + value(currentHarnessSha);
+}
+
+function parseStatusDescription(description) {
+  const match = String(description || '').match(/^(?:PASS|FAIL) b=([0-9a-f]{40}|-) t=([0-9a-f]{40}|-) c=([0-9a-f]{40}|-)$/);
+  if (!match || match.slice(1).some((value) => !validSha(value))) return null;
+  return {
+    TARGET_BASE_SHA: match[1],
+    HARNESS_TESTED_SHA: match[2],
+    CURRENT_BASE_SHA: match[1],
+    CURRENT_HARNESS_SHA: match[3],
+  };
+}
+
 function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, currentHarnessSha }) {
   const evidence = [
     ['current base SHA', currentBaseSha],
@@ -10,12 +36,10 @@ function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, c
     ['current Harness dev SHA', currentHarnessSha],
   ];
   const missing = evidence
-    .filter(([, value]) => !SHA_PATTERN.test(String(value || '')))
+    .filter(([, value]) => !validSha(value))
     .map(([label]) => label);
   const mismatches = [];
-  if (SHA_PATTERN.test(String(harnessTestedSha || ''))
-      && SHA_PATTERN.test(String(currentHarnessSha || ''))
-      && harnessTestedSha !== currentHarnessSha) {
+  if (validSha(harnessTestedSha) && validSha(currentHarnessSha) && harnessTestedSha !== currentHarnessSha) {
     mismatches.push('tested Harness SHA does not match current Harness dev SHA');
   }
 
@@ -31,10 +55,10 @@ function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, c
   }
 
   const fields = ['HARNESS_FRESHNESS_V1'];
-  if (SHA_PATTERN.test(String(currentBaseSha || ''))) fields.push('TARGET_BASE_SHA=' + currentBaseSha);
-  if (SHA_PATTERN.test(String(harnessTestedSha || ''))) fields.push('HARNESS_TESTED_SHA=' + harnessTestedSha);
-  if (SHA_PATTERN.test(String(currentBaseSha || ''))) fields.push('CURRENT_BASE_SHA=' + currentBaseSha);
-  if (SHA_PATTERN.test(String(currentHarnessSha || ''))) fields.push('CURRENT_HARNESS_SHA=' + currentHarnessSha);
+  if (validSha(currentBaseSha)) fields.push('TARGET_BASE_SHA=' + currentBaseSha);
+  if (validSha(harnessTestedSha)) fields.push('HARNESS_TESTED_SHA=' + harnessTestedSha);
+  if (validSha(currentBaseSha)) fields.push('CURRENT_BASE_SHA=' + currentBaseSha);
+  if (validSha(currentHarnessSha)) fields.push('CURRENT_HARNESS_SHA=' + currentHarnessSha);
 
   return {
     state: successful ? 'success' : 'failure',
@@ -50,7 +74,7 @@ function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, c
 }
 
 async function publishHarnessFreshnessStatus({ github, owner, repo, pr, refreshOutcome, currentBaseSha, harnessTestedSha, currentHarnessSha, runId, runAttempt }) {
-  if (!pr || !Number.isInteger(pr.number) || !pr.head || !SHA_PATTERN.test(String(pr.head.sha || ''))) {
+  if (!pr || !Number.isInteger(pr.number) || !pr.head || !validSha(pr.head.sha)) {
     throw new Error('Cannot publish Harness freshness without an exact PR number and valid head SHA');
   }
   if (!Number.isSafeInteger(runId) || runId <= 0 || !Number.isSafeInteger(runAttempt) || runAttempt <= 0) {
@@ -58,16 +82,30 @@ async function publishHarnessFreshnessStatus({ github, owner, repo, pr, refreshO
   }
 
   const decision = freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, currentHarnessSha });
+  const existing = await github.rest.repos.listCommitStatusesForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+  const previous = existing.data
+    .filter((status) => status.context === STATUS_CONTEXT)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  const previousEvidence = parseStatusDescription(previous?.description);
+  const currentEvidence = { currentBaseSha, harnessTestedSha, currentHarnessSha };
+  const evidence = decision.state === 'success' ? currentEvidence : previousEvidence || currentEvidence;
+  const description = formatStatusDescription(decision.state, evidence);
   const status = await github.rest.repos.createCommitStatus({
     owner,
     repo,
     sha: pr.head.sha,
     state: decision.state,
     target_url: 'https://github.com/' + owner + '/' + repo + '/actions/runs/' + runId + '/attempts/' + runAttempt,
-    description: decision.description,
+    description,
     context: STATUS_CONTEXT,
   });
-  return { ...decision, status: status.data, created: true };
+  return { ...decision, status: status.data, evidence, description, created: true };
 }
 
-module.exports = { STATUS_CONTEXT, freshnessDecision, publishHarnessFreshnessStatus };
+module.exports = {
+  STATUS_CONTEXT,
+  freshnessDecision,
+  formatStatusDescription,
+  parseStatusDescription,
+  publishHarnessFreshnessStatus,
+};
