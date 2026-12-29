@@ -8,7 +8,7 @@
 | `tools/harness/core/` | Repository-neutral snapshots, adapter runner and Markdown/shell utilities | Repository identity, domain checks, session delivery or CI-provider API code |
 | `tools/harness/adapters/standard/` | Harness repository's own baseline checks | Consumer-specific checks or target configuration |
 | Target repository CI overlay | Optional target-owned checks | Copies or modifications of Harness core |
-| `tools/harness/utilities/` | Optional reusable maintenance utilities | Consumer-specific assumptions |
+| `tools/harness/utilities/` | Optional reusable maintenance utilities, including consumer PR merge-candidate validation | Consumer-specific assumptions |
 | `tools/harness/session/` | Session-only tool boundary | Consumer runtime dependencies or reusable CI entry points |
 | `.github/workflows/` | CI event wiring and job sequencing | Domain validation implementation |
 | `.github/scripts/` | Provider-specific API helpers using the runner's authenticated toolkit | Portable core or consumer policy |

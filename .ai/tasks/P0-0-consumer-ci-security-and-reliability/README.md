@@ -188,6 +188,7 @@ P0 - Critical security and revision-integrity acceptance; it blocks dependent re
 | 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 98bfe80951051afb3c4350de41bf117888911461 | Consumer CI security and reliability | Record PR allocation | Preserve the PR-allocation update commit after its temporary duplicate task label was removed. |
+| 77291849ef5170fd46f56d943ecece79756884a2 | Consumer CI security and reliability | Capture merge-candidate base validation defect | Preserve the first task-record commit and map its subject's follow-up label to the canonical captured-defect subtask. |
 
 
 ## Progress
@@ -497,3 +498,59 @@ The current publisher creates a new check run through `github.rest.checks.create
 - Branch: `P0-0-fix-freshness-status-publication`
 - Base: `dev`
 - PR: pending creation.
+
+
+
+## Follow-up finding - refreshed consumer PRs fail merge-candidate base validation (2026-12-29)
+
+### Request and observed state
+
+Request reconstruction: correct the reusable consumer CI merge-candidate validation so a PR branch refreshed with the current target branch passes the exact parent check, then refresh and validate the affected Klawing PRs.
+
+Klawing PR #34 and PR #36 both contain a merge from the current Klawing `dev` head `2b657380fe2d24c6223de990f31abde164c9e8db`. Their GitHub PR event still reports the older base SHA `db164c9c1b9d4bd7ffe793712cab79b7dcfb5668`. The reusable workflow correctly resolves the live target base as `current_base_sha`, but compares merge-candidate parent 1 with the stale event value `PR_BASE_SHA`. Both PRs therefore fail at `Select exact reusable-workflow revision and pinned nested modules` despite passing Harness pin freshness.
+
+The Harness dev revision at discovery is `8dd8dc8b077d4ccf2518227273c9a6b86dd3cb19`. The current Harness CI and version-validation runs on that exact dev head passed. Klawing PR #34 DesignDocs validation passed; both reusable-workflow jobs fail on the same parent comparison.
+
+### Scope and constraints
+
+- Compare merge-candidate parent 1 with the freshly resolved `current_base_sha`.
+- Keep parent 2 strictly equal to `PR_HEAD_SHA` and require exactly two parents.
+- Keep `PR_BASE_SHA` as the event-time base for commit-range validation and revision evidence.
+- Extract the parent contract into one reusable Harness utility and cover it with temporary-Git-repository behavior tests.
+- Add the behavior test to the fast Harness adapter, document the utility in its canonical README and update the Harness architecture ownership map.
+- Preserve synchronization-PR classification, Harness freshness, commit-range checks and every other consumer validation gate.
+- Do not change Klawing gameplay or design content. Refresh the affected consumer PRs only after this Harness fix is merged to dev.
+
+### Dependencies
+
+- Existing owner: [Consumer CI security and reliability](README.md).
+- Git with temporary repository support and Bash.
+- The consumer checkout must have fetched the current target base ref before the helper runs.
+- Klawing PR #34 and PR #36 are the real-consumer regression cases.
+
+### Acceptance criteria
+
+- A valid two-parent merge candidate passes when its first parent equals the live current base, even when the event-time base SHA is older.
+- Wrong base parent, wrong PR head parent, single-parent commits and octopus merges fail with actionable diagnostics.
+- The reusable workflow supplies `current_base_sha` and `PR_HEAD_SHA` to the helper.
+- `PR_BASE_SHA` remains the event-time value for commit-range validation and revision manifest evidence.
+- The regression test runs in the fast Harness adapter and passes locally and in exact-head CI.
+- Workflow-definition validation, Harness fast checks, ready-only full validation and Harness version validation pass on the exact PR head.
+- After merge, Klawing PR #34 and PR #36 pass the corrected parent validation using the exact current Harness pin; PR #36 remains draft while its user-owned implementation is incomplete.
+
+### Ordered subtasks
+
+- [x] Capture merge-candidate base validation defect | Record the stale event base, live base and two affected consumer PRs.
+- [x] Add tested merge-candidate validator | Self-test passes advanced live base, stale base, wrong head, single-parent and octopus cases.
+- [x] Integrate live-base validation into consumer CI | Compare parent 1 with `current_base_sha`, parent 2 with `PR_HEAD_SHA`, and retain `PR_BASE_SHA` for event-time range/evidence.
+- [x] Register and document regression coverage | Added the behavior test to fast/full adapters and documented utility/ownership.
+- [ ] Validate exact Harness PR head | Pass focused behavior tests, workflow validation, fast checks, ready-only full validation and version validation.
+- [ ] Refresh and validate Klawing PR #34 and PR #36 | Update both branches to the merged Harness dev SHA, rebuild exact-head work contexts and verify consumer CI; keep PR #36 draft.
+- [x] Record merge-candidate fix PR allocation | Opened draft PR #224 with the canonical task scope, acceptance criteria and overlap review.
+- [x] Add exact SHA mapping for task-record commit | Mapped commit `77291849ef5170fd46f56d943ecece79756884a2` to the canonical captured-defect subtask without rewriting history.
+
+### Pull-request allocation
+
+- Branch: `P0-0-fix-consumer-merge-candidate-base-validation`
+- Base: `dev`
+- PR: [#224](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/224).
