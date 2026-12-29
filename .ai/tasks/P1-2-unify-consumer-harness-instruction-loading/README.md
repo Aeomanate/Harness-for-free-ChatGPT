@@ -58,9 +58,7 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 
 ## Validation evidence
 
-- Implementation head `97f147ec5465e8c49aae13d1a92d1273b286a51c`: CI run #1425 passed full repository checks, paired instruction loading, mandatory integration-guide ordering, package path-mapping/fallback tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
-- Harness version validation run #557 passed.
-- Final exact-head full CI passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970). Harness version validation [run #557] passed. PR #105 remains ready for review and unmerged.
+Run-specific results and artifacts are linked from the owning pull request's Handoff and retained in GitHub Actions.
 
 
 ## Follow-up request - preserve the mandatory preflight in session summaries
@@ -106,6 +104,7 @@ Original request:
 | ce999a8597488103dae99bf741e5e1c2c68b5eab | Unify consumer and Harness instruction loading | Repair source-input gate commit ownership mapping | The earlier label is repeated across follow-ups; map this exact commit to the unique completed ownership-repair item. |
 | d0e18cd7866b210c67112a8349d8b0968ca2c47f | Unify consumer and Harness instruction loading | Repair source-input gate commit ownership mapping | The commit adds the exact-SHA ownership-repair item and maps the earlier source-input correction; retain its history with explicit ownership. |
 | 297ddea393e3403203c924165875ae51f75073a4 | Unify consumer and Harness instruction loading | Validate documentation and exact PR head | The exact commit completes the final source-loading validation item; the earlier duplicate label is renamed to preserve one canonical owner. |
+| 82a672e46d643f0234b6d83e7af8e04d6b21ab65 | Unify consumer and Harness instruction loading | Validate documentation and exact PR head | The assistant-authored commit briefly added transient CI run details to this README; its follow-up correction removes them while preserving exact commit ownership. |
 
 
 ## Follow-up request - carry target-required source inputs through continuation
@@ -150,16 +149,3 @@ Original request:
 
 - [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
 
-
-### Exact-head validation evidence (2026-12-29)
-
-- PR head `8881b3f6aa9f7432971e18a85045be2a520fe3e7` passed CI run [#52560301591](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52560301591): commit ownership, PR body, content policies, workflow definitions, fast repository checks, repetition review, all 27 full repository checks, patch-applier contract and exact-head snapshot generation.
-- Harness version/release lifecycle and freshness passed run [#52560301527](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52560301527).
-- CI uploaded exact-head artifacts: fast report, full report, PR-format report, repetition report and `repo-snapshot-8881b3f6aa9f7432971e18a85045be2a520fe3e7`.
-
-### Final exact-head validation evidence (2026-12-29)
-
-- Exact PR head `2252bdf82bf7737a0d542d2eaf3a435fe2b97510` passed fast repository checks, all 27 full repository checks (27 executed, 0 skipped, 0 failed), repetition review, patch-applier contract and exact-head snapshot generation in [CI run #52565689275](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52565689275). Commit ownership, content policy and workflow-definition gates also passed. The run's overall result was failure only because the PR body-format gate was still using the earlier body.
-- The PR body was corrected and [CI run #52569558119](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52569558119) passed commit ownership, PR body format, content policy, workflow definitions, repetition review, patch-applier contract and final enforcement. Repository fast/full checks and snapshot generation were skipped for this body-edit event; the exact-head full-check evidence is the preceding push run.
-- Harness release lifecycle and freshness passed [run #52565689431](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52565689431) and the Harness freshness check associated with run #52565689275.
-- Exact-head artifacts from run #52565689275: fast report, full report, PR-format report, repetition report and `repo-snapshot-2252bdf82bf7737a0d542d2eaf3a435fe2b97510`.
