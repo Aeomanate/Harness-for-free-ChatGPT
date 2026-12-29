@@ -187,6 +187,8 @@ Original request:
 - [x] Test source receipt validation | Cover complete, external, optional-missing, missing, inaccessible, stale and partial source sets.
 - [x] Harden receipt CLI argument handling | Preserve usage diagnostics and reject malformed invocation safely.
 - [ ] Document the preflight receipt contract | Define the manifest, receipt fields, honest attestation limits and continuation gate.
+- [x] Capture receipt utility invocation correction | Record the correct root-repository and consumer-submodule command paths.
+- [ ] Correct receipt utility invocation documentation | Show the correct command path for Harness and consumer repositories and clarify the utility's mandatory workflow use.
 - [ ] Integrate receipt regression tests into fast and full CI | Make receipt behavior a required Harness check.
 - [ ] Complete NDA history audit and report coverage | Inspect all reachable refs and Git objects with content-aware checks; record inaccessible stores and unresolved criteria.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
