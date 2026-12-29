@@ -95,9 +95,14 @@ Original request:
 - [x] Normalize changed Markdown punctuation | Replace em dashes in the changed task record to satisfy the current content-policy gate.
 - [x] Use direct-positive summary wording | State the mandatory next-session action directly in the summary contract.
 
+### Historical work items
+
+- [x] Extend summary source-input gate | Retained as a completed historical subtask to preserve exact ownership of commit ce999a859c0e1a51b9cf79a6f4102b5e14e0f37b.
+
 ## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
+| ce999a859c0e1a51b9cf79a6f4102b5e14e0f37b | Unify consumer and Harness instruction loading | Extend summary source-input gate | Preserve exact ownership of the historical source-input gate commit. |
 |---|---|---|---|
 | 0c814579a0f2d516567688e2044b9308c8dec340 | Unify consumer and Harness instruction loading | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
 | b3095c9c5ed61612f0e3027317845735227045fe | Unify consumer and Harness instruction loading | Verify missing-source handling | The commit was published with a descriptive label that did not exactly match the canonical task subtask; record exact ownership without rewriting history. |
@@ -148,7 +153,6 @@ Original request:
 
 - [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
 - [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.- [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
-
 
 ## Follow-up request - auditable continuation receipts and NDA history audit
 
