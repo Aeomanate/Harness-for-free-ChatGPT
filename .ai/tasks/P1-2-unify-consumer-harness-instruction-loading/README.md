@@ -225,6 +225,10 @@ Original request:
 - [ ] Run exact-head Git object audit | Inspect findings, LFS coverage and repository release asset inventory.
 - [x] Capture LFS audit fetch requirement | Record that all historical LFS objects must be fetched before strict evaluation.
 - [ ] Fetch all LFS objects before history audit | Run git lfs fetch --all from the full CI checkout before scanning object contents.
+- [x] Capture external NDA pattern transport requirement | Keep restricted identifiers outside Git history, workflow text and CI logs.
+- [ ] Support external NDA audit secret in full CI | Materialize a configured repository secret only in runner temporary storage and pass it to the scanner.
+- [ ] Require NDA-specific patterns for final clearance | Fail the strict audit when no external pattern set is configured.
+- [ ] Test external NDA pattern secret handling | Verify configured, missing and invalid secret inputs without exposing pattern content.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
 - [x] Capture consumer workspace receipt requirement | Record the need to run the shared receipt utility against the target checkout.
 - [ ] Support consumer workspace root in receipt tool | Honor the target repository root supplied by the consuming workflow.
