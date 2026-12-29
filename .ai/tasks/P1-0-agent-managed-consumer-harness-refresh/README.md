@@ -12,7 +12,7 @@ Substantial
 
 ## Priority
 
-P1 — Stale shared instructions block consumer work; the agent must own proactive refresh execution consistently.
+P1 - Stale shared instructions block consumer work; the agent must own proactive refresh execution consistently.
 
 ## Context and constraints
 
@@ -44,7 +44,15 @@ P1 — Stale shared instructions block consumer work; the agent must own proacti
 - [x] Reconcile existing refresh guidance | Remove ambiguity while preserving dev-first sequencing and CI read-only behavior.
 - [ ] Validate documentation changes | Check links, repetition, workflow consistency and the complete diff.
 - [ ] Validate exact PR head | Run required fast validation and record evidence in the PR handoff.
+- [x] Repair CI validation findings | Map the rejected commit and normalize task-record punctuation.
 
 ## Pull-request allocation
 
 - Harness PR: [#222](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/222)
+
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 88a305c56de047ef6f5186c8937eb7d7b8001151 | Agent-managed consumer Harness refresh | Clarify consumer integration contract | The commit subject uses the legacy label "Clarify consumer refresh contract"; its change clarifies the existing consumer integration ownership contract. |
