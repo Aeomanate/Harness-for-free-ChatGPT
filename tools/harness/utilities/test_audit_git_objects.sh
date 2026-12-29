@@ -16,7 +16,7 @@ git -C "$REPO" add review.txt binary.dat
 git -C "$REPO" commit -qm "NDA-COMMIT-TEST-MARKER fixture"
 DANGLING_SHA="$(printf 'NDA-DANGLING-TEST-MARKER' | git -C "$REPO" hash-object -w --stdin)"
 cat > "$TMP/denylist.txt" <<'PATTERNS'
-NDA-(CUSTOM|DANGLING|COMMIT)-TEST-MARKER
+NDA-(CUSTOM|DANGLING|COMMIT|LFS-CUSTOM)-TEST-MARKER
 PATTERNS
 
 if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/strict.json --denylist "$TMP/denylist.txt" --strict >/dev/null 2>&1); then
@@ -56,3 +56,24 @@ jq -e '.coverage.lfs.pointer_count == 1 and .coverage.complete == false and .cov
   exit 1
 }
 printf 'PASS: unavailable LFS object coverage reported as incomplete\n'
+
+# A materialized Git LFS object is scanned even when the git-lfs executable is absent.
+LFS_CONTENT="$TMP/lfs-content.bin"
+printf 'NDA-LFS-CUSTOM-MARKER' > "$LFS_CONTENT"
+LFS_SHA="$(sha256sum "$LFS_CONTENT" | awk '{print $1}')"
+LFS_DIR="$(git -C "$REPO" rev-parse --git-path lfs/objects)"
+[[ "$LFS_DIR" == /* ]] || LFS_DIR="$REPO/$LFS_DIR"
+mkdir -p "$LFS_DIR/${LFS_SHA:0:2}/${LFS_SHA:2:2}"
+cp "$LFS_CONTENT" "$LFS_DIR/${LFS_SHA:0:2}/${LFS_SHA:2:2}/$LFS_SHA"
+printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize %s\n' "$LFS_SHA" "$(wc -c < "$LFS_CONTENT" | tr -d '[:space:]')" > "$REPO/lfs-pointer.txt"
+git -C "$REPO" add lfs-pointer.txt
+git -C "$REPO" commit -qm "Materialize LFS object fixture"
+if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/lfs-present.json --denylist "$TMP/denylist.txt" --strict >/dev/null 2>&1); then
+  echo "strict audit unexpectedly accepted custom content in LFS object" >&2
+  exit 1
+fi
+jq -e '.coverage.lfs.pointer_count == 1 and .coverage.lfs.scanned_count == 1 and .coverage.lfs.missing_count == 0 and any(.findings[]; .object_type == "lfs")' "$REPO/snapshot/lfs-present.json" >/dev/null || {
+  echo "materialized LFS object was not scanned" >&2
+  exit 1
+}
+printf 'PASS: materialized LFS object content scanned without git-lfs executable dependency\n'

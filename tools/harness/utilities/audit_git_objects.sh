@@ -115,7 +115,7 @@ while read -r object_id object_type object_size; do
   if grep -Fq 'https://git-lfs.github.com/spec/v1' "$tmp/strings"; then
     lfs_pointer_count=$((lfs_pointer_count+1))
     lfs_hash="$(sed -n 's/^oid sha256://p' "$tmp/strings" | head -n 1)"
-    if [[ "$lfs_hash" =~ ^[0-9a-f]{64}$ ]] && command -v git-lfs >/dev/null 2>&1; then
+    if [[ "$lfs_hash" =~ ^[0-9a-f]{64}$ ]]; then
       lfs_dir="$(git -C "$ROOT" rev-parse --git-path lfs/objects)"
       [[ "$lfs_dir" == /* ]] || lfs_dir="$ROOT/$lfs_dir"
       lfs_object="$lfs_dir/${lfs_hash:0:2}/${lfs_hash:2:2}/$lfs_hash"
