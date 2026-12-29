@@ -626,13 +626,26 @@
       ]
     },
     {
-      "name": "Full Git object history audit",
+      "name": "Generic Git object history inventory",
+      "command": [
+        "bash",
+        "tools/harness/utilities/audit_git_objects.sh",
+        "--output",
+        "snapshot/history-audit-generic.json",
+        "--fetch-lfs"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/audit_git_objects.sh",
+        "tools/harness/utilities/audit_git_objects.py"
+      ]
+    },
+    {
+      "name": "NDA-specific Git object history audit",
       "command": [
         "bash",
         "tools/harness/utilities/audit_git_objects.sh",
         "--output",
         "snapshot/history-audit.json",
-        "--fetch-lfs",
         "--strict",
         "--denylist-env",
         "NDA_AUDIT_PATTERNS",
