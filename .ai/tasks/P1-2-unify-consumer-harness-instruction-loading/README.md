@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — Mandatory instruction composition governs every consumer session and must be unambiguous before further integrations.
+P1 - Mandatory instruction composition governs every consumer session and must be unambiguous before further integrations.
 
 ## Context and constraints
 
@@ -45,7 +45,7 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Preserve executable generator mode | Keep the work-context builder executable after the source update.
 - [x] Fix generated index regression phrase | Preserve the existing nested-agent discovery assertion.
 - [x] Fix no-index fallback assertion | Match the clarified target-index fallback wording.
-- [x] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/...` root.
+- [x] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/` root.
 - [x] Require integration guide in every package | Load the canonical authority and path-mapping contract before every consumer task.
 - [x] Fix integration guide order assertion | Match the generated guide link and final task gate exactly.
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
@@ -58,6 +58,132 @@ P1 — Mandatory instruction composition governs every consumer session and must
 
 ## Validation evidence
 
-- Implementation head `97f147ec5465e8c49aae13d1a92d1273b286a51c`: CI run #1425 passed full repository checks, paired instruction loading, mandatory integration-guide ordering, package path-mapping/fallback tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
-- Harness version validation run #557 passed.
-- Final exact-head full CI passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970). Harness version validation [run #557] passed. PR #105 remains ready for review and unmerged.
+Run-specific results and artifacts are linked from the owning pull request's Handoff and retained in GitHub Actions.
+
+
+## Follow-up request - preserve the mandatory preflight in session summaries
+
+Original request:
+
+> Add another rule to the rule about reading harness repo and consumer's instructions before starting or continuing the work when session summary is available - this instruction must be present in the session summary too, because I see you just continue the work without re-reading imporant rules and workflows
+
+### Scope and constraints
+
+- Keep the existing complete mandatory reading gate; do not weaken or replace it.
+- Every assistant-generated session summary, compaction summary or handoff that may be used to continue repository work must carry an explicit, prominent instruction to perform the complete current repository preflight before any response or repository action.
+- For consumer work, the summary must explicitly require the paired target + Harness preflight, including the generated package index/manifest, both root instruction entrypoints, both complete mandatory reading sets and the canonical integration guide.
+- The summary must state that it is a navigation aid only and cannot replace source reads or current-state verification.
+- Do not claim that the next session has already completed the preflight.
+
+### Acceptance criteria
+
+- The canonical session workflow defines the required summary content and makes it mandatory for every generated summary/handoff.
+- The root agent entrypoint points agents to the summary contract before continuation.
+- The required summary instruction is concise, prominent and directly actionable; it is not buried in a list of historical status details.
+- A session-summary template or generator is updated if the repository owns one; otherwise the canonical workflow clearly defines the contract for externally generated summaries.
+- Documentation links and applicable Harness validation pass.
+
+### Ordered subtasks
+
+- [x] Capture summary preflight requirement | Preserve this follow-up request and its acceptance criteria before implementation.
+- [x] Define summary handoff contract | Require a prominent mandatory preflight block in every continuation summary.
+- [x] Update canonical session workflow | Make summary carry-forward explicit without duplicating the full reading procedure.
+- [x] Update root agent entrypoint | Ensure summaries cannot bypass the mandatory preflight gate.
+- [x] Check summary templates and generators | No repository-owned summary template/generator exists; the workflow defines the external summary contract.
+- [x] Validate initial documentation baseline | Check links, repetition, workflow consistency and Harness CI.
+
+- [x] Normalize changed Markdown punctuation | Replace em dashes in the changed task record to satisfy the current content-policy gate.
+- [x] Use direct-positive summary wording | State the mandatory next-session action directly in the summary contract.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 0c814579a0f2d516567688e2044b9308c8dec340 | Unify consumer and Harness instruction loading | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
+| b3095c9c5ed61612f0e3027317845735227045fe | Unify consumer and Harness instruction loading | Verify missing-source handling | The commit was published with a descriptive label that did not exactly match the canonical task subtask; record exact ownership without rewriting history. |
+| ce999a8597488103dae99bf741e5e1c2c68b5eab | Unify consumer and Harness instruction loading | Repair source-input gate commit ownership mapping | The earlier label is repeated across follow-ups; map this exact commit to the unique completed ownership-repair item. |
+| d0e18cd7866b210c67112a8349d8b0968ca2c47f | Unify consumer and Harness instruction loading | Repair source-input gate commit ownership mapping | The commit adds the exact-SHA ownership-repair item and maps the earlier source-input correction; retain its history with explicit ownership. |
+| 297ddea393e3403203c924165875ae51f75073a4 | Unify consumer and Harness instruction loading | Validate documentation and exact PR head | The exact commit completes the final source-loading validation item; the earlier duplicate label is renamed to preserve one canonical owner. |
+| 82a672e46d643f0234b6d83e7af8e04d6b21ab65 | Unify consumer and Harness instruction loading | Validate documentation and exact PR head | The assistant-authored commit briefly added transient CI run details to this README; its follow-up correction removes them while preserving exact commit ownership. |
+
+
+## Follow-up request - carry target-required source inputs through continuation
+
+Original request:
+
+> Prepare corrections for this repo and if needed for the harness. Then we'll try again. You must do great one-shot result based only on repo instructions. Prev session summary shouldn't be used as a source of truth - make to the harness repo such change to rules, using existing pr.
+
+### Scope and constraints
+
+- Preserve the existing mandatory current-source preflight and summary-as-navigation-only contract.
+- Make continuation summaries explicitly direct the next session to follow the target repository's canonical workflow after the paired Harness/target instruction preflight.
+- Require reading every task-required baseline, user-provided source, reference input and current artefact before relying on it.
+- Require verifying that each required source is actually available at the documented path or attachment location.
+- If a required source is missing, inaccessible or stale, stop the dependent operation and report the exact missing input and the smallest user action needed. Continue independent work where safe.
+- A prior summary may identify likely source paths but cannot establish source contents, availability or current state.
+- Keep target-specific source names and domain requirements in the consumer repository; Harness owns only the reusable continuation rule.
+- Extend this existing task and PR #215; do not create a duplicate PR.
+
+### Acceptance criteria
+
+- The summary carry-forward contract requires completing the target workflow's source-review gate after the paired root preflight.
+- The next session verifies required inputs directly and records missing sources as blockers before dependent generation or editing.
+- The contract preserves the complete existing instruction-reading set, task-first gate and current-state verification.
+- The wording distinguishes independent work from operations that depend on missing inputs.
+- Links, documentation consistency, focused checks and exact-head Harness CI pass.
+
+### Ordered subtasks
+
+- [x] Capture target source-input continuation request | Record the user's follow-up and complete plan before implementation.
+- [x] Extend summary carry-forward contract | Require target workflow source review and availability verification.
+- [x] Verify missing-source handling | Require an exact blocker report for the dependent operation, verify the source directly, and allow independent safe work.
+- [x] Validate documentation and exact PR head | Run links, content, workflow and Harness CI checks.
+
+
+### Source-input continuation validation
+
+- [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
+- [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
+
+
+- [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
+
+
+
+
+## Follow-up request - auditable continuation receipts and NDA history audit
+
+Original request:
+
+> Approve. And ensure that in the repo history there is no any objects under NDA
+
+### Scope and constraints
+
+- Extend the existing session-continuation preflight with an auditable receipt of the exact repository revision and every required source actually opened.
+- Record source identity and read status without copying confidential source contents into the receipt.
+- A complete receipt requires the full mandatory reading set; missing, inaccessible, stale or partially read sources block dependent work.
+- Audit the complete Git object history reachable from repository refs, including deleted and renamed files, prior binary versions, generated documents, tags and branches.
+- Inspect available Git LFS objects and repository-hosted release assets where the repository and tooling expose them; report inaccessible object stores explicitly.
+- Scan text and binary content with suitable content-aware checks. Record the scanner coverage and limitations; a filename-only scan is insufficient.
+- Do not silently rewrite published history. If NDA material is found in reachable history, identify the exact objects and affected refs, prepare a remediation plan, and obtain explicit authorization before any history rewrite or force update.
+- Keep NDA source contents out of task records, receipts, logs, PR descriptions and test fixtures.
+- The current Harness repository is the approved scope of this task. The separate Resume Builder repository requires its own explicit scope confirmation.
+
+### Acceptance criteria
+
+- The canonical continuation workflow defines a receipt schema and requires a complete receipt before dependent work.
+- A regression test rejects missing, stale, inaccessible and partial source receipts.
+- An NDA history audit covers every available ref and all Git objects in the inspected repository, including historical binary blobs and deleted paths.
+- The audit report identifies the exact scanned ref/object coverage, scanner methods, exclusions and unresolved access limitations without reproducing sensitive contents.
+- Any confirmed NDA material is blocked from new commits and has a documented, user-approved history-remediation path.
+- Focused tests, documentation validation and full Harness CI pass.
+
+### Ordered subtasks
+
+- [ ] Capture NDA history audit and continuation receipt request | Record scope, constraints, acceptance criteria and this plan before implementation.
+- [ ] Define continuation receipt contract | Specify revision-bound source identities, read states and completeness rules.
+- [ ] Implement receipt generation and validation | Record actual source reads and reject incomplete or stale receipts.
+- [ ] Add receipt regression tests | Cover missing, inaccessible, stale, partial and complete source sets.
+- [ ] Audit Harness Git history and object stores | Inspect all available refs, commits, trees, blobs, tags, binary objects and LFS/release assets where accessible.
+- [ ] Report NDA findings and remediation requirements | Identify affected object IDs and refs without exposing confidential content.
+- [ ] Validate final implementation and audit coverage | Run focused tests, full checks, review and document remaining limitations.
