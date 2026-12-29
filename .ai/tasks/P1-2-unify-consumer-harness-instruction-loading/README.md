@@ -149,7 +149,6 @@ Original request:
 - [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
 - [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
 
-
 - [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
 
 
@@ -243,3 +242,46 @@ Original request:
 - [ ] Audit Harness Git history and object stores | Inspect all available refs, commits, trees, blobs, tags, binary objects and LFS/release assets where accessible.
 - [ ] Report NDA findings and remediation requirements | Identify affected object IDs and refs without exposing confidential content.
 - [ ] Validate final implementation and audit coverage | Run focused tests, full checks, review and document remaining limitations.
+
+
+## Follow-up request - enforce live source preflight on every continuation
+
+Original request:
+
+> First, prepare a fix for existing PR in the harness about it or create a new one. It's a big problem - you can't continue without reading rules and workflows even if summary said you did.
+
+### Scope and constraints
+
+- Extend the existing mandatory session-continuation gate in this PR.
+- Before any continuation response or repository action, directly open the current root index, every indexed standard and workflow, the active task record and every task-required source needed for the requested operation.
+- Treat prior summaries, receipts, status reports and assistant claims as navigation hints only. They never establish that a source was opened in the current continuation.
+- Provide a current-turn preflight procedure that exposes the actual source contents to the assistant in canonical reading order and records the exact repository revision and source identities.
+- Include task-required attachments and external references in the source set when the operation depends on them; report missing or inaccessible inputs and block only dependent work.
+- Make the receipt auditable and revision-bound. A receipt records source access and hashes; it cannot prove comprehension or independently prove that a model consumed the displayed contents. The workflow must state this limitation honestly.
+- Keep consumer-specific source names and requirements in the consuming repository.
+- Fix actionable in-scope validation failures already present on this PR, including test isolation from inherited workspace-root environment variables.
+- Keep this work in PR #215 and preserve all earlier task requests and commit ownership.
+
+### Acceptance criteria
+
+- The continuation workflow makes current-turn source opening an explicit prerequisite before any response or repository action.
+- A reusable preflight runner reads the complete indexed mandatory source set in canonical order and visibly emits the contents used for the current continuation.
+- The runner records the exact current revision and each source's path, identity and content hash without copying source contents into the receipt.
+- A prior-turn receipt or summary cannot satisfy the current-turn gate; stale revisions and incomplete/missing source sets fail closed.
+- Task-required user attachments and external references can be included explicitly, with exact missing-source diagnostics.
+- Behavior tests cover complete current preflight, stale prior receipt/revision, missing and inaccessible required sources, partial reading sets and consumer workspace roots.
+- Documentation clearly distinguishes the auditable source-opening record from proof of model comprehension.
+- Existing CI failures in the affected receipt/history-audit tests are corrected and the exact PR head passes focused, fast and full validation.
+- The PR remains unmerged; readiness follows the repository's complete review and validation gates.
+
+### Ordered subtasks
+
+- [ ] Capture live continuation preflight correction | Preserve the user's request and acceptance plan before implementation.
+- [ ] Inspect current receipt runner and CI failures | Identify the smallest root-cause corrections and existing reusable test infrastructure.
+- [ ] Implement current-turn mandatory source runner | Open indexed standards/workflows and task-required sources in canonical order; emit contents and a revision-bound receipt.
+- [ ] Enforce continuation receipt freshness | Reject prior-turn, stale, partial, missing and inaccessible required-source evidence.
+- [ ] Add continuation behavior regression tests | Verify the observable current-turn gate and fail-closed branches.
+- [ ] Correct inherited workspace-root test isolation | Ensure fixture tests operate on their own repositories and output paths.
+- [ ] Integrate the runner into canonical continuation workflow | Define the required invocation, receipt review and honest attestation boundary.
+- [ ] Validate exact refreshed PR head | Run focused tests, link/content checks, fast CI, full CI and complete diff review.
+- [ ] Prepare PR #215 for review | Update handoff evidence and readiness only after all in-scope findings are resolved.
