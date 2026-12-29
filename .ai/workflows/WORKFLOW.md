@@ -27,6 +27,24 @@ For work in a consuming repository, the same summary block must additionally say
 The block must appear at the top of the summary, before task status, plans or historical detail. It must be present even when the summary is brief or generated automatically. A summary may identify likely files and last-known status, but must state that these are navigation hints requiring fresh verification. It must never imply that the next session has completed the preflight; only the continuing session can report completion after actually rereading the sources. If a summary format or generator is introduced later, it must emit this block by default.
 
 After the paired repository preflight, the summary must also direct the next session to follow the target repository's canonical workflow for task-required source inputs. Read the complete authoritative baseline, required user-provided notes, reference examples, specifications and task artefacts before relying on their contents. Verify each required input directly at its documented path or attachment location. A path mentioned in a summary does not prove that the source exists or is current. If a required input is missing, inaccessible or stale, stop the operation that depends on it, report the exact source and the smallest action needed to recover it, and continue independent work where safe. Keep the names and domain-specific source requirements in the target repository's workflow; this shared contract defines only the reusable continuation obligation.
+
+## Continuation preflight receipt
+
+For each continuation that depends on repository instructions or task inputs, prepare a JSON manifest and generate a revision-bound receipt with `tools/harness/utilities/record_preflight_receipt.sh`. The manifest uses schema version 1, the exact current Git HEAD in `revision`, and a `sources` array. Each source has a unique `id`, `required` boolean, `read_status` (`opened` or `not_opened`), and exactly one of `path` or `external_path`. An opened source must include `expected_sha256`, computed from the exact bytes after the source was read. Repository paths are relative to the checkout root. External attachments must be materialized locally and supplied through `external_path`; the receipt records their label, hash and byte count without recording the absolute path.
+
+Run:
+
+```bash
+HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
+  bash tools/harness/utilities/record_preflight_receipt.sh \
+  --manifest /path/to/preflight-manifest.json \
+  --output snapshot/preflight-receipt.json
+```
+
+When the utility is invoked from a Harness submodule in a consumer repository, set `HARNESS_WORKSPACE_ROOT` to the target repository root. Mark a source as `opened` only after actually reading its complete contents. The manifest's read status is an agent attestation; the utility verifies the selected revision, path containment, availability and SHA-256 identity. It does not prove semantic comprehension. The receipt records the current repository and branch, exact HEAD, manifest hash, each source's status and identity, and an overall completeness result. It contains no source contents.
+
+A required source that is missing, inaccessible, stale, unverified or marked `not_opened` makes the receipt incomplete and the command exits nonzero. Block operations that depend on that source and report the exact blocker. Optional missing sources remain visible in the receipt and do not block completion. Never describe an incomplete receipt as a completed preflight. Keep generated receipts outside tracked source files and include the sanitized receipt in the session handoff when it materially supports the work.
+
 - Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
 
