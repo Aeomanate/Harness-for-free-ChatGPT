@@ -132,6 +132,6 @@ Original request:
 ### Ordered subtasks
 
 - [x] Capture target source-input continuation request | Record the user's follow-up and complete plan before implementation.
-- [ ] Extend summary carry-forward contract | Require target workflow source review and availability verification.
+- [x] Extend summary carry-forward contract | Require target workflow source review and availability verification.
 - [ ] Verify missing-source handling | Require an exact blocker report and allow independent safe work.
 - [ ] Validate documentation and exact PR head | Run links, content, workflow and Harness CI checks.
