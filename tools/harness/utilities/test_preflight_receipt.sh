@@ -54,3 +54,27 @@ printf 'PASS: symlink escape rejected\n'
 
 if grep -Fq "required baseline" "$REPO/snapshot/receipt.json"; then echo "receipt leaked source contents" >&2; exit 1; fi
 printf 'PASS: receipt contains source metadata only\n'
+
+
+# A Harness utility invoked from a nested submodule must validate target-repository paths.
+TARGET="$ROOT/target"
+SUBMODULE="$TARGET/.harness"
+mkdir -p "$SUBMODULE/tools/harness/utilities"
+git -C "$TARGET" init -q -b main
+git -C "$TARGET" config user.name "Harness Test"
+git -C "$TARGET" config user.email "harness-test@example.invalid"
+printf 'target repository baseline\\n' > "$TARGET/README.md"
+git -C "$TARGET" add README.md
+git -C "$TARGET" commit -qm "Target fixture"
+git -C "$SUBMODULE" init -q -b main
+git -C "$SUBMODULE" config user.name "Harness Test"
+git -C "$SUBMODULE" config user.email "harness-test@example.invalid"
+cp "$REPO/tools/harness/utilities/record_preflight_receipt.sh" "$SUBMODULE/tools/harness/utilities/record_preflight_receipt.sh"
+git -C "$SUBMODULE" add tools
+git -C "$SUBMODULE" commit -qm "Harness submodule fixture"
+TARGET_REVISION="$(git -C "$TARGET" rev-parse HEAD)"
+TARGET_HASH="$(sha256sum "$TARGET/README.md" | awk '{print $1}')"
+jq -n --arg revision "$TARGET_REVISION" --arg hash "$TARGET_HASH" '{schema_version:1,revision:$revision,sources:[{id:"target-readme",path:"README.md",required:true,read_status:"opened",expected_sha256:$hash}]}' > "$TARGET/manifest.json"
+HARNESS_WORKSPACE_ROOT="$TARGET" bash "$SUBMODULE/tools/harness/utilities/record_preflight_receipt.sh" --manifest "$TARGET/manifest.json" --output snapshot/target-receipt.json
+jq -e --arg revision "$TARGET_REVISION" '.repository.name == "target" and .repository.revision == $revision and .summary.complete == true and .sources[0].path == "README.md"' "$TARGET/snapshot/target-receipt.json" >/dev/null || { echo "target workspace receipt failed" >&2; exit 1; }
+printf 'PASS: nested Harness utility uses the target workspace root\\n'
