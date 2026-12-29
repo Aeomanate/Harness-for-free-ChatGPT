@@ -58,12 +58,15 @@ if [[ -n "$denylist" ]]; then
   denylist_hash="$(sha256sum -- "$denylist" | awk '{print $1}')"
   while IFS= read -r pattern; do
     [[ -z "$pattern" || "$pattern" =~ ^[[:space:]]*# ]] && continue
-    if ! grep -E "$pattern" /dev/null >/dev/null 2>&1; then
+    if grep -E "$pattern" /dev/null >/dev/null 2>&1; then
+      :
+    else
       status="$?"
       [[ "$status" == 1 ]] || fail "Invalid denylist regular expression at entry $((denylist_count+1))"
     fi
     denylist_count=$((denylist_count+1))
   done < "$denylist"
+  ((denylist_count > 0)) || fail "Denylist contains no active patterns"
 fi
 
 generic_count=0
@@ -113,7 +116,7 @@ while read -r object_id object_type object_size; do
     lfs_pointer_count=$((lfs_pointer_count+1))
     lfs_hash="$(sed -n 's/^oid sha256://p' "$tmp/strings" | head -n 1)"
     if [[ "$lfs_hash" =~ ^[0-9a-f]{64}$ ]] && command -v git-lfs >/dev/null 2>&1; then
-      lfs_object="$ROOT/.git/lfs/objects/\${lfs_hash:0:2}/\${lfs_hash:2:2}/$lfs_hash"
+      lfs_object="$lfs_dir/${lfs_hash:0:2}/${lfs_hash:2:2}/$lfs_hash"
       if [[ -f "$lfs_object" && -r "$lfs_object" ]]; then
         lfs_scanned_count=$((lfs_scanned_count+1))
         scan_file "lfs:$lfs_hash" "lfs" "$(wc -c < "$lfs_object" | tr -d '[:space:]')" "$lfs_object"
