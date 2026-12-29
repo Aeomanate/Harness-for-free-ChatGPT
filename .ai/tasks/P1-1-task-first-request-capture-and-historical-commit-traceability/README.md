@@ -375,7 +375,7 @@ The complete active-task inventory and archived-task ownership search found the 
 - [x] Define task selection and resumption | Extend existing owners and resume work using verified state.
 - [x] Unify session startup order | Resolve the full preflight before task-specific discovery.
 - [x] Define backlog reporting contract | Show remaining work, dependencies and owner actions with evidence.
-- [ ] Validate workflow consistency | Check links, task rules, workflow structure and relevant tests.
+- [x] Validate workflow consistency | Check links, task rules, workflow structure and relevant tests.
 - [ ] Review final diff and handoff | Confirm scope, overlap, exact-head checks and owner review state.
 - [x] Define backlog discovery | Add canonical inventory, state derivation and selection workflow.
 - [x] Unify session task discovery | Align startup order and require live backlog reconciliation.
