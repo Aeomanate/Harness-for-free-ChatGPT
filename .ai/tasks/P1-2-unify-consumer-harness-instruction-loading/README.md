@@ -186,6 +186,8 @@ Original request:
 - [x] Implement source receipt validation | Verify repository revision, source availability, read attestation and SHA-256 identity.
 - [x] Test source receipt validation | Cover complete, external, optional-missing, missing, inaccessible, stale and partial source sets.
 - [x] Harden receipt CLI argument handling | Preserve usage diagnostics and reject malformed invocation safely.
+- [x] Capture receipt path validation correction | Record the component-level traversal regression before fixing it.
+- [ ] Fix receipt path-component validation | Reject dot and dot-dot components before resolving repository source paths.
 - [ ] Document the preflight receipt contract | Define the manifest, receipt fields, honest attestation limits and continuation gate.
 - [x] Capture receipt utility invocation correction | Record the correct root-repository and consumer-submodule command paths.
 - [ ] Correct receipt utility invocation documentation | Show the correct command path for Harness and consumer repositories and clarify the utility's mandatory workflow use.
