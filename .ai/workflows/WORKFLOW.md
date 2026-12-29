@@ -28,31 +28,38 @@ The block must appear at the top of the summary, before task status, plans or hi
 
 After the paired repository preflight, the summary must also direct the next session to follow the target repository's canonical workflow for task-required source inputs. Read the complete authoritative baseline, required user-provided notes, reference examples, specifications and task artefacts before relying on their contents. Verify each required input directly at its documented path or attachment location. A path mentioned in a summary does not prove that the source exists or is current. If a required input is missing, inaccessible or stale, stop the operation that depends on it, report the exact source and the smallest action needed to recover it, and continue independent work where safe. Keep the names and domain-specific source requirements in the target repository's workflow; this shared contract defines only the reusable continuation obligation.
 
-## Continuation preflight receipt
+## Mandatory current-turn source preflight
 
-For each continuation that depends on repository instructions or task inputs, prepare a JSON manifest and generate a revision-bound receipt with `tools/harness/utilities/record_preflight_receipt.sh`. The manifest uses schema version 1, the exact current Git HEAD in `revision`, and a `sources` array. Each source has a unique `id`, `required` boolean, `read_status` (`opened` or `not_opened`), and exactly one of `path` or `external_path`. An opened source must include `expected_sha256`, computed from the exact bytes after the source was read. Repository paths are relative to the checkout root. External attachments must be materialized locally and supplied through `external_path`; the receipt records their label, hash and byte count without recording the absolute path.
+Run the preflight runner at every session start and every continuation, before any user-facing response or repository action. It reads the current indexed instruction set, emits the source contents into the current tool result and writes a fresh revision-bound receipt. A summary or receipt from an earlier turn never satisfies this gate, even when the Git revision is unchanged.
 
-Run:
+Harness repository:
 
 ```bash
-# From the Harness repository root:
-bash tools/harness/utilities/record_preflight_receipt.sh \
-  --manifest /path/to/preflight-manifest.json \
-  --output snapshot/preflight-receipt.json
-
-# From a consumer repository with the Harness submodule:
-HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
-  bash .harness/tools/harness/utilities/record_preflight_receipt.sh \
-  --manifest /path/to/preflight-manifest.json \
-  --output snapshot/preflight-receipt.json
+python3 tools/harness/utilities/run_preflight.py \
+  --root "$PWD" \
+  --task-record .ai/tasks/P1-2-unify-consumer-harness-instruction-loading/README.md \
+  --receipt-dir snapshot
 ```
 
-The consumer command explicitly sets `HARNESS_WORKSPACE_ROOT` to the target repository root because the utility is stored inside the Harness submodule. Mark a source as `opened` only after actually reading its complete contents. The manifest's read status is an agent attestation; the utility verifies the selected revision, path containment, availability and SHA-256 identity. It does not prove semantic comprehension. The receipt records the current repository and branch, exact HEAD, manifest hash, each source's status and identity, and an overall completeness result. It contains no source contents.
+Consumer repository with the Harness submodule:
 
-A required source that is missing, inaccessible, stale, unverified or marked `not_opened` makes the receipt incomplete and the command exits nonzero. Block operations that depend on that source and report the exact blocker. Optional missing sources remain visible in the receipt and do not block completion. Never describe an incomplete receipt as a completed preflight. Keep generated receipts outside tracked source files and include the sanitized receipt in the session handoff when it materially supports the work.
+```bash
+python3 .harness/tools/harness/utilities/run_preflight.py \
+  --root "$PWD" \
+  --paired-root "$PWD/.harness" \
+  --task-record .ai/tasks/<active-task>/README.md \
+  --receipt-dir snapshot \
+  --external-source source-id=source-label=/absolute/path/to/required-attachment.txt
+```
 
-- Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
-- If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
+The runner reads the root `INDEX.md`, its mandatory entrypoints, every standard and workflow linked from their indexes, the active task record and each additional `--source ID=relative-path` or `--external-source ID=LABEL=absolute-path` input. Repeat `--paired-root` for each additional repository instruction root. It emits each source between explicit delimiters and generates one `snapshot/preflight-receipt.json` per repository. Receipts contain source identities, hashes, byte counts, exact revision, invocation ID and completion status; they contain no source contents or external absolute paths.
+
+Inspect the complete current tool output. If output is truncated, a required source is missing, unreadable or stale, the preflight is incomplete. Reopen affected sources directly in complete sections and rerun before continuing. The runner removes a previous receipt before starting, so a failed run cannot leave an earlier success receipt in place.
+
+The receipt proves that the runner opened and emitted the identified source bytes for this invocation. The source list and read status remain an agent attestation; neither the receipt nor tool output proves semantic comprehension. The assistant must inspect the emitted contents. Never describe the receipt as proof that the model understood a source.
+
+A required source that is missing, inaccessible, stale or unverified blocks dependent work. Report the exact source and smallest recovery action. Optional work may continue only when independent of the missing source. Keep receipts under ignored `snapshot/` and include a sanitized receipt in the session handoff when it materially supports the work.
+
 
 ## Resolve repository state
 

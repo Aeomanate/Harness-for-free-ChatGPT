@@ -27,6 +27,8 @@ branch="$(git -C "$ROOT" branch --show-current)"
 [[ -n "$branch" ]] || branch="(detached)"
 repo_name="$(basename "$ROOT")"
 expected_revision="$(jq -r '.revision' "$manifest")"
+invocation_id="$(jq -r '.invocation_id // empty' "$manifest")"
+[[ -z "$invocation_id" || "$invocation_id" =~ ^[a-f0-9]{32}$ ]] || fail "Invalid preflight invocation ID"
 revision_status="current"
 failures=0
 [[ "$expected_revision" == "$current_sha" ]] || { revision_status="stale"; failures=$((failures+1)); }
@@ -111,11 +113,11 @@ manifest_hash="$(sha256sum -- "$manifest" | awk '{print $1}')"
 temp="$(mktemp "$output_dir/.preflight-receipt.XXXXXX")"
 jq -n \
   --arg repository "$repo_name" --arg branch "$branch" --arg revision "$current_sha" \
-  --arg expected_revision "$expected_revision" --arg revision_status "$revision_status" \
+  --arg expected_revision "$expected_revision" --arg revision_status "$revision_status" --arg invocation_id "$invocation_id" \
   --arg generated_at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" --arg manifest_hash "$manifest_hash" \
   --argjson complete "$complete" --argjson count "$count" --argjson required_count "$required_count" \
   --argjson opened_count "$opened_count" --argjson sources "$sources_json" \
-  '{schema_version:1,generated_at:$generated_at,repository:{name:$repository,branch:$branch,revision:$revision},manifest:{sha256:$manifest_hash,expected_revision:$expected_revision,revision_status:$revision_status},summary:{complete:$complete,source_count:$count,required_count:$required_count,required_opened_count:$opened_count},sources:$sources}' > "$temp"
+  '{schema_version:1,generated_at:$generated_at,repository:{name:$repository,branch:$branch,revision:$revision},manifest:{sha256:$manifest_hash,expected_revision:$expected_revision,revision_status:$revision_status,invocation_id:(if $invocation_id=="" then null else $invocation_id end)},summary:{complete:$complete,source_count:$count,required_count:$required_count,required_opened_count:$opened_count},sources:$sources}' > "$temp"
 mv -f -- "$temp" "$output_path"
 printf '[preflight] receipt=%s complete=%s required=%s opened=%s total=%s revision=%s\n' "$output" "$complete" "$required_count" "$opened_count" "$count" "$revision_status"
 [[ "$complete" == true ]]

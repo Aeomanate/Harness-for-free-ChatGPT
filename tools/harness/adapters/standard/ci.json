@@ -303,6 +303,18 @@
       ]
     },
     {
+      "name": "current-turn source preflight runner contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/test_run_preflight.sh"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/run_preflight.py",
+        "tools/harness/utilities/record_preflight_receipt.sh",
+        "tools/harness/utilities/test_run_preflight.sh"
+      ]
+    },
+    {
       "name": "Git object history audit contract",
       "command": [
         "bash",
@@ -611,6 +623,18 @@
       "required_paths": [
         "tools/harness/utilities/record_preflight_receipt.sh",
         "tools/harness/utilities/test_preflight_receipt.sh"
+      ]
+    },
+    {
+      "name": "current-turn source preflight runner contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/test_run_preflight.sh"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/run_preflight.py",
+        "tools/harness/utilities/record_preflight_receipt.sh",
+        "tools/harness/utilities/test_run_preflight.sh"
       ]
     },
     {
