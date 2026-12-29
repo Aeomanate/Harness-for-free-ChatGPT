@@ -201,3 +201,33 @@ A stable promotion advances `main` before the matching main-to-dev synchronizati
 - A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
 - The Harness freshness gate runs on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev except the exact main-to-dev synchronization PR. The release-table checker retains its separate ready-for-review policy.
 - After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.
+
+
+## Git object history audit
+
+When the task requires confirming that repository history contains no NDA-restricted material, run `tools/harness/utilities/audit_git_objects.sh` from a full Git checkout. The audit scans every Git object present in that clone, including unreachable objects, commit and tag metadata, trees, historical text/binary blobs, and materialized Git LFS objects. It records object IDs, ref inventory, counts, match categories and coverage status without reproducing matched content.
+
+Harness repository command:
+
+```bash
+bash tools/harness/utilities/audit_git_objects.sh \
+  --output snapshot/history-audit.json \
+  --denylist /path/outside/repository/nda-patterns.txt \
+  --strict
+```
+
+Consumer repository command:
+
+```bash
+HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
+  bash .harness/tools/harness/utilities/audit_git_objects.sh \
+  --output snapshot/history-audit.json \
+  --denylist /path/outside/repository/nda-patterns.txt \
+  --strict
+```
+
+The denylist is a user-provided set of regular expressions for restricted customer/employer names, product or project identifiers, proprietary filenames, and other known NDA markers. Keep it outside the repository; the report stores only its SHA-256 and active-pattern count. Without a denylist, the scan reports generic confidentiality markers and common credential patterns. That generic scan is useful triage and does not establish NDA clearance.
+
+Use a full checkout (`fetch-depth: 0`) so all advertised branches and tags are present. The scanner includes unreachable objects already present in the local object database. It cannot inspect server-side objects that GitHub does not advertise or make fetchable. If LFS pointers exist, the report is incomplete until their corresponding LFS objects are available and scanned; use `--fetch-lfs` when Git LFS and network access are available. Release assets are outside Git history and require a separate repository-release inventory.
+
+Full Harness CI runs the generic object scan and attaches `history-audit.json` to its full validation artifact. Review every reported object ID against the denylist and the affected refs. A match requires content-owner review and a remediation plan. Preserve history by default; obtain explicit authorization before any history rewrite or force update. Never put matched content or the denylist itself in task records, reports, logs or PR descriptions.
