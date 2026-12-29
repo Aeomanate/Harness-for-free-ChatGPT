@@ -148,7 +148,6 @@ Original request:
 
 - [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
 - [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
-
 - [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
 
 
@@ -276,12 +275,18 @@ Original request:
 
 ### Ordered subtasks
 
-- [ ] Capture live continuation preflight correction | Preserve the user's request and acceptance plan before implementation.
-- [ ] Inspect current receipt runner and CI failures | Identify the smallest root-cause corrections and existing reusable test infrastructure.
-- [ ] Implement current-turn mandatory source runner | Open indexed standards/workflows and task-required sources in canonical order; emit contents and a revision-bound receipt.
-- [ ] Enforce continuation receipt freshness | Reject prior-turn, stale, partial, missing and inaccessible required-source evidence.
+- [x] Capture live continuation preflight correction | Preserve the user's request and acceptance plan before implementation.
+- [x] Inspect current receipt runner and CI failures | Identify the smallest root-cause corrections and existing reusable test infrastructure.
+- [x] Implement current-turn mandatory source runner | Open indexed standards/workflows and task-required sources in canonical order; emit contents and a revision-bound receipt.
+- [x] Enforce continuation receipt freshness | Reject prior-turn, stale, partial, missing and inaccessible required-source evidence.
 - [ ] Add continuation behavior regression tests | Verify the observable current-turn gate and fail-closed branches.
-- [ ] Correct inherited workspace-root test isolation | Ensure fixture tests operate on their own repositories and output paths.
-- [ ] Integrate the runner into canonical continuation workflow | Define the required invocation, receipt review and honest attestation boundary.
+- [x] Correct inherited workspace-root test isolation | Ensure fixture tests operate on their own repositories and output paths.
+- [x] Integrate the runner into canonical continuation workflow | Define the required invocation, receipt review and honest attestation boundary.
 - [ ] Validate exact refreshed PR head | Run focused tests, link/content checks, fast CI, full CI and complete diff review.
 - [ ] Prepare PR #215 for review | Update handoff evidence and readiness only after all in-scope findings are resolved.
+
+### Commit ownership mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 1f93a2885c41ee56000f10628ba1e3237e646605 | Unify consumer and Harness instruction loading | Implement current-turn mandatory source runner | Preserve the follow-up hardening commit under the canonical implementation subtask without rewriting its subject. |
