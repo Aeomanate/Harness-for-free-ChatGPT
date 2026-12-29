@@ -231,6 +231,8 @@ Original request:
 - [ ] Test external NDA pattern secret handling | Verify configured, missing and invalid secret inputs without exposing pattern content.
 - [x] Capture batch Git object scan optimization requirement | Record the 11k-object inventory cost and the need for a single streaming cat-file process.
 - [ ] Optimize Git object history scan using batch reads | Replace per-object subprocesses with one binary-safe streaming Git object reader.
+- [x] Capture batch scanner integration requirement | Register the Python reader in CI and document its regex syntax.
+- [ ] Register batch scanner in CI and documentation | Add the helper to required paths and specify Python regular expression patterns.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
 - [x] Capture consumer workspace receipt requirement | Record the need to run the shared receipt utility against the target checkout.
 - [ ] Support consumer workspace root in receipt tool | Honor the target repository root supplied by the consuming workflow.
