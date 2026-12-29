@@ -1,119 +1,373 @@
 #!/usr/bin/env python3
-"""Read indexed instructions and task inputs, then write fresh revision-bound receipts."""
+"""Emit current-turn repository instructions and task inputs, then create fresh receipts."""
 from __future__ import annotations
-import argparse, hashlib, json, re, subprocess, sys, tempfile, uuid
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import uuid
 from pathlib import Path
-LINK=re.compile(r"\]\(([^)]+)\)")
-REQUIRED={"README.md","AGENTS.md",".ai/README.md",".ai/standards/README.md",".ai/workflows/README.md"}
-def fail(message):
- print(f"[preflight] ERROR: {message}",file=sys.stderr); raise SystemExit(2)
-def links(text):
- out=[]
- for raw in LINK.findall(text):
-  value=raw.strip().split("#",1)[0]
-  if not value or value.startswith(("http://","https://","mailto:")): continue
-  if value.startswith("/"): fail(f"absolute mandatory-index link: {value}")
-  out.append(value)
- return out
-def mandatory_links(index):
- lines=index.read_text(encoding="utf-8").splitlines()
- start=next((i for i,x in enumerate(lines) if x.strip()=="## Mandatory reading before any response or repository action"),None)
- if start is None: fail(f"mandatory reading section missing: {index}")
- end=next((i for i in range(start+1,len(lines)) if lines[i].startswith("## ")),len(lines))
- return links("\n".join(lines[start:end]))
-def safe_file(root,rel):
- parts=Path(rel).parts
- if not rel or Path(rel).is_absolute() or "\\" in rel or any(x in ("",".","..") for x in parts): fail(f"unsafe source path: {rel}")
- p=root/rel
- if p.is_symlink() or not p.exists(): fail(f"required source missing or symlinked: {root.name}/{rel}")
- p=p.resolve()
- if root not in p.parents or not p.is_file(): fail(f"source escapes repository or is not a file: {root.name}/{rel}")
- return p
-def git(root,*args):
- p=subprocess.run(["git","-C",str(root),*args],text=True,capture_output=True)
- if p.returncode: fail(f"Git command failed in {root}: git {' '.join(args)}")
- return p.stdout.strip()
-def discover(root,task,extras):
- root=root.resolve()
- if git(root,"rev-parse","--show-toplevel")!=str(root): fail(f"root is not a top-level Git worktree: {root}")
- safe_file(root,"INDEX.md")
- for rel in REQUIRED: safe_file(root,rel)
- order=["INDEX.md"]+mandatory_links(root/"INDEX.md")
- if not REQUIRED.issubset(set(order)): fail("root index omits mandatory entrypoints: "+", ".join(sorted(REQUIRED-set(order))))
- for rel in REQUIRED: safe_file(root,rel)
- order += links((root/".ai/standards/README.md").read_text(encoding="utf-8"))
- order += links((root/".ai/workflows/README.md").read_text(encoding="utf-8"))
- unique=list(dict.fromkeys(order)); result=[]
- for rel in unique: result.append((re.sub(r"[^A-Za-z0-9._:-]","-",f"{root.name}-{rel}"),rel,safe_file(root,rel)))
- if task: result.append((f"{root.name}-active-task",task,safe_file(root,task)))
- for item in extras:
-  if "=" not in item: fail(f"--source requires ID=relative-path: {item}")
-  sid,rel=item.split("=",1)
-  if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}",sid): fail(f"invalid source ID: {sid}")
-  result.append((sid,rel,safe_file(root,rel)))
- ids=[x[0] for x in result]
- if len(ids)!=len(set(ids)): fail(f"duplicate source identifier in {root}")
- return result
-def external(items):
- result=[]
- for item in items:
-  parts=item.split("=",2)
-  if len(parts)!=3: fail(f"--external-source requires ID=LABEL=absolute-path: {item}")
-  sid,label,raw=parts; path=Path(raw)
-  if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}",sid): fail(f"invalid external source ID: {sid}")
-  if not path.is_absolute() or path.is_symlink() or not path.is_file(): fail(f"external source missing, unreadable or symlinked: {label}")
-  result.append((sid,label,path.resolve()))
- if len({x[0] for x in result})!=len(result): fail("duplicate external source identifier")
- return result
-def emit(root_name,label,path):
- data=path.read_bytes()
- try: content=data.decode("utf-8")
- except UnicodeDecodeError: fail(f"source is not UTF-8 text; use a format-aware reader: {root_name}/{label}")
- print(f"\n===== PREFLIGHT SOURCE: {root_name}/{label} =====")
- sys.stdout.write(content)
- if content and not content.endswith("\n"): sys.stdout.write("\n")
- sys.stdout.flush()
- return hashlib.sha256(data).hexdigest()
-def main():
- p=argparse.ArgumentParser(description=__doc__)
- p.add_argument("--root",default="."); p.add_argument("--paired-root",action="append",default=[])
- p.add_argument("--task-record"); p.add_argument("--source",action="append",default=[])
- p.add_argument("--external-source",action="append",default=[]); p.add_argument("--receipt-dir",default="snapshot")
- a=p.parse_args(); roots=[Path(a.root).resolve(),*(Path(x).resolve() for x in a.paired_root)]
- if len(set(roots))!=len(roots): fail("repository roots must be unique")
- tool=Path(__file__).resolve().with_name("record_preflight_receipt.sh")
- if not tool.is_file(): fail("record_preflight_receipt.sh is missing beside this runner")
- d=Path(a.receipt_dir)
- if d.is_absolute() or any(x in ("",".","..") for x in d.parts) or "\\" in a.receipt_dir: fail(f"unsafe receipt directory: {a.receipt_dir}")
- receipt_paths=[]
- for root in roots:
-  old=root/d/"preflight-receipt.json"
-  if old.is_symlink(): fail(f"refusing to replace receipt symlink: {old}")
-  old.unlink(missing_ok=True)
-  receipt_paths.append(old)
- sets=[]
- for i,root in enumerate(roots): sets.append((root,discover(root,a.task_record if i==0 else None,a.source if i==0 else [])))
- ext=external(a.external_source)
- if ext: sets[0][1].extend(ext)
- invocation=uuid.uuid4().hex
- print(f"[preflight] invocation={invocation} repositories={len(sets)}")
- for (root,sources),receipt_path in zip(sets,receipt_paths):
-  records=[]
-  for sid,label,path in sources:
-   digest=emit(root.name,label,path)
-   if path.is_relative_to(root):
-    records.append({"id":sid,"path":path.relative_to(root).as_posix(),"required":True,"read_status":"opened","expected_sha256":digest,"label":label})
-   else:
-    records.append({"id":sid,"external_path":str(path),"required":True,"read_status":"opened","expected_sha256":digest,"label":label})
-  manifest={"schema_version":1,"revision":git(root,"rev-parse","HEAD"),"invocation_id":invocation,"sources":records}
-  with tempfile.NamedTemporaryFile("w",encoding="utf-8",suffix=".json",delete=False) as f:
-   json.dump(manifest,f,ensure_ascii=False,indent=2); f.write("\n"); mp=Path(f.name)
-  env=__import__("os").environ.copy(); env["HARNESS_WORKSPACE_ROOT"]=str(root)
-  result=subprocess.run(["bash",str(tool),"--manifest",str(mp),"--output",receipt_path.relative_to(root).as_posix()],cwd=root,env=env,text=True,capture_output=True)
-  mp.unlink(missing_ok=True)
-  if result.stdout: sys.stdout.write(result.stdout)
-  if result.stderr: sys.stderr.write(result.stderr)
-  if result.returncode: fail(f"receipt generation failed for {root.name}; preflight incomplete")
-  print(f"[preflight] complete repository={root.name} receipt={receipt_path.relative_to(root)} invocation={invocation}")
- return 0
-if __name__=="__main__": raise SystemExit(main())
+
+LINK = re.compile(r"\]\(([^)]+)\)")
+REQUIRED_ROOT_FILES = {"README.md", "AGENTS.md"}
+AGENT_NAMES = {
+    "AGENTS.md", "CLAUDE.md", "GEMINI.md", "copilot-instructions.md",
+    ".cursorrules", ".windsurfrules", ".aider.conf.yml",
+}
+SKIP_DIRS = {".git", ".harness", "node_modules", ".venv", "venv", "build", "dist", "snapshot"}
+
+
+def fail(message: str) -> "NoReturn":
+    print(f"[preflight] ERROR: {message}", file=sys.stderr)
+    raise SystemExit(2)
+
+
+def git(root: Path, *args: str) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(root), *args], text=True, capture_output=True
+    )
+    if result.returncode:
+        fail(f"Git command failed in {root}: git {' '.join(args)}")
+    return result.stdout.strip()
+
+
+def safe_file(root: Path, relative: str) -> Path:
+    parts = Path(relative).parts
+    if (
+        not relative
+        or Path(relative).is_absolute()
+        or "\\" in relative
+        or any(part in ("", ".", "..") for part in parts)
+    ):
+        fail(f"unsafe repository source path: {relative}")
+    candidate = root / relative
+    if candidate.is_symlink() or not candidate.exists():
+        fail(f"required source missing or symlinked: {root.name}/{relative}")
+    resolved = candidate.resolve()
+    if root not in resolved.parents or not resolved.is_file():
+        fail(f"source escapes repository or is not a file: {root.name}/{relative}")
+    return resolved
+
+
+def linked_sources(index: Path, root: Path) -> list[str]:
+    result = []
+    for raw in LINK.findall(index.read_text(encoding="utf-8")):
+        target = raw.strip().split("#", 1)[0]
+        if not target or target.startswith(("https://", "http://", "mailto:")):
+            continue
+        if Path(target).is_absolute() or "\\" in target:
+            fail(f"unsafe mandatory-index link in {index}: {target}")
+        resolved = (index.parent / target).resolve()
+        if root not in resolved.parents:
+            fail(f"mandatory-index link escapes repository: {index} -> {target}")
+        result.append(resolved.relative_to(root).as_posix())
+    return result
+
+
+def mandatory_section(index: Path) -> list[str]:
+    lines = index.read_text(encoding="utf-8").splitlines()
+    start = next(
+        (
+            i for i, line in enumerate(lines)
+            if line.startswith("## ")
+            and "mandatory" in line.lower()
+            and ("read" in line.lower() or "load" in line.lower())
+        ),
+        None,
+    )
+    if start is None:
+        fail(f"mandatory reading section missing: {index}")
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")),
+        len(lines),
+    )
+    return linked_sources_from_text("\n".join(lines[start:end]), index, index.parent.parent)
+
+
+def linked_sources_from_text(text: str, index: Path, root: Path) -> list[str]:
+    result = []
+    for raw in LINK.findall(text):
+        target = raw.strip().split("#", 1)[0]
+        if not target or target.startswith(("https://", "http://", "mailto:")):
+            continue
+        if Path(target).is_absolute() or "\\" in target:
+            fail(f"unsafe mandatory-index link in {index}: {target}")
+        resolved = (index.parent / target).resolve()
+        if root not in resolved.parents:
+            fail(f"mandatory-index link escapes repository: {index} -> {target}")
+        result.append(resolved.relative_to(root).as_posix())
+    return result
+
+
+def nested_agent_files(root: Path) -> list[str]:
+    found = []
+    for directory, subdirs, filenames in os.walk(root):
+        current = Path(directory)
+        subdirs[:] = sorted(
+            name for name in subdirs
+            if name not in SKIP_DIRS and not (current == root and name == ".github" and False)
+        )
+        for filename in filenames:
+            path = current / filename
+            relative = path.relative_to(root).as_posix()
+            if filename in AGENT_NAMES or filename.endswith(".instructions.md"):
+                if relative != "AGENTS.md":
+                    found.append(relative)
+            elif relative.startswith(".cursor/rules/") or relative.startswith(".github/instructions/"):
+                found.append(relative)
+    return sorted(set(found))
+
+
+def directory_sources(root: Path, directory: str) -> list[str]:
+    base = root / directory
+    if not base.exists():
+        return []
+    if base.is_symlink() or not base.is_dir():
+        fail(f"instruction directory is not a regular directory: {directory}")
+    return sorted(
+        path.relative_to(root).as_posix()
+        for path in base.rglob("*")
+        if path.is_file() and not path.is_symlink()
+    )
+
+
+def discover_root(root: Path, allow_missing_index: bool) -> list[tuple[str, str, Path]]:
+    root = root.resolve()
+    if git(root, "rev-parse", "--show-toplevel") != str(root):
+        fail(f"root is not a top-level Git worktree: {root}")
+    for relative in REQUIRED_ROOT_FILES:
+        safe_file(root, relative)
+
+    ordered: list[str] = []
+    index = root / "INDEX.md"
+    if index.exists():
+        safe_file(root, "INDEX.md")
+        ordered.append("INDEX.md")
+        ordered.extend(mandatory_section(index))
+    elif allow_missing_index:
+        ordered.extend(["README.md", "AGENTS.md"])
+    else:
+        fail(f"repository INDEX.md is missing: {root}")
+
+    if not set(REQUIRED_ROOT_FILES).issubset(set(ordered)):
+        missing = sorted(REQUIRED_ROOT_FILES - set(ordered))
+        if index.exists():
+            fail(f"root index omits mandatory root entrypoints: {', '.join(missing)}")
+        ordered.extend(missing)
+
+    optional_entrypoints = [".ai/README.md"]
+    for relative in optional_entrypoints:
+        if (root / relative).exists():
+            ordered.append(relative)
+
+    for directory, index_path in (
+        (".ai/standards", ".ai/standards/README.md"),
+        (".ai/workflows", ".ai/workflows/README.md"),
+    ):
+        if (root / index_path).exists():
+            if index_path not in ordered:
+                ordered.append(index_path)
+            ordered.extend(linked_sources(root / index_path, root))
+        else:
+            ordered.extend(directory_sources(root, directory))
+
+    ordered.extend(nested_agent_files(root))
+    unique = list(dict.fromkeys(ordered))
+    sources = []
+    for relative in unique:
+        path = safe_file(root, relative)
+        source_id = re.sub(r"[^A-Za-z0-9._:-]", "-", f"{root.name}-{relative}")
+        sources.append((source_id, relative, path))
+    return sources
+
+
+def parse_repo_extra(root: Path, task_record: str | None, extras: list[str]):
+    records = []
+    if task_record:
+        records.append((f"{root.name}-active-task", task_record, safe_file(root, task_record)))
+    for item in extras:
+        if "=" not in item:
+            fail(f"--source requires ID=repository-relative-path: {item}")
+        source_id, relative = item.split("=", 1)
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", source_id):
+            fail(f"invalid --source identifier: {source_id}")
+        records.append((source_id, relative, safe_file(root, relative)))
+    ids = [record[0] for record in records]
+    if len(ids) != len(set(ids)):
+        fail("duplicate task or additional repository source identifier")
+    return records
+
+
+def external_sources(items: list[tuple[str, str, Path]]) -> list[tuple[str, str, Path]]:
+    ids = [item[0] for item in items]
+    if len(ids) != len(set(ids)):
+        fail("duplicate external source identifier")
+    for source_id, label, path in items:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", source_id):
+            fail(f"invalid external source identifier: {source_id}")
+        if path.is_symlink() or not path.is_file():
+            fail(f"external source missing, unreadable or symlinked: {label}")
+    return items
+
+
+def package_sources(package_root: str | None) -> list[tuple[str, str, Path]]:
+    if not package_root:
+        return []
+    root = Path(package_root)
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        fail("--package-root must be an existing absolute directory")
+    result = []
+    for source_id, label in (
+        ("work-context-index", "work-context/INDEX.md"),
+        ("work-context-manifest", "work-context/manifest.json"),
+    ):
+        path = root / Path(label).name
+        if path.is_symlink() or not path.is_file():
+            fail(f"generated work-context source missing or symlinked: {label}")
+        result.append((source_id, label, path.resolve()))
+    return result
+
+
+def emit(root_label: str, label: str, path: Path) -> tuple[str, int]:
+    data = path.read_bytes()
+    try:
+        content = data.decode("utf-8")
+    except UnicodeDecodeError:
+        fail(f"source is not UTF-8 text; use a format-aware reader: {root_label}/{label}")
+    print(f"\n===== PREFLIGHT SOURCE: {root_label}/{label} =====")
+    sys.stdout.write(content)
+    if content and not content.endswith("\n"):
+        sys.stdout.write("\n")
+    sys.stdout.flush()
+    return hashlib.sha256(data).hexdigest(), len(data)
+
+
+def source_record(source_id: str, label: str, path: Path, root: Path, digest: str):
+    common = {
+        "id": source_id,
+        "required": True,
+        "read_status": "opened",
+        "expected_sha256": digest,
+        "label": label,
+    }
+    if path.is_relative_to(root):
+        common["path"] = path.relative_to(root).as_posix()
+    else:
+        common["external_path"] = str(path)
+    return common
+
+
+def create_receipt(root: Path, receipt_tool: Path, receipt_path: Path, invocation: str, records):
+    manifest = {
+        "schema_version": 1,
+        "revision": git(root, "rev-parse", "HEAD"),
+        "invocation_id": invocation,
+        "sources": records,
+    }
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as handle:
+        json.dump(manifest, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+        manifest_path = Path(handle.name)
+    env = os.environ.copy()
+    env["HARNESS_WORKSPACE_ROOT"] = str(root)
+    result = subprocess.run(
+        ["bash", str(receipt_tool), "--manifest", str(manifest_path),
+         "--output", receipt_path.relative_to(root).as_posix()],
+        cwd=root, env=env, text=True, capture_output=True,
+    )
+    manifest_path.unlink(missing_ok=True)
+    if result.stdout:
+        sys.stdout.write(result.stdout)
+    if result.stderr:
+        sys.stderr.write(result.stderr)
+    if result.returncode:
+        fail(f"receipt generation failed for {root.name}; preflight incomplete")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".", help="primary repository root")
+    parser.add_argument("--paired-root", action="append", default=[], help="additional repository root")
+    parser.add_argument("--package-root", help="absolute extracted work-context package root; required with --paired-root")
+    parser.add_argument("--task-record", help="active task record relative to --root")
+    parser.add_argument("--source", action="append", default=[], help="additional source as ID=repository-relative-path")
+    parser.add_argument("--external-source", action="append", default=[], help="attachment as ID=LABEL=absolute-path")
+    parser.add_argument("--receipt-dir", default="snapshot", help="ignored repository-relative receipt directory")
+    args = parser.parse_args()
+
+    roots = [Path(args.root).resolve(), *(Path(value).resolve() for value in args.paired_root)]
+    if len(set(roots)) != len(roots):
+        fail("repository roots must be unique")
+    if args.paired_root and not args.package_root:
+        fail("--package-root is required when reading paired consumer and Harness repositories")
+
+    receipt_dir = Path(args.receipt_dir)
+    if (
+        receipt_dir.is_absolute()
+        or "\\" in args.receipt_dir
+        or any(part in ("", ".", "..") for part in receipt_dir.parts)
+    ):
+        fail(f"unsafe receipt directory: {args.receipt_dir}")
+
+    receipt_paths = []
+    for root in roots:
+        receipt = root / receipt_dir / "preflight-receipt.json"
+        if receipt.is_symlink():
+            fail(f"refusing to replace receipt symlink: {receipt}")
+        receipt.unlink(missing_ok=True)
+        receipt_paths.append(receipt)
+
+    package = package_sources(args.package_root)
+    root_sets = []
+    for index, root in enumerate(roots):
+        root_sets.append((
+            root,
+            discover_root(root, allow_missing_index=(index == 0 and bool(args.package_root))),
+        ))
+    task_sources = parse_repo_extra(roots[0], args.task_record, args.source)
+    attachments = external_sources([
+        (source_id, label, Path(raw_path))
+        for item in args.external_source
+        for source_id, label, raw_path in [item.split("=", 2)]
+    ])
+
+    receipt_records = [[] for _ in roots]
+    invocation = uuid.uuid4().hex
+    print(f"[preflight] invocation={invocation} repositories={len(roots)}")
+
+    for source_id, label, path in package:
+        digest, _ = emit("work-context", label, path)
+        receipt_records[0].append(source_record(source_id, label, path, roots[0], digest))
+
+    for index, (root, sources) in enumerate(root_sets):
+        for source_id, label, path in sources:
+            digest, _ = emit(root.name, label, path)
+            receipt_records[index].append(source_record(source_id, label, path, root, digest))
+
+    for source_id, label, path in task_sources:
+        digest, _ = emit(roots[0].name, label, path)
+        receipt_records[0].append(source_record(source_id, label, path, roots[0], digest))
+
+    for source_id, label, path in attachments:
+        digest, _ = emit("external", label, path)
+        receipt_records[0].append(source_record(source_id, label, path, roots[0], digest))
+
+    receipt_tool = Path(__file__).resolve().with_name("record_preflight_receipt.sh")
+    if not receipt_tool.is_file():
+        fail("record_preflight_receipt.sh is missing beside this runner")
+    for index, root in enumerate(roots):
+        create_receipt(root, receipt_tool, receipt_paths[index], invocation, receipt_records[index])
+        print(
+            f"[preflight] complete repository={root.name} "
+            f"receipt={receipt_paths[index].relative_to(root)} invocation={invocation}"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

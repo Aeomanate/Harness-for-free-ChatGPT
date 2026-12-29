@@ -1,37 +1,69 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-TMP="$(mktemp -d)"; trap 'rm -rf -- "$TMP"' EXIT
+TMP="$(mktemp -d)"
+trap 'rm -rf -- "$TMP"' EXIT
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
-TARGET="$TMP/target"; HARNESS="$TMP/harness"
+TARGET="$TMP/target"
+HARNESS="$TMP/harness"
+PACKAGE="$TMP/package"
+mkdir -p "$PACKAGE"
+printf '# Generated package index\n' > "$PACKAGE/INDEX.md"
+printf '{"target_revision":"fixture","harness_revision":"fixture"}\n' > "$PACKAGE/manifest.json"
+
+# Target fixture deliberately has no INDEX.md; integration fallback must read every standards/workflows file and nested agent instructions.
+mkdir -p "$TARGET/.ai/standards" "$TARGET/.ai/workflows" "$TARGET/.ai/tasks/demo" "$TARGET/src" "$HARNESS/.ai/standards" "$HARNESS/.ai/workflows" "$HARNESS/tools/harness/utilities"
+cp "$HERE/record_preflight_receipt.sh" "$HARNESS/tools/harness/utilities/record_preflight_receipt.sh"
+printf '# Target README\n' > "$TARGET/README.md"
+printf '# Target agent instructions\n' > "$TARGET/AGENTS.md"
+printf '# Target standard\n' > "$TARGET/.ai/standards/domain.md"
+printf '# Target workflow\n' > "$TARGET/.ai/workflows/build.md"
+printf '# Nested agent instructions\n' > "$TARGET/src/CLAUDE.md"
+printf '# Harness index\n\n## Mandatory reading before any response or repository action\n\n1. [README](README.md)\n2. [AGENTS](AGENTS.md)\n3. [Assistant operations](.ai/README.md)\n4. [Standards](.ai/standards/README.md)\n5. [Workflows](.ai/workflows/README.md)\n' > "$HARNESS/INDEX.md"
+printf '# Harness README\n' > "$HARNESS/README.md"
+printf '# Harness agent instructions\n' > "$HARNESS/AGENTS.md"
+printf '# Harness assistant operations\n' > "$HARNESS/.ai/README.md"
+printf '# Standards\n\n- [Repository standard](repository-standards.md)\n' > "$HARNESS/.ai/standards/README.md"
+printf '# Workflows\n\n- [Session workflow](WORKFLOW.md)\n' > "$HARNESS/.ai/workflows/README.md"
+printf '# Harness standard\n' > "$HARNESS/.ai/standards/repository-standards.md"
+printf '# Harness workflow\n' > "$HARNESS/.ai/workflows/WORKFLOW.md"
 for root in "$TARGET" "$HARNESS"; do
- mkdir -p "$root/.ai/standards" "$root/.ai/workflows" "$root/tools/harness/utilities"
- cp "$HERE/run_preflight.py" "$root/tools/harness/utilities/run_preflight.py"
- cp "$HERE/record_preflight_receipt.sh" "$root/tools/harness/utilities/record_preflight_receipt.sh"
- printf '# Index\n\n## Mandatory reading before any response or repository action\n\n1. [README](README.md)\n2. [AGENTS](AGENTS.md)\n3. [Assistant operations](.ai/README.md)\n4. [Standards](.ai/standards/README.md)\n5. [Workflows](.ai/workflows/README.md)\n' > "$root/INDEX.md"
- printf '# Root README %s\n' "$(basename "$root")" > "$root/README.md"
- printf '# Agent instructions %s\n' "$(basename "$root")" > "$root/AGENTS.md"
- printf '# Assistant operations %s\n' "$(basename "$root")" > "$root/.ai/README.md"
- printf '# Standards\n\n- [Repository standard](repository-standards.md)\n' > "$root/.ai/standards/README.md"
- printf '# Workflows\n\n- [Session workflow](WORKFLOW.md)\n' > "$root/.ai/workflows/README.md"
- printf '# Standard %s\n' "$(basename "$root")" > "$root/.ai/standards/repository-standards.md"
- printf '# Workflow %s\n' "$(basename "$root")" > "$root/.ai/workflows/WORKFLOW.md"
- git -C "$root" init -q -b main; git -C "$root" config user.name "Harness Test"; git -C "$root" config user.email "harness-test@example.invalid"
- git -C "$root" add .; git -C "$root" commit -qm "Preflight fixture"
+  git -C "$root" init -q -b main
+  git -C "$root" config user.name "Harness Test"
+  git -C "$root" config user.email "harness-test@example.invalid"
+  git -C "$root" add .
+  git -C "$root" commit -qm "Preflight fixture"
 done
-mkdir -p "$TARGET/.ai/tasks/demo"
 printf '# Active task source\n' > "$TARGET/.ai/tasks/demo/README.md"
 printf 'Additional required baseline\n' > "$TARGET/additional.md"
 printf 'External reference source\n' > "$TMP/external.txt"
-git -C "$TARGET" add .ai/tasks/demo/README.md additional.md; git -C "$TARGET" commit -qm "Add task fixture"
-OUTPUT="$(python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --task-record .ai/tasks/demo/README.md --source extra-baseline=additional.md --external-source external-reference=reference="$TMP/external.txt")"
-for expected in 'Root README target' 'Standard target' 'Workflow target' 'Active task source' 'Additional required baseline' 'External reference source' 'Root README harness' 'Standard harness' 'Workflow harness'; do
- grep -Fq "$expected" <<< "$OUTPUT" || { echo "source content missing: $expected" >&2; exit 1; }
+git -C "$TARGET" add .ai/tasks/demo/README.md additional.md
+git -C "$TARGET" commit -qm "Add task fixture"
+
+OUTPUT="$(python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" --task-record .ai/tasks/demo/README.md --source extra-baseline=additional.md --external-source external-reference=reference="$TMP/external.txt")"
+for expected in 'Generated package index' 'target_revision' 'Target README' 'Target agent instructions' 'Target standard' 'Target workflow' 'Nested agent instructions' 'Harness index' 'Harness README' 'Harness standard' 'Harness workflow' 'Active task source' 'Additional required baseline' 'External reference source'; do
+  grep -Fq "$expected" <<< "$OUTPUT" || { echo "source content missing: $expected" >&2; exit 1; }
 done
-jq -e '.summary.complete == true and .manifest.invocation_id != null and any(.sources[]; .id == "external-reference" and .type == "external") and any(.sources[]; .id == "target-active-task" and .status == "opened")' "$TARGET/snapshot/preflight-receipt.json" >/dev/null
+package_index_line="$(grep -n 'Generated package index' <<< "$OUTPUT" | cut -d: -f1)"
+package_manifest_line="$(grep -n 'target_revision' <<< "$OUTPUT" | cut -d: -f1)"
+target_line="$(grep -n 'Target README' <<< "$OUTPUT" | cut -d: -f1)"
+harness_line="$(grep -n 'Harness index' <<< "$OUTPUT" | cut -d: -f1)"
+task_line="$(grep -n 'Active task source' <<< "$OUTPUT" | cut -d: -f1)"
+(( package_index_line < package_manifest_line && package_manifest_line < target_line && target_line < harness_line && harness_line < task_line )) || { echo "preflight source order is incorrect" >&2; exit 1; }
+jq -e '.summary.complete == true and .manifest.invocation_id != null and any(.sources[]; .id == "work-context-index" and .type == "external") and any(.sources[]; .id == "target-active-task" and .status == "opened")' "$TARGET/snapshot/preflight-receipt.json" >/dev/null
 jq -e '.summary.complete == true and .manifest.invocation_id != null' "$HARNESS/snapshot/preflight-receipt.json" >/dev/null
 if grep -Fq 'External reference source' "$TARGET/snapshot/preflight-receipt.json"; then echo "receipt leaked source contents" >&2; exit 1; fi
-printf 'PASS: paired indexed sources, task inputs, external sources and metadata-only receipts\n'
-rm "$TARGET/.ai/workflows/WORKFLOW.md"
-if python3 "$HERE/run_preflight.py" --root "$TARGET" --task-record .ai/tasks/demo/README.md >/dev/null 2>&1; then echo "missing mandatory workflow source was accepted" >&2; exit 1; fi
+printf 'PASS: package-first reading, paired roots, target fallback, nested instructions, task and external inputs\n'
+
+rm "$TARGET/.ai/workflows/build.md"
+if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" >/dev/null 2>&1; then
+  echo "missing mandatory workflow source was accepted" >&2
+  exit 1
+fi
 [[ ! -e "$TARGET/snapshot/preflight-receipt.json" ]] || { echo "stale success receipt survived failed preflight" >&2; exit 1; }
 printf 'PASS: missing mandatory source fails closed and invalidates prior receipt\n'
+
+if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" >/dev/null 2>&1; then
+  echo "paired preflight accepted without generated package index/manifest" >&2
+  exit 1
+fi
+printf 'PASS: paired preflight requires the generated work-context package\n'
