@@ -107,6 +107,8 @@ Original request:
 | 82a672e46d643f0234b6d83e7af8e04d6b21ab65 | Unify consumer and Harness instruction loading | Validate documentation and exact PR head | The assistant-authored commit briefly added transient CI run details to this README; its follow-up correction removes them while preserving exact commit ownership. |
 | b6cd0bba305eccaf268f687b23144f1cf133d26c | Unify consumer and Harness instruction loading | Enforce strict Git object audit in CI | The commit tightens the full object audit after its initial CI registration; map this exact SHA to a unique subtask. |
 | 811d14c02ca27ee7cd3eab0a1483af16f27272b5 | Unify consumer and Harness instruction loading | Scan materialized LFS objects without requiring Git LFS CLI | The commit adds scanning of downloaded LFS objects; map this exact SHA to a unique subtask. |
+| 1d61348c874f5ef18d97e671a8ec19920005b4d2 | Unify consumer and Harness instruction loading | Integrate receipt regression tests into fast and full CI | The task label exceeds the eight-word commit-subject limit; preserve the original commit with an exact SHA mapping. |
+| a59845c8ee6f99501f5c2a7d2aad646850e79728 | Unify consumer and Harness instruction loading | Fix shell variable expansion in receipt and audit tools | The task label exceeds the eight-word commit-subject limit; preserve the original commit with an exact SHA mapping. |
 
 
 ## Follow-up request - carry target-required source inputs through continuation
@@ -214,6 +216,7 @@ Original request:
 - [x] Capture Git object audit CI integration requirement | Record the full-validation scan and report artifact scope.
 - [ ] Integrate Git object audit into full CI | Scan the complete Git object database available to the full checkout and emit a metadata-only report.
 - [x] Capture duplicate audit commit ownership | Preserve unique ownership for the strict CI and materialized-LFS follow-ups.
+- [x] Capture overlength task-label mappings | Record exact SHA aliases for task labels that exceed the commit subject word limit.
 - [x] Enforce strict Git object audit in CI | Fail full validation on credential matches or incomplete LFS object coverage.
 - [x] Scan materialized LFS objects without requiring Git LFS CLI | Inspect downloaded LFS object bytes through Git's resolved object path.
 - [x] Capture Git object audit documentation requirement | Record the exact full-history command, denylist requirement and coverage boundaries.
