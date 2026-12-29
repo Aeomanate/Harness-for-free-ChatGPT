@@ -47,4 +47,4 @@ P1 — Stale shared instructions block consumer work; the agent must own proacti
 
 ## Pull-request allocation
 
-- Unassigned
+- Harness PR: [#222](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/222)
