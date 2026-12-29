@@ -200,6 +200,9 @@ Original request:
 - [x] Capture Git LFS path resolution correction | Record the Git-dir-aware LFS path fix and its verification requirement.
 - [x] Resolve Git LFS object storage path | Use Git's resolved LFS object directory for worktrees and submodules.
 - [ ] Test Git object audit coverage | Verify text, binary, custom denylist, unreachable objects and metadata-only reports.
+- [x] Capture Git object audit CI integration requirement | Record the full-validation scan and report artifact scope.
+- [ ] Integrate Git object audit into full CI | Scan the complete Git object database available to the full checkout and emit a metadata-only report.
+- [ ] Publish history audit report artifact | Preserve object counts, refs, coverage gaps and finding identifiers for review.
 - [ ] Run exact-head Git object audit | Inspect findings, LFS coverage and repository release asset inventory.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
 - [x] Capture consumer workspace receipt requirement | Record the need to run the shared receipt utility against the target checkout.
