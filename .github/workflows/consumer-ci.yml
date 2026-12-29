@@ -42,7 +42,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  checks: write
+  statuses: write
   issues: write
 
 jobs:
@@ -53,7 +53,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      checks: write
+      statuses: write
       issues: write
     steps:
       - name: Checkout exact Harness workflow source
@@ -234,9 +234,9 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
-            const { publishHarnessFreshnessCheck } = require('./' + process.env.HARNESS_DIR + '/.github/scripts/publish-harness-freshness.js');
+            const { publishHarnessFreshnessStatus } = require('./' + process.env.HARNESS_DIR + '/.github/scripts/publish-harness-freshness.js');
             const { owner, repo } = context.repo;
-            await publishHarnessFreshnessCheck({
+            const result = await publishHarnessFreshnessStatus({
               github,
               owner,
               repo,
@@ -248,6 +248,9 @@ jobs:
               runId: context.runId,
               runAttempt: context.runAttempt,
             });
+            for (const field of result.fields) core.info('[harness-freshness] ' + field);
+            core.info('[harness-freshness] ' + result.narrative);
+            core.info('[harness-freshness] published ' + result.state + ' status for ' + context.payload.pull_request.head.sha);
 
       - name: Notify stale consumer PRs after scheduled refresh and dev push
         id: stale_prs

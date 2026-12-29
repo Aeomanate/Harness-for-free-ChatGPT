@@ -482,11 +482,12 @@ The current publisher creates a new check run through `github.rest.checks.create
 ### Ordered subtasks
 
 - [x] Capture status-publisher defect | Record the stale-suite evidence, required context and current publisher behavior.
-- [ ] Migrate stale-PR scan publisher | Publish scanner outcomes through the same commit-status context and preserve prior revision evidence.
+- [x] Migrate stale-PR scan publisher | Publish scanner outcomes through the same commit-status context and preserve prior revision evidence.
 - [x] Publish freshness as commit status | Replace manual check-run creation with a commit status on the exact PR head.
-- [ ] Grant status-write permission | Align reusable workflow and consumer caller permissions.
-- [ ] Update consumer integration contract | Document the status permission in the canonical guide and example.
-- [ ] Test status publication behavior | Cover success, failure, evidence validation and repeated attempts.
+- [x] Grant reusable status-write permission | Grant status publication and lookup in the reusable workflow.
+- [ ] Grant consumer caller status permission | Pass statuses: write from the consuming workflow job.
+- [x] Update consumer integration contract | Document the status permission in the canonical guide and example.
+- [x] Test status publication behavior | Cover success, failure, evidence validation, repeated attempts and scanner writes.
 - [ ] Validate Harness PR head | Pass focused tests, workflow validation, fast checks and ready-only full validation.
 - [ ] Refresh Klawing PR #35 | Pin the merged Harness dev SHA and grant the caller permission.
 - [ ] Verify MainProtect accepts PR #35 | Confirm the required status is recognized and merge normally.
