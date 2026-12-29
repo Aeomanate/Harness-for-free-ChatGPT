@@ -88,7 +88,7 @@ async function publishHarnessFreshnessStatus({ github, owner, repo, pr, refreshO
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
   const previousEvidence = parseStatusDescription(previous?.description);
   const currentEvidence = { currentBaseSha, harnessTestedSha, currentHarnessSha };
-  const evidence = decision.state === 'success' ? currentEvidence : previousEvidence || currentEvidence;
+  const evidence = decision.state === 'success' ? currentEvidence : previousEvidence || {};
   const description = formatStatusDescription(decision.state, evidence);
   const status = await github.rest.repos.createCommitStatus({
     owner,
