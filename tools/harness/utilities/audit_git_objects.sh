@@ -116,6 +116,8 @@ while read -r object_id object_type object_size; do
     lfs_pointer_count=$((lfs_pointer_count+1))
     lfs_hash="$(sed -n 's/^oid sha256://p' "$tmp/strings" | head -n 1)"
     if [[ "$lfs_hash" =~ ^[0-9a-f]{64}$ ]] && command -v git-lfs >/dev/null 2>&1; then
+      lfs_dir="$(git -C "$ROOT" rev-parse --git-path lfs/objects)"
+      [[ "$lfs_dir" == /* ]] || lfs_dir="$ROOT/$lfs_dir"
       lfs_object="$lfs_dir/${lfs_hash:0:2}/${lfs_hash:2:2}/$lfs_hash"
       if [[ -f "$lfs_object" && -r "$lfs_object" ]]; then
         lfs_scanned_count=$((lfs_scanned_count+1))
@@ -146,9 +148,11 @@ complete=true
 nda_coverage="generic-markers-only"
 [[ -n "$denylist" ]] && nda_coverage="custom-denylist-configured"
 temp="$(mktemp "$output_dir/.history-audit.XXXXXX")"
+branch="$(git -C "$ROOT" branch --show-current)"
+[[ -n "$branch" ]] || branch="(detached)"
 jq -n \
   --arg repository "$(basename "$ROOT")" \
-  --arg branch "$(git -C "$ROOT" branch --show-current)" \
+  --arg branch "$branch" \
   --arg head "$(git -C "$ROOT" rev-parse HEAD)" \
   --arg generated_at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
   --arg nda_coverage "$nda_coverage" --arg denylist_hash "$denylist_hash" \
