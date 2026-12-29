@@ -481,7 +481,7 @@ The current publisher creates a new check run through `github.rest.checks.create
 ### Ordered subtasks
 
 - [x] Capture status-publisher defect | Record the stale-suite evidence, required context and current publisher behavior.
-- [ ] Publish freshness as commit status | Replace manual check-run creation with a commit status on the exact PR head.
+- [x] Publish freshness as commit status | Replace manual check-run creation with a commit status on the exact PR head.
 - [ ] Grant status-write permission | Align reusable workflow and consumer caller permissions.
 - [ ] Update consumer integration contract | Document the status permission in the canonical guide and example.
 - [ ] Test status publication behavior | Cover success, failure, evidence validation and repeated attempts.
