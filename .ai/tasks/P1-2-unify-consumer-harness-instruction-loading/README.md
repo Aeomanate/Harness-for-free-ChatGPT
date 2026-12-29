@@ -102,3 +102,36 @@ Original request:
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 0c814579a0f2d516567688e2044b9308c8dec340 | Unify consumer and Harness instruction loading | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
+
+
+## Follow-up request - carry target-required source inputs through continuation
+
+Original request:
+
+> Prepare corrections for this repo and if needed for the harness. Then we'll try again. You must do great one-shot result based only on repo instructions. Prev session summary shouldn't be used as a source of truth - make to the harness repo such change to rules, using existing pr.
+
+### Scope and constraints
+
+- Preserve the existing mandatory current-source preflight and summary-as-navigation-only contract.
+- Make continuation summaries explicitly direct the next session to follow the target repository's canonical workflow after the paired Harness/target instruction preflight.
+- Require reading every task-required baseline, user-provided source, reference input and current artefact before relying on it.
+- Require verifying that each required source is actually available at the documented path or attachment location.
+- If a required source is missing, inaccessible or stale, stop the dependent operation and report the exact missing input and the smallest user action needed. Continue independent work where safe.
+- A prior summary may identify likely source paths but cannot establish source contents, availability or current state.
+- Keep target-specific source names and domain requirements in the consumer repository; Harness owns only the reusable continuation rule.
+- Extend this existing task and PR #215; do not create a duplicate PR.
+
+### Acceptance criteria
+
+- The summary carry-forward contract requires completing the target workflow's source-review gate after the paired root preflight.
+- The next session verifies required inputs directly and records missing sources as blockers before dependent generation or editing.
+- The contract preserves the complete existing instruction-reading set, task-first gate and current-state verification.
+- The wording distinguishes independent work from operations that depend on missing inputs.
+- Links, documentation consistency, focused checks and exact-head Harness CI pass.
+
+### Ordered subtasks
+
+- [x] Capture target source-input continuation request | Record the user's follow-up and complete plan before implementation.
+- [ ] Extend summary carry-forward contract | Require target workflow source review and availability verification.
+- [ ] Verify missing-source handling | Require an exact blocker report and allow independent safe work.
+- [ ] Validate documentation and exact PR head | Run links, content, workflow and Harness CI checks.
