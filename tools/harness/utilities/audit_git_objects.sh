@@ -28,6 +28,7 @@ done
 [[ -n "$output" ]] || fail "Usage: audit_git_objects.sh --output REPORT.json [--denylist PATTERNS.txt] [--fetch-lfs] [--strict]"
 command -v jq >/dev/null 2>&1 || fail "Required tool missing: jq"
 command -v strings >/dev/null 2>&1 || fail "Required tool missing: strings"
+command -v file >/dev/null 2>&1 || fail "Required tool missing: file"
 command -v sha256sum >/dev/null 2>&1 || fail "Required tool missing: sha256sum"
 command -v realpath >/dev/null 2>&1 || fail "Required tool missing: realpath"
 git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Workspace is not a Git repository"
@@ -70,6 +71,7 @@ if [[ -n "$denylist" ]]; then
 fi
 
 generic_count=0
+binary_count=0
 secret_count=0
 custom_count=0
 lfs_pointer_count=0
@@ -84,6 +86,13 @@ scan_file(){
   local -a categories=()
   local pattern_index=0 pattern
   strings -a "$file" > "$tmp/strings"
+  if [[ "$object_type" == "blob" || "$object_type" == "lfs" ]]; then
+    mime_type="$(file --brief --mime-type "$file")"
+    case "$mime_type" in
+      text/*|application/json|application/xml|application/javascript|application/x-empty) ;;
+      *) categories+=("binary-review-required"); binary_count=$((binary_count+1)) ;;
+    esac
+  fi
   if grep -Eiq "$generic_regex" "$tmp/strings"; then
     categories+=("generic-confidentiality-marker")
     generic_count=$((generic_count+1))
@@ -144,7 +153,7 @@ output_dir="$(realpath -e -- "$output_dir")"
 [[ "$output_dir" == "$ROOT" || "$output_dir" == "$ROOT/"* ]] || fail "Report output escapes workspace"
 [[ ! -L "$output_path" ]] || fail "Report output must not be a symlink"
 complete=true
-[[ "$scanned_count" == "$all_object_count" && "$lfs_missing_count" == 0 ]] || complete=false
+[[ "$scanned_count" == "$all_object_count" && "$lfs_missing_count" == 0 && "$binary_count" == 0 ]] || complete=false
 nda_coverage="generic-markers-only"
 [[ -n "$denylist" ]] && nda_coverage="custom-denylist-configured"
 temp="$(mktemp "$output_dir/.history-audit.XXXXXX")"
@@ -160,11 +169,11 @@ jq -n \
   --argjson complete "$complete" --argjson all_objects "$all_object_count" \
   --argjson scanned "$scanned_count" --argjson reachable "$reachable_object_count" \
   --argjson commits "$commit_count" --argjson refs_count "$ref_count" --argjson refs "$refs_json" \
-  --argjson generic "$generic_count" --argjson secrets "$secret_count" --argjson custom "$custom_count" \
+  --argjson generic "$generic_count" --argjson binary "$binary_count" --argjson secrets "$secret_count" --argjson custom "$custom_count" \
   --argjson denylist_count "$denylist_count" --argjson lfs_pointers "$lfs_pointer_count" \
   --argjson lfs_scanned "$lfs_scanned_count" --argjson lfs_missing "$lfs_missing_count" \
   --argjson findings "$findings_json" \
-  '{schema_version:1,generated_at:$generated_at,repository:{name:$repository,branch:$branch,head:$head},coverage:{object_database:"all objects present in this clone, including unreachable objects",all_object_count:$all_objects,scanned_object_count:$scanned,reachable_object_count:$reachable,commit_count:$commits,ref_count:$refs_count,refs:$refs,lfs:{status:$lfs_status,pointer_count:$lfs_pointers,scanned_count:$lfs_scanned,missing_count:$lfs_missing},nda_specific_coverage:$nda_coverage,denylist_sha256:(if $denylist_hash=="" then null else $denylist_hash end),denylist_pattern_count:$denylist_count},summary:{complete:$complete,generic_marker_objects:$generic,credential_pattern_objects:$secrets,custom_pattern_objects:$custom},findings:$findings}' > "$temp"
+  '{schema_version:1,generated_at:$generated_at,repository:{name:$repository,branch:$branch,head:$head},coverage:{object_database:"all objects present in this clone, including unreachable objects",all_object_count:$all_objects,scanned_object_count:$scanned,reachable_object_count:$reachable,commit_count:$commits,ref_count:$refs_count,refs:$refs,lfs:{status:$lfs_status,pointer_count:$lfs_pointers,scanned_count:$lfs_scanned,missing_count:$lfs_missing},nda_specific_coverage:$nda_coverage,denylist_sha256:(if $denylist_hash=="" then null else $denylist_hash end),denylist_pattern_count:$denylist_count},summary:{complete:$complete,generic_marker_objects:$generic,binary_review_required_objects:$binary,credential_pattern_objects:$secrets,custom_pattern_objects:$custom},findings:$findings}' > "$temp"
 mv -f -- "$temp" "$output_path"
 printf '[history-audit] report=%s objects=%s/%s refs=%s commits=%s generic-markers=%s credential-patterns=%s custom-patterns=%s lfs=%s nda-coverage=%s complete=%s\n' "$output" "$scanned_count" "$all_object_count" "$ref_count" "$commit_count" "$generic_count" "$secret_count" "$custom_count" "$lfs_status" "$nda_coverage" "$complete"
 if [[ "$strict" == true && ( "$secret_count" -gt 0 || "$custom_count" -gt 0 || "$complete" != true ) ]]; then exit 1; fi
