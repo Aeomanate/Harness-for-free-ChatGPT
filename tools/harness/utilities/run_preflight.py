@@ -36,6 +36,8 @@ def git(root,*args):
 def discover(root,task,extras):
  root=root.resolve()
  if git(root,"rev-parse","--show-toplevel")!=str(root): fail(f"root is not a top-level Git worktree: {root}")
+ safe_file(root,"INDEX.md")
+ for rel in REQUIRED: safe_file(root,rel)
  order=["INDEX.md"]+mandatory_links(root/"INDEX.md")
  if not REQUIRED.issubset(set(order)): fail("root index omits mandatory entrypoints: "+", ".join(sorted(REQUIRED-set(order))))
  for rel in REQUIRED: safe_file(root,rel)
@@ -81,17 +83,18 @@ def main():
  if len(set(roots))!=len(roots): fail("repository roots must be unique")
  tool=Path(__file__).resolve().with_name("record_preflight_receipt.sh")
  if not tool.is_file(): fail("record_preflight_receipt.sh is missing beside this runner")
+ d=Path(a.receipt_dir)
+ if d.is_absolute() or any(x in ("",".","..") for x in d.parts) or "\\" in a.receipt_dir: fail(f"unsafe receipt directory: {a.receipt_dir}")
+ receipt_paths=[]
+ for root in roots:
+  old=root/d/"preflight-receipt.json"
+  if old.is_symlink(): fail(f"refusing to replace receipt symlink: {old}")
+  old.unlink(missing_ok=True)
+  receipt_paths.append(old)
  sets=[]
  for i,root in enumerate(roots): sets.append((root,discover(root,a.task_record if i==0 else None,a.source if i==0 else [])))
  ext=external(a.external_source)
  if ext: sets[0][1].extend(ext)
- receipt_paths=[]
- for root,_ in sets:
-  d=Path(a.receipt_dir)
-  if d.is_absolute() or any(x in ("",".","..") for x in d.parts) or "\\" in a.receipt_dir: fail(f"unsafe receipt directory: {a.receipt_dir}")
-  old=root/d/"preflight-receipt.json"
-  if old.is_symlink(): fail(f"refusing to replace receipt symlink: {old}")
-  old.unlink(missing_ok=True); receipt_paths.append(old)
  invocation=uuid.uuid4().hex
  print(f"[preflight] invocation={invocation} repositories={len(sets)}")
  for (root,sources),receipt_path in zip(sets,receipt_paths):

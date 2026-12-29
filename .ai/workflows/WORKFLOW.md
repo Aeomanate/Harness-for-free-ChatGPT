@@ -32,7 +32,7 @@ After the paired repository preflight, the summary must also direct the next ses
 
 Run the preflight runner at every session start and every continuation, before any user-facing response or repository action. It reads the current indexed instruction set, emits the source contents into the current tool result and writes a fresh revision-bound receipt. A summary or receipt from an earlier turn never satisfies this gate, even when the Git revision is unchanged.
 
-Harness repository:
+Harness repository (set `ACTIVE_TASK_RECORD` to the current task record first):
 
 ```bash
 python3 tools/harness/utilities/run_preflight.py \
@@ -41,7 +41,7 @@ python3 tools/harness/utilities/run_preflight.py \
   --receipt-dir snapshot
 ```
 
-Consumer repository with the Harness submodule:
+Consumer repository with the Harness submodule (set `ACTIVE_TASK_RECORD` to the target task record first):
 
 ```bash
 python3 .harness/tools/harness/utilities/run_preflight.py \
