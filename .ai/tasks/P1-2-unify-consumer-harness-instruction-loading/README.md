@@ -92,7 +92,7 @@ Original request:
 - [x] Update canonical session workflow | Make summary carry-forward explicit without duplicating the full reading procedure.
 - [x] Update root agent entrypoint | Ensure summaries cannot bypass the mandatory preflight gate.
 - [x] Check summary templates and generators | No repository-owned summary template/generator exists; the workflow defines the external summary contract.
-- [ ] Validate documentation and exact PR head | Check links, repetition, workflow consistency and Harness CI.
+- [x] Validate documentation and exact PR head | Check links, repetition, workflow consistency and Harness CI.
 
 - [x] Normalize changed Markdown punctuation | Replace em dashes in the changed task record to satisfy the current content-policy gate.
 - [x] Use direct-positive summary wording | State the mandatory next-session action directly in the summary contract.
@@ -137,13 +137,20 @@ Original request:
 - [x] Capture target source-input continuation request | Record the user's follow-up and complete plan before implementation.
 - [x] Extend summary carry-forward contract | Require target workflow source review and availability verification.
 - [x] Verify missing-source handling | Require an exact blocker report for the dependent operation, verify the source directly, and allow independent safe work.
-- [ ] Validate documentation and exact PR head | Run links, content, workflow and Harness CI checks.
+- [x] Validate documentation and exact PR head | Run links, content, workflow and Harness CI checks.
 
 
 ### Source-input continuation validation
 
 - [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
-- [ ] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
+- [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
 
 
 - [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
+
+
+### Exact-head validation evidence (2026-12-29)
+
+- PR head `8881b3f6aa9f7432971e18a85045be2a520fe3e7` passed CI run [#52560301591](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52560301591): commit ownership, PR body, content policies, workflow definitions, fast repository checks, repetition review, all 27 full repository checks, patch-applier contract and exact-head snapshot generation.
+- Harness version/release lifecycle and freshness passed run [#52560301527](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52560301527).
+- CI uploaded exact-head artifacts: fast report, full report, PR-format report, repetition report and `repo-snapshot-8881b3f6aa9f7432971e18a85045be2a520fe3e7`.
