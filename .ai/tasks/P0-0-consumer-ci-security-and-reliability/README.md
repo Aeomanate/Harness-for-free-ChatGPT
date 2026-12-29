@@ -455,3 +455,42 @@ The new publisher cannot be exercised by Klawing while it remains only on this H
 - PR #194 merged to `dev`; exact-head full CI run #52114959249 and version validation run #52114959220 passed.
 - PR #205 merged to `dev`; exact-head full CI run #52162513617 and version validation run #52162513685 passed.
 - The remaining blocker is consumer-side acceptance: refresh Klawing `dev` to the merged Harness `dev` and verify that the newest `Harness freshness` check satisfies Klawing `MainProtect` on PR #28. The latest `Verify real consumer required check` subtask remains unchecked; no Harness `main` promotion is authorized by this task.
+
+
+## Follow-up finding — required freshness check remains expected across check suites (2026-12-29)
+
+### Request and observed state
+
+Request reconstruction: resolve the required `Harness freshness` status so Klawing PR #35 can merge through its existing protected ruleset, then continue the authorized merge sequence.
+
+Klawing PR #35 head `cfc64ba72f38ac94a7b31a23f97d5e105abc71d3` has nine successful check runs, including a successful `Harness freshness` check from GitHub Actions integration 15368. Its check run belongs to suite `141447472876`, while the later Repository CI run belongs to suite `141447490085`. The exact head's commit-status endpoint reports `pending` with zero statuses. Klawing ruleset `MainProtect` requires context `Harness freshness` from integration 15368 and rejects the merge as expected.
+
+The current publisher creates a new check run through `github.rest.checks.create` using the workflow's `GITHUB_TOKEN`. Unique check-run IDs per attempt (introduced by PR #205) still allow GitHub to associate the manually created run with an earlier check suite. The required check therefore remains absent from the latest suite.
+
+### Scope and acceptance
+
+- Publish the required `Harness freshness` result as a commit status using `github.rest.repos.createCommitStatus`, with exact PR head SHA and context.
+- Preserve the fail-closed revision-evidence decision and concise success/failure diagnostics.
+- Preserve previous successful evidence markers in a failed status description or workflow-owned log evidence where useful; do not depend on check-run output fields.
+- Remove manual check-run creation and check-run lookup from this publisher.
+- Grant `statuses: write` in the reusable workflow and the consuming caller's reusable-workflow job.
+- Update the canonical consumer integration guide and caller example to include the required permission.
+- Behavior tests cover valid success, failed refresh, missing/invalid SHA evidence, tested/current Harness mismatch, exact PR head SHA, exact context, repeated attempts updating the same status context, and refusal to publish without a valid PR head.
+- Verify on Klawing PR #35 that the commit-status endpoint contains the required context from integration 15368 and that `MainProtect` accepts the exact head without bypass.
+
+### Ordered subtasks
+
+- [x] Capture status-publisher defect | Record the stale-suite evidence, required context and current publisher behavior.
+- [ ] Publish freshness as commit status | Replace manual check-run creation with a commit status on the exact PR head.
+- [ ] Grant status-write permission | Align reusable workflow and consumer caller permissions.
+- [ ] Update consumer integration contract | Document the status permission in the canonical guide and example.
+- [ ] Test status publication behavior | Cover success, failure, evidence validation and repeated attempts.
+- [ ] Validate Harness PR head | Pass focused tests, workflow validation, fast checks and ready-only full validation.
+- [ ] Refresh Klawing PR #35 | Pin the merged Harness dev SHA and grant the caller permission.
+- [ ] Verify MainProtect accepts PR #35 | Confirm the required status is recognized and merge normally.
+
+### Pull-request allocation
+
+- Branch: `P0-0-fix-freshness-status-publication`
+- Base: `dev`
+- PR: pending creation.
