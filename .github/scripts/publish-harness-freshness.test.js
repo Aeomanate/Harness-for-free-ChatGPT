@@ -2,15 +2,16 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { publishHarnessFreshnessStatus } = require('./publish-harness-freshness');
+const { publishHarnessFreshnessStatus, parseStatusDescription, formatStatusDescription } = require('./publish-harness-freshness');
 
 const sha = (digit) => digit.repeat(40);
 
-function fixture({ refreshOutcome = 'success', currentBaseSha = sha('a'), harnessTestedSha = sha('b'), currentHarnessSha = sha('b'), runId = 100, runAttempt = 1, pr = { number: 26, head: { sha: sha('c') } } = {}) {
-  const calls = { statuses: [] };
+function fixture({ existing = [], refreshOutcome = 'success', currentBaseSha = sha('a'), harnessTestedSha = sha('b'), currentHarnessSha = sha('b'), runId = 100, runAttempt = 1, pr = { number: 26, head: { sha: sha('c') } } } = {}) {
+  const calls = { statuses: [], reads: [] };
   const github = {
     rest: {
       repos: {
+        listCommitStatusesForRef: async (args) => { calls.reads.push(args); return { data: existing }; },
         createCommitStatus: async (args) => {
           calls.statuses.push(args);
           return { data: { id: calls.statuses.length, ...args } };
@@ -31,9 +32,10 @@ test('complete matching revision evidence publishes success for the exact PR hea
   assert.equal(status.context, 'Harness freshness');
   assert.equal(status.state, 'success');
   assert.equal(status.target_url, 'https://github.com/Aeomanate/Klawing/actions/runs/100/attempts/1');
+  assert.equal(status.description, 'PASS b=' + sha('a') + ' t=' + sha('b') + ' c=' + sha('b'));
   assert.ok(status.description.length <= 140);
   assert.match(result.narrative, /passed the freshness gate/);
-  assert.ok(result.fields.includes('CURRENT_HARNESS_SHA=' + sha('b')));
+  assert.equal(f.calls.reads[0].ref, sha('c'));
 });
 
 test('missing current Harness SHA publishes failure', async () => {
@@ -42,7 +44,7 @@ test('missing current Harness SHA publishes failure', async () => {
   assert.equal(result.state, 'failure');
   assert.equal(f.calls.statuses[0].state, 'failure');
   assert.match(result.narrative, /missing or invalid current Harness dev SHA/);
-  assert.ok(!result.fields.some((line) => line.includes('undefined')));
+  assert.equal(f.calls.statuses[0].description, 'FAIL b=' + sha('a') + ' t=' + sha('b') + ' c=-');
 });
 
 test('tested Harness revision different from current dev publishes failure', async () => {
@@ -52,13 +54,16 @@ test('tested Harness revision different from current dev publishes failure', asy
   assert.match(result.narrative, /does not match current Harness dev SHA/);
 });
 
-test('failed refresh publishes failure and preserves available evidence in workflow diagnostics', async () => {
-  const f = fixture({ refreshOutcome: 'failure' });
+test('failed refresh preserves the previous successful revision marker', async () => {
+  const previous = {
+    context: 'Harness freshness', state: 'success', created_at: '2026-12-28T12:00:00Z',
+    description: 'PASS b=' + sha('1') + ' t=' + sha('2') + ' c=' + sha('2'),
+  };
+  const f = fixture({ existing: [previous], refreshOutcome: 'failure', currentBaseSha: null, harnessTestedSha: null, currentHarnessSha: null });
   const result = await f.run();
   assert.equal(result.state, 'failure');
-  assert.match(result.description, /refresh the PR branch/);
-  assert.match(result.narrative, /refresh or freshness validation failed/);
-  assert.ok(result.fields.includes('CURRENT_HARNESS_SHA=' + sha('b')));
+  assert.equal(f.calls.statuses[0].description, 'FAIL b=' + sha('1') + ' t=' + sha('2') + ' c=' + sha('2'));
+  assert.deepEqual(result.evidence, { TARGET_BASE_SHA: sha('1'), HARNESS_TESTED_SHA: sha('2'), CURRENT_BASE_SHA: sha('1'), CURRENT_HARNESS_SHA: sha('2') });
 });
 
 test('missing base or tested revision fails closed', async () => {
@@ -94,4 +99,13 @@ test('missing workflow run identity refuses to publish a status without an evide
   const f = fixture({ runId: 0 });
   await assert.rejects(f.run(), /valid run ID and attempt/);
   assert.equal(f.calls.statuses.length, 0);
+});
+
+test('status description preserves and parses all three revision fields within GitHub limit', () => {
+  const description = formatStatusDescription('success', { currentBaseSha: sha('a'), harnessTestedSha: sha('b'), currentHarnessSha: sha('c') });
+  assert.equal(description.length, 133);
+  assert.deepEqual(parseStatusDescription(description), {
+    TARGET_BASE_SHA: sha('a'), HARNESS_TESTED_SHA: sha('b'), CURRENT_BASE_SHA: sha('a'), CURRENT_HARNESS_SHA: sha('c'),
+  });
+  assert.equal(parseStatusDescription('FAIL b=' + sha('a') + ' t=- c=' + sha('c')), null);
 });
