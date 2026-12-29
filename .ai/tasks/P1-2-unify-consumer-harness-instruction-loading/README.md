@@ -150,7 +150,6 @@ Original request:
 - [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.- [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
 
 
-
 ## Follow-up request - auditable continuation receipts and NDA history audit
 
 Original request:
@@ -263,7 +262,7 @@ Original request:
 
 - The continuation workflow makes current-turn source opening an explicit prerequisite before any response or repository action.
 - A reusable preflight runner reads the complete indexed mandatory source set in canonical order and visibly emits the contents used for the current continuation.
-- The runner records the exact current revision and each source's path, identity and content hash without copying source contents into the receipt.
+- The runner records the exact current revision, repository-relative source paths or external source labels, source identities and content hashes without copying source contents or external absolute paths into the receipt.
 - A prior-turn receipt or summary cannot satisfy the current-turn gate; stale revisions and incomplete/missing source sets fail closed.
 - Task-required user attachments and external references can be included explicitly, with exact missing-source diagnostics.
 - Behavior tests cover complete current preflight, stale prior receipt/revision, missing and inaccessible required sources, partial reading sets and consumer workspace roots.

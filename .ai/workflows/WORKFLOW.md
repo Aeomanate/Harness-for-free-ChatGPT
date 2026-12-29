@@ -37,7 +37,7 @@ Harness repository (set `ACTIVE_TASK_RECORD` to the current task record first):
 ```bash
 python3 tools/harness/utilities/run_preflight.py \
   --root "$PWD" \
-  --task-record .ai/tasks/P1-2-unify-consumer-harness-instruction-loading/README.md \
+  --task-record "$ACTIVE_TASK_RECORD" \
   --receipt-dir snapshot
 ```
 
@@ -47,7 +47,8 @@ Consumer repository with the Harness submodule (set `ACTIVE_TASK_RECORD` to the 
 python3 .harness/tools/harness/utilities/run_preflight.py \
   --root "$PWD" \
   --paired-root "$PWD/.harness" \
-  --task-record .ai/tasks/<active-task>/README.md \
+  --package-root "$WORK_CONTEXT_DIR" \
+  --task-record "$ACTIVE_TASK_RECORD" \
   --receipt-dir snapshot \
   --external-source source-id=source-label=/absolute/path/to/required-attachment.txt
 ```
