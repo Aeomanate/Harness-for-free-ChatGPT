@@ -151,7 +151,6 @@ Original request:
 
 
 
-
 ## Follow-up request - auditable continuation receipts and NDA history audit
 
 Original request:
@@ -284,7 +283,7 @@ Original request:
 - [ ] Validate exact refreshed PR head | Run focused tests, link/content checks, fast CI, full CI and complete diff review.
 - [ ] Prepare PR #215 for review | Update handoff evidence and readiness only after all in-scope findings are resolved.
 
-### Historical commit mappings
+## Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
