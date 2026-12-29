@@ -183,6 +183,7 @@ Original request:
 ### Ordered subtasks
 
 - [x] Capture NDA history audit and receipt scope | Record scope, constraints, acceptance criteria and this plan before implementation.
+- [x] Capture NDA audit scope | Align the follow-up task-record commit with its exact subtask label.
 - [x] Align NDA audit task ownership label | Keep the append-only task-record correction attributable to this follow-up.
 - [x] Define continuation receipt contract | Specify revision-bound source identities, read states and completeness rules.
 - [x] Implement source receipt validation | Verify repository revision, source availability, read attestation and SHA-256 identity.
