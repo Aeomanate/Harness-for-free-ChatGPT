@@ -148,6 +148,4 @@ Original request:
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | b3095c9c5ed61612f0e3027317845735227045fe | Unify consumer and Harness instruction loading | Verify missing-source handling | The commit was published with a descriptive label that did not exactly match the canonical task subtask; record exact ownership without rewriting history. |
-
-
 | ce999a8597488103dae99bf741e5e1c2c68b5eab | Unify consumer and Harness instruction loading | Extend summary carry-forward contract | The authored commit adds the target-workflow source-input requirement to the existing continuation-summary contract. |
