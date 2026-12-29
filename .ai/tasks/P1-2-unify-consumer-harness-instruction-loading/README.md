@@ -207,6 +207,8 @@ Original request:
 - [ ] Test Git object audit coverage | Verify text, binary, custom denylist, unreachable objects and metadata-only reports.
 - [x] Capture binary-object audit requirement | Require explicit review for compressed or opaque historical blobs.
 - [ ] Flag binary blobs for manual content review | Keep the history audit incomplete while opaque or compressed objects remain uninspected.
+- [x] Capture binary object review documentation requirement | Record that printable-string scans cannot clear compressed archives.
+- [ ] Document binary object review gate and archive limits | Explain the manual review requirement for non-text blobs and format-specific extraction.
 - [x] Capture shell expansion correction scope | Record the Bash interpolation defects found during source review.
 - [ ] Fix shell variable expansion in receipt and audit tools | Restore associative-array, path and finding-category expansion and test duplicate source identifiers.
 - [x] Capture Git object audit CI integration requirement | Record the full-validation scan and report artifact scope.
