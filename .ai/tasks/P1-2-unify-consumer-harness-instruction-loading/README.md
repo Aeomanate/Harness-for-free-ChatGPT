@@ -138,7 +138,6 @@ Original request:
 - [x] Extend summary carry-forward contract | Require target workflow source review and availability verification.
 - [x] Verify missing-source handling | Require an exact blocker report for the dependent operation, verify the source directly, and allow independent safe work.
 - [x] Validate documentation and exact PR head | Run links, content, workflow and Harness CI checks.
-- [x] Record final exact-head validation evidence | Record the exact-head full-check run, the corrected PR-validation run and their distinct scopes.
 
 
 ### Source-input continuation validation
