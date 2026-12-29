@@ -7,6 +7,7 @@ REPO="$TMP/repo"
 mkdir -p "$REPO/tools/harness/utilities"
 SCRIPT="$(cd "$(dirname "$0")" && pwd -P)/audit_git_objects.sh"
 cp "$SCRIPT" "$REPO/tools/harness/utilities/audit_git_objects.sh"
+cp "$(dirname "$SCRIPT")/audit_git_objects.py" "$REPO/tools/harness/utilities/audit_git_objects.py"
 git -C "$REPO" init -q -b main
 git -C "$REPO" config user.name "Harness Test"
 git -C "$REPO" config user.email "harness-test@example.invalid"
@@ -19,7 +20,7 @@ cat > "$TMP/denylist.txt" <<'PATTERNS'
 NDA-(CUSTOM|DANGLING|COMMIT|LFS-CUSTOM)-TEST-MARKER
 PATTERNS
 
-if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/strict.json --denylist "$TMP/denylist.txt" --strict >/dev/null 2>&1); then
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/strict.json --denylist "$TMP/denylist.txt" --strict >/dev/null 2>&1); then
   echo "strict audit accepted custom denylist findings" >&2
   exit 1
 fi
@@ -33,7 +34,7 @@ if grep -E 'NDA-(CUSTOM|DANGLING|COMMIT)-TEST-MARKER' "$REPO/snapshot/strict.jso
 fi
 printf 'PASS: text, binary, commit metadata and unreachable blobs scanned without content disclosure\n'
 
-(cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/generic.json >/dev/null)
+(cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/generic.json >/dev/null)
 jq -e '.coverage.nda_specific_coverage == "generic-markers-only" and .summary.generic_marker_objects > 0 and .summary.binary_review_required_objects > 0 and .coverage.complete == false and .coverage.all_object_count > .coverage.reachable_object_count' "$REPO/snapshot/generic.json" >/dev/null || {
   echo "generic marker or full object-database coverage missing" >&2
   exit 1
@@ -41,7 +42,7 @@ jq -e '.coverage.nda_specific_coverage == "generic-markers-only" and .summary.ge
 printf 'PASS: generic-only coverage and unreachable object count reported\n'
 
 printf '[' > "$TMP/invalid-patterns.txt"
-if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/invalid.json --denylist "$TMP/invalid-patterns.txt" >/dev/null 2>&1); then
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/invalid.json --denylist "$TMP/invalid-patterns.txt" >/dev/null 2>&1); then
   echo "invalid denylist regular expression was accepted" >&2
   exit 1
 fi
@@ -50,7 +51,7 @@ printf 'PASS: invalid denylist patterns rejected\n'
 printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%064d\nsize 10\n' 0 > "$REPO/lfs-pointer.txt"
 git -C "$REPO" add lfs-pointer.txt
 git -C "$REPO" commit -qm "Add LFS pointer fixture"
-(cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/lfs.json >/dev/null)
+(cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/lfs.json >/dev/null)
 jq -e '.coverage.lfs.pointer_count == 1 and .coverage.complete == false and .coverage.lfs.missing_count == 1' "$REPO/snapshot/lfs.json" >/dev/null || {
   echo "unavailable LFS object was not reported as incomplete" >&2
   exit 1
@@ -68,7 +69,7 @@ cp "$LFS_CONTENT" "$LFS_DIR/${LFS_SHA:0:2}/${LFS_SHA:2:2}/$LFS_SHA"
 printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize %s\n' "$LFS_SHA" "$(wc -c < "$LFS_CONTENT" | tr -d '[:space:]')" > "$REPO/lfs-pointer.txt"
 git -C "$REPO" add lfs-pointer.txt
 git -C "$REPO" commit -qm "Materialize LFS object fixture"
-if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/lfs-present.json --denylist "$TMP/denylist.txt" --strict >/dev/null 2>&1); then
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/lfs-present.json --denylist "$TMP/denylist.txt" --strict >/dev/null 2>&1); then
   echo "strict audit unexpectedly accepted custom content in LFS object" >&2
   exit 1
 fi
@@ -81,7 +82,7 @@ printf 'PASS: materialized LFS object content scanned without git-lfs executable
 # A secret supplied through the process environment is materialized only inside the temporary directory.
 NDA_TEST_PATTERNS='NDA-CUSTOM-TEST-MARKER'
 export NDA_TEST_PATTERNS
-if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/secret.json --denylist-env NDA_TEST_PATTERNS --require-denylist --strict >/dev/null 2>&1); then
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/secret.json --denylist-env NDA_TEST_PATTERNS --require-denylist --strict >/dev/null 2>&1); then
   echo "strict audit unexpectedly accepted secret-pattern findings" >&2
   exit 1
 fi

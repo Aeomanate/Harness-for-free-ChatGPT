@@ -21,34 +21,34 @@ EXTERNAL_HASH="$(sha256sum "$OUTSIDE/reference.txt" | awk '{print $1}')"
 
 jq -n --arg revision "$REVISION" --arg index_hash "$INDEX_HASH" --arg external_path "$OUTSIDE/reference.txt" --arg external_hash "$EXTERNAL_HASH" \
   '{schema_version:1,revision:$revision,sources:[{id:"root-index",path:"INDEX.md",required:true,read_status:"opened",expected_sha256:$index_hash},{id:"external-reference",external_path:$external_path,label:"user reference",required:true,read_status:"opened",expected_sha256:$external_hash},{id:"optional-source",path:"optional.txt",required:false,read_status:"opened",expected_sha256:("0"*64)}]}' > "$REPO/manifest.json"
-(cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest manifest.json --output snapshot/receipt.json)
+(cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest manifest.json --output snapshot/receipt.json)
 jq -e '.summary.complete == true and .summary.required_count == 2 and .summary.required_opened_count == 2 and .sources[1].type == "external" and .sources[2].status == "missing"' "$REPO/snapshot/receipt.json" >/dev/null || { echo "complete/optional receipt failed" >&2; exit 1; }
 printf 'PASS: complete receipt and optional missing source\n'
 
 WRONG_HASH="$(printf 'wrong' | sha256sum | awk '{print $1}')"
 jq --arg hash "$WRONG_HASH" '.sources[0].expected_sha256=$hash' "$REPO/manifest.json" > "$REPO/stale.json"
-if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest stale.json --output snapshot/stale.json >/dev/null 2>&1); then echo "stale source was accepted" >&2; exit 1; fi
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest stale.json --output snapshot/stale.json >/dev/null 2>&1); then echo "stale source was accepted" >&2; exit 1; fi
 jq -e '.summary.complete == false and .sources[0].status == "stale"' "$REPO/snapshot/stale.json" >/dev/null || { echo "stale source status missing" >&2; exit 1; }
 printf 'PASS: stale source rejected\n'
 
 jq '.sources[0].read_status="not_opened"' "$REPO/manifest.json" > "$REPO/partial.json"
-if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest partial.json --output snapshot/partial.json >/dev/null 2>&1); then echo "partial source set was accepted" >&2; exit 1; fi
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest partial.json --output snapshot/partial.json >/dev/null 2>&1); then echo "partial source set was accepted" >&2; exit 1; fi
 jq -e '.summary.complete == false and .sources[0].status == "not_opened"' "$REPO/snapshot/partial.json" >/dev/null || { echo "partial source status missing" >&2; exit 1; }
 printf 'PASS: partial source set rejected\n'
 
 jq '.sources[0].path="missing.txt"' "$REPO/manifest.json" > "$REPO/missing.json"
-if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest missing.json --output snapshot/missing.json >/dev/null 2>&1); then echo "missing required source was accepted" >&2; exit 1; fi
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest missing.json --output snapshot/missing.json >/dev/null 2>&1); then echo "missing required source was accepted" >&2; exit 1; fi
 jq -e '.summary.complete == false and .sources[0].status == "missing"' "$REPO/snapshot/missing.json" >/dev/null || { echo "missing source status missing" >&2; exit 1; }
 printf 'PASS: missing required source rejected\n'
 
 jq '.revision="0000000000000000000000000000000000000000"' "$REPO/manifest.json" > "$REPO/stale-revision.json"
-if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest stale-revision.json --output snapshot/stale-revision.json >/dev/null 2>&1); then echo "stale repository revision was accepted" >&2; exit 1; fi
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest stale-revision.json --output snapshot/stale-revision.json >/dev/null 2>&1); then echo "stale repository revision was accepted" >&2; exit 1; fi
 jq -e '.summary.complete == false and .manifest.revision_status == "stale"' "$REPO/snapshot/stale-revision.json" >/dev/null || { echo "stale revision status missing" >&2; exit 1; }
 printf 'PASS: stale repository revision rejected\n'
 
 ln -s "$OUTSIDE" "$REPO/escape"
 jq '.sources[0].path="escape/reference.txt"' "$REPO/manifest.json" > "$REPO/escape.json"
-if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest escape.json --output snapshot/escape.json >/dev/null 2>&1); then echo "symlink escape source was accepted" >&2; exit 1; fi
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest escape.json --output snapshot/escape.json >/dev/null 2>&1); then echo "symlink escape source was accepted" >&2; exit 1; fi
 jq -e '.summary.complete == false and .sources[0].status == "inaccessible"' "$REPO/snapshot/escape.json" >/dev/null || { echo "symlink escape status missing" >&2; exit 1; }
 printf 'PASS: symlink escape rejected\n'
 
@@ -82,9 +82,9 @@ printf 'PASS: nested Harness utility uses the target workspace root\\n'
 # Reject dot-dot components even when the normalized path remains inside the repository.
 mkdir -p "$REPO/sub"
 jq '.sources[0].path="sub/../INDEX.md"' "$REPO/manifest.json" > "$REPO/traversal.json"
-if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest traversal.json --output snapshot/traversal.json >/dev/null 2>&1); then echo "dot-dot source path was accepted" >&2; exit 1; fi
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest traversal.json --output snapshot/traversal.json >/dev/null 2>&1); then echo "dot-dot source path was accepted" >&2; exit 1; fi
 printf 'PASS: dot-dot path components rejected before resolution\\n'
 
 jq '.sources[1].id="root-index"' "$REPO/manifest.json" > "$REPO/duplicate.json"
-if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest duplicate.json --output snapshot/duplicate.json >/dev/null 2>&1); then echo "duplicate source identifier was accepted" >&2; exit 1; fi
+if (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/record_preflight_receipt.sh --manifest duplicate.json --output snapshot/duplicate.json >/dev/null 2>&1); then echo "duplicate source identifier was accepted" >&2; exit 1; fi
 printf 'PASS: duplicate source identifiers rejected\\n'
