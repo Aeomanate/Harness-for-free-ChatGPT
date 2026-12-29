@@ -49,12 +49,12 @@ A narrow question about one known task may use a focused inventory after verifyi
 
 1. Read every active task README under `.ai/tasks/P<priority>-N-*/`. Capture its original request, priority, acceptance criteria, dependencies, unchecked subtasks, PR allocation and explicit deferral/blocker notes.
 2. Search archived task titles and summaries for related prior requests, completed outcomes, renamed owners and historical decisions. Read matching archive records and artefacts before deciding that work is new.
-3. Fetch the live repository branch inventory. Identify every task branch with commits not reachable from current `dev`; inspect its task record, exact commit range and PR references.
+3. Fetch the live repository branch inventory. For every branch other than retained `main` and `dev`, determine whether its head contains commits not reachable from current `dev`, regardless of branch name. Inspect each such branch's exact commit range, task record and PR references. Record unowned work as a reconciliation finding; do not infer ownership from branch names alone.
 4. Fetch every open PR, including its base, head, draft/ready state, exact head, changed paths, task allocation and latest validation evidence. Read full bodies and diffs for candidates that may own or overlap the requested work.
 5. Identify the latest reachable `main` → `dev` synchronization. Inventory every PR merged directly into `dev` after that synchronization and reconcile the outcomes against active task records.
 6. Compare task records with branches, PRs and merged outcomes. Record contradictions, missing allocations, unmerged completed implementation and stale progress markers for reconciliation.
 
-For a complete backlog answer, inspect every active task README and reconcile all open PRs and unmerged task branches. Archive search is broad enough to identify prior ownership; read the matching archived records in full. Use the current exact branch/PR state from GitHub. Prior summaries, task notes and old CI reports are navigation evidence only.
+For a complete backlog answer, inspect every active task README and reconcile all open PRs plus every non-`main`/`dev` branch with commits not reachable from current `dev`. Archive search is broad enough to identify prior ownership; read the matching archived records in full. Use the current exact branch/PR state from GitHub. Prior summaries, task notes and old CI reports are navigation evidence only.
 
 ### Derived task states
 
@@ -106,7 +106,7 @@ Use a compact table with:
 - dependencies or explicit deferral conditions;
 - current PR/branch and exact owner action.
 
-List independent open PRs and unmerged task branches that lack a clear task owner as reconciliation findings. Distinguish confirmed repository state, inference and unknowns. State the inventory scope and current branch head. Never present a partial search as the complete backlog.
+List any open PR or unmerged branch that lacks a clear task owner as a reconciliation finding. Distinguish confirmed repository state, inference and unknowns. State the inventory scope and current branch head. Never present a partial search as the complete backlog.
 
 ## Task ownership gate
 
