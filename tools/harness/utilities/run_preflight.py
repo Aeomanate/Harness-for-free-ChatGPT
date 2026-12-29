@@ -312,6 +312,13 @@ def main() -> int:
 
     receipt_paths = []
     for root in roots:
+        current = root
+        for part in receipt_dir.parts:
+            current = current / part
+            if current.is_symlink():
+                fail(f"refusing to use symlinked receipt directory: {current}")
+            if current.exists() and root not in current.resolve().parents:
+                fail(f"receipt directory escapes repository: {current}")
         receipt = root / receipt_dir / "preflight-receipt.json"
         if receipt.is_symlink():
             fail(f"refusing to replace receipt symlink: {receipt}")

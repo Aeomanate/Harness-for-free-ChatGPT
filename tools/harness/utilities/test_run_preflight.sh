@@ -67,3 +67,14 @@ if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" >/
   exit 1
 fi
 printf 'PASS: paired preflight requires the generated work-context package\n'
+
+mkdir -p "$TMP/outside"
+printf 'preserve this file\n' > "$TMP/outside/preflight-receipt.json"
+rm -rf "$TARGET/snapshot"
+ln -s "$TMP/outside" "$TARGET/snapshot"
+if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" >/dev/null 2>&1; then
+  echo "symlinked receipt directory was accepted" >&2
+  exit 1
+fi
+grep -Fq 'preserve this file' "$TMP/outside/preflight-receipt.json" || { echo "external receipt target was modified" >&2; exit 1; }
+printf 'PASS: symlinked receipt directory is rejected without touching external files\n'
