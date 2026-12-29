@@ -139,6 +139,14 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha, sy
     conclusion = 'failure';
     summary = 'Harness freshness comparison failed closed: ' + error.message + '. Current consumer base: ' + currentBaseSha + '. Current Harness dev: ' + currentHarnessSha + '. Refresh the PR branch and rerun CI.';
   }
+  const latestStatuses = await github.rest.repos.listCommitStatusesForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+  const latest = latestStatuses.data
+    .filter((status) => status.context === CHECK_NAME)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  if ((previous?.id || null) !== (latest?.id || null)) {
+    core.info('[harness-freshness] PR #' + pr.number + ' received a newer freshness status during the scan; skip stale scan publication');
+    return;
+  }
   await writeStatus({ github, owner, repo, pr, state: conclusion, evidence, targetUrl });
   if (conclusion === 'failure') {
     const markerComment = '<!-- harness-freshness:' + pr.number + ':' + pr.head.sha + ':' + currentBaseSha + ':' + (currentHarnessSha || 'unknown') + ' -->';
