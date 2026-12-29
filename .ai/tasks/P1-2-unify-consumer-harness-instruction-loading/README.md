@@ -148,3 +148,42 @@ Original request:
 
 - [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
 
+
+
+
+## Follow-up request - auditable continuation receipts and NDA history audit
+
+Original request:
+
+> Approve. And ensure that in the repo history there is no any objects under NDA
+
+### Scope and constraints
+
+- Extend the existing session-continuation preflight with an auditable receipt of the exact repository revision and every required source actually opened.
+- Record source identity and read status without copying confidential source contents into the receipt.
+- A complete receipt requires the full mandatory reading set; missing, inaccessible, stale or partially read sources block dependent work.
+- Audit the complete Git object history reachable from repository refs, including deleted and renamed files, prior binary versions, generated documents, tags and branches.
+- Inspect available Git LFS objects and repository-hosted release assets where the repository and tooling expose them; report inaccessible object stores explicitly.
+- Scan text and binary content with suitable content-aware checks. Record the scanner coverage and limitations; a filename-only scan is insufficient.
+- Do not silently rewrite published history. If NDA material is found in reachable history, identify the exact objects and affected refs, prepare a remediation plan, and obtain explicit authorization before any history rewrite or force update.
+- Keep NDA source contents out of task records, receipts, logs, PR descriptions and test fixtures.
+- The current Harness repository is the approved scope of this task. The separate Resume Builder repository requires its own explicit scope confirmation.
+
+### Acceptance criteria
+
+- The canonical continuation workflow defines a receipt schema and requires a complete receipt before dependent work.
+- A regression test rejects missing, stale, inaccessible and partial source receipts.
+- An NDA history audit covers every available ref and all Git objects in the inspected repository, including historical binary blobs and deleted paths.
+- The audit report identifies the exact scanned ref/object coverage, scanner methods, exclusions and unresolved access limitations without reproducing sensitive contents.
+- Any confirmed NDA material is blocked from new commits and has a documented, user-approved history-remediation path.
+- Focused tests, documentation validation and full Harness CI pass.
+
+### Ordered subtasks
+
+- [ ] Capture NDA history audit and continuation receipt request | Record scope, constraints, acceptance criteria and this plan before implementation.
+- [ ] Define continuation receipt contract | Specify revision-bound source identities, read states and completeness rules.
+- [ ] Implement receipt generation and validation | Record actual source reads and reject incomplete or stale receipts.
+- [ ] Add receipt regression tests | Cover missing, inaccessible, stale, partial and complete source sets.
+- [ ] Audit Harness Git history and object stores | Inspect all available refs, commits, trees, blobs, tags, binary objects and LFS/release assets where accessible.
+- [ ] Report NDA findings and remediation requirements | Identify affected object IDs and refs without exposing confidential content.
+- [ ] Validate final implementation and audit coverage | Run focused tests, full checks, review and document remaining limitations.
