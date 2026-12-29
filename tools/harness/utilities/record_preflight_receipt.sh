@@ -12,7 +12,7 @@ safe_relative(){
   for part in "\${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
 }
 
-[[ "$1" != "--self-test" ]] || { echo "Use test_preflight_receipt.sh for regression tests"; exit 0; }
+[[ "${1:-}" != "--self-test" ]] || { echo "Use test_preflight_receipt.sh for regression tests"; exit 0; }
 [[ "$#" == 4 && "$1" == "--manifest" && "$3" == "--output" ]] || fail "Usage: record_preflight_receipt.sh --manifest MANIFEST.json --output RECEIPT.json"
 manifest="$2"
 output="$4"
