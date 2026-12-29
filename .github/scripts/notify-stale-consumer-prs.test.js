@@ -18,7 +18,7 @@ function fixture({ targetFiles = [], harnessFiles = [], marker = {} } = {}) {
     currentHarnessSha: marker.currentHarnessSha || testedHarness,
   };
   const existingStatus = {
-    context: 'Harness freshness', state: 'success', created_at: '2026-12-28T12:00:00Z',
+    id: 7, context: 'Harness freshness', state: 'success', created_at: '2026-12-28T12:00:00Z',
     description: formatStatusDescription('success', evidence),
   };
   const calls = { created: [], comments: [], currentBase, reads: [], warnings: [] };
@@ -186,4 +186,19 @@ test('non-permission comment creation errors still fail after publishing the fre
   );
   assert.equal(f.calls.created[0].state, 'failure');
   assert.equal(f.calls.warnings.length, 0);
+});
+
+
+test('skips a stale scan result when a newer freshness status arrives during comparison', async () => {
+  const f = fixture({ targetFiles: [{ filename: '.ai/workflows/WORKFLOW.md' }] });
+  let reads = 0;
+  f.github.rest.repos.listCommitStatusesForRef = async () => {
+    reads += 1;
+    if (reads === 1) return { data: [{ id: 7, context: 'Harness freshness', created_at: '2026-12-28T12:00:00Z', description: formatStatusDescription('success', { currentBaseSha: f.oldBase, harnessTestedSha: f.testedHarness, currentHarnessSha: f.testedHarness }) }] };
+    return { data: [{ id: 8, context: 'Harness freshness', created_at: '2026-12-29T12:00:00Z', description: formatStatusDescription('success', { currentBaseSha: f.currentBase, harnessTestedSha: f.currentHarness, currentHarnessSha: f.currentHarness }) }] };
+  };
+  await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
+  assert.equal(reads, 2);
+  assert.equal(f.calls.created.length, 0);
+  assert.equal(f.calls.comments.length, 0);
 });
