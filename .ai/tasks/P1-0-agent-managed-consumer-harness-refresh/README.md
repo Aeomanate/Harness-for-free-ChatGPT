@@ -20,6 +20,7 @@ P1 — Stale shared instructions block consumer work; the agent must own proacti
 - "Manually" describes an explicit reviewed repository update performed by the agent through the GitHub Connector. It does not mean the user must perform the update.
 - Consumer CI remains read-only with respect to pins, branches and pull-request creation. No workflow dispatch, mutable pin, bot-authored pin update or CI-generated PR is introduced.
 - The agent must inspect current repository state and exact refs, create or update the focused consumer refresh PR, validate its exact head, and continue the prescribed sequence without waiting for a separate user reminder.
+- Agent-managed refresh remains subject to the active task's repository scope and explicit cross-repository authorization; a Harness dependency alone does not authorize work in an independent consumer repository.
 - The user retains consumer PR review, readiness, approval and merge authority. The agent must stop at those genuine owner-controlled decision boundaries and resume after the relevant state changes.
 - Keep the procedure in the canonical session workflow; the integration guide should state the ownership contract and link to that procedure.
 - Preserve the dev-first ordering and the rule that feature branches are refreshed only after a post-merge freshness failure is observed.
@@ -37,10 +38,10 @@ P1 — Stale shared instructions block consumer work; the agent must own proacti
 
 ## Subtasks
 
-- [ ] Capture request and plan | Record the clarification, constraints, dependencies and acceptance criteria before implementation.
-- [ ] Clarify agent refresh ownership | Define proactive detection and agent execution in the session workflow.
-- [ ] Clarify consumer integration contract | Explain agent-managed PR preparation and owner-controlled review and merge.
-- [ ] Reconcile existing refresh guidance | Remove ambiguity while preserving dev-first sequencing and CI read-only behavior.
+- [x] Capture request and plan | Record the clarification, constraints, dependencies and acceptance criteria before implementation.
+- [x] Clarify agent refresh ownership | Define proactive detection and agent execution in the session workflow.
+- [x] Clarify consumer integration contract | Explain agent-managed PR preparation and owner-controlled review and merge.
+- [x] Reconcile existing refresh guidance | Remove ambiguity while preserving dev-first sequencing and CI read-only behavior.
 - [ ] Validate documentation changes | Check links, repetition, workflow consistency and the complete diff.
 - [ ] Validate exact PR head | Run required fast validation and record evidence in the PR handoff.
 
