@@ -44,7 +44,7 @@ test('missing current Harness SHA publishes failure', async () => {
   assert.equal(result.state, 'failure');
   assert.equal(f.calls.statuses[0].state, 'failure');
   assert.match(result.narrative, /missing or invalid current Harness dev SHA/);
-  assert.equal(f.calls.statuses[0].description, 'FAIL b=' + sha('a') + ' t=' + sha('b') + ' c=-');
+  assert.equal(f.calls.statuses[0].description, 'FAIL b=- t=- c=-');
 });
 
 test('tested Harness revision different from current dev publishes failure', async () => {
@@ -108,4 +108,13 @@ test('status description preserves and parses all three revision fields within G
     TARGET_BASE_SHA: sha('a'), HARNESS_TESTED_SHA: sha('b'), CURRENT_BASE_SHA: sha('a'), CURRENT_HARNESS_SHA: sha('c'),
   });
   assert.equal(parseStatusDescription('FAIL b=' + sha('a') + ' t=- c=' + sha('c')), null);
+});
+
+
+test('failed evidence without a previous marker cannot become a future freshness baseline', async () => {
+  const f = fixture({ harnessTestedSha: sha('b'), currentHarnessSha: sha('d') });
+  const result = await f.run();
+  assert.equal(result.state, 'failure');
+  assert.equal(f.calls.statuses[0].description, 'FAIL b=- t=- c=-');
+  assert.equal(parseStatusDescription(f.calls.statuses[0].description), null);
 });
