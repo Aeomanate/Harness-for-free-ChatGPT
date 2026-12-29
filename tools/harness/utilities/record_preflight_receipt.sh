@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)" || { echo "ERROR: run from a Git worktree" >&2; exit 2; }
+ROOT="${HARNESS_WORKSPACE_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}" || { echo "ERROR: run from a Git worktree or set HARNESS_WORKSPACE_ROOT" >&2; exit 2; }
 ROOT="$(cd "$ROOT" && pwd -P)"
 fail(){ printf 'ERROR: %s\n' "$*" >&2; exit 2; }
 safe_relative(){
