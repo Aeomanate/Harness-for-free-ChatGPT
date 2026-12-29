@@ -14,26 +14,35 @@ safe_relative(){
 
 output=""
 denylist=""
+denylist_env=""
+require_denylist=false
 fetch_lfs=false
 strict=false
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
     --output) [[ "$#" -ge 2 ]] || fail "Missing --output value"; output="$2"; shift 2 ;;
     --denylist) [[ "$#" -ge 2 ]] || fail "Missing --denylist value"; denylist="$2"; shift 2 ;;
+    --denylist-env) [[ "$#" -ge 2 ]] || fail "Missing --denylist-env value"; denylist_env="$2"; shift 2 ;;
+    --require-denylist) require_denylist=true; shift ;;
     --fetch-lfs) fetch_lfs=true; shift ;;
     --strict) strict=true; shift ;;
     *) fail "Unknown argument: $1" ;;
   esac
 done
-[[ -n "$output" ]] || fail "Usage: audit_git_objects.sh --output REPORT.json [--denylist PATTERNS.txt] [--fetch-lfs] [--strict]"
+[[ -n "$output" ]] || fail "Usage: audit_git_objects.sh --output REPORT.json [--denylist PATTERNS.txt | --denylist-env VARIABLE] [--require-denylist] [--fetch-lfs] [--strict]"
 command -v jq >/dev/null 2>&1 || fail "Required tool missing: jq"
 command -v strings >/dev/null 2>&1 || fail "Required tool missing: strings"
 command -v file >/dev/null 2>&1 || fail "Required tool missing: file"
 command -v sha256sum >/dev/null 2>&1 || fail "Required tool missing: sha256sum"
 command -v realpath >/dev/null 2>&1 || fail "Required tool missing: realpath"
 git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Workspace is not a Git repository"
-if [[ -n "$denylist" ]]; then
-  [[ -f "$denylist" && -r "$denylist" ]] || fail "Denylist is missing or unreadable"
+if [[ -n "$denylist" && -n "$denylist_env" ]]; then fail "Use either --denylist or --denylist-env"; fi
+denylist_env_value=""
+if [[ -n "$denylist_env" ]]; then
+  [[ "$denylist_env" =~ ^[A-Z_][A-Z0-9_]*$ ]] || fail "Invalid denylist environment variable name"
+  if declare -p "$denylist_env" >/dev/null 2>&1; then
+    printf -v denylist_env_value '%s' "${!denylist_env}"
+  fi
 fi
 if [[ "$fetch_lfs" == true ]]; then
   command -v git-lfs >/dev/null 2>&1 || fail "--fetch-lfs requested but Git LFS is unavailable"
@@ -42,6 +51,16 @@ fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
+if [[ -n "$denylist_env_value" ]]; then
+  denylist="$tmp/nda-patterns.txt"
+  printf '%s\n' "$denylist_env_value" > "$denylist"
+fi
+if [[ -n "$denylist" ]]; then
+  [[ -f "$denylist" && -r "$denylist" ]] || fail "Denylist is missing or unreadable"
+fi
+if [[ "$require_denylist" == true && -z "$denylist" ]]; then
+  fail "NDA-specific audit requires a configured denylist"
+fi
 inventory="$tmp/inventory"
 findings="$tmp/findings.jsonl"
 : > "$findings"
