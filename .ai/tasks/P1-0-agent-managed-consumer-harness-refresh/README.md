@@ -1,0 +1,49 @@
+# Agent-managed consumer Harness refresh
+
+## Original request
+
+"Make an appropriate PR to harness to clarify this"
+
+The request refers to the prior instruction to refresh Harness automatically during consumer-repository work. Clarify that the agent proactively performs the consumer pin-refresh work and prepares the required reviewed PR, while repository-owner review and merge decisions remain user-controlled.
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 — Stale shared instructions block consumer work; the agent must own proactive refresh execution consistently.
+
+## Context and constraints
+
+- Existing Harness policy defines a dev-first refresh: refresh consumer dev, wait for the resulting stale-feature checks, then refresh affected feature branches and rebuild exact-head work contexts.
+- "Manually" describes an explicit reviewed repository update performed by the agent through the GitHub Connector. It does not mean the user must perform the update.
+- Consumer CI remains read-only with respect to pins, branches and pull-request creation. No workflow dispatch, mutable pin, bot-authored pin update or CI-generated PR is introduced.
+- The agent must inspect current repository state and exact refs, create or update the focused consumer refresh PR, validate its exact head, and continue the prescribed sequence without waiting for a separate user reminder.
+- The user retains consumer PR review, readiness, approval and merge authority. The agent must stop at those genuine owner-controlled decision boundaries and resume after the relevant state changes.
+- Keep the procedure in the canonical session workflow; the integration guide should state the ownership contract and link to that procedure.
+- Preserve the dev-first ordering and the rule that feature branches are refreshed only after a post-merge freshness failure is observed.
+
+## Acceptance criteria
+
+- The workflow explicitly defines proactive agent ownership of consumer Harness refresh detection and execution.
+- The agent is required to create or update a focused consumer-dev refresh PR when Harness dev advances and the consumer pin is stale.
+- The agent updates the submodule gitlink and every reusable-workflow caller to one exact current Harness dev SHA.
+- After the consumer-dev refresh merges, the agent observes the fresh dev-push scan before updating feature PR branches.
+- For each affected feature PR, the agent performs exact-head refresh, rebuilds and reads the work-context package, reconciles the active task plan and reruns required checks.
+- The integration guide clearly distinguishes agent-executed reviewed maintenance from CI automation and user-owned PR decisions.
+- No CI permissions or workflow behavior are expanded to mutate pins, branches or PRs.
+- Documentation links, consistency, repetition and applicable Harness fast validation pass.
+
+## Subtasks
+
+- [ ] Capture request and plan | Record the clarification, constraints, dependencies and acceptance criteria before implementation.
+- [ ] Clarify agent refresh ownership | Define proactive detection and agent execution in the session workflow.
+- [ ] Clarify consumer integration contract | Explain agent-managed PR preparation and owner-controlled review and merge.
+- [ ] Reconcile existing refresh guidance | Remove ambiguity while preserving dev-first sequencing and CI read-only behavior.
+- [ ] Validate documentation changes | Check links, repetition, workflow consistency and the complete diff.
+- [ ] Validate exact PR head | Run required fast validation and record evidence in the PR handoff.
+
+## Pull-request allocation
+
+- Unassigned
