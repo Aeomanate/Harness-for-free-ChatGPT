@@ -45,7 +45,7 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 - [x] Preserve executable generator mode | Keep the work-context builder executable after the source update.
 - [x] Fix generated index regression phrase | Preserve the existing nested-agent discovery assertion.
 - [x] Fix no-index fallback assertion | Match the clarified target-index fallback wording.
-- [x] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/...` root.
+- [x] Map consumer submodule paths in packages | Resolve target `.harness/... ` links against the packaged `harness/ ` root.
 - [x] Require integration guide in every package | Load the canonical authority and path-mapping contract before every consumer task.
 - [x] Fix integration guide order assertion | Match the generated guide link and final task gate exactly.
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
@@ -102,6 +102,8 @@ Original request:
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 0c814579a0f2d516567688e2044b9308c8dec340 | Unify consumer and Harness instruction loading | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
+| b3095c9c5ed61612f0e3027317845735227045fe | Unify consumer and Harness instruction loading | Verify missing-source handling | The commit was published with a descriptive label that did not exactly match the canonical task subtask; record exact ownership without rewriting history. |
+| ce999a8597488103dae99bf741e5e1c2c68b5eab | Unify consumer and Harness instruction loading | Extend summary carry-forward contract | The authored commit adds the target-workflow source-input requirement to the existing continuation-summary contract. |
 
 
 ## Follow-up request - carry target-required source inputs through continuation
@@ -144,8 +146,3 @@ Original request:
 
 
 - [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
-
-| Commit SHA | Original task | Subtask label | Reason |
-|---|---|---|---|
-| b3095c9c5ed61612f0e3027317845735227045fe | Unify consumer and Harness instruction loading | Verify missing-source handling | The commit was published with a descriptive label that did not exactly match the canonical task subtask; record exact ownership without rewriting history. |
-| ce999a8597488103dae99bf741e5e1c2c68b5eab | Unify consumer and Harness instruction loading | Extend summary carry-forward contract | The authored commit adds the target-workflow source-input requirement to the existing continuation-summary contract. |
