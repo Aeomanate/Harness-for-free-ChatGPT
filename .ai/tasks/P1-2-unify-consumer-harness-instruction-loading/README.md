@@ -193,6 +193,10 @@ Original request:
 - [ ] Correct receipt utility invocation documentation | Show the correct command path for Harness and consumer repositories and clarify the utility's mandatory workflow use.
 - [ ] Integrate receipt regression tests into fast and full CI | Make receipt behavior a required Harness check.
 - [ ] Complete NDA history audit and report coverage | Inspect all reachable refs and Git objects with content-aware checks; record inaccessible stores and unresolved criteria.
+- [x] Capture Git object audit tool scope | Record full-clone object scanning, custom NDA patterns and coverage limits before implementation.
+- [ ] Implement Git object history audit | Scan every Git object present in the full clone, including historical blobs and commit/tag metadata.
+- [ ] Test Git object audit coverage | Verify text, binary, custom denylist, unreachable objects and metadata-only reports.
+- [ ] Run exact-head Git object audit | Inspect findings, LFS coverage and repository release asset inventory.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
 - [x] Capture consumer workspace receipt requirement | Record the need to run the shared receipt utility against the target checkout.
 - [ ] Support consumer workspace root in receipt tool | Honor the target repository root supplied by the consuming workflow.
