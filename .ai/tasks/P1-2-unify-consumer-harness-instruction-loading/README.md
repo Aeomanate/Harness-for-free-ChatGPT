@@ -204,6 +204,8 @@ Original request:
 - [ ] Test Git object audit coverage | Verify text, binary, custom denylist, unreachable objects and metadata-only reports.
 - [x] Capture Git object audit CI integration requirement | Record the full-validation scan and report artifact scope.
 - [ ] Integrate Git object audit into full CI | Scan the complete Git object database available to the full checkout and emit a metadata-only report.
+- [x] Capture Git object audit documentation requirement | Record the exact full-history command, denylist requirement and coverage boundaries.
+- [ ] Document Git object audit procedure and coverage limits | Explain full-clone scanning, external NDA patterns, LFS handling and non-rewrite remediation.
 - [ ] Publish history audit report artifact | Preserve object counts, refs, coverage gaps and finding identifiers for review.
 - [ ] Run exact-head Git object audit | Inspect findings, LFS coverage and repository release asset inventory.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
