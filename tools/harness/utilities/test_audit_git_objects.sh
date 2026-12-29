@@ -77,3 +77,24 @@ jq -e '.coverage.lfs.pointer_count == 2 and .coverage.lfs.scanned_count == 1 and
   exit 1
 }
 printf 'PASS: materialized LFS object content scanned without git-lfs executable dependency\n'
+
+# A secret supplied through the process environment is materialized only inside the temporary directory.
+NDA_TEST_PATTERNS='NDA-CUSTOM-TEST-MARKER'
+export NDA_TEST_PATTERNS
+if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/secret.json --denylist-env NDA_TEST_PATTERNS --require-denylist --strict >/dev/null 2>&1); then
+  echo "strict audit unexpectedly accepted secret-pattern findings" >&2
+  exit 1
+fi
+jq -e '.coverage.nda_specific_coverage == "custom-denylist-configured" and .coverage.denylist_pattern_count == 1 and .coverage.denylist_sha256 != null' "$REPO/snapshot/secret.json" >/dev/null || {
+  echo "external secret denylist was not applied" >&2
+  exit 1
+}
+if grep -Fq 'NDA-CUSTOM-TEST-MARKER' "$REPO/snapshot/secret.json"; then
+  echo "history audit report leaked the secret pattern" >&2
+  exit 1
+fi
+if (cd "$REPO" && unset NDA_TEST_MISSING && bash tools/harness/utilities/audit_git_objects.sh --output snapshot/missing-secret.json --denylist-env NDA_TEST_MISSING --require-denylist >/dev/null 2>&1); then
+  echo "required missing NDA pattern secret was accepted" >&2
+  exit 1
+fi
+printf 'PASS: external NDA patterns are consumed without disclosure and required absence is rejected\\n'
