@@ -12,7 +12,45 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Then reread the active task record and only the artefacts needed to establish its current state.
 - Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
-- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
+- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state. Every generated summary must carry forward the mandatory first-action block defined below.
+
+## Session summary carry-forward contract
+
+Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with a clearly labelled **MANDATORY NEXT ACTION - RELOAD CURRENT REPOSITORY INSTRUCTIONS** block. Use the following explicit instruction so the next session can complete the full preflight:
+
+> Before any response or repository action, reread the current repository's root `INDEX.md`, `README.md`, `AGENTS.md`, `.ai/README.md`, every standard listed in `.ai/standards/README.md`, every workflow listed in `.ai/workflows/README.md`, and the active task record. Do not rely on this summary as a substitute. Verify current branches, PRs, exact heads and CI evidence after the reading gate.
+
+For work in a consuming repository, the same summary block must additionally say:
+
+> Start with the generated work-context `INDEX.md` and `manifest.json`. Read both the target and Harness root indexes and root agent entrypoints, complete both repositories' full mandatory reading sets, read the canonical Harness integration guide, and discover/load applicable nested agent instructions before task-specific analysis or repository action.
+
+The block must appear at the top of the summary, before task status, plans or historical detail. It must be present even when the summary is brief or generated automatically. A summary may identify likely files and last-known status, but must state that these are navigation hints requiring fresh verification. It must never imply that the next session has completed the preflight; only the continuing session can report completion after actually rereading the sources. If a summary format or generator is introduced later, it must emit this block by default.
+
+After the paired repository preflight, the summary must also direct the next session to follow the target repository's canonical workflow for task-required source inputs. Read the complete authoritative baseline, required user-provided notes, reference examples, specifications and task artefacts before relying on their contents. Verify each required input directly at its documented path or attachment location. A path mentioned in a summary does not prove that the source exists or is current. If a required input is missing, inaccessible or stale, stop the operation that depends on it, report the exact source and the smallest action needed to recover it, and continue independent work where safe. Keep the names and domain-specific source requirements in the target repository's workflow; this shared contract defines only the reusable continuation obligation.
+
+## Continuation preflight receipt
+
+For each continuation that depends on repository instructions or task inputs, prepare a JSON manifest and generate a revision-bound receipt with `tools/harness/utilities/record_preflight_receipt.sh`. The manifest uses schema version 1, the exact current Git HEAD in `revision`, and a `sources` array. Each source has a unique `id`, `required` boolean, `read_status` (`opened` or `not_opened`), and exactly one of `path` or `external_path`. An opened source must include `expected_sha256`, computed from the exact bytes after the source was read. Repository paths are relative to the checkout root. External attachments must be materialized locally and supplied through `external_path`; the receipt records their label, hash and byte count without recording the absolute path.
+
+Run:
+
+```bash
+# From the Harness repository root:
+bash tools/harness/utilities/record_preflight_receipt.sh \
+  --manifest /path/to/preflight-manifest.json \
+  --output snapshot/preflight-receipt.json
+
+# From a consumer repository with the Harness submodule:
+HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
+  bash .harness/tools/harness/utilities/record_preflight_receipt.sh \
+  --manifest /path/to/preflight-manifest.json \
+  --output snapshot/preflight-receipt.json
+```
+
+The consumer command explicitly sets `HARNESS_WORKSPACE_ROOT` to the target repository root because the utility is stored inside the Harness submodule. Mark a source as `opened` only after actually reading its complete contents. The manifest's read status is an agent attestation; the utility verifies the selected revision, path containment, availability and SHA-256 identity. It does not prove semantic comprehension. The receipt records the current repository and branch, exact HEAD, manifest hash, each source's status and identity, and an overall completeness result. It contains no source contents.
+
+A required source that is missing, inaccessible, stale, unverified or marked `not_opened` makes the receipt incomplete and the command exits nonzero. Block operations that depend on that source and report the exact blocker. Optional missing sources remain visible in the receipt and do not block completion. Never describe an incomplete receipt as a completed preflight. Keep generated receipts outside tracked source files and include the sanitized receipt in the session handoff when it materially supports the work.
+
 - Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
 
@@ -163,3 +201,33 @@ A stable promotion advances `main` before the matching main-to-dev synchronizati
 - A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
 - The Harness freshness gate runs on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev except the exact main-to-dev synchronization PR. The release-table checker retains its separate ready-for-review policy.
 - After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.
+
+
+## Git object history audit
+
+When the task requires confirming that repository history contains no NDA-restricted material, run `tools/harness/utilities/audit_git_objects.sh` from a full Git checkout. The audit scans every Git object present in that clone, including unreachable objects, commit and tag metadata, trees, historical text/binary blobs, and materialized Git LFS objects. It records object IDs, ref inventory, counts, match categories and coverage status without reproducing matched content.
+
+Harness repository command:
+
+```bash
+bash tools/harness/utilities/audit_git_objects.sh \
+  --output snapshot/history-audit.json \
+  --denylist /path/outside/repository/nda-patterns.txt \
+  --strict
+```
+
+Consumer repository command:
+
+```bash
+HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
+  bash .harness/tools/harness/utilities/audit_git_objects.sh \
+  --output snapshot/history-audit.json \
+  --denylist /path/outside/repository/nda-patterns.txt \
+  --strict
+```
+
+The denylist is a user-provided set of regular expressions for restricted customer/employer names, product or project identifiers, proprietary filenames, and other known NDA markers. Keep it outside the repository; the report stores only its SHA-256 and active-pattern count. Without a denylist, the scan reports generic confidentiality markers and common credential patterns. That generic scan is useful triage and does not establish NDA clearance.
+
+Use a full checkout (`fetch-depth: 0`) so all advertised branches and tags are present. The scanner includes unreachable objects already present in the local object database. It cannot inspect server-side objects that GitHub does not advertise or make fetchable. If LFS pointers exist, the report is incomplete until their corresponding LFS objects are available and scanned; use `--fetch-lfs` when Git LFS and network access are available. Release assets are outside Git history and require a separate repository-release inventory.
+
+Full Harness CI runs the generic object scan and attaches `history-audit.json` to its full validation artifact. Review every reported object ID against the denylist and the affected refs. A match requires content-owner review and a remediation plan. Preserve history by default; obtain explicit authorization before any history rewrite or force update. Never put matched content or the denylist itself in task records, reports, logs or PR descriptions.
