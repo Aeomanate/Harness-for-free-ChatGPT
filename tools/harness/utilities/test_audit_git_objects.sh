@@ -52,7 +52,7 @@ printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%064d\nsize 10\n'
 git -C "$REPO" add lfs-pointer.txt
 git -C "$REPO" commit -qm "Add LFS pointer fixture"
 (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/lfs.json >/dev/null)
-jq -e '.coverage.lfs.pointer_count == 1 and .coverage.complete == false and .coverage.lfs.missing_count == 1' "$REPO/snapshot/lfs.json" >/dev/null || {
+jq -e '.coverage.lfs.pointer_count == 1 and .summary.complete == false and .coverage.lfs.missing_count == 1' "$REPO/snapshot/lfs.json" >/dev/null || {
   echo "unavailable LFS object was not reported as incomplete" >&2
   exit 1
 }
