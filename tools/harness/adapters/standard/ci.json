@@ -290,6 +290,17 @@
         "tools/harness/utilities/record_preflight_receipt.sh",
         "tools/harness/utilities/test_preflight_receipt.sh"
       ]
+    },
+    {
+      "name": "Git object history audit contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/test_audit_git_objects.sh"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/audit_git_objects.sh",
+        "tools/harness/utilities/test_audit_git_objects.sh"
+      ]
     }
   ],
   "full": [
@@ -577,6 +588,29 @@
       "required_paths": [
         "tools/harness/utilities/record_preflight_receipt.sh",
         "tools/harness/utilities/test_preflight_receipt.sh"
+      ]
+    },
+    {
+      "name": "Git object history audit contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/test_audit_git_objects.sh"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/audit_git_objects.sh",
+        "tools/harness/utilities/test_audit_git_objects.sh"
+      ]
+    },
+    {
+      "name": "Full Git object history audit",
+      "command": [
+        "bash",
+        "tools/harness/utilities/audit_git_objects.sh",
+        "--output",
+        "snapshot/history-audit.json"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/audit_git_objects.sh"
       ]
     }
   ],
