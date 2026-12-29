@@ -545,9 +545,10 @@ The Harness dev revision at discovery is `8dd8dc8b077d4ccf2518227273c9a6b86dd3cb
 - [x] Register and document regression coverage | Added the behavior test to fast/full adapters and documented utility/ownership.
 - [ ] Validate exact Harness PR head | Pass focused behavior tests, workflow validation, fast checks, ready-only full validation and version validation.
 - [ ] Refresh and validate Klawing PR #34 and PR #36 | Update both branches to the merged Harness dev SHA, rebuild exact-head work contexts and verify consumer CI; keep PR #36 draft.
+- [x] Record merge-candidate fix PR allocation | Opened draft PR #224 with the canonical task scope, acceptance criteria and overlap review.
 
 ### Pull-request allocation
 
 - Branch: `P0-0-fix-consumer-merge-candidate-base-validation`
 - Base: `dev`
-- PR: pending creation.
+- PR: [#224](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/224).
