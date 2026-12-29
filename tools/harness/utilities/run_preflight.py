@@ -86,7 +86,7 @@ def mandatory_section(index: Path) -> list[str]:
         (i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")),
         len(lines),
     )
-    return linked_sources_from_text("\n".join(lines[start:end]), index, index.parent.parent)
+    return linked_sources_from_text("\n".join(lines[start:end]), index, index.parent)
 
 
 def linked_sources_from_text(text: str, index: Path, root: Path) -> list[str]:
@@ -108,10 +108,7 @@ def nested_agent_files(root: Path) -> list[str]:
     found = []
     for directory, subdirs, filenames in os.walk(root):
         current = Path(directory)
-        subdirs[:] = sorted(
-            name for name in subdirs
-            if name not in SKIP_DIRS and not (current == root and name == ".github" and False)
-        )
+        subdirs[:] = sorted(name for name in subdirs if name not in SKIP_DIRS)
         for filename in filenames:
             path = current / filename
             relative = path.relative_to(root).as_posix()
@@ -303,9 +300,6 @@ def main() -> int:
     roots = [Path(args.root).resolve(), *(Path(value).resolve() for value in args.paired_root)]
     if len(set(roots)) != len(roots):
         fail("repository roots must be unique")
-    if args.paired_root and not args.package_root:
-        fail("--package-root is required when reading paired consumer and Harness repositories")
-
     receipt_dir = Path(args.receipt_dir)
     if (
         receipt_dir.is_absolute()
@@ -322,6 +316,9 @@ def main() -> int:
         receipt.unlink(missing_ok=True)
         receipt_paths.append(receipt)
 
+    if args.paired_root and not args.package_root:
+        fail("--package-root is required when reading paired consumer and Harness repositories")
+
     package = package_sources(args.package_root)
     root_sets = []
     for index, root in enumerate(roots):
@@ -330,11 +327,21 @@ def main() -> int:
             discover_root(root, allow_missing_index=(index == 0 and bool(args.package_root))),
         ))
     task_sources = parse_repo_extra(roots[0], args.task_record, args.source)
-    attachments = external_sources([
-        (source_id, label, Path(raw_path))
-        for item in args.external_source
-        for source_id, label, raw_path in [item.split("=", 2)]
-    ])
+    attachment_items = []
+    for item in args.external_source:
+        parts = item.split("=", 2)
+        if len(parts) != 3:
+            fail(f"--external-source requires ID=LABEL=absolute-path: {item}")
+        source_id, label, raw_path = parts
+        path = Path(raw_path)
+        if not path.is_absolute():
+            fail(f"external source path must be absolute: {label}")
+        attachment_items.append((source_id, label, path))
+    attachments = external_sources(attachment_items)
+
+    receipt_tool = Path(__file__).resolve().with_name("record_preflight_receipt.sh")
+    if not receipt_tool.is_file():
+        fail("record_preflight_receipt.sh is missing beside this runner")
 
     receipt_records = [[] for _ in roots]
     invocation = uuid.uuid4().hex
@@ -357,9 +364,6 @@ def main() -> int:
         digest, _ = emit("external", label, path)
         receipt_records[0].append(source_record(source_id, label, path, roots[0], digest))
 
-    receipt_tool = Path(__file__).resolve().with_name("record_preflight_receipt.sh")
-    if not receipt_tool.is_file():
-        fail("record_preflight_receipt.sh is missing beside this runner")
     for index, root in enumerate(roots):
         create_receipt(root, receipt_tool, receipt_paths[index], invocation, receipt_records[index])
         print(

@@ -41,7 +41,7 @@ python3 tools/harness/utilities/run_preflight.py \
   --receipt-dir snapshot
 ```
 
-Consumer repository with the Harness submodule (set `ACTIVE_TASK_RECORD` to the target task record first):
+Consumer repository with the Harness submodule (set `ACTIVE_TASK_RECORD` to the target task record and `WORK_CONTEXT_DIR` to the extracted package directory first):
 
 ```bash
 python3 .harness/tools/harness/utilities/run_preflight.py \
