@@ -46,6 +46,7 @@ P1 - Stale shared instructions block consumer work; the agent must own proactive
 - [ ] Validate exact PR head | Run required fast validation and record evidence in the PR handoff.
 - [x] Repair CI validation findings | Map the rejected commit and normalize task-record punctuation.
 - [x] Clarify CI boundary | State the agent and CI responsibilities for consumer pin refresh.
+- [x] Preserve repository authorization | Limit agent-managed refresh to user-authorized consumer work.
 
 ## Pull-request allocation
 
@@ -58,3 +59,5 @@ P1 - Stale shared instructions block consumer work; the agent must own proactive
 |---|---|---|---|
 | 88a305c56de047ef6f5186c8937eb7d7b8001151 | Agent-managed consumer Harness refresh | Clarify consumer integration contract | The commit subject uses the legacy label "Clarify consumer refresh contract"; its change clarifies the existing consumer integration ownership contract. |
 | ce24af4911fad58a2d089cb3be8fe77496a8575a | Agent-managed consumer Harness refresh | Clarify CI boundary | The commit updates the consumer integration guide to assign pin-refresh PR preparation to the agent while preserving CI read-only behavior. |
+| 52265c786d6ccef9da6e7e73e29000111b4a094d | Agent-managed consumer Harness refresh | Preserve repository authorization | The session workflow explicitly limits proactive refresh to consumer work authorized by the user. |
+| be59ab4c342a87c1365af71bfc6ac4c360fa69b6 | Agent-managed consumer Harness refresh | Preserve repository authorization | The integration guide applies the same user-authorization boundary to consumer refresh execution. |
