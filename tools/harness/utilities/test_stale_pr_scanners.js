@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { notifyStaleConsumerPrs } = require('../../../.github/scripts/notify-stale-consumer-prs.js');
 const { notifyStaleHarnessPrs } = require('../../../.github/scripts/notify-stale-harness-prs.js');
+const { formatStatusDescription } = require('../../../.github/scripts/publish-harness-freshness.js');
 
 const owner = 'Aeomanate';
 const consumerRepo = 'Docs';
@@ -17,14 +18,12 @@ const featureHeadSha = 'e'.repeat(40);
 const stableHarnessSha = 'f'.repeat(40);
 const changedPath = '.ai/workflows/WORKFLOW.md';
 
-function marker() {
-  return [
-    'HARNESS_FRESHNESS_V1',
-    'TARGET_BASE_SHA=' + oldBaseSha,
-    'HARNESS_TESTED_SHA=' + stableHarnessSha,
-    'CURRENT_BASE_SHA=' + oldBaseSha,
-    'CURRENT_HARNESS_SHA=' + stableHarnessSha,
-  ].join('\n');
+function markerDescription() {
+  return formatStatusDescription('success', {
+    currentBaseSha: oldBaseSha,
+    harnessTestedSha: stableHarnessSha,
+    currentHarnessSha: stableHarnessSha,
+  });
 }
 
 function makePr(number, headRef, headSha, baseSha = devSha, fullName = consumerFullName) {
@@ -36,8 +35,8 @@ function makePr(number, headRef, headSha, baseSha = devSha, fullName = consumerF
   };
 }
 
-function mockGitHub({ prs, refs, previousChecks = false }) {
-  const state = { created: [], updated: [], comments: [], comparisons: [] };
+function mockGitHub({ prs, refs, previousChecks = false, previousStatuses = false }) {
+  const state = { created: [], updated: [], statusesCreated: [], statusReads: [], comments: [], comparisons: [] };
   const github = {
     paginate: async () => prs,
     graphql: async () => ({}),
@@ -56,7 +55,7 @@ function mockGitHub({ prs, refs, previousChecks = false }) {
         listForRef: async ({ ref }) => ({
           data: {
             check_runs: previousChecks
-              ? [{ id: ref, name: 'Harness freshness', completed_at: '2026-12-01T00:00:00Z', output: { summary: marker() } }]
+              ? [{ id: ref, name: 'Harness freshness', completed_at: '2026-12-01T00:00:00Z', output: { summary: 'legacy Harness freshness check' } }]
               : [],
           },
         }),
@@ -64,6 +63,15 @@ function mockGitHub({ prs, refs, previousChecks = false }) {
         update: async (args) => { state.updated.push(args); return { data: args }; },
       },
       repos: {
+        listCommitStatusesForRef: async ({ ref }) => {
+          state.statusReads.push(ref);
+          return {
+            data: previousStatuses
+              ? [{ id: ref, context: 'Harness freshness', state: 'success', created_at: '2026-12-01T00:00:00Z', description: markerDescription() }]
+              : [],
+          };
+        },
+        createCommitStatus: async (args) => { state.statusesCreated.push(args); return { data: { id: state.statusesCreated.length, ...args } }; },
         compareCommits: async ({ base, head }) => {
           state.comparisons.push({ base, head });
           return {
@@ -96,23 +104,25 @@ async function testConsumerScanner() {
   const { github, state } = mockGitHub({
     prs,
     refs: { 'heads/main': mainSha, 'heads/dev': devSha },
-    previousChecks: true,
+    previousStatuses: true,
   });
   await notifyStaleConsumerPrs({
     github,
-    context: { repo: { owner, repo: consumerRepo } },
+    context: { repo: { owner, repo: consumerRepo }, runId: 123, runAttempt: 1 },
     core: { info() {}, warning() {} },
     currentHarnessSha: stableHarnessSha,
     syncHeadRef: 'main',
     syncBaseRef: 'dev',
   });
-  assert.equal(state.updated.length, 3);
-  assert.equal(state.updated.find((check) => check.check_run_id === mainSha)?.conclusion, 'success',
+  assert.equal(state.statusesCreated.length, 3);
+  assert.equal(state.statusesCreated.find((status) => status.sha === mainSha)?.state, 'success',
     'exact current main-to-dev sync PR should remain current');
-  assert.equal(state.updated.find((check) => check.check_run_id === staleHeadSha)?.conclusion, 'failure',
+  assert.equal(state.statusesCreated.find((status) => status.sha === staleHeadSha)?.state, 'failure',
     'stale main-to-dev PR must fail freshness');
-  assert.equal(state.updated.find((check) => check.check_run_id === featureHeadSha)?.conclusion, 'failure',
+  assert.equal(state.statusesCreated.find((status) => status.sha === featureHeadSha)?.state, 'failure',
     'ordinary feature PR must fail when target Harness instructions changed');
+  assert.ok(state.statusesCreated.every((status) => status.context === 'Harness freshness'));
+  assert.ok(state.statusesCreated.every((status) => status.target_url === 'https://github.com/Aeomanate/Docs/actions/runs/123/attempts/1'));
   assert.equal(state.comparisons.length, 2, 'only stale sync and feature PRs should compare target paths');
   assert.equal(state.comments.length, 2, 'only stale sync and feature PRs should be notified');
 }

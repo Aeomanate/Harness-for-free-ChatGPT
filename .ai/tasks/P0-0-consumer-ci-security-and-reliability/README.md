@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P0 — Critical security and revision-integrity acceptance; it blocks dependent review-workflow acceptance.
+P0 - Critical security and revision-integrity acceptance; it blocks dependent review-workflow acceptance.
 
 ## Context and constraints
 
@@ -196,7 +196,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - The branch was refreshed from current `dev` after the branch-routing and behavior-focused test standards merged. The updated workflow and standards were reread; regression coverage is behavior-based.
 
 
-## Follow-up request — manual, context-first Harness refresh (2026-12-26)
+## Follow-up request - manual, context-first Harness refresh (2026-12-26)
 
 ### Original request
 
@@ -263,7 +263,7 @@ P0 — Critical security and revision-integrity acceptance; it blocks dependent 
 - Read the new P1-2 task and updated PR commit-range validator; the merge preserves the exact GitHub Actions bot-owned one-shot commit exemption and user-authored negative case.
 
 
-## Follow-up finding — merged PR event revalidated after merge (2026-12-26)
+## Follow-up finding - merged PR event revalidated after merge (2026-12-26)
 
 The stable-promotion PR #141 produced a delayed validation run after it had merged. The workflow reused the closed PR payload as active context, then the commit-range checker correctly rejected the now-empty range because all commits were already reachable from the updated base. This left the required `validate` check failing on the former `dev` head after successful promotion.
 
@@ -275,13 +275,13 @@ Acceptance criteria:
 - Behavior tests cover open, closed, merged and push-associated PR contexts.
 
 
-Verification — post-merge PR context:
+Verification - post-merge PR context:
 
 - Exact-head push CI [run 51964693052](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51964693052) passed, including workflow-definition validation, PR-context behavior tests, fast repository checks, repetition review and exact-head snapshot creation.
 - Full repository validation was skipped because PR #155 remains a draft; it runs after the user marks the PR ready.
 
 
-## Follow-up finding — exact-dev maintenance refresh rejected by source-head merge-tree check (2026-12-26)
+## Follow-up finding - exact-dev maintenance refresh rejected by source-head merge-tree check (2026-12-26)
 
 The manual refresh PR #158 uses the exact current `dev` head as its source and the existing P0 feature branch as its target. The source head is itself a `main` → `dev` merge commit; it is not a merge into the feature target, so the source-head merge-tree checker cannot identify a target-side parent and rejects the refresh. The GitHub proposed merge candidate is a separate merge into the feature branch and must remain checked.
 
@@ -293,7 +293,7 @@ Acceptance criteria:
 - Behavior tests cover exact current-dev refreshes, stale source heads and protected base branches.
 
 
-## Follow-up finding — PR readiness must remain user-controlled (2026-12-26)
+## Follow-up finding - PR readiness must remain user-controlled (2026-12-26)
 
 The Harness CI workflow converts a ready PR back to draft after full validation fails. The reusable consumer CI workflow does the same, and the stable release publisher converts ready dev-target PRs to draft while waiting for main-to-dev synchronization. These automated state mutations override the user's review decision and rely on PR write permission; the CI log already showed the mutation failing because the integration lacks that permission.
 
@@ -307,13 +307,13 @@ Acceptance criteria:
 - Update the session workflow to state that the user owns readiness transitions and CI/release workflows never change them.
 
 
-Verification — PR readiness ownership:
+Verification - PR readiness ownership:
 
 - Exact-head push CI [run 51965954413](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51965954413) passed, including workflow-definition validation and fast repository checks.
 - Full validation was skipped because PR #155 remains draft; no workflow changed its draft/ready state.
 
 
-## Follow-up finding — PR event payload omitted the nested pull-request object (2026-12-26)
+## Follow-up finding - PR event payload omitted the nested pull-request object (2026-12-26)
 
 The refresh PR #158 validation event reached the workflow without `context.payload.pull_request`. The resolver treated `context.ref` (`refs/pull/158/merge`) as a branch name, searched for an open PR with that head ref, and returned no PR context. As a result, the commit/body/merge-tree gates were skipped even though the PR was open.
 
@@ -326,14 +326,14 @@ Acceptance criteria:
 - Behavior tests cover nested payload, root-number fallback, push lookup and closed/merged cases.
 
 
-### Verification — scan-only routing and exact-dev refresh (2026-12-26)
+### Verification - scan-only routing and exact-dev refresh (2026-12-26)
 
 - Exact-head push run [51969970966](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970966) passed workflow-definition validation, fast and full adapter suites, behavior tests for PR context and both event routers, merge-tree classifier self-tests, repetition review, patch-applier contract and exact-head snapshot creation.
 - Harness version lifecycle validation [51969970975](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51969970975) passed.
 - Dev pushes now run stale-PR notification and release-table checks only; repository validation steps are skipped on protected long-lived branch pushes.
 
 
-## Follow-up request — dev-first refresh and accurate work-context provenance (2026-12-27)
+## Follow-up request - dev-first refresh and accurate work-context provenance (2026-12-27)
 
 ### Original request
 
@@ -386,7 +386,7 @@ Acceptance criteria:
 - PR #168 targets `dev` from `P0-4-work-context-provenance-and-dev-first-refresh`; keep it Draft until exact-head full validation passes.
 
 
-## Follow-up finding — freshness check can pass with missing current Harness SHA (2026-12-27)
+## Follow-up finding - freshness check can pass with missing current Harness SHA (2026-12-27)
 
 A real Klawing PR #26 validation run published a green required `Harness freshness` check, but its output contained `CURRENT_HARNESS_SHA=undefined`. The workflow step reads `process.env.HARNESS_CURRENT_SHA` without declaring that variable in the step's `env` block. It also decides success from `REFRESH_OUTCOME` alone, so missing revision evidence does not fail closed. Klawing's `MainProtect` ruleset then rejected merge with `Required status check "Harness freshness" is expected`, despite the green check-run.
 
@@ -394,6 +394,7 @@ A real Klawing PR #26 validation run published a green required `Harness freshne
 
 - Pass `steps.refresh.outputs.harness_current_sha` explicitly to the publishing step.
 - Publish success only when refresh succeeded and all required revision fields are non-empty and internally consistent.
+- Route scheduled/dev-push stale-PR scans through the same commit-status context; preserve the last validated base and Harness revisions in its compact status description.
 - If current Harness SHA is absent, publish a failed freshness check with a clear diagnostic; do not report success.
 - Preserve stale/failed refresh behavior and prior evidence marker handling.
 - Extract the publishing decision into a small testable helper if needed; behavior tests must verify check create/update outcomes, not source-string presence.
@@ -413,13 +414,13 @@ A real Klawing PR #26 validation run published a green required `Harness freshne
 
 - Branch: `P0-0-fix-freshness-check-evidence`
 - Base: `dev`
-- PR: pending creation.
+- PR: #223.
 
-## Follow-up finding — real consumer still rejects the successful freshness check (2026-12-27)
+## Follow-up finding - real consumer still rejects the successful freshness check (2026-12-27)
 
 Klawing PR #28 is an exact `main` → `dev` synchronization PR. Its current `Harness freshness` check-run (161170556202) is completed successfully and records the exact current target base `506a502764db679c22d9d0f33c7bfad7dd25332e` and Harness dev `a701a97c1acfd874e25fb62870cdfaff16b3f706`. All other required PR checks also pass, but GitHub still rejects the merge with `Required status check "Harness freshness" is expected.`
 
-The publisher updates the same completed check-run in place across repeated PR events. The check-run remains attached to its original check suite (140923641262), while later check suites for the same PR/head are created without a new `Harness freshness` run. A separate consumer feature PR #29 created its freshness check-run on its initial validation and merged successfully. This supports—but does not yet prove—the hypothesis that updating a completed check-run from an older suite is not sufficient for the consumer's required ruleset.
+The publisher updates the same completed check-run in place across repeated PR events. The check-run remains attached to its original check suite (140923641262), while later check suites for the same PR/head are created without a new `Harness freshness` run. A separate consumer feature PR #29 created its freshness check-run on its initial validation and merged successfully. This supports-but does not yet prove-the hypothesis that updating a completed check-run from an older suite is not sufficient for the consumer's required ruleset.
 
 ### Correction to previous PR allocation
 
@@ -442,7 +443,7 @@ The publisher updates the same completed check-run in place across repeated PR e
 
 ### Current PR allocation
 
-- PR #205: https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/205 — fresh required check-run per PR validation attempt.
+- PR #205: https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/205 - fresh required check-run per PR validation attempt.
 
 ### Consumer-verification sequencing
 
@@ -455,3 +456,44 @@ The new publisher cannot be exercised by Klawing while it remains only on this H
 - PR #194 merged to `dev`; exact-head full CI run #52114959249 and version validation run #52114959220 passed.
 - PR #205 merged to `dev`; exact-head full CI run #52162513617 and version validation run #52162513685 passed.
 - The remaining blocker is consumer-side acceptance: refresh Klawing `dev` to the merged Harness `dev` and verify that the newest `Harness freshness` check satisfies Klawing `MainProtect` on PR #28. The latest `Verify real consumer required check` subtask remains unchecked; no Harness `main` promotion is authorized by this task.
+
+
+## Follow-up finding - required freshness check remains expected across check suites (2026-12-29)
+
+### Request and observed state
+
+Request reconstruction: resolve the required `Harness freshness` status so Klawing PR #35 can merge through its existing protected ruleset, then continue the authorized merge sequence.
+
+Klawing PR #35 head `cfc64ba72f38ac94a7b31a23f97d5e105abc71d3` has nine successful check runs, including a successful `Harness freshness` check from GitHub Actions integration 15368. Its check run belongs to suite `141447472876`, while the later Repository CI run belongs to suite `141447490085`. The exact head's commit-status endpoint reports `pending` with zero statuses. Klawing ruleset `MainProtect` requires context `Harness freshness` from integration 15368 and rejects the merge as expected.
+
+The current publisher creates a new check run through `github.rest.checks.create` using the workflow's `GITHUB_TOKEN`. Unique check-run IDs per attempt (introduced by PR #205) still allow GitHub to associate the manually created run with an earlier check suite. The required check therefore remains absent from the latest suite.
+
+### Scope and acceptance
+
+- Publish the required `Harness freshness` result as a commit status using `github.rest.repos.createCommitStatus`, with exact PR head SHA and context.
+- Preserve the fail-closed revision-evidence decision and concise success/failure diagnostics.
+- Preserve previous successful evidence markers in a failed status description or workflow-owned log evidence where useful; do not depend on check-run output fields.
+- Remove manual check-run creation and check-run lookup from this publisher.
+- Grant `statuses: write` in the reusable workflow and the consuming caller's reusable-workflow job.
+- Update the canonical consumer integration guide and caller example to include the required permission.
+- Behavior tests cover valid success, failed refresh, missing/invalid SHA evidence, tested/current Harness mismatch, exact PR head SHA, exact context, repeated attempts updating the same status context, refusal to publish without a valid PR head, and stale-scan suppression when a newer status arrives during comparison.
+- Verify on Klawing PR #35 that the commit-status endpoint contains the required context from integration 15368 and that `MainProtect` accepts the exact head without bypass.
+
+### Ordered subtasks
+
+- [x] Capture status-publisher defect | Record the stale-suite evidence, required context and current publisher behavior.
+- [x] Migrate stale-PR scan publisher | Publish scanner outcomes through the same commit-status context and preserve prior revision evidence.
+- [x] Publish freshness as commit status | Replace manual check-run creation with a commit status on the exact PR head.
+- [x] Grant reusable status-write permission | Grant status publication and lookup in the reusable workflow.
+- [ ] Grant consumer caller status permission | Pass statuses: write from the consuming workflow job.
+- [x] Update consumer integration contract | Document the status permission in the canonical guide and example.
+- [x] Test status publication behavior | Cover success, failure, evidence validation, repeated attempts and scanner writes.
+- [ ] Validate Harness PR head | Pass focused tests, workflow validation, fast checks and ready-only full validation.
+- [ ] Refresh Klawing PR #35 | Pin the merged Harness dev SHA and grant the caller permission.
+- [ ] Verify MainProtect accepts PR #35 | Confirm the required status is recognized and merge normally.
+
+### Pull-request allocation
+
+- Branch: `P0-0-fix-freshness-status-publication`
+- Base: `dev`
+- PR: pending creation.
