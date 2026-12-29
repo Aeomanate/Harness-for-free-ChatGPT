@@ -414,7 +414,7 @@ A real Klawing PR #26 validation run published a green required `Harness freshne
 
 - Branch: `P0-0-fix-freshness-check-evidence`
 - Base: `dev`
-- PR: pending creation.
+- PR: #223.
 
 ## Follow-up finding — real consumer still rejects the successful freshness check (2026-12-27)
 
@@ -476,7 +476,7 @@ The current publisher creates a new check run through `github.rest.checks.create
 - Remove manual check-run creation and check-run lookup from this publisher.
 - Grant `statuses: write` in the reusable workflow and the consuming caller's reusable-workflow job.
 - Update the canonical consumer integration guide and caller example to include the required permission.
-- Behavior tests cover valid success, failed refresh, missing/invalid SHA evidence, tested/current Harness mismatch, exact PR head SHA, exact context, repeated attempts updating the same status context, and refusal to publish without a valid PR head.
+- Behavior tests cover valid success, failed refresh, missing/invalid SHA evidence, tested/current Harness mismatch, exact PR head SHA, exact context, repeated attempts updating the same status context, refusal to publish without a valid PR head, and stale-scan suppression when a newer status arrives during comparison.
 - Verify on Klawing PR #35 that the commit-status endpoint contains the required context from integration 15368 and that `MainProtect` accepts the exact head without bypass.
 
 ### Ordered subtasks
