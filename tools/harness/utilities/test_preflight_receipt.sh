@@ -84,3 +84,7 @@ mkdir -p "$REPO/sub"
 jq '.sources[0].path="sub/../INDEX.md"' "$REPO/manifest.json" > "$REPO/traversal.json"
 if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest traversal.json --output snapshot/traversal.json >/dev/null 2>&1); then echo "dot-dot source path was accepted" >&2; exit 1; fi
 printf 'PASS: dot-dot path components rejected before resolution\\n'
+
+jq '.sources[1].id="root-index"' "$REPO/manifest.json" > "$REPO/duplicate.json"
+if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest duplicate.json --output snapshot/duplicate.json >/dev/null 2>&1); then echo "duplicate source identifier was accepted" >&2; exit 1; fi
+printf 'PASS: duplicate source identifiers rejected\\n'

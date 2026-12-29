@@ -40,7 +40,7 @@ declare -A seen=()
 while IFS= read -r entry; do
   id="$(jq -r '.id // empty' <<< "$entry")"
   [[ "$id" =~ ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$ ]] || fail "Invalid source id"
-  [[ -z "\${seen[$id]+x}" ]] || fail "Duplicate source id: $id"
+  [[ -z "${seen[$id]+x}" ]] || fail "Duplicate source id: $id"
   seen[$id]=1
   jq -e '(.required | type == "boolean") and (.read_status == "opened" or .read_status == "not_opened") and (((.path | type == "string" and length > 0) and (.external_path == null or .external_path == "")) or ((.external_path | type == "string" and length > 0) and (.path == null or .path == "")))' <<< "$entry" >/dev/null || fail "Invalid source entry: $id"
   required="$(jq -r '.required' <<< "$entry")"

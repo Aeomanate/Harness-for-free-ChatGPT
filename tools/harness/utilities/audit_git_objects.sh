@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="\${HARNESS_WORKSPACE_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}" || { echo "ERROR: run from a Git worktree or set HARNESS_WORKSPACE_ROOT" >&2; exit 2; }
+ROOT="${HARNESS_WORKSPACE_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null)}" || { echo "ERROR: run from a Git worktree or set HARNESS_WORKSPACE_ROOT" >&2; exit 2; }
 ROOT="$(cd "$ROOT" && pwd -P)"
 fail(){ printf 'ERROR: %s\n' "$*" >&2; exit 2; }
 safe_relative(){
@@ -9,7 +9,7 @@ safe_relative(){
   local -a parts
   [[ -n "$value" && "$value" != /* && "$value" != *'\'* && "$value" != *$'\n'* && "$value" != *$'\r'* ]] || return 1
   IFS='/' read -r -a parts <<< "$value"
-  for part in "\${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
+  for part in "${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
 }
 
 output=""
@@ -111,8 +111,8 @@ scan_file(){
       fi
     done < "$denylist"
   fi
-  if (( \${#categories[@]} )); then
-    categories_json="$(printf '%s\n' "\${categories[@]}" | jq -R . | jq -s '.')"
+  if (( ${#categories[@]} )); then
+    categories_json="$(printf '%s\n' "${categories[@]}" | jq -R . | jq -s '.')"
     jq -cn --arg id "$object_id" --arg type "$object_type" --arg size "$object_size" --argjson categories "$categories_json" '{object_id:$id,object_type:$type,object_size:($size|tonumber),categories:$categories}' >> "$findings"
   fi
 }
