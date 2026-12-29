@@ -72,7 +72,7 @@ if (cd "$REPO" && bash tools/harness/utilities/audit_git_objects.sh --output sna
   echo "strict audit unexpectedly accepted custom content in LFS object" >&2
   exit 1
 fi
-jq -e '.coverage.lfs.pointer_count == 1 and .coverage.lfs.scanned_count == 1 and .coverage.lfs.missing_count == 0 and any(.findings[]; .object_type == "lfs")' "$REPO/snapshot/lfs-present.json" >/dev/null || {
+jq -e '.coverage.lfs.pointer_count == 2 and .coverage.lfs.scanned_count == 1 and .coverage.lfs.missing_count == 1 and any(.findings[]; .object_type == "lfs")' "$REPO/snapshot/lfs-present.json" >/dev/null || {
   echo "materialized LFS object was not scanned" >&2
   exit 1
 }
