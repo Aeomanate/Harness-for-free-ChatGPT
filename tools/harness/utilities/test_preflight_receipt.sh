@@ -78,3 +78,9 @@ jq -n --arg revision "$TARGET_REVISION" --arg hash "$TARGET_HASH" '{schema_versi
 HARNESS_WORKSPACE_ROOT="$TARGET" bash "$SUBMODULE/tools/harness/utilities/record_preflight_receipt.sh" --manifest "$TARGET/manifest.json" --output snapshot/target-receipt.json
 jq -e --arg revision "$TARGET_REVISION" '.repository.name == "target" and .repository.revision == $revision and .summary.complete == true and .sources[0].path == "README.md"' "$TARGET/snapshot/target-receipt.json" >/dev/null || { echo "target workspace receipt failed" >&2; exit 1; }
 printf 'PASS: nested Harness utility uses the target workspace root\\n'
+
+# Reject dot-dot components even when the normalized path remains inside the repository.
+mkdir -p "$REPO/sub"
+jq '.sources[0].path="sub/../INDEX.md"' "$REPO/manifest.json" > "$REPO/traversal.json"
+if (cd "$REPO" && bash tools/harness/utilities/record_preflight_receipt.sh --manifest traversal.json --output snapshot/traversal.json >/dev/null 2>&1); then echo "dot-dot source path was accepted" >&2; exit 1; fi
+printf 'PASS: dot-dot path components rejected before resolution\\n'

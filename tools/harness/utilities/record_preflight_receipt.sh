@@ -9,7 +9,7 @@ safe_relative(){
   local -a parts
   [[ -n "$value" && "$value" != /* && "$value" != *'\'* && "$value" != *$'\n'* && "$value" != *$'\r'* ]] || return 1
   IFS='/' read -r -a parts <<< "$value"
-  for part in "\${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
+  for part in "${parts[@]}"; do [[ -n "$part" && "$part" != . && "$part" != .. ]] || return 1; done
 }
 
 [[ "${1:-}" != "--self-test" ]] || { echo "Use test_preflight_receipt.sh for regression tests"; exit 0; }
