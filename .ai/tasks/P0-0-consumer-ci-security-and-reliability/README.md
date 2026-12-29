@@ -540,9 +540,9 @@ The Harness dev revision at discovery is `8dd8dc8b077d4ccf2518227273c9a6b86dd3cb
 ### Ordered subtasks
 
 - [x] Capture merge-candidate base validation defect | Record the stale event base, live base and two affected consumer PRs.
-- [ ] Add tested merge-candidate validator | Enforce the exact two-parent contract against live base and PR head.
-- [ ] Integrate live-base validation into consumer CI | Replace the stale event-base comparison while retaining event-time evidence.
-- [ ] Register and document regression coverage | Add fast-adapter execution, utility documentation and architecture ownership.
+- [x] Add tested merge-candidate validator | Self-test passes advanced live base, stale base, wrong head, single-parent and octopus cases.
+- [x] Integrate live-base validation into consumer CI | Compare parent 1 with `current_base_sha`, parent 2 with `PR_HEAD_SHA`, and retain `PR_BASE_SHA` for event-time range/evidence.
+- [x] Register and document regression coverage | Added the behavior test to fast/full adapters and documented utility/ownership.
 - [ ] Validate exact Harness PR head | Pass focused behavior tests, workflow validation, fast checks, ready-only full validation and version validation.
 - [ ] Refresh and validate Klawing PR #34 and PR #36 | Update both branches to the merged Harness dev SHA, rebuild exact-head work contexts and verify consumer CI; keep PR #36 draft.
 
