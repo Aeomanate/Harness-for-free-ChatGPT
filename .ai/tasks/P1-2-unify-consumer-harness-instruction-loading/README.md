@@ -141,3 +141,10 @@ Original request:
 
 - [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
 - [ ] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
+
+
+- [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| b3095c9c5ed61612f0e3027317845735227045fe | Unify consumer and Harness instruction loading | Verify missing-source handling | The commit was published with a descriptive label that did not exactly match the canonical task subtask; record exact ownership without rewriting history. |
