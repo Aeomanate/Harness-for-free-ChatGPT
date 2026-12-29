@@ -1,6 +1,6 @@
 # Reusable utilities
 
-These tools are optional; use them when their output is relevant to the task.
+These tools are optional unless a canonical workflow explicitly requires one. The preflight receipt utility is mandatory whenever the continuation workflow's receipt gate applies.
 
 - [`check_english_only.sh`](check_english_only.sh) - reject selected non-Latin writing systems. It cannot verify that Latin-script prose is English.
 - [`check_content_policy.js`](check_content_policy.js) - enforce ASCII in tracked non-Markdown text, prohibit numeric source-line locators in tracked text/PR descriptions/commit messages, scan added code comments for mechanical style rules and check changed text files for em dashes. Use `--fix-em-dashes --diff-range BASE..HEAD` to normalize changed text files, review and commit the diff, then re-run CI.

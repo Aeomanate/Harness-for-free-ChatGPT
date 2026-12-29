@@ -35,13 +35,19 @@ For each continuation that depends on repository instructions or task inputs, pr
 Run:
 
 ```bash
+# From the Harness repository root:
+bash tools/harness/utilities/record_preflight_receipt.sh \
+  --manifest /path/to/preflight-manifest.json \
+  --output snapshot/preflight-receipt.json
+
+# From a consumer repository with the Harness submodule:
 HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
-  bash tools/harness/utilities/record_preflight_receipt.sh \
+  bash .harness/tools/harness/utilities/record_preflight_receipt.sh \
   --manifest /path/to/preflight-manifest.json \
   --output snapshot/preflight-receipt.json
 ```
 
-When the utility is invoked from a Harness submodule in a consumer repository, set `HARNESS_WORKSPACE_ROOT` to the target repository root. Mark a source as `opened` only after actually reading its complete contents. The manifest's read status is an agent attestation; the utility verifies the selected revision, path containment, availability and SHA-256 identity. It does not prove semantic comprehension. The receipt records the current repository and branch, exact HEAD, manifest hash, each source's status and identity, and an overall completeness result. It contains no source contents.
+The consumer command explicitly sets `HARNESS_WORKSPACE_ROOT` to the target repository root because the utility is stored inside the Harness submodule. Mark a source as `opened` only after actually reading its complete contents. The manifest's read status is an agent attestation; the utility verifies the selected revision, path containment, availability and SHA-256 identity. It does not prove semantic comprehension. The receipt records the current repository and branch, exact HEAD, manifest hash, each source's status and identity, and an overall completeness result. It contains no source contents.
 
 A required source that is missing, inaccessible, stale, unverified or marked `not_opened` makes the receipt incomplete and the command exits nonzero. Block operations that depend on that source and report the exact blocker. Optional missing sources remain visible in the receipt and do not block completion. Never describe an incomplete receipt as a completed preflight. Keep generated receipts outside tracked source files and include the sanitized receipt in the session handoff when it materially supports the work.
 
