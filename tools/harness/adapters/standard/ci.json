@@ -607,7 +607,8 @@
         "bash",
         "tools/harness/utilities/audit_git_objects.sh",
         "--output",
-        "snapshot/history-audit.json"
+        "snapshot/history-audit.json",
+        "--strict"
       ],
       "required_paths": [
         "tools/harness/utilities/audit_git_objects.sh"
