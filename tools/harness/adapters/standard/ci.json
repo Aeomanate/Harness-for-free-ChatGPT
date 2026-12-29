@@ -631,7 +631,10 @@
         "--output",
         "snapshot/history-audit.json",
         "--fetch-lfs",
-        "--strict"
+        "--strict",
+        "--denylist-env",
+        "NDA_AUDIT_PATTERNS",
+        "--require-denylist"
       ],
       "required_paths": [
         "tools/harness/utilities/audit_git_objects.sh"
