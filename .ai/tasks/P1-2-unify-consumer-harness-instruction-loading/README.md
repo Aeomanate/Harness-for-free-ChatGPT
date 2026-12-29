@@ -147,8 +147,7 @@ Original request:
 ### Source-input continuation validation
 
 - [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
-- [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
-- [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
+- [x] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.- [x] Repair source-input gate commit ownership mapping | Preserve the already-published commit and add its exact task/subtask ownership mapping after CI identified the mismatch.
 
 
 
@@ -285,7 +284,7 @@ Original request:
 - [ ] Validate exact refreshed PR head | Run focused tests, link/content checks, fast CI, full CI and complete diff review.
 - [ ] Prepare PR #215 for review | Update handoff evidence and readiness only after all in-scope findings are resolved.
 
-### Commit ownership mappings
+### Historical commit mappings
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
