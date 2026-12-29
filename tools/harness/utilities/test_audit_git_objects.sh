@@ -35,7 +35,7 @@ fi
 printf 'PASS: text, binary, commit metadata and unreachable blobs scanned without content disclosure\n'
 
 (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" bash tools/harness/utilities/audit_git_objects.sh --output snapshot/generic.json >/dev/null)
-jq -e '.coverage.nda_specific_coverage == "generic-markers-only" and .summary.generic_marker_objects > 0 and .summary.binary_review_required_objects > 0 and .coverage.complete == false and .coverage.all_object_count > .coverage.reachable_object_count' "$REPO/snapshot/generic.json" >/dev/null || {
+jq -e '.coverage.nda_specific_coverage == "generic-markers-only" and .summary.generic_marker_objects > 0 and .summary.binary_review_required_objects > 0 and .summary.complete == false and .coverage.all_object_count > .coverage.reachable_object_count' "$REPO/snapshot/generic.json" >/dev/null || {
   echo "generic marker or full object-database coverage missing" >&2
   exit 1
 }

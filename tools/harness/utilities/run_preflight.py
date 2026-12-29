@@ -166,7 +166,9 @@ def discover_root(root: Path, allow_missing_index: bool) -> list[tuple[str, str,
         (".ai/standards", ".ai/standards/README.md"),
         (".ai/workflows", ".ai/workflows/README.md"),
     ):
-        if (root / index_path).exists():
+        if allow_missing_index:
+            ordered.extend(directory_sources(root, directory))
+        elif (root / index_path).exists():
             if index_path not in ordered:
                 ordered.append(index_path)
             ordered.extend(linked_sources(root / index_path, root))

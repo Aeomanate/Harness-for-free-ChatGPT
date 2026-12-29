@@ -55,7 +55,7 @@ if grep -Fq 'External reference source' "$TARGET/snapshot/preflight-receipt.json
 printf 'PASS: package-first reading, paired roots, target fallback, nested instructions, task and external inputs\n'
 
 rm "$TARGET/.ai/workflows/build.md"
-if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" >/dev/null 2>&1; then
+if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" --source missing-workflow=.ai/workflows/build.md >/dev/null 2>&1; then
   echo "missing mandatory workflow source was accepted" >&2
   exit 1
 fi
