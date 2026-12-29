@@ -394,6 +394,7 @@ A real Klawing PR #26 validation run published a green required `Harness freshne
 
 - Pass `steps.refresh.outputs.harness_current_sha` explicitly to the publishing step.
 - Publish success only when refresh succeeded and all required revision fields are non-empty and internally consistent.
+- Route scheduled/dev-push stale-PR scans through the same commit-status context; preserve the last validated base and Harness revisions in its compact status description.
 - If current Harness SHA is absent, publish a failed freshness check with a clear diagnostic; do not report success.
 - Preserve stale/failed refresh behavior and prior evidence marker handling.
 - Extract the publishing decision into a small testable helper if needed; behavior tests must verify check create/update outcomes, not source-string presence.
@@ -481,6 +482,7 @@ The current publisher creates a new check run through `github.rest.checks.create
 ### Ordered subtasks
 
 - [x] Capture status-publisher defect | Record the stale-suite evidence, required context and current publisher behavior.
+- [ ] Migrate stale-PR scan publisher | Publish scanner outcomes through the same commit-status context and preserve prior revision evidence.
 - [x] Publish freshness as commit status | Replace manual check-run creation with a commit status on the exact PR head.
 - [ ] Grant status-write permission | Align reusable workflow and consumer caller permissions.
 - [ ] Update consumer integration contract | Document the status permission in the canonical guide and example.
