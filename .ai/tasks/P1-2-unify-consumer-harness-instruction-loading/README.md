@@ -45,7 +45,7 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 - [x] Preserve executable generator mode | Keep the work-context builder executable after the source update.
 - [x] Fix generated index regression phrase | Preserve the existing nested-agent discovery assertion.
 - [x] Fix no-index fallback assertion | Match the clarified target-index fallback wording.
-- [x] Map consumer submodule paths in packages | Resolve target `.harness/... ` links against the packaged `harness/ ` root.
+- [x] Map consumer submodule paths in packages | Resolve target `.harness/...` links against the packaged `harness/` root.
 - [x] Require integration guide in every package | Load the canonical authority and path-mapping contract before every consumer task.
 - [x] Fix integration guide order assertion | Match the generated guide link and final task gate exactly.
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
