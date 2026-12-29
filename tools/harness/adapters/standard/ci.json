@@ -630,6 +630,7 @@
         "tools/harness/utilities/audit_git_objects.sh",
         "--output",
         "snapshot/history-audit.json",
+        "--fetch-lfs",
         "--strict"
       ],
       "required_paths": [
