@@ -197,6 +197,8 @@ Original request:
 - [ ] Implement Git object history audit | Scan every Git object present in the full clone, including historical blobs and commit/tag metadata.
 - [x] Capture Git object audit hardening scope | Record denylist validation and LFS object-store requirements before repair.
 - [ ] Harden Git object audit denylist and LFS handling | Validate regex inputs and resolve the repository's actual Git LFS object directory.
+- [x] Capture LFS history fixture expectation correction | Record that historical pointer blobs remain distinct objects in the test database.
+- [ ] Correct LFS pointer history test expectations | Count both the missing historical pointer and the materialized pointer object.
 - [x] Capture Git LFS path resolution correction | Record the Git-dir-aware LFS path fix and its verification requirement.
 - [x] Resolve Git LFS object storage path | Use Git's resolved LFS object directory for worktrees and submodules.
 - [ ] Test Git object audit coverage | Verify text, binary, custom denylist, unreachable objects and metadata-only reports.
