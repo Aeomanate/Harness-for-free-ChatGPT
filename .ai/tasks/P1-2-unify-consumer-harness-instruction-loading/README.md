@@ -182,9 +182,14 @@ Original request:
 
 - [x] Capture NDA history audit and receipt scope | Record scope, constraints, acceptance criteria and this plan before implementation.
 - [x] Align NDA audit task ownership label | Keep the append-only task-record correction attributable to this follow-up.
-- [ ] Define continuation receipt contract | Specify revision-bound source identities, read states and completeness rules.
-- [ ] Implement receipt generation and validation | Record actual source reads and reject incomplete or stale receipts.
-- [ ] Add receipt regression tests | Cover missing, inaccessible, stale, partial and complete source sets.
+- [x] Define continuation receipt contract | Specify revision-bound source identities, read states and completeness rules.
+- [x] Implement source receipt validation | Verify repository revision, source availability, read attestation and SHA-256 identity.
+- [x] Test source receipt validation | Cover complete, external, optional-missing, missing, inaccessible, stale and partial source sets.
+- [x] Harden receipt CLI argument handling | Preserve usage diagnostics and reject malformed invocation safely.
+- [ ] Document the preflight receipt contract | Define the manifest, receipt fields, honest attestation limits and continuation gate.
+- [ ] Integrate receipt regression tests into fast and full CI | Make receipt behavior a required Harness check.
+- [ ] Complete NDA history audit and report coverage | Inspect all reachable refs and Git objects with content-aware checks; record inaccessible stores and unresolved criteria.
+- [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
 - [ ] Audit Harness Git history and object stores | Inspect all available refs, commits, trees, blobs, tags, binary objects and LFS/release assets where accessible.
 - [ ] Report NDA findings and remediation requirements | Identify affected object IDs and refs without exposing confidential content.
 - [ ] Validate final implementation and audit coverage | Run focused tests, full checks, review and document remaining limitations.
