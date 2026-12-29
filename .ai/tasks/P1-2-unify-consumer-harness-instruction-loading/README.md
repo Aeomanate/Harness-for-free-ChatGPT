@@ -104,6 +104,7 @@ Original request:
 | 0c814579a0f2d516567688e2044b9308c8dec340 | Unify consumer and Harness instruction loading | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
 | b3095c9c5ed61612f0e3027317845735227045fe | Unify consumer and Harness instruction loading | Verify missing-source handling | The commit was published with a descriptive label that did not exactly match the canonical task subtask; record exact ownership without rewriting history. |
 | ce999a8597488103dae99bf741e5e1c2c68b5eab | Unify consumer and Harness instruction loading | Repair source-input gate commit ownership mapping | The earlier label is repeated across follow-ups; map this exact commit to the unique completed ownership-repair item. |
+| d0e18cd7866b210c67112a8349d8b0968ca2c47f | Unify consumer and Harness instruction loading | Repair source-input gate commit ownership mapping | The commit adds the exact-SHA ownership-repair item and maps the earlier source-input correction; retain its history with explicit ownership. |
 
 
 ## Follow-up request - carry target-required source inputs through continuation
