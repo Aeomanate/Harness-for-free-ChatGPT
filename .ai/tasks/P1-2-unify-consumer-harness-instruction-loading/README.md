@@ -133,5 +133,11 @@ Original request:
 
 - [x] Capture target source-input continuation request | Record the user's follow-up and complete plan before implementation.
 - [x] Extend summary carry-forward contract | Require target workflow source review and availability verification.
-- [ ] Verify missing-source handling | Require an exact blocker report and allow independent safe work.
+- [x] Verify missing-source handling | Require an exact blocker report for the dependent operation, verify the source directly, and allow independent safe work.
 - [ ] Validate documentation and exact PR head | Run links, content, workflow and Harness CI checks.
+
+
+### Source-input continuation validation
+
+- [x] Confirm missing-source behavior is explicit | The workflow directs the next session to verify each required source at its documented path, stop only the dependent operation, report the exact missing input and recovery action, and continue independent work where safe.
+- [ ] Validate exact updated PR head | Run documentation/link checks, Harness fast/full checks and inspect the complete diff.
