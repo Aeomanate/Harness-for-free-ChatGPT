@@ -310,7 +310,8 @@
       ],
       "required_paths": [
         "tools/harness/utilities/audit_git_objects.sh",
-        "tools/harness/utilities/test_audit_git_objects.sh"
+        "tools/harness/utilities/test_audit_git_objects.sh",
+        "tools/harness/utilities/audit_git_objects.py"
       ]
     }
   ],
@@ -620,7 +621,8 @@
       ],
       "required_paths": [
         "tools/harness/utilities/audit_git_objects.sh",
-        "tools/harness/utilities/test_audit_git_objects.sh"
+        "tools/harness/utilities/test_audit_git_objects.sh",
+        "tools/harness/utilities/audit_git_objects.py"
       ]
     },
     {
@@ -637,7 +639,8 @@
         "--require-denylist"
       ],
       "required_paths": [
-        "tools/harness/utilities/audit_git_objects.sh"
+        "tools/harness/utilities/audit_git_objects.sh",
+        "tools/harness/utilities/audit_git_objects.py"
       ]
     }
   ],
