@@ -188,6 +188,7 @@ P0 - Critical security and revision-integrity acceptance; it blocks dependent re
 | 8bf86defeb725b0511a43803261a6a58b5bd4176 | Consumer CI security and reliability | Identify current consumer base in stale notices | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 0a7ee6bfbee084497da30ccd78285bc039db871b | Consumer CI security and reliability | Document the one-time stable workflow migration | Preserve this historical implementation commit and map its task subject to the canonical subtask. |
 | 98bfe80951051afb3c4350de41bf117888911461 | Consumer CI security and reliability | Record PR allocation | Preserve the PR-allocation update commit after its temporary duplicate task label was removed. |
+| 77291849ef5170fd46f56d943ecece79756884a2 | Consumer CI security and reliability | Capture merge-candidate base validation defect | Preserve the first task-record commit and map its subject's follow-up label to the canonical captured-defect subtask. |
 
 
 ## Progress
@@ -546,6 +547,7 @@ The Harness dev revision at discovery is `8dd8dc8b077d4ccf2518227273c9a6b86dd3cb
 - [ ] Validate exact Harness PR head | Pass focused behavior tests, workflow validation, fast checks, ready-only full validation and version validation.
 - [ ] Refresh and validate Klawing PR #34 and PR #36 | Update both branches to the merged Harness dev SHA, rebuild exact-head work contexts and verify consumer CI; keep PR #36 draft.
 - [x] Record merge-candidate fix PR allocation | Opened draft PR #224 with the canonical task scope, acceptance criteria and overlap review.
+- [x] Add exact SHA mapping for task-record commit | Mapped commit `77291849ef5170fd46f56d943ecece79756884a2` to the canonical captured-defect subtask without rewriting history.
 
 ### Pull-request allocation
 
