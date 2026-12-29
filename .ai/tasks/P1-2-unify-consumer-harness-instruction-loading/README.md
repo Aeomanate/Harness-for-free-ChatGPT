@@ -190,6 +190,8 @@ Original request:
 - [ ] Integrate receipt regression tests into fast and full CI | Make receipt behavior a required Harness check.
 - [ ] Complete NDA history audit and report coverage | Inspect all reachable refs and Git objects with content-aware checks; record inaccessible stores and unresolved criteria.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
+- [x] Capture consumer workspace receipt requirement | Record the need to run the shared receipt utility against the target checkout.
+- [ ] Support consumer workspace root in receipt tool | Honor the target repository root supplied by the consuming workflow.
 - [ ] Audit Harness Git history and object stores | Inspect all available refs, commits, trees, blobs, tags, binary objects and LFS/release assets where accessible.
 - [ ] Report NDA findings and remediation requirements | Identify affected object IDs and refs without exposing confidential content.
 - [ ] Validate final implementation and audit coverage | Run focused tests, full checks, review and document remaining limitations.
