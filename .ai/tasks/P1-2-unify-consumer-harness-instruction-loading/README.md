@@ -223,6 +223,8 @@ Original request:
 - [ ] Document Git object audit procedure and coverage limits | Explain full-clone scanning, external NDA patterns, LFS handling and non-rewrite remediation.
 - [ ] Publish history audit report artifact | Preserve object counts, refs, coverage gaps and finding identifiers for review.
 - [ ] Run exact-head Git object audit | Inspect findings, LFS coverage and repository release asset inventory.
+- [x] Capture LFS audit fetch requirement | Record that all historical LFS objects must be fetched before strict evaluation.
+- [ ] Fetch all LFS objects before history audit | Run git lfs fetch --all from the full CI checkout before scanning object contents.
 - [x] Capture receipt implementation progress | Keep the task checklist aligned with the implemented receipt validator and regression coverage.
 - [x] Capture consumer workspace receipt requirement | Record the need to run the shared receipt utility against the target checkout.
 - [ ] Support consumer workspace root in receipt tool | Honor the target repository root supplied by the consuming workflow.
