@@ -298,6 +298,11 @@ Original request:
 
 The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions from any cover letters loaded into this repository. The automated historical audit implementation was removed. The current branch tree contains no cover-letter documents. Historical cover-letter paths have not yet been individually inspected.
 
+### Ordered subtasks
+
+- [x] Capture narrowed cover-letter-only NDA scope | Record the user's clarification and exact acceptance before narrowing the audit.
+- [ ] Inspect historical cover-letter paths | Identify retained examples and ensure named mentions are absent from current repository files.
+
 ## Follow-up request - enforce a mandatory summary preflight block and first-response report
 
 Original request:
