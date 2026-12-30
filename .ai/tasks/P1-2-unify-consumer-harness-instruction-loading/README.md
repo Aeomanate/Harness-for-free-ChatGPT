@@ -294,51 +294,6 @@ Original request:
 | 1f93a2885c41ee56000f10628ba1e3237e646605 | Unify consumer and Harness instruction loading | Implement current-turn mandatory source runner | Preserve the follow-up hardening commit under the canonical implementation subtask without rewriting its subject. |
 
 
-## Scope clarification - NDA content audit (2026-12-30)
-
-The user clarified the intended NDA scope:
-
-> No. Items under NDA are only in cover letters if any loaded into the repo. Continue.
-
-This clarification narrows the NDA content audit in the preceding follow-up section:
-
-- NDA-pattern matching applies only to cover-letter files that were loaded into this Harness repository, including every historical version of those files in available Git history and materialized LFS objects.
-- Discover cover-letter candidates from historical tree paths and inspect their historical blobs. Include common filename and directory forms such as cover-letter, cover_letter, cover letter and coverletter, with case-insensitive matching.
-- General repository objects may still be inventoried for Git/LFS coverage and binary format counts. Their contents, commit messages, tags, task records and unrelated files are outside NDA-pattern matching.
-- Remove the requirement for a repository-wide NDA denylist scan and the corresponding mandatory NDA secret from full CI. Do not require private NDA patterns when no cover-letter candidate exists.
-- If a cover-letter candidate exists, apply configured NDA patterns only to its historical content. Report candidate paths, object identities, refs, binary/LFS extraction coverage and unresolved limitations without reproducing content or patterns.
-- Keep the separate credential-pattern check independent if retained; it is not an NDA-content finding.
-
-### Additional acceptance criteria
-
-- No NDA-pattern scan reads content outside historical cover-letter candidates.
-- A fixture with an NDA marker in an unrelated file or commit message produces no NDA finding.
-- A marker in a current or historical cover-letter version is detected, including deleted/renamed history and materialized LFS content where supported.
-- A repository with no cover-letter candidates completes the NDA-specific check without requiring an NDA pattern secret.
-- Reports distinguish repository-wide object inventory from cover-letter-only NDA scan coverage.
-
-### Additional ordered subtasks
-
-- [ ] Capture narrowed cover-letter-only NDA scope | Preserve the user's clarification before changing audit behavior.
-- [ ] Restrict NDA matching to historical cover-letter blobs | Discover candidate paths across Git history and scan only their content.
-- [ ] Remove repository-wide NDA secret gate | Keep general object inventory separate from cover-letter NDA matching.
-- [ ] Test cover-letter scope boundaries | Verify unrelated files and metadata are excluded and historical cover-letter content is included.
-- [ ] Verify cover-letter history coverage | Report all candidate paths, object refs, LFS and binary extraction limitations.
-
-
-## Progress - cover-letter-only NDA audit
-
-- [x] Recorded the user's narrowed scope: NDA-sensitive content is expected only in cover letters that may have been loaded into this repository.
-- [x] Added historical cover-letter path discovery and content scanning in `audit_cover_letter_history.py`. It includes deleted cover-letter versions reachable from repository refs.
-- [x] Added built-in checks for Logi/Logitech, Options+ and GitHub references, plus optional private additional patterns through `COVER_LETTER_NDA_PATTERNS`.
-- [x] Added text, PDF and DOCX extraction. Missing LFS content and unsupported binary formats are reported as incomplete coverage.
-- [x] Added a regression fixture proving that terms in unrelated source files and commit metadata are excluded, while a deleted historical cover letter is scanned.
-- [x] Removed the repository-wide `NDA_AUDIT_PATTERNS` secret requirement from the full CI adapter and workflow.
-- [x] Updated the PR handoff and utility index to describe the narrowed scope.
-- [ ] Run the focused fixture and full CI on the final PR head. GitHub API file updates have not produced a new runnable validation job for the latest commits; do not claim validation until a workflow run executes.
-- [ ] Inspect the final report for all historical cover-letter paths and resolve any finding or extraction-coverage gap.
-
-
 ## Follow-up correction - cover-letter cleanup scope
 
-The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions from any cover letters loaded into this repository. The automated historical audit implementation was removed. The current branch tree contains no cover-letter documents; historical cover-letter paths still require manual inspection before this request can be marked complete.
+The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions from any cover letters loaded into this repository. The automated historical audit implementation was removed. The current branch tree contains no cover-letter documents. Historical cover-letter paths have not yet been individually inspected.
