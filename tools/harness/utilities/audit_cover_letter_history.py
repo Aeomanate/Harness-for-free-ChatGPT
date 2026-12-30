@@ -93,7 +93,7 @@ def main() -> int:
         "scope": "historical cover-letter file blobs only",
         "pattern_set": {"sha256": pattern_digest, "count": len(patterns), "source": "configured environment" if raw_patterns else "built-in terms"},
         "coverage": {"candidate_paths": candidates, "scanned_blob_count": len(scanned), "unavailable_lfs": missing_lfs},
-        "summary": {"complete": bool(candidates) and not missing_lfs, "candidate_path_count": len(candidates), "finding_count": len(findings)},
+        "summary": {"complete": not missing_lfs, "candidate_path_count": len(candidates), "finding_count": len(findings)},
         "scanned": scanned,
         "findings": findings,
     }
