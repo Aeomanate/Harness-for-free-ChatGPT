@@ -14,7 +14,7 @@ import io
 from datetime import datetime, timezone
 from pathlib import Path
 
-COVER_LETTER_PATH = re.compile(r"(?:^|/)(?:cover[ _-]?letters?|coverletters?)(?:/|$)|cover[ _-]?letters?\\.(?:md|txt|docx?|pdf)$", re.I)
+COVER_LETTER_PATH = re.compile(r"(?:^|/)coverletters?(?:/|$)|(?:^|/)[^/]*cover[ _-]?letters?[^/]*$", re.I)
 DEFAULT_PATTERNS = [
     re.compile(r"\\bLogi(?:tech)?\\b", re.I),
     re.compile(r"Options\\+", re.I),
