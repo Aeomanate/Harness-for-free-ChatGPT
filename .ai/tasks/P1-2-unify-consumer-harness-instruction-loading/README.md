@@ -297,3 +297,43 @@ Original request:
 ## Follow-up correction - cover-letter cleanup scope
 
 The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions from any cover letters loaded into this repository. The automated historical audit implementation was removed. The current branch tree contains no cover-letter documents. Historical cover-letter paths have not yet been individually inspected.
+
+## Follow-up request - enforce a mandatory summary preflight block and first-response report
+
+Original request:
+
+> As long as we don't have hooks here, I expect that the mandatory gate before the work start will be followed. I also expect that the summary should mandatory contain these short instructions at the top of the summary - so, you'll read rules and workflows anyway.
+
+### Scope and constraints
+
+- Preserve the complete current-turn mandatory reading gate for every new session and every continuation.
+- Put a short, directly actionable mandatory preflight block at the very beginning of every generated session summary, compaction summary and handoff that may be used to continue repository work.
+- Require the next assistant to read that block first, then reread the complete current repository rules and workflows before any response or repository action.
+- Require a first-response report that states the current workflow step, repository and exact revision, files actually opened/read, task-specific sources read, and any missing, inaccessible or truncated source.
+- For consumer work, the summary block must require paired target + Harness preflight, including generated package index/manifest, both root entrypoints, both mandatory reading sets and the canonical integration guide.
+- A summary, prior receipt or previous assistant report is navigation context only; none satisfies current-turn source reading or current-state verification.
+- Do not claim that a file was read unless its current contents were opened and inspected in this continuation.
+- Keep the short block at the top of the summary; detailed status and history follow it.
+
+### Acceptance criteria
+
+- The canonical workflow contains one explicit summary carry-forward contract with a short exact block that can be copied verbatim to the top of every summary.
+- The root agent entrypoint links to the existing contract anchor and the anchor resolves.
+- The session workflow requires the first assistant response to report the workflow step and actual read set before other user-facing content.
+- The contract preserves the full existing mandatory reading order and current-turn receipt semantics.
+- No repository-owned summary template or generator is assumed to exist without checking the current tree.
+- Documentation links, content-policy checks and applicable Harness CI pass.
+
+### Ordered subtasks
+
+- [x] Capture summary preflight and reporting request | Preserve the exact user request and acceptance criteria before implementation.
+- [ ] Define mandatory summary preflight block | Put concise executable instructions at the very beginning of every continuation summary.
+- [ ] Require first-response read report | Report workflow step, exact revision, sources actually read and missing inputs before other response content.
+- [ ] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
+- [ ] Validate summary carry-forward behavior | Check links, content policy, focused tests and exact-head Harness validation.
+
+### Exact commit ownership repair
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| c2b9bd0d2f81930ce83880469000a41c5050d7ce | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | CI reported that this already-published commit had no unique task entry; preserve its history and record exact ownership append-only. |
