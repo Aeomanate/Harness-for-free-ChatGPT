@@ -55,10 +55,13 @@ def main() -> int:
                 blob_paths.setdefault(fields[0], set()).add(path)
 
     raw_patterns = os.environ.get(args.patterns_env, "")
-    patterns = [re.compile(line.strip(), re.I) for line in raw_patterns.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-    if not raw_patterns:
-        patterns = DEFAULT_PATTERNS
-    pattern_digest = hashlib.sha256(raw_patterns.encode()).hexdigest() if raw_patterns else "built-in-logi-options-github-v1"
+    patterns = list(DEFAULT_PATTERNS)
+    try:
+        patterns.extend(re.compile(line.strip(), re.I) for line in raw_patterns.splitlines()
+                        if line.strip() and not line.lstrip().startswith("#"))
+    except re.error as error:
+        raise RuntimeError("Invalid additional cover-letter NDA pattern") from error
+    pattern_digest = hashlib.sha256(("built-in-logi-options-github-v1\\n" + raw_patterns).encode()).hexdigest()
 
     lfs_root = Path(git(root, "rev-parse", "--git-path", "lfs/objects").strip())
     if not lfs_root.is_absolute():
