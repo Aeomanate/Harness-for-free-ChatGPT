@@ -327,13 +327,17 @@ Original request:
 ### Ordered subtasks
 
 - [x] Capture summary preflight and reporting request | Preserve the exact user request and acceptance criteria before implementation.
-- [ ] Define mandatory summary preflight block | Put concise executable instructions at the very beginning of every continuation summary.
-- [ ] Require first-response read report | Report workflow step, exact revision, sources actually read and missing inputs before other response content.
-- [ ] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
+- [x] Define mandatory summary preflight block | Put concise executable instructions at the very beginning of every continuation summary.
+- [x] Require first-response read report | Report workflow step, exact revision, sources actually read and missing inputs before other response content.
+- [x] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
 - [ ] Validate summary carry-forward behavior | Check links, content policy, focused tests and exact-head Harness validation.
+
+- [ ] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
 
 ### Exact commit ownership repair
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | c2b9bd0d2f81930ce83880469000a41c5050d7ce | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | CI reported that this already-published commit had no unique task entry; preserve its history and record exact ownership append-only. |
+| 7652c3a848009af22d95ca53c899796a00bcd25d | Unify consumer and Harness instruction loading | Capture summary preflight and reporting request | Preserve the task-first request capture commit with exact ownership; the task entry was added in that commit. |
+| f4e85d751f701bc71c7b3f2807a7f69682e05b32 | Unify consumer and Harness instruction loading | Repair canonical summary contract and root link | Preserve the workflow implementation commit with exact ownership; no history rewrite. |
