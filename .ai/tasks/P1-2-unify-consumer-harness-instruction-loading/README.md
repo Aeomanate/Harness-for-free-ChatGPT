@@ -295,6 +295,7 @@ Original request:
 | c2b9bd0d2f81930ce83880469000a41c5050d7ce | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | Preserve the exact user clarification commit and its ownership without rewriting history. |
 | 7652c3a848009af22d95ca53c899796a00bcd25d | Unify consumer and Harness instruction loading | Capture summary preflight and reporting request | Preserve the task-first request capture commit with exact ownership; the task entry was added in that commit. |
 | f4e85d751f701bc71c7b3f2807a7f69682e05b32 | Unify consumer and Harness instruction loading | Repair canonical summary contract and root link | Preserve the workflow implementation commit with exact ownership; no history rewrite. |
+| f13cec7f9903763555c0268d90c55462aa13d42a | Unify consumer and Harness instruction loading | Record summary preflight implementation progress | Preserve the progress-recording commit with exact task ownership after CI found multiple late task candidates. |
 | 010ffbcd994f967e14f5d86753b307fd6eed2e7c | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the initial historical scanner implementation commit. |
 | 88d9c46d9afccef323f4a17f98278a7ab6fc58af | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve its regression-test implementation commit. |
 | 5bacd4c9fc4991a12d68cdf9e45aa0d50dedb79f | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the empty-history behavior correction. |
