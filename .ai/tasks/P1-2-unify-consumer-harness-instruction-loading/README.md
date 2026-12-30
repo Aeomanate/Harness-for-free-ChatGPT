@@ -159,6 +159,10 @@ Original request:
 
 ## Follow-up request - auditable continuation receipts and NDA history audit
 
+### Superseded scope
+
+The broad NDA history-audit plan in this follow-up was superseded by the user's later clarification limiting review to cover-letter content. Its remaining unchecked NDA-specific audit items are historical planning records and are not active work. The generic continuation receipt and generic Git-object inventory remain active under the later follow-up sections.
+
 Original request:
 
 > Approve. And ensure that in the repo history there is no any objects under NDA
@@ -375,6 +379,7 @@ Original clarification:
 - [x] Remove NDA matching from generic inventory | Preserve generic confidentiality markers and credential detection.
 - [x] Rename NDA-specific report metadata and messages | Keep optional custom-pattern reporting generic.
 - [x] Correct workflow audit scope and task disposition | Remove unsupported NDA-secret/gate claims and document generic inventory limits.
+- [x] Clarify superseded audit scope | Preserve the original request and identify the later cover-letter clarification as controlling scope.
 - [ ] Validate exact refreshed PR head | Run focused tests, documentation/content checks, fast and full CI.
 
 ## Follow-up request - enforce a mandatory summary preflight block and first-response report
