@@ -16,7 +16,7 @@ from pathlib import Path
 
 COVER_LETTER_PATH = re.compile(r"(?:^|/)coverletters?(?:/|$)|(?:^|/)[^/]*cover[ _-]?letters?[^/]*$", re.I)
 DEFAULT_PATTERNS = [
-    re.compile(r"\bLogi(?:tech)?\\b", re.I),
+    re.compile(r"\bLogi(?:tech)?\b", re.I),
     re.compile(r"Options\+", re.I),
     re.compile(r"github(?:\.com)?", re.I),
 ]
