@@ -332,7 +332,8 @@ Original request:
 - [x] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
 - [ ] Validate summary carry-forward behavior | Check links, content policy, focused tests and exact-head Harness validation.
 
-- [ ] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
+- [x] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
+- [x] Complete summary preflight task bookkeeping | Mark the implementation and ownership repair as complete while leaving exact-head validation pending.
 
 ### Exact commit ownership repair
 
