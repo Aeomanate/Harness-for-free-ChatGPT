@@ -295,6 +295,28 @@ Original request:
 | c2b9bd0d2f81930ce83880469000a41c5050d7ce | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | Preserve the exact user clarification commit and its ownership without rewriting history. |
 | 7652c3a848009af22d95ca53c899796a00bcd25d | Unify consumer and Harness instruction loading | Capture summary preflight and reporting request | Preserve the task-first request capture commit with exact ownership; the task entry was added in that commit. |
 | f4e85d751f701bc71c7b3f2807a7f69682e05b32 | Unify consumer and Harness instruction loading | Repair canonical summary contract and root link | Preserve the workflow implementation commit with exact ownership; no history rewrite. |
+| 010ffbcd994f967e14f5d86753b307fd6eed2e7c | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the initial historical scanner implementation commit. |
+| 88d9c46d9afccef323f4a17f98278a7ab6fc58af | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve its regression-test implementation commit. |
+| 5bacd4c9fc4991a12d68cdf9e45aa0d50dedb79f | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the empty-history behavior correction. |
+| 11129afe362780ec362c78b48884b248716696e3 | Unify consumer and Harness instruction loading | Integrate cover-letter audit in CI | Preserve the historical CI scope integration. |
+| 6149150588293fa873bd069b5d97550f07a590a2 | Unify consumer and Harness instruction loading | Integrate cover-letter audit in CI | Preserve the historical removal of the global NDA secret gate. |
+| c311e18d6e614e95bf68275b24203ef8f941fec1 | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve PDF/DOCX scanning support work. |
+| 65011534dbac70452961bc5c140d15ed57ac663c | Unify consumer and Harness instruction loading | Document cover-letter audit scope | Preserve the historical utility documentation change. |
+| c9712fbe3bce5c8fa9cd2b24c0153208a06bbe05 | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the built-in pattern-check correction. |
+| b78d42b86fb1ab9052b1e5220b633d7d50af65cd | Unify consumer and Harness instruction loading | Record cover-letter audit progress | Preserve the historical task-progress update. |
+| 50d03dc21e175e11c01acbb0f5a14c4d95b79cd6 | Unify consumer and Harness instruction loading | Integrate cover-letter audit in CI | Preserve the historical full-CI test registration. |
+| 8d1a1dd652c9015c77ced5ae6c74577444c541bf | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the filename-variant discovery correction. |
+| 92569fdd1245d8128a02a210fe2c6aa50811595c | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the regex escaping correction. |
+| e7d66e96a4745109484fd99f8a8d5b8e977df3fd | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the trailing word-boundary correction. |
+| 040123e8b21c8d5d378a10634b13807b85f4b1f1 | Unify consumer and Harness instruction loading | Implement cover-letter history audit | Preserve the audit-report assertion correction. |
+| f249a217f55bf2b0cadab37201383bc88685bc87 | Unify consumer and Harness instruction loading | Remove cover-letter audit automation | Preserve the removal of the audit test from CI. |
+| 1fc2bb164c1ea5313df885ffd880f33cfe2cb160 | Unify consumer and Harness instruction loading | Remove cover-letter audit automation | Preserve removal of the audit documentation. |
+| 855b83d4585552943badc7a6a9b77baf28e37831 | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | Preserve the task-record correction to manual cleanup. |
+| a2e0b5d6a2bee58ad8c3513ffbaa2c14513d81e9 | Unify consumer and Harness instruction loading | Remove cover-letter audit automation | Preserve removal of the CI audit artifact. |
+| ddd24362e18716ca4814fe5a80a11da96156f00e | Unify consumer and Harness instruction loading | Remove cover-letter audit automation | Preserve removal of the historical scanner script. |
+| ff469e71edc5d344b4f611fcd6ddc062f2a228cc | Unify consumer and Harness instruction loading | Remove cover-letter audit automation | Preserve removal of the scanner regression test. |
+| f3d25b923184432a8115c265426eaa2429a7c1db | Unify consumer and Harness instruction loading | Remove cover-letter audit automation | Preserve removal of the scanner utility documentation. |
+| 8ea64a1ec58b098ac3348d872d3191a5f16abf5a | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | Preserve the final manual cover-letter cleanup scope record. |
 
 
 ## Follow-up correction - cover-letter cleanup scope
@@ -305,6 +327,12 @@ The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions
 
 - [x] Capture narrowed cover-letter-only NDA scope | Record the user's clarification and exact acceptance before narrowing the audit.
 - [x] Inspect historical cover-letter paths | Review the current tree and all cover-letter-related historical commits; no cover-letter documents were present.
+- [x] Implement cover-letter history audit | Historical scanner and regression work were added, then removed after the user's manual-cleanup direction.
+- [x] Integrate cover-letter audit in CI | Historical CI registration and artifact wiring were added, then removed with the scanner.
+- [x] Document cover-letter audit scope | Preserve the historical utility documentation change and its later removal.
+- [x] Record cover-letter audit progress | Preserve the historical task-progress update.
+- [x] Remove cover-letter audit automation | Remove the scanner, tests, CI/artifact wiring and utility documentation as requested.
+- [x] Capture cover-letter history ownership | Add exact task mappings for the historical cover-letter audit commits.
 
 ### Scope disposition
 
