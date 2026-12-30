@@ -51,10 +51,12 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
 - [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
+- [x] Reconcile original and follow-up PR allocation | Preserve PR #105 as the merged original and identify PR #215 as the active follow-up.
 
 ## Pull-request allocation
 
-- Harness PR: #105
+- Original Harness PR: #105 (merged to `dev` on 2026-12-24).
+- Follow-up Harness PR: #215 (open, Ready for review).
 
 ## Validation evidence
 
