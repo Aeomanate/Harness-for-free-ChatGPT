@@ -372,7 +372,7 @@ Original clarification:
 - [x] Verify Harness cover-letter scope | Current and historical paths contain no cover-letter documents.
 - [x] Remove NDA matching from generic inventory | Preserve generic confidentiality markers and credential detection.
 - [x] Rename NDA-specific report metadata and messages | Keep optional custom-pattern reporting generic.
-- [ ] Correct workflow audit scope and task disposition | Remove unsupported NDA-secret/gate claims and document generic inventory limits.
+- [x] Correct workflow audit scope and task disposition | Remove unsupported NDA-secret/gate claims and document generic inventory limits.
 - [ ] Validate exact refreshed PR head | Run focused tests, documentation/content checks, fast and full CI.
 
 ## Follow-up request - enforce a mandatory summary preflight block and first-response report

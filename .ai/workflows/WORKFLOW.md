@@ -227,17 +227,16 @@ A stable promotion advances `main` before the matching main-to-dev synchronizati
 - After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.
 
 
-## Git object history audit
+## Git object history inventory
 
-When the task requires confirming that repository history contains no NDA-restricted material, run `tools/harness/utilities/audit_git_objects.sh` from a full Git checkout. The audit scans every Git object present in that clone, including unreachable objects, commit and tag metadata, trees, historical text/binary blobs, and materialized Git LFS objects. It records object IDs, ref inventory, counts, match categories and coverage status without reproducing matched content.
+Use `tools/harness/utilities/audit_git_objects.sh` when repository-integrity work requires an inventory of the Git objects available in a full local clone. The inventory covers reachable and unreachable objects present in the local object database, including commit and tag metadata, trees, historical blobs and materialized Git LFS objects. It records object IDs, refs, counts, generic finding categories and coverage without reproducing matched content.
 
 Harness repository command:
 
 ```bash
 bash tools/harness/utilities/audit_git_objects.sh \
-  --output snapshot/history-audit.json \
-  --denylist /path/outside/repository/nda-patterns.txt \
-  --strict
+  --output snapshot/git-object-inventory.json \
+  --fetch-lfs
 ```
 
 Consumer repository command:
@@ -245,15 +244,12 @@ Consumer repository command:
 ```bash
 HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
   bash .harness/tools/harness/utilities/audit_git_objects.sh \
-  --output snapshot/history-audit.json \
-  --denylist /path/outside/repository/nda-patterns.txt \
-  --strict
+  --output snapshot/git-object-inventory.json \
+  --fetch-lfs
 ```
 
-The denylist is a user-provided set of Python regular expressions for restricted customer/employer names, product or project identifiers, proprietary filenames, and other known NDA markers. Keep it outside the repository; the report stores only its SHA-256 and active-pattern count. Full CI reads the newline-separated patterns from the repository Actions secret `NDA_AUDIT_PATTERNS`; configure it in repository Settings -> Secrets and variables -> Actions. The strict audit fails when the secret is missing or empty. Never paste pattern values into PR descriptions, task records or workflow files. Without a denylist, the scan reports generic confidentiality markers and common credential patterns. That generic scan is useful triage and does not establish NDA clearance.
+The inventory reports generic confidentiality markers, common credential patterns, binary-format review requirements and object-store coverage. A custom pattern list may be supplied with `--denylist` or `--denylist-env`; keep sensitive pattern values outside the repository. The report stores the pattern-list hash and count without reproducing pattern values. Strict mode fails on credential matches, custom-pattern matches or incomplete coverage. CI runs the generic inventory with Git LFS fetching and archives its report; it does not require a custom pattern list or apply a document-specific clearance gate.
 
-Use a full checkout (`fetch-depth: 0`) so all advertised branches and tags are present. The scanner includes unreachable objects already present in the local object database. It cannot inspect server-side objects that GitHub does not advertise or make fetchable. If LFS pointers exist, the report is incomplete until their corresponding LFS objects are available and scanned; use `--fetch-lfs` when Git LFS and network access are available. Release assets are outside Git history and require a separate repository-release inventory.
+Use a full checkout (`fetch-depth: 0`) so all advertised branches and tags are present. The scanner includes unreachable objects already present in the local object database. It cannot inspect server-side objects that GitHub does not advertise or make fetchable. If LFS pointers exist, coverage remains incomplete until their corresponding LFS objects are available and scanned; use `--fetch-lfs` when Git LFS and network access are available. Release assets are outside Git history and require a separate repository-release inventory.
 
-Full Harness CI first runs a generic full-object inventory (including LFS fetch) and attaches `history-audit-generic.json` to its full validation artifact. It then runs the strict NDA-specific audit using `NDA_AUDIT_PATTERNS`; that check fails when the secret is missing, empty, or matches any object. Review every reported object ID against the denylist and the affected refs. A match requires content-owner review and a remediation plan. Preserve history by default; obtain explicit authorization before any history rewrite or force update. Never put matched content or the denylist itself in task records, reports, logs or PR descriptions.
-
-A non-text Git blob or LFS object is tagged `binary-review-required` and makes the audit incomplete; strict mode fails until every such object is inspected or removed. The scanner checks printable strings in binary data, but it does not decompress arbitrary archives or establish that opaque media is safe. Use format-specific extraction/review for ZIP-based documents, PDFs, images and other non-text objects, then run the custom denylist against extracted text kept outside the repository. Do not mark the history audit complete while any binary-review count remains.
+A non-text Git blob or LFS object is tagged `binary-review-required` and makes coverage incomplete. The scanner checks printable strings in binary data, but it does not decompress arbitrary archives or establish that opaque media is safe. Use format-specific extraction and review for ZIP-based documents, PDFs, images and other non-text objects. Do not mark the inventory complete while any binary-review count or missing-LFS count remains.
