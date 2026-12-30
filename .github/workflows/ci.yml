@@ -254,8 +254,6 @@ jobs:
         id: full_checks
         if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'false' && (github.event.action != 'edited' || !github.event.changes.body || github.event.changes.title || github.event.changes.base)
         shell: bash
-        env:
-          NDA_AUDIT_PATTERNS: ${{ secrets.NDA_AUDIT_PATTERNS }}
         run: |
           mkdir -p snapshot
           set -o pipefail
@@ -316,7 +314,7 @@ jobs:
             snapshot/role-workflow-validation.log
             snapshot/em-dash-fix.log
             snapshot/history-audit-generic.json
-            snapshot/history-audit.json
+            snapshot/cover-letter-history-audit.json
           if-no-files-found: warn
           retention-days: 14
 
