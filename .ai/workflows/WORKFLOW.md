@@ -62,6 +62,22 @@ The receipt proves that the runner opened and emitted the identified source byte
 A required source that is missing, inaccessible, stale or unverified blocks dependent work. Report the exact source and smallest recovery action. Optional work may continue only when independent of the missing source. Keep receipts under ignored `snapshot/` and include a sanitized receipt in the session handoff when it materially supports the work.
 
 
+
+## Session-summary carry-forward contract
+
+Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work MUST begin with the following block, before status, history, links or other notes. Copy it verbatim; do not shorten it into a vague reminder.
+
+> **MANDATORY CONTINUATION PREFLIGHT**
+> 1. Before any response or repository action, reread the current repository's root `INDEX.md`, `README.md`, `AGENTS.md`, assistant-operations index, every standard in the standards index and every workflow in the workflow index. Read the active task record and all task-required sources.
+> 2. For consumer work, first read the generated work-context `INDEX.md` and `manifest.json`, then complete the paired target + Harness root-entrypoint and full mandatory reading sets, including the canonical consumer integration guide.
+> 3. Open and inspect the actual current source contents. Previous summaries, receipts and reports are navigation hints only; they never satisfy this continuation's reading gate or establish current repository/PR/CI state.
+> 4. The first user-facing response after preflight must report the current workflow step, repository and exact revision, the mandatory files actually read, task-specific sources read, and any missing, inaccessible or truncated sources. Never claim a source was read unless its current contents were opened and inspected.
+> 5. If a mandatory source cannot be read completely, stop repository work and report the exact missing source. Continue only independent work that does not depend on it.
+
+The first response in every new or resumed repository-work session must start with the current workflow step and the completed preflight report. The report lists actual sources opened during the current session/continuation, not sources claimed by an earlier summary. Include source paths and branch/revision context so the user can audit the report. State missing or incomplete sources explicitly. Do not place a progress update, generic greeting or inferred status ahead of this report.
+
+The summary block is an instruction for the next assistant, not evidence that the next assistant has complied. The next assistant must execute the complete current-turn reading gate above before responding or acting. A prior receipt is likewise insufficient; generate and inspect a fresh receipt where the runner is required. The receipt proves source access and hashes only, not comprehension.
+
 ## Resolve repository state
 
 For either a consuming repository or the Harness repository, use the GitHub Connector to resolve the default branch, active branch/head and active pull request. Record the exact head SHA before inspecting or changing files.
