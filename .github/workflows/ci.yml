@@ -314,7 +314,6 @@ jobs:
             snapshot/role-workflow-validation.log
             snapshot/em-dash-fix.log
             snapshot/history-audit-generic.json
-            snapshot/cover-letter-history-audit.json
           if-no-files-found: warn
           retention-days: 14
 
