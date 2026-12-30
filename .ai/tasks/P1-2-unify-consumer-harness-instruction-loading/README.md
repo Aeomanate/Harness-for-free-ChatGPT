@@ -292,16 +292,59 @@ Original request:
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 1f93a2885c41ee56000f10628ba1e3237e646605 | Unify consumer and Harness instruction loading | Implement current-turn mandatory source runner | Preserve the follow-up hardening commit under the canonical implementation subtask without rewriting its subject. |
+| c2b9bd0d2f81930ce83880469000a41c5050d7ce | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | Preserve the exact user clarification commit and its ownership without rewriting history. |
+| 7652c3a848009af22d95ca53c899796a00bcd25d | Unify consumer and Harness instruction loading | Capture summary preflight and reporting request | Preserve the task-first request capture commit with exact ownership; the task entry was added in that commit. |
+| f4e85d751f701bc71c7b3f2807a7f69682e05b32 | Unify consumer and Harness instruction loading | Repair canonical summary contract and root link | Preserve the workflow implementation commit with exact ownership; no history rewrite. |
 
 
 ## Follow-up correction - cover-letter cleanup scope
 
-The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions from any cover letters loaded into this repository. The automated historical audit implementation was removed. The current branch tree contains no cover-letter documents. Historical cover-letter paths have not yet been individually inspected.
+The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions from any cover letters loaded into this repository. The cover-letter-specific automated history scanner and its test/CI/documentation wiring were removed. The current branch tree contains no cover-letter documents. All cover-letter-related historical commits in this PR were inspected by changed path; they touched only audit tooling, tests, CI configuration, utility documentation and the task record. No historical cover-letter document paths were found.
 
 ### Ordered subtasks
 
 - [x] Capture narrowed cover-letter-only NDA scope | Record the user's clarification and exact acceptance before narrowing the audit.
-- [ ] Inspect historical cover-letter paths | Identify retained examples and ensure named mentions are absent from current repository files.
+- [x] Inspect historical cover-letter paths | Review the current tree and all cover-letter-related historical commits; no cover-letter documents were present.
+
+### Scope disposition
+
+The user's clarification limits NDA review in this Harness repository to cover-letter content, including historical cover-letter versions. No cover-letter documents or historical cover-letter document paths were found. The generic Git-object inventory remains repository-integrity tooling; it must not scan for NDA terms or claim NDA clearance. No history rewrite is authorized. The separate Resume Builder repository remains outside this Harness task.
+
+
+## Follow-up correction - keep generic Git-object inventory separate from NDA cleanup
+
+Original clarification:
+
+> No. Items under NDA are only in cover letters if any loaded into the repo. Continue.
+>
+> Just remove this script and manually remove any mention.
+
+### Scope and constraints
+
+- Apply NDA cleanup only to cover-letter documents loaded into this Harness repository, including historical cover-letter versions.
+- Remove the named Logi/Logitech, GitHub and Options+ references from any cover-letter documents found in scope.
+- Keep the generic Git-object inventory as repository-integrity tooling; it reports generic confidentiality markers, credential patterns, binary formats and object-store coverage.
+- Remove NDA-specific matching and report terminology from the generic inventory. Its optional custom denylist remains a generic opt-in capability.
+- Do not add or retain an NDA-specific Actions secret, strict NDA clearance gate or claim of NDA coverage.
+- No history rewrite is authorized. If a historical cover-letter document containing restricted content is found, stop before rewriting history and obtain explicit approval.
+- The separate Resume Builder repository is outside this Harness task.
+
+### Acceptance criteria
+
+- The generic matcher does not search for the term NDA and report fields/messages do not claim NDA-specific coverage.
+- Generic confidentiality and credential checks, binary-review reporting, Git LFS coverage and optional custom-pattern tests remain functional.
+- Canonical workflow documentation describes the generic inventory accurately and states its NDA-clearance limitation.
+- The task record marks the broad NDA-specific secret/gate work as superseded by the user's clarified cover-letter-only scope.
+- Focused tests, documentation/content checks and exact-head Harness CI pass.
+
+### Ordered subtasks
+
+- [x] Capture generic audit scope correction | Record the user's clarification and implementation plan before changing the generic inventory.
+- [x] Verify Harness cover-letter scope | Current and historical paths contain no cover-letter documents.
+- [ ] Remove NDA matching from generic inventory | Preserve generic confidentiality markers and credential detection.
+- [ ] Rename NDA-specific report metadata and messages | Keep optional custom-pattern reporting generic.
+- [ ] Correct workflow audit scope and task disposition | Remove unsupported NDA-secret/gate claims and document generic inventory limits.
+- [ ] Validate exact refreshed PR head | Run focused tests, documentation/content checks, fast and full CI.
 
 ## Follow-up request - enforce a mandatory summary preflight block and first-response report
 
@@ -340,10 +383,3 @@ Original request:
 - [x] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
 - [x] Complete summary preflight task bookkeeping | Mark the implementation and ownership repair as complete while leaving exact-head validation pending.
 
-### Exact commit ownership repair
-
-| Commit SHA | Original task | Subtask label | Reason |
-|---|---|---|---|
-| c2b9bd0d2f81930ce83880469000a41c5050d7ce | Unify consumer and Harness instruction loading | Capture narrowed cover-letter-only NDA scope | CI reported that this already-published commit had no unique task entry; preserve its history and record exact ownership append-only. |
-| 7652c3a848009af22d95ca53c899796a00bcd25d | Unify consumer and Harness instruction loading | Capture summary preflight and reporting request | Preserve the task-first request capture commit with exact ownership; the task entry was added in that commit. |
-| f4e85d751f701bc71c7b3f2807a7f69682e05b32 | Unify consumer and Harness instruction loading | Repair canonical summary contract and root link | Preserve the workflow implementation commit with exact ownership; no history rewrite. |
