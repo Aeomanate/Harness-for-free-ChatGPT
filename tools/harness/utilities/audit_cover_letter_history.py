@@ -9,6 +9,8 @@ import os
 import re
 import subprocess
 import sys
+import zipfile
+import io
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -81,7 +83,30 @@ def main() -> int:
                 continue
             payload = lfs_file.read_bytes()
         scanned.append({"blob": blob_id, "paths": sorted(paths), "size": len(payload)})
-        text = payload.decode("utf-8", "ignore")
+        text = ""
+        if payload.startswith(b"%PDF-"):
+            extractor = subprocess.run(["pdftotext", "-", "-"], input=payload, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False)
+            if extractor.returncode:
+                missing_lfs.append({"blob": blob_id, "paths": sorted(paths), "reason": "pdf-text-extraction-unavailable"})
+                continue
+            text = extractor.stdout.decode("utf-8", "ignore")
+        elif payload.startswith(b"PK\\x03\\x04"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                    xml_parts = [archive.read(name).decode("utf-8", "ignore") for name in archive.namelist()
+                                 if name.startswith("word/") and name.endswith(".xml")]
+                text = " ".join(re.sub(r"<[^>]+>", " ", part) for part in xml_parts)
+            except (zipfile.BadZipFile, KeyError, OSError):
+                missing_lfs.append({"blob": blob_id, "paths": sorted(paths), "reason": "docx-text-extraction-failed"})
+                continue
+        else:
+            try:
+                text = payload.decode("utf-8")
+                if "\\x00" in text:
+                    raise UnicodeDecodeError("utf-8", payload, 0, 1, "binary")
+            except UnicodeDecodeError:
+                missing_lfs.append({"blob": blob_id, "paths": sorted(paths), "reason": "unsupported-binary-cover-letter"})
+                continue
         hits = [i + 1 for i, pattern in enumerate(patterns) if pattern.search(text)]
         if hits:
             findings.append({"blob": blob_id, "paths": sorted(paths), "pattern_ids": hits, "size": len(payload)})
