@@ -409,6 +409,7 @@ Original request:
 - [x] Define mandatory summary preflight block | Put concise executable instructions at the very beginning of every continuation summary.
 - [x] Require first-response read report | Report workflow step, exact revision, sources actually read and missing inputs before other response content.
 - [x] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
+- [ ] Ignore generated preflight artifacts | Keep snapshot receipts, Python bytecode and cache directories out of Git status.
 - [ ] Validate summary carry-forward behavior | Check links, content policy, focused tests and exact-head Harness validation.
 
 - [x] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
