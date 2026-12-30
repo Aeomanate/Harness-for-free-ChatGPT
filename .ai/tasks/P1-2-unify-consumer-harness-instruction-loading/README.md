@@ -337,3 +337,8 @@ This clarification narrows the NDA content audit in the preceding follow-up sect
 - [x] Updated the PR handoff and utility index to describe the narrowed scope.
 - [ ] Run the focused fixture and full CI on the final PR head. GitHub API file updates have not produced a new runnable validation job for the latest commits; do not claim validation until a workflow run executes.
 - [ ] Inspect the final report for all historical cover-letter paths and resolve any finding or extraction-coverage gap.
+
+
+## Follow-up correction - cover-letter cleanup scope
+
+The user requested manual removal of Logi/Logitech, GitHub and Options+ mentions from any cover letters loaded into this repository. The automated historical audit implementation was removed. The current branch tree contains no cover-letter documents; historical cover-letter paths still require manual inspection before this request can be marked complete.
