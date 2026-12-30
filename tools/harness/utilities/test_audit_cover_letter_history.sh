@@ -24,7 +24,7 @@ git -C "$REPO" add -u
 git -C "$REPO" commit -qm "Remove cover letter fixture"
 (cd "$REPO" && HARNESS_WORKSPACE_ROOT="$REPO" python3 tools/harness/utilities/audit_cover_letter_history.py --output snapshot/history.json)
 jq -e '.coverage.candidate_paths == ["examples/cover-letter.txt"] and .summary.finding_count == 1 and (.findings[0].pattern_ids | length) == 3 and .summary.complete == true' "$REPO/snapshot/history.json" >/dev/null
-if grep -E 'Logi|GitHub|Options\\+' "$REPO/snapshot/history.json"; then
+if grep -E 'Logi|GitHub|Options\+' "$REPO/snapshot/history.json"; then
   echo "audit report leaked matched content" >&2
   exit 1
 fi
