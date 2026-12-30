@@ -292,3 +292,35 @@ Original request:
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
 | 1f93a2885c41ee56000f10628ba1e3237e646605 | Unify consumer and Harness instruction loading | Implement current-turn mandatory source runner | Preserve the follow-up hardening commit under the canonical implementation subtask without rewriting its subject. |
+
+
+## Scope clarification - NDA content audit (2026-12-30)
+
+The user clarified the intended NDA scope:
+
+> No. Items under NDA are only in cover letters if any loaded into the repo. Continue.
+
+This clarification narrows the NDA content audit in the preceding follow-up section:
+
+- NDA-pattern matching applies only to cover-letter files that were loaded into this Harness repository, including every historical version of those files in available Git history and materialized LFS objects.
+- Discover cover-letter candidates from historical tree paths and inspect their historical blobs. Include common filename and directory forms such as cover-letter, cover_letter, cover letter and coverletter, with case-insensitive matching.
+- General repository objects may still be inventoried for Git/LFS coverage and binary format counts. Their contents, commit messages, tags, task records and unrelated files are outside NDA-pattern matching.
+- Remove the requirement for a repository-wide NDA denylist scan and the corresponding mandatory NDA secret from full CI. Do not require private NDA patterns when no cover-letter candidate exists.
+- If a cover-letter candidate exists, apply configured NDA patterns only to its historical content. Report candidate paths, object identities, refs, binary/LFS extraction coverage and unresolved limitations without reproducing content or patterns.
+- Keep the separate credential-pattern check independent if retained; it is not an NDA-content finding.
+
+### Additional acceptance criteria
+
+- No NDA-pattern scan reads content outside historical cover-letter candidates.
+- A fixture with an NDA marker in an unrelated file or commit message produces no NDA finding.
+- A marker in a current or historical cover-letter version is detected, including deleted/renamed history and materialized LFS content where supported.
+- A repository with no cover-letter candidates completes the NDA-specific check without requiring an NDA pattern secret.
+- Reports distinguish repository-wide object inventory from cover-letter-only NDA scan coverage.
+
+### Additional ordered subtasks
+
+- [ ] Capture narrowed cover-letter-only NDA scope | Preserve the user's clarification before changing audit behavior.
+- [ ] Restrict NDA matching to historical cover-letter blobs | Discover candidate paths across Git history and scan only their content.
+- [ ] Remove repository-wide NDA secret gate | Keep general object inventory separate from cover-letter NDA matching.
+- [ ] Test cover-letter scope boundaries | Verify unrelated files and metadata are excluded and historical cover-letter content is included.
+- [ ] Verify cover-letter history coverage | Report all candidate paths, object refs, LFS and binary extraction limitations.
