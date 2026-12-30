@@ -12,6 +12,8 @@ printf '{"target_revision":"fixture","harness_revision":"fixture"}\n' > "$PACKAG
 
 # Target fixture deliberately has no INDEX.md; integration fallback must read every standards/workflows file and nested agent instructions.
 mkdir -p "$TARGET/.ai/standards" "$TARGET/.ai/workflows" "$TARGET/.ai/tasks/demo" "$TARGET/src" "$HARNESS/.ai/standards" "$HARNESS/.ai/workflows" "$HARNESS/tools/harness/utilities"
+cp "$HERE/../../../.gitignore" "$TARGET/.gitignore"
+cp "$HERE/../../../.gitignore" "$HARNESS/.gitignore"
 cp "$HERE/record_preflight_receipt.sh" "$HARNESS/tools/harness/utilities/record_preflight_receipt.sh"
 printf '# Target README\n' > "$TARGET/README.md"
 printf '# Target agent instructions\n' > "$TARGET/AGENTS.md"
@@ -51,6 +53,14 @@ task_line="$(grep -n 'Active task source' <<< "$OUTPUT" | cut -d: -f1)"
 (( package_index_line < package_manifest_line && package_manifest_line < target_line && target_line < harness_line && harness_line < task_line )) || { echo "preflight source order is incorrect" >&2; exit 1; }
 jq -e '.summary.complete == true and .manifest.invocation_id != null and any(.sources[]; .id == "work-context-index" and .type == "external") and any(.sources[]; .id == "target-active-task" and .status == "opened")' "$TARGET/snapshot/preflight-receipt.json" >/dev/null
 jq -e '.summary.complete == true and .manifest.invocation_id != null' "$HARNESS/snapshot/preflight-receipt.json" >/dev/null
+for root in "$TARGET" "$HARNESS"; do
+  git -C "$root" check-ignore -q snapshot/preflight-receipt.json || { echo "preflight receipt is not ignored in $root" >&2; exit 1; }
+done
+mkdir -p "$TARGET/tools/harness/utilities/__pycache__"
+: > "$TARGET/tools/harness/utilities/__pycache__/generated.pyc"
+: > "$TARGET/generated.pyc"
+git -C "$TARGET" check-ignore -q "$TARGET/tools/harness/utilities/__pycache__/generated.pyc" || { echo "Python cache directory is not ignored" >&2; exit 1; }
+git -C "$TARGET" check-ignore -q "$TARGET/generated.pyc" || { echo "Python bytecode is not ignored" >&2; exit 1; }
 if grep -Fq 'External reference source' "$TARGET/snapshot/preflight-receipt.json"; then echo "receipt leaked source contents" >&2; exit 1; fi
 printf 'PASS: package-first reading, paired roots, target fallback, nested instructions, task and external inputs\n'
 
