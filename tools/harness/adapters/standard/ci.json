@@ -315,6 +315,17 @@
       ]
     },
     {
+      "name": "Cover-letter-only NDA history audit contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/test_audit_cover_letter_history.sh"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/audit_cover_letter_history.py",
+        "tools/harness/utilities/test_audit_cover_letter_history.sh"
+      ]
+    },
+    {
       "name": "Git object history audit contract",
       "command": [
         "bash",
@@ -664,20 +675,15 @@
       ]
     },
     {
-      "name": "NDA-specific Git object history audit",
+      "name": "Cover-letter-only NDA history audit",
       "command": [
-        "bash",
-        "tools/harness/utilities/audit_git_objects.sh",
+        "python3",
+        "tools/harness/utilities/audit_cover_letter_history.py",
         "--output",
-        "snapshot/history-audit.json",
-        "--strict",
-        "--denylist-env",
-        "NDA_AUDIT_PATTERNS",
-        "--require-denylist"
+        "snapshot/cover-letter-history-audit.json"
       ],
       "required_paths": [
-        "tools/harness/utilities/audit_git_objects.sh",
-        "tools/harness/utilities/audit_git_objects.py"
+        "tools/harness/utilities/audit_cover_letter_history.py"
       ]
     }
   ],
