@@ -16,9 +16,9 @@ from pathlib import Path
 
 COVER_LETTER_PATH = re.compile(r"(?:^|/)coverletters?(?:/|$)|(?:^|/)[^/]*cover[ _-]?letters?[^/]*$", re.I)
 DEFAULT_PATTERNS = [
-    re.compile(r"\\bLogi(?:tech)?\\b", re.I),
-    re.compile(r"Options\\+", re.I),
-    re.compile(r"github(?:\\.com)?", re.I),
+    re.compile(r"\bLogi(?:tech)?\\b", re.I),
+    re.compile(r"Options\+", re.I),
+    re.compile(r"github(?:\.com)?", re.I),
 ]
 LFS_POINTER = re.compile(rb"(?m)^oid sha256:([0-9a-f]{64})$")
 
@@ -61,7 +61,7 @@ def main() -> int:
                         if line.strip() and not line.lstrip().startswith("#"))
     except re.error as error:
         raise RuntimeError("Invalid additional cover-letter NDA pattern") from error
-    pattern_digest = hashlib.sha256(("built-in-logi-options-github-v1\\n" + raw_patterns).encode()).hexdigest()
+    pattern_digest = hashlib.sha256(("built-in-logi-options-github-v1\n" + raw_patterns).encode()).hexdigest()
 
     lfs_root = Path(git(root, "rev-parse", "--git-path", "lfs/objects").strip())
     if not lfs_root.is_absolute():
@@ -93,7 +93,7 @@ def main() -> int:
                 missing_lfs.append({"blob": blob_id, "paths": sorted(paths), "reason": "pdf-text-extraction-unavailable"})
                 continue
             text = extractor.stdout.decode("utf-8", "ignore")
-        elif payload.startswith(b"PK\\x03\\x04"):
+        elif payload.startswith(b"PK\x03\x04"):
             try:
                 with zipfile.ZipFile(io.BytesIO(payload)) as archive:
                     xml_parts = [archive.read(name).decode("utf-8", "ignore") for name in archive.namelist()
@@ -105,7 +105,7 @@ def main() -> int:
         else:
             try:
                 text = payload.decode("utf-8")
-                if "\\x00" in text:
+                if "\x00" in text:
                     raise UnicodeDecodeError("utf-8", payload, 0, 1, "binary")
             except UnicodeDecodeError:
                 missing_lfs.append({"blob": blob_id, "paths": sorted(paths), "reason": "unsupported-binary-cover-letter"})
