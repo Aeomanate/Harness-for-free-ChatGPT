@@ -370,8 +370,8 @@ Original clarification:
 
 - [x] Capture generic audit scope correction | Record the user's clarification and implementation plan before changing the generic inventory.
 - [x] Verify Harness cover-letter scope | Current and historical paths contain no cover-letter documents.
-- [ ] Remove NDA matching from generic inventory | Preserve generic confidentiality markers and credential detection.
-- [ ] Rename NDA-specific report metadata and messages | Keep optional custom-pattern reporting generic.
+- [x] Remove NDA matching from generic inventory | Preserve generic confidentiality markers and credential detection.
+- [x] Rename NDA-specific report metadata and messages | Keep optional custom-pattern reporting generic.
 - [ ] Correct workflow audit scope and task disposition | Remove unsupported NDA-secret/gate claims and document generic inventory limits.
 - [ ] Validate exact refreshed PR head | Run focused tests, documentation/content checks, fast and full CI.
 

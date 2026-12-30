@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast, metadata-only audit of every Git object available in a local clone."""
+"""Fast, metadata-only inventory of every Git object available in a local clone."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from typing import Iterator
 
 
 GENERIC_RE = re.compile(
-    r"(?<![A-Za-z0-9_])NDA(?![A-Za-z0-9_])|confidential|proprietary|trade[ -]secret",
+    r"confidential|proprietary|trade[ -]secret",
     re.IGNORECASE,
 )
 SECRET_RE = re.compile(
@@ -110,7 +110,7 @@ def load_patterns(args: argparse.Namespace) -> tuple[list[tuple[int, re.Pattern[
         except re.error:
             fail(f"Invalid denylist regular expression at entry {len(entries) + 1}")
     if args.require_denylist and not entries:
-        fail("NDA-specific audit requires a configured non-empty denylist")
+        fail("Custom-pattern matching requires a configured non-empty pattern list")
     digest = hashlib.sha256(raw).hexdigest() if entries else None
     return entries, digest, len(entries)
 
@@ -288,7 +288,6 @@ def main() -> int:
         lfs_status = "all-pointer-objects-scanned"
 
     complete = scanned_count > 0 and lfs_missing_count == 0 and binary_count == 0
-    nda_coverage = "custom-denylist-configured" if patterns else "generic-markers-only"
     report = {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -308,9 +307,9 @@ def main() -> int:
                 "missing_count": lfs_missing_count,
                 "local_orphan_count": lfs_orphan_count,
             },
-            "nda_specific_coverage": nda_coverage,
-            "denylist_sha256": denylist_hash,
-            "denylist_pattern_count": denylist_count,
+            "custom_patterns_configured": bool(patterns),
+            "custom_pattern_sha256": denylist_hash,
+            "custom_pattern_count": denylist_count,
         },
         "summary": {
             "complete": complete,
@@ -322,7 +321,7 @@ def main() -> int:
         "findings": findings,
     }
 
-    fd, temp_name = tempfile.mkstemp(prefix=".history-audit-", suffix=".json", dir=resolved_dir)
+    fd, temp_name = tempfile.mkstemp(prefix=".git-object-inventory-", suffix=".json", dir=resolved_dir)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=2)
@@ -333,11 +332,12 @@ def main() -> int:
             os.unlink(temp_name)
 
     print(
-        "[history-audit] "
+        "[git-object-inventory] "
         f"report={args.output} objects={scanned_count} refs={len(refs)} commits={commit_count} "
         f"generic-markers={generic_count} binary-review={binary_count} "
         f"credential-patterns={secret_count} custom-patterns={custom_count} "
-        f"lfs={lfs_status} nda-coverage={nda_coverage} complete={str(complete).lower()}"
+        f"lfs={lfs_status} custom-patterns-configured={str(bool(patterns)).lower()} "
+        f"custom-pattern-count={denylist_count} complete={str(complete).lower()}"
     )
     if args.strict and (secret_count or custom_count or not complete):
         return 1

@@ -315,7 +315,7 @@
       ]
     },
     {
-      "name": "Git object history audit contract",
+      "name": "Git object inventory contract",
       "command": [
         "bash",
         "tools/harness/utilities/test_audit_git_objects.sh"
@@ -638,7 +638,7 @@
       ]
     },
     {
-      "name": "Git object history audit contract",
+      "name": "Git object inventory contract",
       "command": [
         "bash",
         "tools/harness/utilities/test_audit_git_objects.sh"
@@ -650,12 +650,12 @@
       ]
     },
     {
-      "name": "Generic Git object history inventory",
+      "name": "Git object integrity inventory",
       "command": [
         "bash",
         "tools/harness/utilities/audit_git_objects.sh",
         "--output",
-        "snapshot/history-audit-generic.json",
+        "snapshot/git-object-inventory.json",
         "--fetch-lfs"
       ],
       "required_paths": [
