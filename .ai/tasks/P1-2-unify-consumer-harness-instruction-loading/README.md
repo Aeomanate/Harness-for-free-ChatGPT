@@ -324,3 +324,16 @@ This clarification narrows the NDA content audit in the preceding follow-up sect
 - [ ] Remove repository-wide NDA secret gate | Keep general object inventory separate from cover-letter NDA matching.
 - [ ] Test cover-letter scope boundaries | Verify unrelated files and metadata are excluded and historical cover-letter content is included.
 - [ ] Verify cover-letter history coverage | Report all candidate paths, object refs, LFS and binary extraction limitations.
+
+
+## Progress - cover-letter-only NDA audit
+
+- [x] Recorded the user's narrowed scope: NDA-sensitive content is expected only in cover letters that may have been loaded into this repository.
+- [x] Added historical cover-letter path discovery and content scanning in `audit_cover_letter_history.py`. It includes deleted cover-letter versions reachable from repository refs.
+- [x] Added built-in checks for Logi/Logitech, Options+ and GitHub references, plus optional private additional patterns through `COVER_LETTER_NDA_PATTERNS`.
+- [x] Added text, PDF and DOCX extraction. Missing LFS content and unsupported binary formats are reported as incomplete coverage.
+- [x] Added a regression fixture proving that terms in unrelated source files and commit metadata are excluded, while a deleted historical cover letter is scanned.
+- [x] Removed the repository-wide `NDA_AUDIT_PATTERNS` secret requirement from the full CI adapter and workflow.
+- [x] Updated the PR handoff and utility index to describe the narrowed scope.
+- [ ] Run the focused fixture and full CI on the final PR head. GitHub API file updates have not produced a new runnable validation job for the latest commits; do not claim validation until a workflow run executes.
+- [ ] Inspect the final report for all historical cover-letter paths and resolve any finding or extraction-coverage gap.
