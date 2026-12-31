@@ -54,8 +54,8 @@ P1 - Incorrectly treating a missing local checkout as a remote CI blocker stops 
 - [x] Keep snapshot recovery guidance repository-specific | Use Harness snapshot recovery and consumer work-context recovery only in their respective repository contexts.
 - [x] Record PR allocation and implementation status | Link PR #225 and record the completed workflow changes.
 - [x] Map recovery guidance commit label | Preserve exact task ownership for the existing concise-label commit without rewriting history.
-- [ ] Validate and review PR | Run focused checks, inspect full diff and resolve findings.
-- [ ] Complete exact-head CI and merge | Follow user-controlled readiness and required merge gates.
+- [x] Validate and review PR | Complete architecture and implementation review, resolve actionable findings and verify the exact-head checks.
+- [x] Complete exact-head CI and prepare merge | Exact-head full CI, snapshot build/upload and version lifecycle validation passed; prepare the authorized merge after final status-commit validation.
 
 ## Pull-request allocation
 
