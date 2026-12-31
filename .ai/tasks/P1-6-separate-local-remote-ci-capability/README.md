@@ -51,6 +51,7 @@ P1 - Incorrectly treating a missing local checkout as a remote CI blocker stops 
 - [x] Update canonical session workflow | Add the evidence-based CI availability decision procedure.
 - [x] Add regression scenarios | Cover missing local checkout with available and unavailable remote CI.
 - [ ] Distinguish validation mode and snapshot artifact | Report actual fast/full scope and verify snapshot expectation and manifest independently.
+- [ ] Keep snapshot recovery guidance repository-specific | Use Harness snapshot recovery and consumer work-context recovery only in their respective repository contexts.
 - [ ] Validate and review PR | Run focused checks, inspect full diff and resolve findings.
 - [ ] Complete exact-head CI and merge | Follow user-controlled readiness and required merge gates.
 
