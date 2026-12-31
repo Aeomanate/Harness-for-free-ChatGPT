@@ -12,7 +12,7 @@ Fixes
 
 ## Priority
 
-P1 — Incorrectly treating a missing local checkout as a remote CI blocker stops valid repository work and misreports available validation paths.
+P1 - Incorrectly treating a missing local checkout as a remote CI blocker stops valid repository work and misreports available validation paths.
 
 ## Context and constraints
 
