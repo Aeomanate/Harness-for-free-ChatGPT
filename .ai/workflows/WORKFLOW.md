@@ -45,8 +45,9 @@ Do not infer one capability from another. Connector access does not prove that a
    - If same-repository PR `synchronize` is deliberately suppressed because the corresponding push event validates the same commit, inspect that push run. A skipped duplicate event is not evidence that the commit was validated.
    - Respect branch-specific routing. A workflow may start on a protected-branch push while its validation route intentionally runs scan-only checks.
 6. Inspect workflow runs for the exact commit and event. Match the workflow identity, event, branch, PR association and tested commit. For PR events, inspect the event/PR head and the proposed merge ref according to the workflow's semantics; do not assume the run's `head_sha` is always the PR source SHA.
-7. Classify the run accurately. Queued/in-progress means pending; completed success means passed only for the matching validation; failure means failed; cancellation and skip remain distinct; a run for another head is stale/unrelated. If no run exists, report the valid trigger and the next permitted event rather than claiming CI is unavailable.
-8. If no permitted event exists, or a required permission/condition prevents it, report the exact workflow rule or permission and the evidence. Do not substitute manual dispatch or a reassurance rerun. Follow the CI resource budget in the execution standards.
+7. Classify the run accurately. Queued/in-progress means pending; completed success means passed only for the matching validation; failure means failed; cancellation and skip remain distinct; a run for another head is stale/unrelated. Inspect step outcomes to identify its actual scope: scan-only, format-only, fast or full. Never describe a fast or format-only run as full validation.
+8. Check snapshot output separately from the CI result. Verify whether the workflow's conditions expected an artifact for that event, then inspect the artifact name and manifest commit. In the current Harness CI, snapshot generation is configured for eligible push events and draft-PR events; a non-draft PR full-validation event does not itself promise a snapshot artifact. A missing artifact is a separate snapshot limitation, not proof that CI did not run or that its checks failed. A successful CI run does not prove that a snapshot artifact was uploaded or that its manifest matches the intended head.
+9. If no permitted event exists, or a required permission/condition prevents it, report the exact workflow rule or permission and the evidence. Do not substitute manual dispatch or a reassurance rerun. Follow the CI resource budget in the execution standards.
 
 ### Regression scenarios
 
@@ -57,7 +58,7 @@ Do not infer one capability from another. Connector access does not prove that a
 
 ### Required status report
 
-Report these fields without collapsing them into one generic blocker: **local execution**, **remote observation**, **remote CI trigger**, **exact-head CI result**, **repository/head**, **workflow/event**, **evidence link**, **missing checks or next permitted event**.
+Report these fields without collapsing them into one generic blocker: **local execution**, **remote observation**, **remote CI trigger**, **exact-head CI result**, **validation mode/scope**, **snapshot artifact status and manifest head**, **repository/head**, **workflow/event**, **evidence link**, **missing checks or next permitted event**.
 
 ## Start in a consuming repository
 

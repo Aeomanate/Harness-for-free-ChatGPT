@@ -38,6 +38,8 @@ P1 - Incorrectly treating a missing local checkout as a remote CI blocker stops 
 - Before claiming remote CI is pending or completed, the agent checks the exact commit's workflow run and distinguishes queued, in-progress, skipped, failed, cancelled and successful outcomes.
 - If no permitted event can trigger the required run, the agent reports the specific missing event, permission or workflow condition and does not use manual dispatch as a workaround.
 - A regression scenario covers a missing local checkout with working Connector access and a valid automatic CI trigger, plus the case where remote CI is genuinely unavailable.
+- Validation mode (scan-only, format-only, fast or full) is reported from actual step outcomes; a successful fast-only run is never described as full validation.
+- Snapshot artifact status is checked separately from CI status; expected event conditions and the artifact manifest's exact commit are verified.
 - Existing CI resource-budget, task-first, PR-readiness and merge-authorization rules remain unchanged.
 - Focused validation and the normal exact-head PR CI lifecycle pass.
 
@@ -48,6 +50,7 @@ P1 - Incorrectly treating a missing local checkout as a remote CI blocker stops 
 - [x] Define separate capability states | Distinguish local execution, remote observation and remote execution.
 - [x] Update canonical session workflow | Add the evidence-based CI availability decision procedure.
 - [x] Add regression scenarios | Cover missing local checkout with available and unavailable remote CI.
+- [ ] Distinguish validation mode and snapshot artifact | Report actual fast/full scope and verify snapshot expectation and manifest independently.
 - [ ] Validate and review PR | Run focused checks, inspect full diff and resolve findings.
 - [ ] Complete exact-head CI and merge | Follow user-controlled readiness and required merge gates.
 
