@@ -50,8 +50,9 @@ P1 - Incorrectly treating a missing local checkout as a remote CI blocker stops 
 - [x] Define separate capability states | Distinguish local execution, remote observation and remote execution.
 - [x] Update canonical session workflow | Add the evidence-based CI availability decision procedure.
 - [x] Add regression scenarios | Cover missing local checkout with available and unavailable remote CI.
-- [ ] Distinguish validation mode and snapshot artifact | Report actual fast/full scope and verify snapshot expectation and manifest independently.
-- [ ] Keep snapshot recovery guidance repository-specific | Use Harness snapshot recovery and consumer work-context recovery only in their respective repository contexts.
+- [x] Distinguish validation mode and snapshot artifact | Report actual fast/full scope and verify snapshot expectation and manifest independently.
+- [x] Keep snapshot recovery guidance repository-specific | Use Harness snapshot recovery and consumer work-context recovery only in their respective repository contexts.
+- [x] Record PR allocation and implementation status | Link PR #225 and record the completed workflow changes.
 - [ ] Validate and review PR | Run focused checks, inspect full diff and resolve findings.
 - [ ] Complete exact-head CI and merge | Follow user-controlled readiness and required merge gates.
 
@@ -59,4 +60,4 @@ P1 - Incorrectly treating a missing local checkout as a remote CI blocker stops 
 
 - Branch: `P1-6-separate-local-remote-ci-capability`
 - Base: `dev`
-- PR: pending
+- PR: [#225](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/225), open and Ready for review
