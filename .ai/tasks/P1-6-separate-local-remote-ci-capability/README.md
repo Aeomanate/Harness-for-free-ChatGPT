@@ -44,10 +44,10 @@ P1 — Incorrectly treating a missing local checkout as a remote CI blocker stop
 ## Subtasks
 
 - [x] Capture CI capability task | Record request, constraints, dependencies and acceptance criteria.
-- [ ] Inspect remote CI event and run evidence | Confirm configured triggers, conditions and exact-head evidence.
-- [ ] Define separate capability states | Distinguish local execution, remote observation and remote execution.
-- [ ] Update canonical session workflow | Add the evidence-based CI availability decision procedure.
-- [ ] Add regression scenarios | Cover missing local checkout with available and unavailable remote CI.
+- [x] Inspect remote CI event and run evidence | Confirm configured triggers, conditions and exact-head evidence.
+- [x] Define separate capability states | Distinguish local execution, remote observation and remote execution.
+- [x] Update canonical session workflow | Add the evidence-based CI availability decision procedure.
+- [x] Add regression scenarios | Cover missing local checkout with available and unavailable remote CI.
 - [ ] Validate and review PR | Run focused checks, inspect full diff and resolve findings.
 - [ ] Complete exact-head CI and merge | Follow user-controlled readiness and required merge gates.
 
