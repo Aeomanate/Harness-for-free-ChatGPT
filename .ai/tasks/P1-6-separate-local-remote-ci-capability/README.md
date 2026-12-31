@@ -1,0 +1,58 @@
+# Separate local and remote CI capability
+
+## Original request
+
+"Propose Harness changes to prevent it and make a new PR, manage it and merge."
+
+The user clarified: "Investigate the plan deeper. And implement."
+
+## Severity
+
+Fixes
+
+## Priority
+
+P1 — Incorrectly treating a missing local checkout as a remote CI blocker stops valid repository work and misreports available validation paths.
+
+## Context and constraints
+
+- Distinguish local checkout and local test execution from GitHub Connector observation and GitHub-hosted CI execution.
+- A missing local checkout does not establish that remote CI is unavailable.
+- Follow the existing Harness snapshot recovery procedure: prefer an exact-head Actions snapshot artifact; otherwise use the GitHub Connector Git Data API and the repository snapshot materializer; if neither completes, use focused Connector reads/checks and report their limits.
+- Inspect the actual workflow event triggers, job-level conditions, validation routing and exact-head run evidence before claiming that CI can or cannot run.
+- Do not manually dispatch workflows or rerun CI for reassurance. Use only the prescribed repository lifecycle events and the existing CI resource budget.
+- Never treat a skipped, cancelled, stale-head or unrelated run as successful validation.
+- Preserve task-first commits, exact task ownership, semantic PR uniqueness, user-controlled readiness and required merge gates.
+
+## Dependencies
+
+- Current session and snapshot recovery procedure in `.ai/workflows/WORKFLOW.md`.
+- CI event definitions and routing in `.github/workflows/ci.yml` and its routing helper.
+- Existing task/commit and CI evidence rules in `.ai/workflows/TASKS_AND_COMMITS.md` and `.ai/standards/execution-standards.md`.
+
+## Acceptance criteria
+
+- The session workflow explicitly models local execution, remote observation and remote execution as separate capabilities.
+- A missing local checkout is reported as a local-validation limitation only; remote CI is investigated independently.
+- Before claiming remote CI is available, the agent identifies a configured event that can legitimately run the required workflow and verifies the applicable job conditions.
+- Before claiming remote CI is pending or completed, the agent checks the exact commit's workflow run and distinguishes queued, in-progress, skipped, failed, cancelled and successful outcomes.
+- If no permitted event can trigger the required run, the agent reports the specific missing event, permission or workflow condition and does not use manual dispatch as a workaround.
+- A regression scenario covers a missing local checkout with working Connector access and a valid automatic CI trigger, plus the case where remote CI is genuinely unavailable.
+- Existing CI resource-budget, task-first, PR-readiness and merge-authorization rules remain unchanged.
+- Focused validation and the normal exact-head PR CI lifecycle pass.
+
+## Subtasks
+
+- [x] Capture CI capability task | Record request, constraints, dependencies and acceptance criteria.
+- [ ] Inspect remote CI event and run evidence | Confirm configured triggers, conditions and exact-head evidence.
+- [ ] Define separate capability states | Distinguish local execution, remote observation and remote execution.
+- [ ] Update canonical session workflow | Add the evidence-based CI availability decision procedure.
+- [ ] Add regression scenarios | Cover missing local checkout with available and unavailable remote CI.
+- [ ] Validate and review PR | Run focused checks, inspect full diff and resolve findings.
+- [ ] Complete exact-head CI and merge | Follow user-controlled readiness and required merge gates.
+
+## Pull-request allocation
+
+- Branch: `P1-6-separate-local-remote-ci-capability`
+- Base: `dev`
+- PR: pending
