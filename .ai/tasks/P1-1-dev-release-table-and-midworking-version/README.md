@@ -286,6 +286,12 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
+| a56de5fde525db176f2bc29e93f1ef9cbe5f69ba | Dev release table and mid-working version | Define and enforce the PR release-summary contract | Added the explicit PR release summary, separated execution-log content and changed interim release source selection. |
+| 14d12b40659719cb8b3a5b1e86c9d897b85a8c31 | Dev release table and mid-working version | Add regression coverage and documentation | Updated release-note fixtures and versioning regression cases for the new source contract. |
+| 31cf1e0681be30b096451e18f1ca4d12b7d70d67 | Dev release table and mid-working version | Add regression coverage and documentation | Recorded content-policy and documentation changes for the release-summary contract. |
+| 218c028cb8c7093e2763504ffbd44aec012ca139 | Dev release table and mid-working version | Add regression coverage and documentation | Corrected the task title in the ownership map and preserved exact commit traceability. |
+| 9e91a0eaba5456f4b52d084e2398f67a66f2a1bf | Dev release table and mid-working version | Repair affected source PR metadata | Recorded the closed-PR validation issue discovered while updating historical source PR bodies. |
+| ff9f550a91cc223fbeccebf568b711597f6ae511 | Dev release table and mid-working version | Repair affected source PR metadata | Added release-facing metadata for newly merged dev PRs that were included in the outstanding interim-release source set. |
 | 4a075ab1fe6d7f0ece6b19c7852522021599deb0 | Dev release table and mid-working version | Capture release-summary ownership follow-up | The commit records the user's release-summary/execution-log correction and its complete scope; the follow-up task entry was lost during branch refresh, so restore it and map this exact commit. |
 | 628de5c6e2460d325995586ff5b141cc82ac3a0e | Dev release table and mid-working version | Add owner-approved stable release ledger | The initial persistent-ledger direction was superseded; preserve this historical commit's ownership only. |
 | aea67d6a0cc9199da8cd8456edda64088b114051 | Dev release table and mid-working version | Audit historical stable release duplicates | Recorded the initial duplicate audit; its remediation now belongs to publisher reconciliation. |
