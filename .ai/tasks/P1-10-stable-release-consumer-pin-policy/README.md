@@ -47,4 +47,4 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 
 ## Pull-request allocation
 
-- Unassigned
+- Draft PR #228: https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/228
