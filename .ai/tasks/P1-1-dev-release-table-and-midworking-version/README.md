@@ -513,3 +513,9 @@ The release generator currently derives an interim development release's Change 
 ### Pull-request allocation
 
 - Release-summary source correction: Harness PR #221, branch `P1-1-separate-release-summaries-from-execution-logs`.
+
+### Source PR metadata reconciliation (2027-01-01)
+
+- Updated the six later merged dev PR bodies: #214, #218, #222, #223, #224 and #225.
+- Together with the original 22 source PRs, all 28 merged PRs represented by the outstanding interim development-release windows now have a Release summary and the required Execution log lead.
+- Checked every source PR body for the six required section headings, a non-empty Release summary of at most 120 characters, and the required Execution log purpose statement.
