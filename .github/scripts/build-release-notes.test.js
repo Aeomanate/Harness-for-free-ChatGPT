@@ -9,7 +9,7 @@ function pr(number, sha, overrides = {}) {
     number, title: 'Feature ' + number, url: 'https://github.com/example/harness/pull/' + number,
     author: { login: 'author' + number },
     baseRefName: 'dev', mergedAt: '2026-12-26T10:00:00Z', mergeCommit: { oid: sha },
-    body: `## Problem\n\nFixes problem ${number}.\n\n## Impact\n\nExplains the consequence of problem ${number}.\n\n## Original task\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Substantial task ${number} |\n| **Additive** | ${EM_DASH} |\n| **Fixes** | ${EM_DASH} |\n\n## Release summary\n\nAdds behavior ${number}.\n\n## Execution log\n\nThis execution log records the implementation and validation work performed for this PR.\n\n- Execution detail ${number}.`,
+    body: `## Problem\n\nFixes problem ${number}.\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | Substantial task ${number} |\n| **Additive** | ${EM_DASH} |\n| **Fixes** | ${EM_DASH} |\n\n## Execution / implementation\n\n- Changes behavior ${number}.`,
     ...overrides
   };
 }
@@ -29,20 +29,18 @@ const laterPromotion = {
     '| [#14](https://github.com/example/harness/pull/14) | Missing batch coverage | Adds batch coverage |\n'
 };
 
-test('development notes render promotion wording and source author over the interim PR summary', () => {
+test('development notes render a four-column row from the promotion inventory and source author', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')], promotions: [promotion] });
   assert.match(notes, /\| PR \| Severity \| Problem \| Change \| Author \|/);
   assert.match(notes, /Stops stale routing/);
   assert.match(notes, /Adds exact routing/);
   assert.match(notes, /@author12/);
-  assert.match(notes, /harness-release-notes:v5;source=table/);
-  assert.doesNotMatch(notes, /Adds behavior 12/);
+  assert.match(notes, /harness-release-notes:v4;source=table/);
 });
 test('unpromoted development release uses a concise interim summary and author', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a')] });
   assert.match(notes, /Fixes problem 12\./);
-  assert.match(notes, /Adds behavior 12\./);
-  assert.doesNotMatch(notes, /Execution detail 12/);
+  assert.match(notes, /Changes behavior 12\./);
   assert.match(notes, /@author12/);
   assert.match(notes, /source=interim/);
 });
@@ -180,18 +178,6 @@ test('distinct development merge SHAs cannot resolve to the same PR identity', (
     prs: [pr(12, 'merge-a'), pr(12, 'merge-b')]
   }), /Duplicate PR identity #12 maps to development merges merge-a and merge-b/);
 });
-test('missing release summary fails closed for an unpromoted development release', () => {
-  const original = pr(28, 'm-no-summary');
-  const missing = { ...original, body: original.body.replace(/## Release summary[\s\S]*?## Execution log/, '## Execution log') };
-  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-no-summary'], prs: [missing] }), /exactly one Release summary paragraph/);
-});
-
-test('release summary exceeding the display limit fails closed', () => {
-  const original = pr(29, 'm-long-summary');
-  const long = { ...original, body: original.body.replace('Adds behavior 29.', 'x'.repeat(121)) };
-  assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-long-summary'], prs: [long] }), /at most 120 characters/);
-});
-
 test('missing and ambiguous merge metadata fail', () => {
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['missing'], prs: [] }), /found 0/);
   assert.throws(() => buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a'), pr(13, 'merge-a')] }), /found 2/);
@@ -205,12 +191,11 @@ test('empty batches and duplicate merge inputs fail', () => {
 });
 test('Markdown and HTML in source data are escaped', () => {
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['merge-a'], prs: [pr(12, 'merge-a', {
-    body: `## Problem\n\nUses [unsafe](https://bad).\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | ${EM_DASH} |\n| **Additive** | Escaping fixture metadata. |\n| **Fixes** | ${EM_DASH} |\n\n## Release summary\n\nAdds <img src=x> and *formatting*.\n\n## Execution log\n\nThis execution log records the implementation and validation work performed for this PR.\n\n- PRIVATE EXECUTION DETAIL.`
+    body: `## Problem\n\nUses [unsafe](https://bad).\n\n| Severity | Original tasks |\n|---|---|\n| **Substantial** | ${EM_DASH} |\n| **Additive** | Escaping fixture metadata. |\n| **Fixes** | ${EM_DASH} |\n\n## Execution / implementation\n\n- Adds <img src=x> and *formatting*.`
   })] });
   assert.ok(notes.includes('\\[unsafe\\]'));
   assert.ok(notes.includes('&lt;img src=x&gt;'));
   assert.ok(notes.includes('\\*formatting\\*'));
-  assert.doesNotMatch(notes, /PRIVATE EXECUTION DETAIL/);
 });
 
 test('release rows sort by severity and preserve merge order within each severity', () => {
@@ -220,8 +205,7 @@ test('release rows sort by severity and preserve merge order within each severit
       '| **Substantial** | ' + (severity === 'Substantial' ? 'S' : EM_DASH) + ' |\n' +
       '| **Additive** | ' + (severity === 'Additive' ? 'A' : EM_DASH) + ' |\n' +
       '| **Fixes** | ' + (severity === 'Fixes' ? 'F' : EM_DASH) + ' |\n\n' +
-      '## Release summary\n\nChanges behavior ' + number + '.\n\n' +
-      '## Execution log\n\nThis execution log records the implementation and validation work performed for this PR.\n\n- Execution detail ' + number + '.';
+      '## Execution / implementation\n\n- Change ' + number + '.';
     return pr(number, sha, { body });
   };
   const notes = buildReleaseNotes({ mode: 'dev', mergeShas: ['m-fix', 'm-add-a', 'm-sub', 'm-add-b', 'm-unknown'],
@@ -234,7 +218,7 @@ test('release rows sort by severity and preserve merge order within each severit
 
 test('release generation fails closed when a merged PR has no severity table', () => {
   const legacy = pr(26, 'm-no-severity', {
-    body: '## Problem\n\nLegacy problem.\n\n## Impact\n\nLegacy impact description.\n\n## Original task\n\nNo severity table.\n\n## Release summary\n\nLegacy release summary.\n\n## Execution log\n\nThis execution log records the implementation and validation work performed for this PR.\n\n- Legacy execution detail.'
+    body: '## Problem\n\nLegacy problem.\n\n## Execution / implementation\n\n- Legacy change.'
   });
   assert.throws(
     () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-no-severity'], prs: [legacy] }),
@@ -248,7 +232,7 @@ test('release generation rejects a severity table with no actual original task',
     '| **Substantial** | ' + EM_DASH + ' |\n' +
     '| **Additive** | ' + EM_DASH + ' |\n' +
     '| **Fixes** | ' + EM_DASH + ' |\n\n' +
-    '## Release summary\n\nChange.\n\n## Execution log\n\nThis execution log records the implementation and validation work performed for this PR.\n\n- Execution detail.';
+    '## Execution / implementation\n\n- Change.';
   assert.throws(
     () => buildReleaseNotes({ mode: 'dev', mergeShas: ['m-empty-severity'], prs: [pr(27, 'm-empty-severity', { body })] }),
     /no actual original task/
