@@ -621,9 +621,9 @@ jobs:
           if [[ "$SCAN_ONLY" == true ]]; then
             failed=0
             if [[ "$CHECKOUT_OUTCOME" == success && "$REFRESH_OUTCOME" == success && -n "$HARNESS_CURRENT_SHA" ]]; then
-              echo "[harness-ci] passed: current Harness dev resolution"
+              echo "[harness-ci] passed: latest stable Harness release resolution"
             else
-              echo "[harness-ci] failed or unavailable: current Harness dev resolution ($CHECKOUT_OUTCOME, $REFRESH_OUTCOME)" >&2
+              echo "[harness-ci] failed or unavailable: latest stable Harness release resolution ($CHECKOUT_OUTCOME, $REFRESH_OUTCOME)" >&2
               failed=1
             fi
             if [[ "$STALE_SCAN_OUTCOME" == success ]]; then
