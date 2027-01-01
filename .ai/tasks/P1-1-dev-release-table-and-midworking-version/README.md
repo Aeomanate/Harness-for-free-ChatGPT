@@ -515,3 +515,10 @@ The release generator currently derives an interim development release's Change 
 
 - Release-summary source correction: Harness PR targeting `dev`, branch `P1-1-separate-release-summaries-from-execution-logs`.
 
+
+
+### Additional development release sources
+
+PRs #223, #224, #225, #214 and #218 merged after the initial 22-source metadata update. Their interim development releases are now part of the current release history and need the v5 PR-body fields before historical backfill.
+
+- [ ] Add metadata for new dev merges | Add Release summary and Execution log sections to PRs #223, #224, #225, #214 and #218 before backfill.
