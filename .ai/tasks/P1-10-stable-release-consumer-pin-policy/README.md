@@ -44,7 +44,17 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - [x] Replace dev-first refresh guidance | Keep agent-managed reviewed refreshes tied to stable releases.
 - [x] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
 - [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
+- [x] Reconcile historical commit ownership | Preserve implementation commits with exact SHA mappings rather than rewriting history.
 
 ## Pull-request allocation
 
 - Draft PR #228: https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/228
+
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 1ec1e924532f027146f559f4d5a133e07f595e1b | Stable-release consumer Harness pin policy | Correct consumer CI freshness | This implementation commit separates consumer stable-release freshness from Harness's own development-branch freshness. |
+| a9e361e2c73f97e21cea661cc8b719dbbf25d535 | Stable-release consumer Harness pin policy | Replace dev-first refresh guidance | This implementation commit replaces the consumer's dev-first refresh sequence with reviewed stable-release refreshes. |
+| 12581e981e387203a5034a5d4b5269fa1dce8321 | Stable-release consumer Harness pin policy | Replace dev-first refresh guidance | This implementation commit updates the remaining integration documentation and stable-release refresh guidance. |
