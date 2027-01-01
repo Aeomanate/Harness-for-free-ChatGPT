@@ -516,6 +516,6 @@ The release generator currently derives an interim development release's Change 
 
 ### Source PR metadata reconciliation (2027-01-01)
 
-- Updated the six later merged dev PR bodies: #214, #218, #222, #223, #224 and #225.
-- Together with the original 22 source PRs, all 28 merged PRs represented by the outstanding interim development-release windows now have a Release summary and the required Execution log lead.
+- Updated the eight later merged dev PR bodies: #214, #218, #222, #223, #224, #225, #226 and #227.
+- Together with the original 22 source PRs, all 30 merged PRs represented by the outstanding interim development-release windows now have a Release summary and the required Execution log lead. The maintenance-refresh PRs #226 and #227 are included because their merges are in the same release window.
 - Checked every source PR body for the six required section headings, a non-empty Release summary of at most 120 characters, and the required Execution log purpose statement.
