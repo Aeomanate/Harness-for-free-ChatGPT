@@ -97,7 +97,7 @@ Archive these completed records, preserving their contents and any supporting fi
 
 ### Acceptance criteria
 
-- All thirteen verified completed task folders are archived with every file preserved.
+- All fourteen verified completed task folders are archived with every file preserved.
 - The P1-3 archived record accurately identifies PR #116 as its implementation.
 - No active task record or maintained link points to the moved paths.
 - Every archived folder and its files are present at the canonical archive path.
@@ -108,7 +108,7 @@ Archive these completed records, preserving their contents and any supporting fi
 
 - [x] Reconcile additional completed records | Verify task checklists, merged outcomes, active branches and open PR ownership.
 - [x] Archive additional completed records | Move all thirteen verified folders and preserve their files.
-- [ ] Archive the completed CI capability record | Move the completed PR #225 task record into the canonical archive with its history preserved.
+- [x] Archive the completed CI capability record | Move the completed PR #225 task record into the canonical archive with its history preserved.
 - [x] Correct archived PR allocation | Record PR #116 for state-safety work and PR #107 as separate related work.
 - [x] Validate archive and references | Check paths, links, ownership, content policies and fast repository checks.
 - [x] Refresh PR handoff | Record current overlap review, exact-head checks and the remaining user action.
@@ -116,7 +116,8 @@ Archive these completed records, preserving their contents and any supporting fi
 
 ### Completion evidence
 
-- Thirteen additional completed task folders are archived; this PR now archives fifteen completed task records in total.
+- Fourteen additional completed task folders are archived; this PR now archives sixteen completed task records in total.
 - The P1-3 state-safety record identifies PR #116 as its implementation and keeps PR #107 as separate related work.
-- All thirteen archive destinations exist, their former active paths are absent, and the active task-record scan found no links to the moved paths.
+- All fourteen archive destinations exist, their former active paths are absent, and the active task-record scan found no links to the moved paths.
+- The completed PR #225 task record is archived with its original request, subtasks and history preserved.
 - The expanded PR handoff records the current overlap review and user-controlled review/merge state.
