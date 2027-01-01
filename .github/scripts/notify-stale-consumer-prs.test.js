@@ -45,7 +45,7 @@ function fixture({ targetFiles = [], harnessFiles = [], marker = {} } = {}) {
   return { github, pr, core, calls, oldBase, currentBase, testedHarness, currentHarness };
 }
 
-test('fails an open PR when the Harness dev revision advances', async () => {
+test('fails an open PR when the latest stable Harness release advances', async () => {
   const f = fixture({
     targetFiles: [{ filename: 'src/application.cpp' }],
     harnessFiles: [{ filename: 'app/release-metadata.md' }],
@@ -58,11 +58,21 @@ test('fails an open PR when the Harness dev revision advances', async () => {
   assert.equal(f.calls.comments.length, 1);
 });
 
-test('passes only when the validated Harness revision equals current dev', async () => {
+test('passes when the validated Harness revision matches the latest stable release', async () => {
   const f = fixture({ marker: { harnessTestedSha: sha('4'), currentHarnessSha: sha('4') } });
   await refreshOne({ github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr, currentHarnessSha: f.currentHarness });
   assert.equal(f.calls.created[0].state, 'success');
   assert.equal(f.calls.created[0].description, 'PASS b=' + f.currentBase + ' t=' + f.currentHarness + ' c=' + f.currentHarness);
+});
+
+test('a Harness dev-only advance does not stale a consumer pinned to the same stable release', async () => {
+  const f = fixture({ marker: { harnessTestedSha: sha('4'), currentHarnessSha: sha('4') } });
+  await refreshOne({
+    github: f.github, core: f.core, owner: 'consumer', repo: 'ledger', pr: f.pr,
+    currentHarnessSha: f.currentHarness, currentHarnessVersion: '1.23.0',
+  });
+  assert.equal(f.calls.created[0].state, 'success');
+  assert.equal(f.calls.comments.length, 0);
 });
 
 test('preserves the old baseline when a Harness-owned change is found', async () => {
@@ -137,6 +147,7 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
   await notifyStaleConsumerPrs({
     github, context: { repo: { owner: 'consumer', repo: 'ledger' }, runId: 123, runAttempt: 2 }, core,
     currentHarnessSha: sha('4'),
+    currentHarnessVersion: '1.23.0',
   });
   assert.equal(created.length, 2);
   assert.deepEqual(created.map((entry) => entry.sha), [sha('5'), sha('6')]);
