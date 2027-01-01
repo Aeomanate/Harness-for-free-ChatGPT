@@ -128,7 +128,7 @@ BODY
 fi
 [[ -s "$BODY_FILE" ]] || { usage >&2; fail 'PR body is missing or empty'; }
 top="$(grep '^## ' "$BODY_FILE" | tr -d '\r' || true)"
-[[ "$top" == 
+[[ "$top" == $'## Problem\n## Impact\n## Original task\n## Release summary\n## Execution log\n## Handoff' ]] || fail 'PR body must contain exactly Problem, Impact, Original task, Release summary, Execution log and Handoff in order'
 validate_section(){
   local heading="$1" minimum="${2:-40}" body compact
   body="$(awk -v wanted="$heading" '
@@ -138,7 +138,7 @@ validate_section(){
     END { if (!found) exit 2 }
   ' "$BODY_FILE")" || fail "Required section missing: $heading"
   compact="$(printf '%s' "$body" | tr -d '[:space:]')"
-  (( "${#compact}" >= minimum )) || fail "$heading section is empty or too short; provide meaningful content (at least $minimum non-whitespace characters)"
+  (( ${#compact} >= minimum )) || fail "$heading section is empty or too short; provide meaningful content (at least $minimum non-whitespace characters)"
   if grep -Eiq '(^|[^[:alnum:]_])(TODO|TBD|TBA|PLACEHOLDER)([^[:alnum:]_]|$)' <<< "$body"; then
     fail "$heading section contains unresolved placeholder text"
   fi
@@ -184,54 +184,6 @@ for requirement in 'records|documents|summarizes' 'implementation' 'validation|c
 done
 validate_overlap_review
 task_table="$(sed -n '/^## Original task$/,/^## Release summary$/p' "$BODY_FILE")"
-severity_rows="$(grep -E '^\| \*\*(Substantial|Additive|Fixes)\*\* \|' <<< "$task_table" | sed -E 's/^\| \*\*([^*]+)\*\* \|.*/\1/' || true)"
-[[ "$severity_rows" == $'Substantial\nAdditive\nFixes' ]] || fail 'Original task table must contain exactly Substantial, Additive and Fixes in order'
-grep -Fqx '| Severity | Original tasks |' <<< "$task_table" || fail 'Original task table header missing'
-if ! awk '
-  { rest=$0; while (match(rest, /<\/?ul>/)) { tag=substr(rest,RSTART,RLENGTH); if (tag=="<ul>") depth++; else if (--depth < 0) invalid=1; rest=substr(rest,RSTART+RLENGTH) } }
-  END { if (invalid || depth != 0) exit 1 }
-' <<< "$task_table"; then fail 'Original task table contains unbalanced HTML unordered-list tags'; fi
-printf 'PR body invariant passed: problem/impact sections, section order, severity table and HTML list nesting.\n'
-## Problem\n## Impact\n## Original task\n## Release summary\n## Execution log\n## Handoff' ]] || fail 'PR body must contain exactly Problem, Impact, Original task, Release summary, Execution log and Handoff in order'
-validate_section(){
-  local heading="$1" body compact
-  body="$(awk -v wanted="$heading" '
-    $0 == "## " wanted { found=1; next }
-    /^## / { if (found) exit }
-    found { print }
-    END { if (!found) exit 2 }
-  ' "$BODY_FILE")" || fail "Required section missing: $heading"
-  compact="$(printf '%s' "$body" | tr -d '[:space:]')"
-  (("${#compact}" >= 40)) || fail "$heading section is empty or too short; provide a concrete explanation (at least 40 non-whitespace characters)"
-  if grep -Eiq '(^|[^[:alnum:]_])(TODO|TBD|TBA|PLACEHOLDER)([^[:alnum:]_]|$)' <<< "$body"; then
-    fail "$heading section contains unresolved placeholder text"
-  fi
-}
-validate_overlap_review(){
-  local overlap headings field compact
-  headings="$(grep -Fxc '### Overlap review' "$BODY_FILE" || true)"
-  [[ "$headings" == "1" ]] || fail "Handoff must contain exactly one ### Overlap review subsection"
-  overlap="$(awk '
-    /^## Handoff$/ { in_handoff=1; next }
-    /^## / { if (in_handoff) exit }
-    in_handoff && /^### Overlap review$/ { in_overlap=1; next }
-    in_handoff && /^### / { if (in_overlap) exit }
-    in_overlap { print }
-  ' "$BODY_FILE")"
-  [[ -n "$(printf '%s' "$overlap" | tr -d '[:space:]')" ]] || fail 'Overlap review subsection is empty'
-  for field in Reviewed 'Related work' Outcome; do
-    grep -Eq "^- ${field}:[[:space:]]*[^[:space:]].+" <<< "$overlap" || fail "Overlap review must provide a non-empty field: $field"
-  done
-  compact="$(printf '%s' "$overlap" | tr -d '[:space:]')"
-  (( ${#compact} >= 40 )) || fail 'Overlap review must explain the comparison and uniqueness/consolidation decision'
-  if grep -Eiq '(^|[^[:alnum:]_])(TODO|TBD|TBA|PLACEHOLDER)([^[:alnum:]_]|$)' <<< "$overlap"; then
-    fail 'Overlap review contains unresolved placeholder text'
-  fi
-}
-validate_section "Problem"
-validate_section "Impact"
-validate_overlap_review
-task_table="$(sed -n '/^## Original task$/,/^## Execution \/ implementation$/p' "$BODY_FILE")"
 severity_rows="$(grep -E '^\| \*\*(Substantial|Additive|Fixes)\*\* \|' <<< "$task_table" | sed -E 's/^\| \*\*([^*]+)\*\* \|.*/\1/' || true)"
 [[ "$severity_rows" == $'Substantial\nAdditive\nFixes' ]] || fail 'Original task table must contain exactly Substantial, Additive and Fixes in order'
 grep -Fqx '| Severity | Original tasks |' <<< "$task_table" || fail 'Original task table header missing'
