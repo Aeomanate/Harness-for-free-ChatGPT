@@ -16,6 +16,14 @@
 - Use explicit unknown/not-applicable values rather than guessing.
 - Include dates and versions only when they materially support a decision or traceability; identify what a date/version refers to.
 
+## Repository scope and authorization
+
+- Work is authorized in the current repository and in any dependencies it declares or includes as part of its own project, including checked-out submodules.
+- Do not access or modify independent repositories that are not part of the current repository or its declared dependencies unless the user explicitly authorizes that work.
+- Apply this boundary to reading, searching, validation, testing, CI, branch and PR operations, issue operations, releases and cleanup.
+- A mere mention or link to another repository does not make it a dependency. If dependency status is unclear, stop and ask before accessing it.
+- Keep work within this boundary when continuing a task; do not expand scope based only on links, references, prior context or inferred relationships.
+
 ## Test design
 
 - Tests must verify observable behavior, decision branches, boundary conditions and meaningful combinations of inputs or state.
