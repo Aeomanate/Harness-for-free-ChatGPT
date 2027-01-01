@@ -37,12 +37,12 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 
 ## Subtasks
 
-- [ ] Capture stable-pin correction plan | Record the request, scope, dependencies, acceptance criteria and ordered implementation plan.
-- [ ] Resolve latest stable release | Select and validate the highest stable release tag and commit.
-- [ ] Correct consumer CI freshness | Compare consumer pins with the latest stable release rather than Harness dev.
-- [ ] Correct stale consumer notifications | Trigger stale status only when the stable release advances.
-- [ ] Replace dev-first refresh guidance | Keep agent-managed reviewed refreshes tied to stable releases.
-- [ ] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
+- [x] Capture stable-pin correction plan | Record the request, scope, dependencies, acceptance criteria and ordered implementation plan.
+- [x] Resolve latest stable release | Select and validate the highest stable release tag and commit.
+- [x] Correct consumer CI freshness | Compare consumer pins with the latest stable release rather than Harness dev.
+- [x] Correct stale consumer notifications | Trigger stale status only when the stable release advances.
+- [x] Replace dev-first refresh guidance | Keep agent-managed reviewed refreshes tied to stable releases.
+- [x] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
 - [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
 
 ## Pull-request allocation
