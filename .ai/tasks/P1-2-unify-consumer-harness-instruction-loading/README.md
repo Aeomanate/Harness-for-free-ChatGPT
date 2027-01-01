@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — Mandatory instruction composition governs every consumer session and must be unambiguous before further integrations.
+P1 - Mandatory instruction composition governs every consumer session and must be unambiguous before further integrations.
 
 ## Context and constraints
 
@@ -51,6 +51,7 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
 - [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
+- [x] Normalize changed Markdown punctuation | Restore the historical punctuation cleanup after branch refresh.
 
 ## Pull-request allocation
 
@@ -61,3 +62,9 @@ P1 — Mandatory instruction composition governs every consumer session and must
 - Implementation head `97f147ec5465e8c49aae13d1a92d1273b286a51c`: CI run #1425 passed full repository checks, paired instruction loading, mandatory integration-guide ordering, package path-mapping/fallback tests, workflow validation, commit/PR-body checks, repetition review, patch-applier contract and exact-head snapshot generation.
 - Harness version validation run #557 passed.
 - Final exact-head full CI passed: [run 51604483970](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51604483970). Harness version validation [run #557] passed. PR #105 remains ready for review and unmerged.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 0c814579a0f2d516567688e2044b9308c8dec340 | Unify consumer and Harness instruction loading | Normalize changed Markdown punctuation | The original commit normalized punctuation in this task record, but a later branch refresh restored the pre-normalized text. Preserve the exact task ownership and reapply the normalization without rewriting history. |
