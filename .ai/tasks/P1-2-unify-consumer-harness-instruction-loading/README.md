@@ -453,8 +453,8 @@ Original request:
 
 ### Ordered subtasks
 
-- [ ] Capture snapshot-first preflight correction | Record the user's request, scope, acceptance criteria and implementation order before changing workflow or tooling.
-- [ ] Move exact-head CI snapshot recovery ahead of local preflight | Resolve the head, inspect push and PR runs, install the matching artifact and verify its manifest before local source processing.
+- [x] Capture snapshot-first preflight correction | Record the user's request, scope, acceptance criteria and implementation order before changing workflow or tooling.
+- [x] Bootstrap preflight from verified CI snapshots | Resolve the head, inspect push and PR runs, install the matching artifact and verify its manifest before local source processing.
 - [ ] Trigger an eligible snapshot run when needed | Inspect CI event conditions and use only a meaningful authorized task/implementation commit; never create no-op commits or alter PR readiness.
 - [ ] Restore and adapt the mandatory preflight runner | Ensure the referenced executable exists and supports manifest-backed snapshots without Git metadata.
 - [ ] Restrict Git Data API materialization to the final fallback | Document and test bounded retrieval, completeness checks and honest failure behavior.

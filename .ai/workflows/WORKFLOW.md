@@ -30,43 +30,6 @@ The block must appear at the top of the summary, before task status, plans or hi
 
 After the paired repository preflight, the summary must also direct the next session to follow the target repository's canonical workflow for task-required source inputs. Read the complete authoritative baseline, required user-provided notes, reference examples, specifications and task artefacts before relying on their contents. Verify each required input directly at its documented path or attachment location. A path mentioned in a summary does not prove that the source exists or is current. If a required input is missing, inaccessible or stale, stop the operation that depends on it, report the exact source and the smallest action needed to recover it, and continue independent work where safe. Keep the names and domain-specific source requirements in the target repository's workflow; this shared contract defines only the reusable continuation obligation.
 
-## Mandatory current-turn source preflight
-
-Run the preflight runner at every session start and every continuation, before any user-facing response or repository action. It reads the current indexed instruction set, emits the source contents into the current tool result and writes a fresh revision-bound receipt. A summary or receipt from an earlier turn never satisfies this gate, even when the Git revision is unchanged.
-
-Harness repository (set `ACTIVE_TASK_RECORD` to the current task record first):
-
-```bash
-python3 tools/harness/utilities/run_preflight.py \
-  --root "$PWD" \
-  --task-record "$ACTIVE_TASK_RECORD" \
-  --receipt-dir snapshot
-```
-
-Consumer repository with the Harness submodule (set `ACTIVE_TASK_RECORD` to the target task record and `WORK_CONTEXT_DIR` to the extracted package directory first):
-
-```bash
-python3 .harness/tools/harness/utilities/run_preflight.py \
-  --root "$PWD" \
-  --paired-root "$PWD/.harness" \
-  --package-root "$WORK_CONTEXT_DIR" \
-  --task-record "$ACTIVE_TASK_RECORD" \
-  --receipt-dir snapshot \
-  --external-source source-id=source-label=/absolute/path/to/required-attachment.txt
-```
-
-Both repository roots must ignore generated preflight output. Harness uses the root `.gitignore` rules `/snapshot/`, `__pycache__/` and `*.py[cod]`; each consuming repository must add the same rules to its own `.gitignore` before running the paired preflight. The regression test verifies receipt and bytecode ignore behavior in both roots.
-
-For paired consumer work, `--package-root` is required and its generated `INDEX.md` and `manifest.json` are emitted first. The runner then reads each repository root index and mandatory entrypoints, every standard and workflow linked from their indexes, and nested agent/tool instruction files. When a target index is absent, it reads all files under target `.ai/standards/` and `.ai/workflows/` and discovers nested agent/tool instruction files. The active task record and additional `--source ID=relative-path` or `--external-source ID=LABEL=absolute-path` inputs are emitted after both instruction roots. Repeat `--paired-root` for each additional repository instruction root. It emits each source between explicit delimiters and generates one `snapshot/preflight-receipt.json` per repository. Receipts contain source identities, hashes, byte counts, exact revision, invocation ID and completion status; they contain no source contents or external absolute paths.
-
-Inspect the complete current tool output. If output is truncated, a required source is missing, unreadable or stale, the preflight is incomplete. Reopen affected sources directly in complete sections and rerun before continuing. The runner removes a previous receipt before starting, so a failed run cannot leave an earlier success receipt in place.
-
-The receipt proves that the runner opened and emitted the identified source bytes for this invocation. The source list and read status remain an agent attestation; neither the receipt nor tool output proves semantic comprehension. The assistant must inspect the emitted contents. Never describe the receipt as proof that the model understood a source.
-
-A required source that is missing, inaccessible, stale or unverified blocks dependent work. Report the exact source and smallest recovery action. Optional work may continue only when independent of the missing source. Keep receipts under ignored `snapshot/` and include a sanitized receipt in the session handoff when it materially supports the work.
-
-
-
 ## Session-summary carry-forward contract
 
 Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work MUST begin with the following block, before status, history, links or other notes. Copy it verbatim; do not shorten it into a vague reminder.
@@ -132,12 +95,53 @@ Follow the [target repository integration guide](../../tools/harness/integration
 
 ## Start in the Harness repository itself
 
-After the session start/continuation gate has established the current repository state and owning task, use the following exact-head snapshot procedure:
+After minimal root-entrypoint discovery and exact branch/head resolution, bootstrap the current source before invoking the preflight runner or using the Git Data API materializer.
 
-1. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
-2. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
-3. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
-4. Find the canonical content owner before reading or editing dependent files.
+1. Reuse a snapshot already present in the current session only when its manifest repository and commit match the active repository and exact head. A prior summary, artifact name or successful CI status alone is insufficient.
+2. Inspect GitHub Actions runs for the exact head. Query `push` and `pull_request` events separately. For a same-repository PR, the `synchronize` job may be deliberately skipped; inspect the matching branch `push` run first. Verify workflow identity, branch, event, PR association and tested commit rather than relying on a run's `head_sha` alone.
+3. In the matching run's artifacts, look for `repo-snapshot-<head-sha>`. Download that artifact and install it with `tools/harness/core/install_snapshot.sh --artifact <downloaded-zip> --output <snapshot-dir>`. Verify that `_snapshot_manifest.json` names this repository and its `commit` exactly equals the active head before using the snapshot.
+4. If no matching artifact exists, inspect the current `.github/workflows/ci.yml` event filters, job conditions, routing and snapshot-step conditions. In the current Harness workflow, a push to a short-lived branch can produce the source snapshot; the same-repository PR `synchronize` event is not the snapshot trigger. If no matching push run exists and a meaningful authorized task or implementation change is ready, commit and push that change on the task branch, then wait for the exact-head push run and artifact. Do not create a no-op/evidence-only commit, use manual dispatch, or change PR draft/ready state to obtain a snapshot.
+5. Inspect snapshot build and upload steps independently of the overall CI conclusion. They run with `always()`, so an artifact may be available even when another validation step fails. Accept it only when the artifact name, run context and manifest commit match the active head. If the snapshot step failed or the artifact was not uploaded, identify the failed condition before selecting a fallback.
+6. Use `tools/harness/core/fetch_repo_snapshot.sh` only when the exact-head Actions artifact is unavailable and no permitted CI event can produce it, or when the matching snapshot build/upload has a diagnosed failure that cannot be corrected within the authorized work. The Connector Git Data API path requires a complete non-truncated recursive tree and every unique blob response. Connector response limits can prevent large snapshots from completing; verify `status` reports every unique blob present, then verify the materialized manifest commit. Any missing blob or truncated tree means the snapshot is incomplete.
+7. If neither snapshot path completes, use focused Connector reads/checks only and report the exact limitation. Never claim broad repository inspection or ask the user to upload the repository while the configured Actions snapshot path remains accessible.
+8. Find the canonical content owner before reading or editing dependent files.
+
+## Mandatory current-turn source preflight
+
+Run the preflight runner at every session start and continuation after the repository source has been bootstrapped from its verified exact-head snapshot or generated consumer work-context package. This is the first task-specific source-reading action and must finish before task-specific responses or repository actions. The runner is not a bootstrap mechanism: do not invoke it before snapshot/package recovery. It reads the current indexed instruction set, emits source contents into the current tool result and writes a fresh revision-bound receipt. A summary or receipt from an earlier turn never satisfies this gate, even when the Git revision is unchanged.
+
+For an installed Harness CI snapshot without Git metadata, the runner and receipt helper use the verified `_snapshot_manifest.json` commit/ref. They verify each emitted source against its recorded content hash; do not initialize a synthetic Git repository or substitute a different revision.
+
+Harness repository (set `ACTIVE_TASK_RECORD` to the current task record first):
+
+```bash
+python3 tools/harness/utilities/run_preflight.py \
+  --root "$PWD" \
+  --task-record "$ACTIVE_TASK_RECORD" \
+  --receipt-dir snapshot
+```
+
+Consumer repository with the Harness submodule (set `ACTIVE_TASK_RECORD` to the target task record and `WORK_CONTEXT_DIR` to the extracted package directory first):
+
+```bash
+python3 .harness/tools/harness/utilities/run_preflight.py \
+  --root "$PWD" \
+  --paired-root "$PWD/.harness" \
+  --package-root "$WORK_CONTEXT_DIR" \
+  --task-record "$ACTIVE_TASK_RECORD" \
+  --receipt-dir snapshot \
+  --external-source source-id=source-label=/absolute/path/to/required-attachment.txt
+```
+
+Both repository roots must ignore generated preflight output. Harness uses the root `.gitignore` rules `/snapshot/`, `__pycache__/` and `*.py[cod]`; each consuming repository must add the same rules to its own `.gitignore` before running the paired preflight. The regression test verifies receipt and bytecode ignore behavior in both roots.
+
+For paired consumer work, `--package-root` is required and its generated `INDEX.md` and `manifest.json` are emitted first. The runner then reads each repository root index and mandatory entrypoints, every standard and workflow linked from their indexes, and nested agent/tool instruction files. When a target index is absent, it reads all files under target `.ai/standards/` and `.ai/workflows/` and discovers nested agent/tool instruction files. The active task record and additional `--source ID=relative-path` or `--external-source ID=LABEL=absolute-path` inputs are emitted after both instruction roots. Repeat `--paired-root` for each additional repository instruction root. It emits each source between explicit delimiters and generates one `snapshot/preflight-receipt.json` per repository. Receipts contain source identities, hashes, byte counts, exact revision, invocation ID and completion status; they contain no source contents or external absolute paths.
+
+Inspect the complete current tool output. If output is truncated, a required source is missing, unreadable or stale, the preflight is incomplete. Reopen affected sources directly in complete sections and rerun before continuing. The runner removes a previous receipt before starting, so a failed run cannot leave an earlier success receipt in place.
+
+The receipt proves that the runner opened and emitted the identified source bytes for this invocation. The source list and read status remain an agent attestation; neither the receipt nor tool output proves semantic comprehension. The assistant must inspect the emitted contents. Never describe the receipt as proof that the model understood a source.
+
+A required source that is missing, inaccessible, stale or unverified blocks dependent work. Report the exact source and smallest recovery action. Optional work may continue only when independent of the missing source. Keep receipts under ignored `snapshot/` and include a sanitized receipt in the session handoff when it materially supports the work.
 
 ## PR review
 

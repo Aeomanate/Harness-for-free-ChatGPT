@@ -2,7 +2,7 @@
 
 Repository-neutral shell tools consumed through the Harness submodule. Do not copy or fork this directory into a target repository; keep consumer-specific commands and policy in the target-owned CI overlay.
 
-- [`fetch_repo_snapshot.sh`](fetch_repo_snapshot.sh) — validate and materialize a complete Git Data API snapshot from Connector responses.
+- [`fetch_repo_snapshot.sh`](fetch_repo_snapshot.sh) — last-resort Git Data API snapshot recovery when an exact-head Actions snapshot cannot be obtained; follow the ordering and completeness checks in the [session workflow](../../../.ai/workflows/WORKFLOW.md#start-in-the-harness-repository-itself).
 - [`build_snapshot.sh`](build_snapshot.sh) — package committed regular files and record direct submodule gitlink pins in the CI manifest; reject symlink output roots and output files.
 - [`install_snapshot.sh`](install_snapshot.sh) — safely install a snapshot archive after manifest, path, size and blob-hash verification.
 - [`run-adapter-checks.sh`](run-adapter-checks.sh) — execute adapter `fast`, `full` and `pr` command groups; includes contract self-tests.
