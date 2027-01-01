@@ -42,7 +42,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  checks: write
+  statuses: write
   issues: write
 
 jobs:
@@ -53,7 +53,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      checks: write
+      statuses: write
       issues: write
     steps:
       - name: Checkout exact Harness workflow source
@@ -182,10 +182,9 @@ jobs:
               echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
               echo "harness_current_sha=$harness_current_sha"
             } >> "$GITHUB_OUTPUT"
-            base_parent="$(git -C "$root" rev-parse HEAD^1)"
-            head_parent="$(git -C "$root" rev-parse HEAD^2)"
-            [[ "$base_parent" == "$PR_BASE_SHA" ]] || fail "PR merge candidate base parent mismatch: $base_parent != event base $PR_BASE_SHA"
-            [[ "$head_parent" == "$PR_HEAD_SHA" ]] || fail "PR merge candidate head parent mismatch: $head_parent != PR head $PR_HEAD_SHA"
+            bash "$HARNESS_ABS/tools/harness/utilities/check_pr_merge_candidate.sh" \
+              --root "$root" --merge-candidate "$tested_sha" \
+              --current-base "$current_base_sha" --pr-head "$PR_HEAD_SHA"
             synchronization_pr="$(bash "$HARNESS_ABS/tools/harness/utilities/check_sync_pr_exemption.sh" \
               --root "$root" --head-ref "$PR_HEAD_REF" --base-ref "$PR_BASE_REF" \
               --head-sha "$PR_HEAD_SHA" --base-sha "$current_base_sha" \
@@ -234,9 +233,9 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
-            const { publishHarnessFreshnessCheck } = require('./' + process.env.HARNESS_DIR + '/.github/scripts/publish-harness-freshness.js');
+            const { publishHarnessFreshnessStatus } = require('./' + process.env.HARNESS_DIR + '/.github/scripts/publish-harness-freshness.js');
             const { owner, repo } = context.repo;
-            await publishHarnessFreshnessCheck({
+            const result = await publishHarnessFreshnessStatus({
               github,
               owner,
               repo,
@@ -248,6 +247,9 @@ jobs:
               runId: context.runId,
               runAttempt: context.runAttempt,
             });
+            for (const field of result.fields) core.info('[harness-freshness] ' + field);
+            core.info('[harness-freshness] ' + result.narrative);
+            core.info('[harness-freshness] published ' + result.state + ' status for ' + context.payload.pull_request.head.sha);
 
       - name: Notify stale consumer PRs after scheduled refresh and dev push
         id: stale_prs
