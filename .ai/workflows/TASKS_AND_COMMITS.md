@@ -31,18 +31,95 @@ After a substantial work session, repeated validation failures, avoidable mistak
 - Record accepted improvements as subtasks in the owning task before implementation. Keep unrelated improvements in the backlog and do not silently expand the active PR.
 - Include the most useful improvement suggestions in the handoff/status report; omit this section when no meaningful friction occurred.
 
+## Backlog discovery and task-state reconciliation
+
+This section owns the complete inventory used to answer backlog questions, resume work and select the next task.
+
+### When a complete inventory is required
+
+Run this procedure before:
+- answering what remains in the current backlog or asking for the next task;
+- resuming, continuing or reprioritizing work after an interruption or handoff;
+- selecting an owner for a newly requested outcome;
+- opening or continuing an implementation PR.
+
+A narrow question about one known task may use a focused inventory after verifying that task's owner, current branch, PR and dependencies. Expand the scan whenever ownership, duplication or current state is uncertain.
+
+### Inventory sources and read depth
+
+1. Read every active task README under `.ai/tasks/P<priority>-N-*/`. Capture its original request, priority, acceptance criteria, dependencies, unchecked subtasks, PR allocation and explicit deferral/blocker notes.
+2. Search archived task titles and summaries for related prior requests, completed outcomes, renamed owners and historical decisions. Read matching archive records and artefacts before deciding that work is new.
+3. Fetch the live repository branch inventory. For every branch other than retained `main` and `dev`, determine whether its head contains commits not reachable from current `dev`, regardless of branch name. Inspect each such branch's exact commit range, task record and PR references. Record unowned work as a reconciliation finding; do not infer ownership from branch names alone.
+4. Fetch every open PR, including its base, head, draft/ready state, exact head, changed paths, task allocation and latest validation evidence. Read full bodies and diffs for candidates that may own or overlap the requested work.
+5. Identify the latest reachable `main` → `dev` synchronization. Inventory every PR merged directly into `dev` after that synchronization and reconcile the outcomes against active task records.
+6. Compare task records with branches, PRs and merged outcomes. Record contradictions, missing allocations, unmerged completed implementation and stale progress markers for reconciliation.
+
+For a complete backlog answer, inspect every active task README and reconcile all open PRs plus every non-`main`/`dev` branch with commits not reachable from current `dev`. Archive search is broad enough to identify prior ownership; read the matching archived records in full. Use the current exact branch/PR state from GitHub. Prior summaries, task notes and old CI reports are navigation evidence only.
+
+### Derived task states
+
+Derive a task's current state from its record and live repository evidence. Do not add a state field to every task record solely to duplicate this derived information.
+
+| State | Evidence required |
+|---|---|
+| **Ready** | Incomplete acceptance/subtasks, dependencies satisfied, and no active implementation branch or PR currently owns the work. |
+| **In progress** | A current task branch or PR contains unfinished implementation or validation work. |
+| **Blocked** | A specific unmet dependency, user decision, permission or external action prevents the next subtask. Name the exact dependency and owner action. |
+| **Deferred** | The user or task record explicitly postpones the work or defines a later scheduling condition. State that condition. |
+| **Awaiting review** | Implementation and required validation are complete, with an open PR awaiting owner review, readiness or merge. Report the actual PR state. |
+| **Complete** | Acceptance criteria and required subtasks are satisfied, implementation is integrated, and no required owner action remains. Archive the task according to the task-record rules. |
+| **Needs reconciliation** | The task record conflicts with live branch/PR/merge evidence, or evidence is insufficient to support another state. Describe the mismatch and the next verification. |
+
+A checked checklist alone does not establish completion. An open PR with finished implementation is Awaiting review. A closed or merged PR does not establish completion until the task's acceptance criteria and remaining subtasks are verified. A task with explicit deferral remains Deferred until its scheduling condition is met.
+
+### Selecting and resuming work
+
+1. Resolve the user's requested outcome and whether they named a task, asked to continue current work, or asked for the next backlog item.
+2. Find candidate owners in all active tasks; search archives for earlier ownership and completed equivalents.
+3. Reconcile candidate tasks with open PRs, unmerged task branches and merged work in the current development release window.
+4. Compare original requests, root problems, expected behavior, acceptance criteria and actual diffs. Titles and paths are discovery clues; semantic ownership requires evidence.
+5. Extend the best existing task when its scope owns the outcome. Preserve its original request and every subtask label already used by commits. Add a follow-up section and new subtasks for new scope.
+6. Create a new task only for a distinct, independently reviewable, user-requested outcome with no suitable existing owner.
+7. Resolve dependencies before priority ordering. Among eligible Ready tasks, use the established P0-to-P4 priority and ascending N subpriority. Resume a task already in progress when the user asks to continue that work.
+8. If multiple owners remain plausible, preserve the ambiguity and ask the smallest question that resolves ownership. Do not guess or create a duplicate task.
+
+### Task execution lifecycle
+
+1. Complete the mandatory repository preflight and verify the live branch, PR and exact head.
+2. Read the owning task and the artefacts needed to establish its current state.
+3. Update the canonical task record with the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan.
+4. Commit the task-record update first, using the exact original task title and request-capture subtask label.
+5. Implement one coherent ordered subtask at a time. Before each commit, update progress and validate the exact task/subtask mapping.
+6. Run focused checks, inspect the full diff and perform the required semantic overlap review. Resolve actionable in-scope findings before handoff.
+7. Reconcile the task record with exact-head CI and PR state. Keep transient CI results in workflow runs and PR links.
+8. After every merge into `dev`, rescan all open dev PRs and unmerged task branches against the newly merged outcome and current release window.
+9. Archive only after acceptance, implementation integration and required subtasks are complete.
+
+### Backlog answer contract
+
+A current-backlog answer must be grounded in the completed inventory. Include every unfinished active task and every in-progress or awaiting-review task; group completed/archived work separately when it explains a dependency or prior decision.
+
+Use a compact table with:
+- task link and priority/subpriority;
+- derived state and the evidence supporting it;
+- remaining actionable subtasks;
+- dependencies or explicit deferral conditions;
+- current PR/branch and exact owner action.
+
+List any open PR or unmerged branch that lacks a clear task owner as a reconciliation finding. Distinguish confirmed repository state, inference and unknowns. State the inventory scope and current branch head. Never present a partial search as the complete backlog.
+
 ## Task ownership gate
 
-Before creating a task:
+Before creating a task, complete the [backlog discovery and task-state reconciliation procedure](#backlog-discovery-and-task-state-reconciliation). Use its verified inventory as the ownership and overlap baseline.
 
-1. Read the active task record and relevant open pull-request scope.
-2. Search active and archived task titles/summaries for likely owners. Read only matching candidates and relevant artefacts; expand the search only when ownership remains ambiguous.
-3. Compare the requested outcome against every open PR targeting `dev`, every unmerged task branch with commits not reachable from `dev`, and every PR merged into `dev` since the latest `main` → `dev` synchronization. Compare the original request, root problem, intended behavior, acceptance criteria and actual diff—not titles or changed paths alone. Identify repeated root problems and consolidate them into one broad, coherent owning PR.
-4. Add implementation as a subtask under the best existing task whenever it fits. Split cross-cutting work among existing tasks rather than creating duplicate parents.
-5. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
-6. Before implementation, write the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan into the owning task record.
-7. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the new task record.
-8. For planned work, do not perform implementation or other additional repository changes until the task record and plan are committed. If work has already begun before an omission is noticed, continue safe progress and repair it append-only; read-only owner discovery and task-record planning are always allowed.
+Then apply these creation-specific decisions:
+
+1. Extend the best existing task when its original request, intended outcome and acceptance criteria own the new work. Add a follow-up section and ordered subtasks; preserve the original request and every historical subtask label.
+2. Split cross-cutting work among existing task owners when each part has a distinct reviewable outcome. Keep one owning PR for each root problem under the one-root-problem/one-PR rule.
+3. Create a new task only for a distinct, independently reviewable, user-requested outcome that no existing task reasonably owns.
+4. Before implementation, record the user's request, scope, constraints, dependencies, acceptance criteria and complete ordered subtask plan in the canonical task record.
+5. Commit that task-record update first. Its commit subject must use the exact task title and exact request-capture subtask label from the task record.
+6. For planned work, make no implementation or additional repository changes until the task record and plan are committed. If work has already begun before an omission is noticed, continue safe progress and repair it append-only; read-only owner discovery and task-record planning are always allowed.
 
 
 ## One root problem, one PR
@@ -77,7 +154,7 @@ When work on an active pull request reveals an actionable task outside that PR's
 
 ## Severity
 
-Assign severity from the actual requested outcome and the behavior or structure changed by the implementation. Severity describes the kind of change—not urgency, effort, risk, line count, the importance of the surrounding system, or the breadth of the PR's context.
+Assign severity from the actual requested outcome and the behavior or structure changed by the implementation. Severity describes the nature of the requested change. Urgency, effort, risk, line count, system importance and surrounding context belong in priority and impact analysis.
 
 - **Substantial**: the requested change itself alters the structure, meaning, compatibility, lifecycle or ownership of an established item or contract. Examples include a changed schema or interface, changed persistence/lifecycle semantics, an architectural or ownership-boundary change, a changed authoritative workflow/merge/release contract, or a migration required by one of those changes.
 - **Additive**: the requested change adds a distinct capability, integration, document, test suite or tool while leaving existing behavior, structure, meaning, compatibility, ownership and contracts intact. A new fallback or optional path is additive when it supplements the existing contract rather than replacing or redefining it.
@@ -86,7 +163,7 @@ Assign severity from the actual requested outcome and the behavior or structure 
 - **Do not inflate severity with context**: preservation requirements, compatibility constraints, tests, acceptance criteria, implementation safeguards, impact statements and statements that an existing contract must remain unchanged are not separate Substantial tasks. Do not place them in a higher-severity row unless the user explicitly requested a change to that contract and the implementation actually changes it.
 - **Use evidence**: compare the original request and before/after behavior or structure. The task record should state the concrete contract/structure changed for Substantial, the new independent capability for Additive, or the defect repaired for Fixes. If no existing contract or structure is demonstrably changed, do not classify the task as Substantial.
 - Split genuinely independent outcomes when each can be reviewed separately. For one cohesive PR containing multiple inseparable requested outcomes, classify each actual original task in its appropriate row; the PR's generated release severity is the highest severity among those actual tasks: Substantial > Additive > Fixes.
-- The pull-request Original task section uses exactly three severity rows—Substantial, Additive and Fixes. Put only actual user-requested outcomes in those rows. Use an em dash for an empty row; never fill a higher row with preservation context or implementation details to influence release ordering.
+- The pull-request Original task section uses exactly three severity rows: Substantial, Additive and Fixes. Put only actual user-requested outcomes in those rows. Render an empty row with `&mdash;`. Keep preservation context and implementation details out of severity rows.
 - The release-note generator reads this explicit source classification and selects the highest non-empty row. It does not infer semantic severity from PR titles, labels, file paths, diff size or wording. Reviewers/agents must classify the actual requested change using this policy; CI validates the metadata shape and completeness, not subjective correctness.
 
 ## Task records
@@ -94,7 +171,7 @@ Assign severity from the actual requested outcome and the behavior or structure 
 - Active task folders use `.ai/tasks/P<0-4>-N-<task-name>/`. `P0` is highest priority and `P4` lowest. `N` is a non-negative integer subpriority within the selected `P`: lower values come first, and each active task within the same priority has a distinct `N`. The same `N` may be used under different priorities. `N` is an ordering value, not a task identifier; it is not globally unique and is not preserved as an identity.
 - Start each priority's ordering at `N=0`; assign increasing values in the intended order. When inserting or reprioritizing a task, manually choose its position and renumber affected siblings within that priority as needed. When a task changes priority, rename its folder and assign an appropriate `N` in the destination priority; update every affected link in the same change.
 - Priority is urgency/order, not severity or effort. Assign it from blockers, dependencies, delivery impact and timing; do not infer it from severity. Keep unused priority levels available.
-- Priority guidance: `P0` — immediate blocker or critical security/release risk; `P1` — high-impact next work or a prerequisite that unblocks P0; `P2` — important planned work without an immediate blocker; `P3` — deferred, low-urgency improvement; `P4` — housekeeping/backlog to schedule after higher-priority work. Apply these manually, considering dependencies and delivery impact.
+- Priority guidance: `P0` - immediate blocker or critical security/release risk; `P1` - high-impact next work or a prerequisite that unblocks P0; `P2` - important planned work without an immediate blocker; `P3` - deferred, low-urgency improvement; `P4` - housekeeping/backlog to schedule after higher-priority work. Apply these manually, considering dependencies and delivery impact.
 - Each active task folder contains README.md with the original request, exactly one severity, one priority with rationale, relevant context/constraints, observable acceptance criteria, PR allocation and actionable subtask checklist; `artefacts/` holds supporting research, evidence, drafts and handoff material.
 - Keep acceptance criteria focused on the completed outcome; subtasks track implementation progress and next actions.
 - Keep subtasks short and actionable. Check an item only when its stated result is complete.
@@ -144,11 +221,14 @@ Use this subject format:
 
 The PR body is the concise review surface; the task artefact preserves detailed history.
 
-- Keep the top-level section order: Problem; Impact; Original task; Execution / implementation; Handoff.
-- Problem states the observable defect, limitation, missing capability or unmet requirement that this PR addresses; describe the current state, not the proposed change.
-- Impact states the concrete consequence of leaving the problem unresolved for users, maintainers, correctness, security, reliability or workflow. Do not repeat the problem or describe the solution.
-- Ground both sections in task records, reproduced behavior, repository evidence or explicitly labelled uncertainty. Do not invent a failure mode or impact to fill the template.
-- Keep each section concise but substantive; placeholders, empty sections and generic claims such as “improve quality” are invalid. The checker enforces section presence and non-placeholder content; reviewers remain responsible for semantic accuracy.
+- Keep the top-level section order: Problem; Impact; Original task; Release summary; Execution log; Handoff.
+- Problem states the observable defect, limitation, missing capability or unmet requirement that this PR addresses; describe the current state.
+- Impact states the concrete consequence of leaving the problem unresolved for users, maintainers, correctness, security, reliability or workflow.
+- Release summary is one concise, editorial sentence of at most 120 characters describing the delivered capability or behavior in language useful to release readers. It is the source for interim development-release Change text until an authoritative promotion row exists.
+- Execution log records PR-specific implementation activity, chronology and validation evidence. Begin it with: “This execution log records the implementation and validation work performed for this PR.” Keep the log in the PR and its linked task artefacts; release descriptions never extract its content.
+- The promotion inventory remains authoritative for stable-release Problem/Change wording and replaces the interim source-PR summary for a promoted batch.
+- Ground Problem and Impact in task records, reproduced behavior, repository evidence or explicitly labelled uncertainty. Do not invent a failure mode or impact to fill the template.
+- Keep each section concise but substantive; placeholders, empty sections and generic claims such as “improve quality” are invalid. The checker validates section order, Release summary length and Execution log lead; reviewers remain responsible for semantic accuracy.
 - Preserve every general original task in the three-row severity table.
 - Summarize meaningful outcomes and actual validation. Move detailed chronology and superseded handoffs into the owning task's artefacts/ directory, linked from the PR.
 - Never discard completed work or rewrite the original scope from memory.

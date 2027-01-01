@@ -1,7 +1,11 @@
 'use strict';
 
-const CHECK_NAME = 'Harness freshness';
-const MARKER = 'HARNESS_FRESHNESS_V1';
+const {
+  STATUS_CONTEXT,
+  formatStatusDescription,
+  parseStatusDescription,
+} = require('./publish-harness-freshness');
+const CHECK_NAME = STATUS_CONTEXT;
 
 function targetHarnessPath(path) {
   if (path.startsWith('.ai/tasks/') || path.startsWith('.ai/artefacts/')) return false;
@@ -32,17 +36,10 @@ async function isTargetHarnessPath(github, owner, repo, path, from, to) {
   return !readable;
 }
 
-function parseMarker(summary) {
-  const lines = String(summary || '').split(/\r?\n/);
-  if (!lines.includes(MARKER)) return null;
-  const values = {};
-  for (const line of lines) {
-    const match = line.match(/^(TARGET_BASE_SHA|HARNESS_TESTED_SHA|CURRENT_BASE_SHA|CURRENT_HARNESS_SHA)=([0-9a-f]{40})$/);
-    if (match) values[match[1]] = match[2];
-  }
-  if (!values.CURRENT_BASE_SHA || !values.HARNESS_TESTED_SHA || !values.CURRENT_HARNESS_SHA) return null;
-  return values;
+function parseMarker(description) {
+  return parseStatusDescription(description);
 }
+
 async function comparePaths(github, owner, repo, base, head, predicate) {
   if (base === head) return [];
   const result = await github.rest.repos.compareCommits({ owner, repo, base, head });
@@ -54,6 +51,7 @@ async function comparePaths(github, owner, repo, base, head, predicate) {
   }
   return result.data.files.flatMap((file) => [file.filename, file.previous_filename].filter(Boolean)).filter(predicate);
 }
+
 async function isExactCurrentSyncPr({ github, owner, repo, pr, syncHeadRef, syncBaseRef, currentBaseSha }) {
   if (!syncHeadRef || !syncBaseRef || pr.head.ref !== syncHeadRef || pr.base.ref !== syncBaseRef) return false;
   if (!pr.head.repo || pr.head.repo.full_name !== owner + '/' + repo) return false;
@@ -61,21 +59,18 @@ async function isExactCurrentSyncPr({ github, owner, repo, pr, syncHeadRef, sync
   return source.data.object.sha === pr.head.sha && pr.base.sha === currentBaseSha;
 }
 
-async function writeCheck({ github, owner, repo, pr, conclusion, summary, previous }) {
-  const output = { title: conclusion === 'success' ? 'Harness context is current' : 'Harness context must be refreshed', summary };
-  if (previous) {
-    await github.rest.checks.update({
-      owner, repo, check_run_id: previous.id, status: 'completed', conclusion,
-      completed_at: new Date().toISOString(), output,
-    });
-  } else {
-    await github.rest.checks.create({
-      owner, repo, name: CHECK_NAME, head_sha: pr.head.sha,
-      status: 'completed', conclusion, completed_at: new Date().toISOString(),
-      external_id: 'harness-freshness-pr-' + pr.number, output,
-    });
-  }
+async function writeStatus({ github, owner, repo, pr, state, evidence, targetUrl }) {
+  return github.rest.repos.createCommitStatus({
+    owner,
+    repo,
+    sha: pr.head.sha,
+    state,
+    target_url: targetUrl,
+    description: formatStatusDescription(state, evidence),
+    context: CHECK_NAME,
+  });
 }
+
 async function notifyOnce(github, core, owner, repo, pr, message, marker) {
   try {
     const comments = await github.rest.issues.listComments({ owner, repo, issue_number: pr.number, per_page: 100 });
@@ -88,26 +83,28 @@ async function notifyOnce(github, core, owner, repo, pr, message, marker) {
     const message = String(error?.message || '');
     const status = Number(error?.status || error?.response?.status || 0);
     if (status !== 403 && !/Resource not accessible by integration/i.test(message)) throw error;
-    core.warning('[harness-freshness] PR #' + pr.number + ' freshness check was published, but the optional comment was not posted because the token lacks comment permission');
+    core.warning('[harness-freshness] PR #' + pr.number + ' freshness status was published, but the optional comment was not posted because the token lacks comment permission');
   }
 }
 
-async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha, syncHeadRef, syncBaseRef }) {
-  const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
-  const previous = checks.data.check_runs
-    .filter((run) => run.name === CHECK_NAME)
-    .sort((a, b) => new Date(b.completed_at || b.started_at) - new Date(a.completed_at || a.started_at))[0];
-  const marker = parseMarker(previous?.output?.summary);
+async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha, syncHeadRef, syncBaseRef, targetUrl }) {
+  const statuses = await github.rest.repos.listCommitStatusesForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+  const previous = statuses.data
+    .filter((status) => status.context === CHECK_NAME)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  const marker = parseMarker(previous?.description);
   let conclusion = 'success';
   let summary = '';
   let changed = [];
   let currentBaseSha = 'unknown';
   let exactSyncPr = false;
+  let evidence = marker || {};
   try {
     const baseRef = await github.rest.git.getRef({ owner, repo, ref: 'heads/' + pr.base.ref });
     currentBaseSha = baseRef.data.object.sha;
     if (!marker) {
       conclusion = 'failure';
+      evidence = { currentBaseSha, harnessTestedSha: null, currentHarnessSha: null };
       summary = 'No previous Harness freshness evidence exists for this PR. Current consumer base: ' + currentBaseSha + '. Current Harness dev: ' + currentHarnessSha + '. Update the branch from its current base, rerun CI, and reread the generated Harness/consumer work context.';
     } else {
       exactSyncPr = await isExactCurrentSyncPr({ github, owner, repo, pr, syncHeadRef, syncBaseRef, currentBaseSha });
@@ -122,47 +119,58 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha, sy
       changed = [...targetChanges.map((path) => 'consumer: ' + path), ...harnessChanges.map((path) => 'Harness: ' + path)];
       const evidenceBaseSha = changed.length ? marker.CURRENT_BASE_SHA : currentBaseSha;
       const evidenceHarnessSha = changed.length ? marker.CURRENT_HARNESS_SHA : currentHarnessSha;
-      const preservedEvidence = [
-        MARKER,
-        'TARGET_BASE_SHA=' + evidenceBaseSha,
-        'HARNESS_TESTED_SHA=' + marker.HARNESS_TESTED_SHA,
-        'CURRENT_BASE_SHA=' + evidenceBaseSha,
-        'CURRENT_HARNESS_SHA=' + evidenceHarnessSha,
-      ].join('\n');
+      evidence = {
+        currentBaseSha: evidenceBaseSha,
+        harnessTestedSha: marker.HARNESS_TESTED_SHA,
+        currentHarnessSha: evidenceHarnessSha,
+      };
       const currentRevisions = 'Current consumer base: ' + currentBaseSha + '. Current Harness dev: ' + currentHarnessSha + '.';
       const freshnessNote = exactSyncPr
         ? 'Exact current configured synchronization PR: target-base changes are part of the merge candidate; current Harness dev changes remain checked.'
         : 'No Harness-owned changes occurred since the last validated context. Unrelated application changes do not stale this PR.';
       if (changed.length) {
         conclusion = 'failure';
-        summary = preservedEvidence + '\n\n' + currentRevisions + '\n\nHarness-owned instructions, scripts or integration changed after this PR was last validated. Update the PR branch from its current base, rerun CI to rebuild the work context, and reread both instruction sets before continuing.\n\nChanged paths:\n' + changed.map((path) => '- ' + path).join('\n');
+        summary = currentRevisions + '\n\nHarness-owned instructions, scripts or integration changed after this PR was last validated. Update the PR branch from its current base, rerun CI to rebuild the work context, and reread both instruction sets before continuing.\n\nChanged paths:\n' + changed.map((path) => '- ' + path).join('\n');
       } else {
-        summary = preservedEvidence + '\n\n' + currentRevisions + '\n\n' + freshnessNote;
+        summary = currentRevisions + '\n\n' + freshnessNote;
       }
     }
   } catch (error) {
     conclusion = 'failure';
     summary = 'Harness freshness comparison failed closed: ' + error.message + '. Current consumer base: ' + currentBaseSha + '. Current Harness dev: ' + currentHarnessSha + '. Refresh the PR branch and rerun CI.';
   }
-  await writeCheck({ github, owner, repo, pr, conclusion, summary, previous });
+  const latestStatuses = await github.rest.repos.listCommitStatusesForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+  const latest = latestStatuses.data
+    .filter((status) => status.context === CHECK_NAME)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  if ((previous?.id || null) !== (latest?.id || null)) {
+    core.info('[harness-freshness] PR #' + pr.number + ' received a newer freshness status during the scan; skip stale scan publication');
+    return;
+  }
+  await writeStatus({ github, owner, repo, pr, state: conclusion, evidence, targetUrl });
   if (conclusion === 'failure') {
     const markerComment = '<!-- harness-freshness:' + pr.number + ':' + pr.head.sha + ':' + currentBaseSha + ':' + (currentHarnessSha || 'unknown') + ' -->';
     await notifyOnce(github, core, owner, repo, pr,
-      'Harness freshness check failed. ' + summary,
+      'Harness freshness status failed. ' + summary,
       markerComment);
     core.warning('[harness-freshness] PR #' + pr.number + ' requires refresh');
   } else {
     core.info('[harness-freshness] PR #' + pr.number + ' remains current');
   }
 }
+
 async function notifyStaleConsumerPrs({ github, context, core, currentHarnessSha, syncHeadRef, syncBaseRef }) {
   if (!/^[0-9a-f]{40}$/.test(currentHarnessSha || '')) throw new Error('Current Harness dev SHA is required');
   const { owner, repo } = context.repo;
+  const targetUrl = context.runId
+    ? 'https://github.com/' + owner + '/' + repo + '/actions/runs/' + context.runId + '/attempts/' + (context.runAttempt || 1)
+    : undefined;
   const prs = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
   const eligible = prs.filter((pr) => pr.head.repo && pr.head.repo.full_name === owner + '/' + repo);
   core.info('[harness-freshness] inspect ' + eligible.length + ' open consumer PRs');
   for (const pr of eligible) {
-    await refreshOne({ github, core, owner, repo, pr, currentHarnessSha, syncHeadRef, syncBaseRef });
+    await refreshOne({ github, core, owner, repo, pr, currentHarnessSha, syncHeadRef, syncBaseRef, targetUrl });
   }
 }
+
 module.exports = { notifyStaleConsumerPrs, refreshOne, parseMarker, isExactCurrentSyncPr };

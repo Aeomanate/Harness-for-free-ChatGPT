@@ -9,16 +9,57 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
 - In a consuming repository, treat the target and Harness instructions as one combined mandatory set. Start with the generated work-context `INDEX.md` and `manifest.json`; read both root indexes and root agent entrypoints as the paired preflight defined there; then complete the full Harness and target reading orders and read the canonical consumer integration guide before task-specific analysis or repository action. The target index retains authority over its own required project documents; the Harness index retains authority over every shared standard and workflow.
 - Inspect nested `AGENTS.md`, `CLAUDE.md`, editor/agent files and other tool-specific instructions during the preflight; load each applicable nested instruction before acting within its documented scope. Do not assume the root entrypoint is the whole consumer instruction set.
-- Then reread the active task record and only the artefacts needed to establish its current state.
+- Resolve the current repository's default branch, active branch and active pull request; record the exact head before inspection.
+- For Harness work, discover the task owner through the canonical task procedure. Use the complete backlog procedure for backlog questions, continuation or resumption, reprioritization, and task selection; use focused owner verification for a known task.
+- Then reread the owning task record and only the artefacts needed to establish its current state.
 - Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
 - A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
-- Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
 
 ## Resolve repository state
 
 For either a consuming repository or the Harness repository, use the GitHub Connector to resolve the default branch, active branch/head and active pull request. Record the exact head SHA before inspecting or changing files.
+
+## Local and remote CI capability
+
+Assess local execution, remote observation and remote CI execution independently. A missing local checkout establishes only that local repository commands and tests cannot run in the current workspace.
+
+### Capability states
+
+- **Local execution:** `available`, `partial` or `unavailable`. Base this on the actual checkout, required tools, dependencies and permissions in the current environment.
+- **Remote observation:** `available`, `unavailable` or `unknown`. This describes whether the GitHub Connector can inspect the relevant repository, workflow definitions, refs, PRs, runs and logs.
+- **Remote CI trigger:** `available`, `pending`, `blocked` or `unknown`. `Available` requires an enabled workflow, a matching event/action and branch filter, satisfied job-level conditions, required permissions and a permitted repository operation that can produce the event. `Pending` means a valid trigger exists but has not occurred; name the actor or lifecycle event still required. `Blocked` requires evidence that no permitted trigger can run the required validation or that a required permission/condition is unavailable.
+- **Exact-head CI result:** `absent`, `queued`, `in progress`, `passed`, `failed`, `cancelled`, `skipped` or `stale/unrelated`. A skipped, cancelled, absent or stale run is never a pass.
+
+Do not infer one capability from another. Connector access does not prove that a workflow can run; a missing checkout does not prove that GitHub-hosted CI cannot run; a configured workflow event does not prove that its job-level conditions will pass.
+
+### Decision procedure
+
+1. Resolve the repository, target branch, exact current head, active PR and base/head relationship through the Connector. Keep those identities in the report.
+2. Assess local execution separately. If the checkout or required tools are missing, state exactly which local checks are unavailable.
+3. For broad repository inspection, use the current repository's canonical recovery path. In Harness, follow **Start in the Harness repository itself**: install and verify an exact-head Actions snapshot when available; otherwise use the Connector Git Data API and snapshot materializer. In a consumer, follow the target integration guide and verify the generated work-context package/manifest at its exact target and Harness revisions. If the applicable recovery path cannot complete, restrict work to focused Connector reads/checks and do not claim local or repository-wide validation.
+4. Independently inspect the relevant workflow at the current repository revision. Verify that it is enabled and inspect its event types, action filters, branch filters, job-level `if` conditions, routing helpers, step-level conditions and permissions. A matching `on` declaration alone does not prove that the required job or step will execute.
+5. Identify the permitted event that can produce the required validation:
+   - A meaningful commit pushed to a short-lived branch can use a configured `push` event. Do not create a no-op or evidence-only commit just to start CI.
+   - PR opened/reopened/ready/edited events are usable only when their configured action and job conditions match. The user owns draft-to-ready transitions; never change readiness to obtain CI without explicit authorization.
+   - If same-repository PR `synchronize` is deliberately suppressed because the corresponding push event validates the same commit, inspect that push run. A skipped duplicate event is not evidence that the commit was validated.
+   - Respect branch-specific routing. A workflow may start on a protected-branch push while its validation route intentionally runs scan-only checks.
+6. Inspect workflow runs for the exact commit and event. Match the workflow identity, event, branch, PR association and tested commit. For PR events, inspect the event/PR head and the proposed merge ref according to the workflow's semantics; do not assume the run's `head_sha` is always the PR source SHA.
+7. Classify the run accurately. Queued/in-progress means pending; completed success means passed only for the matching validation; failure means failed; cancellation and skip remain distinct; a run for another head is stale/unrelated. Inspect step outcomes to identify its actual scope: scan-only, format-only, fast or full. Never describe a fast or format-only run as full validation.
+8. Check snapshot output separately from the CI result. Verify whether the workflow's conditions expected an artifact for that event, then inspect the artifact name and manifest commit. In the current Harness CI, snapshot generation is configured for eligible push events and draft-PR events; a non-draft PR full-validation event does not itself promise a snapshot artifact. A missing artifact is a separate snapshot limitation, not proof that CI did not run or that its checks failed. A successful CI run does not prove that a snapshot artifact was uploaded or that its manifest matches the intended head.
+9. If no permitted event exists, or a required permission/condition prevents it, report the exact workflow rule or permission and the evidence. Do not substitute manual dispatch or a reassurance rerun. Follow the CI resource budget in the execution standards.
+
+### Regression scenarios
+
+- **Missing local checkout, remote CI available:** the Connector can read the PR and workflow; the workflow is enabled; a matching permitted push or PR lifecycle event exists. Report local execution unavailable, remote observation available and remote CI available/pending. Inspect the matching exact-head run after the event. Never report CI blocked because the checkout is missing.
+- **Missing local checkout, remote CI unavailable:** the Connector cannot inspect the workflow/run evidence, or the workflow is disabled/has no matching permitted trigger, or its required job condition/permission cannot be satisfied. Report local execution and remote CI separately, identify the evidence gap or concrete blocker, and do not claim a run passed.
+- **Duplicate PR synchronize event:** when the configured job intentionally skips a same-repository synchronize event, find the corresponding push run for the same commit. If no matching run exists, validation remains absent/pending; the skip is not a pass.
+- **Stale successful run:** a successful run belongs to an earlier head or a different PR/event. Report it as stale/unrelated and do not use it as current-head validation.
+
+### Required status report
+
+Report these fields without collapsing them into one generic blocker: **local execution**, **remote observation**, **remote CI trigger**, **exact-head CI result**, **validation mode/scope**, **snapshot artifact status and manifest head**, **repository/head**, **workflow/event**, **evidence link**, **missing checks or next permitted event**.
 
 ## Start in a consuming repository
 
@@ -26,12 +67,12 @@ Follow the [target repository integration guide](../../tools/harness/integration
 
 ## Start in the Harness repository itself
 
-1. Read the active task record and only the artefacts needed to establish its current state. Read the root README and `INDEX.md` for repository orientation.
-2. Load this workflow and follow the root `INDEX.md` reading order. Read folder-management instructions and navigation indexes only when changing structure or navigation.
-3. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
-4. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
-5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
-6. Find the canonical content owner before reading or editing dependent files.
+After the session start/continuation gate has established the current repository state and owning task, use the following exact-head snapshot procedure:
+
+1. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
+2. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
+3. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
+4. Find the canonical content owner before reading or editing dependent files.
 
 ## PR review
 
@@ -72,15 +113,17 @@ The exact current configured same-repository synchronization PR is a narrow exce
 
 A failed `Harness freshness` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
 
-1. When Harness dev advances, proactively refresh the consumer dev branch first through a focused, reviewed PR. Set the .harness gitlink and every reusable-workflow caller to the exact current Harness dev SHA. This is agent-managed maintenance, not CI automation: never mutate pins silently, use mutable refs or create a CI-generated pin-update PR.
-2. Validate and integrate the consumer-dev refresh through the consumer's normal owner-controlled PR process. Do not refresh feature PR branches yet.
+The agent owns proactive refresh execution throughout consumer work that the user has authorized. At session start and continuation, compare the consumer's committed Harness gitlink and every reusable-workflow caller with the exact current Harness `dev` SHA. When Harness `dev` advances, the agent initiates and carries out the consumer refresh sequence below without waiting for a separate user reminder. "Agent-managed" includes inspecting repository state, creating or updating the maintenance branch and PR, applying the exact pin changes, validating the PR, monitoring owner-controlled integration, and continuing the downstream feature refreshes. The active task's repository scope and explicit cross-repository authorization still apply; a Harness dependency alone does not authorize work in an independent consumer repository. The user retains review, readiness, approval and merge authority for consumer PRs; pause only at those owner-controlled transitions and resume the sequence when the repository state changes. CI remains read-only and never creates or updates pin-refresh PRs.
+
+1. When Harness dev advances, the agent proactively refreshes the consumer dev branch first through a focused, reviewed PR. Set the .harness gitlink and every reusable-workflow caller to the exact current Harness dev SHA. The agent performs these repository updates and prepares the PR; CI does not mutate pins, branches or PRs. Do not use mutable refs or silently alter a pin.
+2. Validate the exact consumer-dev refresh PR, resolve its CI findings and keep it available for the consumer owner to review and merge. Do not refresh feature PR branches yet. After the owner merges it, verify the merge and current consumer dev head before proceeding.
 3. After the dev refresh merges, allow the consumer dev-push scan to publish Harness freshness failures on open feature PRs that still carry the old Harness context. Do not refresh those feature branches before their failure is observed.
 4. For each failed feature PR, read the check and changed-path list. Determine whether the change is in Harness, the consumer or both; stop implementation on that PR until its context is refreshed.
 5. Update that feature branch's .harness gitlink and every reusable-workflow caller to the exact current Harness dev SHA, preserving implementation and commit history. Do not rewrite commits.
 6. Rebuild the work-context ZIP from the exact PR head and selected Harness commit. Verify the generated manifest's target head, current target base, selected Harness workflow SHA, current Harness dev SHA and committed gitlink.
 7. Read the generated package index and manifest first. Then reread both repositories' root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Complete both repositories' mandatory reading sets if their shared instruction roots changed.
 8. Compare the existing implementation and active task plan against the new requirements. Record changed decisions/subtasks in the owning task, then revise the implementation so it follows the updated rules. A reread without applying the changed requirements is not completion.
-9. Rerun the freshness check and relevant fast validation. Resume implementation only after freshness passes. Full validation remains the pre-merge gate for a non-draft PR.
+9. Rerun the freshness check and relevant fast validation. Resume implementation only after freshness passes. Full validation remains the pre-merge gate.
 
 Do not refresh a PR merely because unrelated application files changed on its base. If the failing check reports a comparison or ownership error, treat it as a real blocker and resolve the comparison; never override or ignore it. Stale notifications must not change PR draft/ready state; the user retains review, ready-for-review and merge authority.
 
@@ -143,7 +186,8 @@ The [repository overview](../../README.md#branch-routing-and-cleanup) is the qui
 - A direct commit to `dev` does not advance `D`; a merged PR does. The release publisher derives the counter from first-parent merge history and is idempotent for duplicate push events.
 - Before promoting `dev` to `main`, maintain the required `### Changes included in this development release` table at the start of the promotion PR's `## Original task` section, before its severity table. Its rows enumerate every PR merged directly into `dev` since the latest main-to-dev synchronization, in merge order, with the exact PR number/link, a concise Problem case and a concise Change description.
 - The `Problem` and `Change` cells are non-empty and at most 120 characters each. They are editorial; do not validate wording, word count, placeholder vocabulary or similarity to source PR titles.
-- Each published release renders the corresponding dev-promotion rows as `PR | Problem | Change | Author`. The author is read from merged PR metadata. A dev pre-release without a promoted row uses an interim source-PR summary and is refreshed from the authoritative row after promotion.
+- Each published release renders the corresponding dev-promotion rows as `PR | Problem | Change | Author`. The author is read from merged PR metadata. A dev pre-release without a promoted row uses the source PR's `Release summary` field for Change and is refreshed from the authoritative promotion row after promotion.
+- PR bodies separate the concise release-facing `Release summary` from the PR-local `Execution log`. The execution log begins with its purpose statement and records implementation/validation activity; release generation never reads it.
 - The publisher's historical backfill is schema-marker-driven and idempotent: when the release-note schema changes, it reconstructs every eligible GitHub Release body from immutable version-tag/merge ancestry, merged PR metadata, the exact promotion inventory (Problem/Change) and each source PR's severity table. It updates release bodies only; it never moves tags or changes release metadata. Releases with no reconstructable PR window remain unchanged and are reported.
 - A push to `dev` checks the open promotion PR table; moving the promotion PR to `ready_for_review` checks it again as part of full validation. Do not rely on initial PR-open validation; it is intentionally not triggered.
 - The checker uses merged-PR metadata and merge-commit reachability from the exact `dev` head. It must not fetch or inspect source PR titles, bodies, `Original task` sections or severity tables. Missing, extra, duplicate, stale, malformed, wrong-base, wrong-order or unreachable PR rows fail.

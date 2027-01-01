@@ -279,6 +279,17 @@
         ".github/scripts/publish-harness-freshness.js",
         ".github/scripts/publish-harness-freshness.test.js"
       ]
+    },
+    {
+      "name": "Consumer PR merge-candidate parent contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_pr_merge_candidate.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_pr_merge_candidate.sh"
+      ]
     }
   ],
   "full": [
@@ -555,6 +566,17 @@
       "required_paths": [
         ".github/scripts/publish-harness-freshness.js",
         ".github/scripts/publish-harness-freshness.test.js"
+      ]
+    },
+    {
+      "name": "Consumer PR merge-candidate parent contract",
+      "command": [
+        "bash",
+        "tools/harness/utilities/check_pr_merge_candidate.sh",
+        "--self-test"
+      ],
+      "required_paths": [
+        "tools/harness/utilities/check_pr_merge_candidate.sh"
       ]
     }
   ],

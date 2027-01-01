@@ -152,7 +152,7 @@ build_dev_notes() {
 }
 empty_stable_release_notes() {
   cat <<'NOTES'
-<!-- harness-release-notes:v4;source=table -->
+<!-- harness-release-notes:v5;source=table -->
 ## Changes included in this stable release
 
 No new development PRs were promoted since the preceding stable release.

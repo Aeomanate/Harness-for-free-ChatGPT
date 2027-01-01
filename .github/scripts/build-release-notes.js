@@ -41,10 +41,18 @@ function firstNarrative(body, heading) {
   const paragraph = content.split(/\n\s*\n/).map((v) => v.trim()).find((v) => v && !v.startsWith('|') && !v.startsWith('>') && !v.startsWith('- '));
   return paragraph ? paragraph.replace(/\s+/g, ' ').trim() : '';
 }
-function firstImplementationChange(body) {
-  const content = sectionText(body, 'Execution / implementation');
-  const line = content.split('\n').map((v) => v.trim()).find((v) => /^[-*]\s+/.test(v));
-  return line ? line.replace(/^[-*]\s+/, '').replace(/\s+/g, ' ').trim() : '';
+function releaseSummary(body, prNumber, required = true) {
+  const content = sectionText(body, 'Release summary');
+  if (!content && !required) return '';
+  const lines = content.split('\n').map((value) => value.trim()).filter(Boolean);
+  if (lines.length !== 1) {
+    throw new Error('Merged PR #' + prNumber + ' must contain exactly one Release summary paragraph');
+  }
+  const summary = lines[0].replace(/\s+/g, ' ').trim();
+  if (!summary || summary.length > 120) {
+    throw new Error('Merged PR #' + prNumber + ' Release summary must be non-empty and at most 120 characters');
+  }
+  return summary;
 }
 function parsePromotionRows(body) {
   const lines = String(body || '').replace(/\r/g, '').split('\n');
@@ -172,19 +180,22 @@ function summarizePr(pr, tableRow, mode, allowLegacy) {
   }
   const problem = tableRow && tableRow.problem
     ? tableRow.problem
-    : firstNarrative(pr.body, 'Problem') || firstNarrative(pr.body, 'Original task') || pr.title;
+    : firstNarrative(pr.body, 'Problem') || firstNarrative(pr.body, 'Original task') || (allowLegacy ? pr.title : '');
   const change = tableRow && tableRow.change
     ? tableRow.change
-    : firstImplementationChange(pr.body) || pr.title;
+    : (mode === 'dev'
+      ? releaseSummary(pr.body, pr.number)
+      : (allowLegacy ? (releaseSummary(pr.body, pr.number, false) || pr.title) : ''));
   const author = (pr.author && pr.author.login) || (typeof pr.author === 'string' ? pr.author : '') ||
     (pr.user && pr.user.login) || '';
   if (!author) throw new Error('Merged PR #' + pr.number + ' has no author metadata');
+  if (!problem || !change) throw new Error('Merged PR #' + pr.number + ' is missing release-facing Problem/Change metadata');
   return {
     severity: taskSeverity(pr.body),
     problem: shorten(problem),
     change: shorten(change),
     author: cleanLinkText(author),
-    source: tableRow && tableRow.problem ? 'table' : (mode === 'dev' ? 'interim' : 'legacy')
+    source: tableRow ? (tableRow.problem ? 'table' : 'legacy') : (mode === 'dev' ? 'interim' : 'legacy')
   };
 }
 function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy = false }) {
@@ -241,7 +252,7 @@ function buildReleaseNotes({ mode, mergeShas, prs, promotions = [], allowLegacy 
   const source = entries.some((entry) => entry.source !== 'table')
     ? (mode === 'dev' ? 'interim' : 'legacy') : 'table';
   return [
-    '<!-- harness-release-notes:v4;source=' + source + ' -->',
+    '<!-- harness-release-notes:v5;source=' + source + ' -->',
     heading, '',
     '| PR | Severity | Problem | Change | Author |',
     '|---|---|---|---|---|',
@@ -274,4 +285,4 @@ if (require.main === module) {
     process.exitCode = 2;
   }
 }
-module.exports = { buildReleaseNotes, parsePromotionRows, promotionRowIndex, summarizePr, taskSeverity };
+module.exports = { buildReleaseNotes, parsePromotionRows, promotionRowIndex, summarizePr, taskSeverity, releaseSummary };
