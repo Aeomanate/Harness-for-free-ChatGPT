@@ -70,3 +70,5 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 ## Pull-request allocation
 
 - PR #216
+
+- [ ] Preserve branch routing README anchor | Keep the existing workflow reference valid after the README rewrite.
