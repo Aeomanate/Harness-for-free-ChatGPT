@@ -423,3 +423,40 @@ Original request:
 - [x] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
 - [x] Complete summary preflight task bookkeeping | Mark the implementation and ownership repair as complete while leaving exact-head validation pending.
 
+
+
+## Follow-up request - make exact-head CI snapshot the preflight bootstrap
+
+Original request:
+
+> Find the reason you do you think that you have to ask me to pass you the harness repo. Didn't you read the ci workflow to retrive the snapshot? Fix this part. The script was designed to use the Git Data Api, but for some time it has been nerfed, so you can't get many files in this way. Find and fix the place where harness tell you to use this script without trying to fetch latest ci snapshot result or triggering the new one
+
+### Scope and constraints
+
+- Make the exact-head GitHub Actions source snapshot the first bootstrap source for Harness preflight and broad repository inspection.
+- Resolve the active branch and exact head before selecting any snapshot or running local preflight tooling.
+- Inspect Actions runs for the exact head, including the corresponding push event when same-repository PR synchronize is suppressed; inspect PR-event runs as additional evidence.
+- Find and download the exact `repo-snapshot-<head-sha>` artifact, install it with the canonical installer and verify the manifest commit equals the active head.
+- If the artifact is absent, inspect the current CI workflow and determine whether a permitted push event can produce it. When available, use a meaningful authorized task or implementation commit on the task branch and wait for its exact-head run and artifact. Never create a no-op/evidence-only commit, use manual dispatch, or change PR readiness to obtain a snapshot.
+- Use the Git Data API snapshot materializer only after exact-head Actions artifact retrieval and a permitted CI snapshot trigger have been exhausted or are demonstrably unavailable. Treat connector response limits, truncation and incomplete blob retrieval as explicit failures; never claim a complete snapshot from partial results.
+- Run the mandatory source preflight only after the snapshot is installed. The runner must exist in the current tree and support the installed snapshot's manifest revision without requiring absent Git metadata, or the workflow must use a verified alternative that provides the same current-source and receipt guarantees.
+- Do not ask the user to upload or provide the repository while the configured Actions snapshot path remains accessible.
+
+### Acceptance criteria
+
+- The session workflow's first local-recovery step resolves the exact head and checks exact-head push/PR runs and snapshot artifacts before invoking any local preflight runner or Git Data API fallback.
+- Missing artifacts cause an evidence-based check for a permitted CI trigger; a meaningful task/implementation commit is used when authorized and available.
+- Git Data API retrieval is a last resort with bounded, verifiable completeness and an explicit limitation report.
+- The preflight runner referenced by the workflow exists, runs against the installed CI snapshot without Git metadata, and records the manifest's exact commit in its receipt.
+- Regression coverage verifies push-run discovery, exact artifact/manifest matching, trigger-versus-fallback ordering, missing/stale artifact handling, and snapshot-mode receipt generation.
+- The exact-head snapshot and mandatory source contents are verified before broad inspection or implementation; no user repository upload is requested unnecessarily.
+
+### Ordered subtasks
+
+- [ ] Capture snapshot-first preflight correction | Record the user's request, scope, acceptance criteria and implementation order before changing workflow or tooling.
+- [ ] Move exact-head CI snapshot recovery ahead of local preflight | Resolve the head, inspect push and PR runs, install the matching artifact and verify its manifest before local source processing.
+- [ ] Trigger an eligible snapshot run when needed | Inspect CI event conditions and use only a meaningful authorized task/implementation commit; never create no-op commits or alter PR readiness.
+- [ ] Restore and adapt the mandatory preflight runner | Ensure the referenced executable exists and supports manifest-backed snapshots without Git metadata.
+- [ ] Restrict Git Data API materialization to the final fallback | Document and test bounded retrieval, completeness checks and honest failure behavior.
+- [ ] Add snapshot-first recovery and snapshot-mode receipt regression tests | Cover exact-head selection, artifact absence/staleness, permitted trigger decisions and manifest-backed receipts.
+- [ ] Validate the exact updated PR head | Run focused behavior tests, links/content/workflow checks, fast CI and applicable full CI; inspect the complete diff and artifact manifest.
