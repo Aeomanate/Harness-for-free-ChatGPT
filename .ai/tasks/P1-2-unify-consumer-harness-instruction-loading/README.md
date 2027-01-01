@@ -52,6 +52,7 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 - [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
 - [x] Normalize changed Markdown punctuation | Restore the historical punctuation cleanup after branch refresh.
+- [x] Extend summary source-input gate | Require continuation summaries to direct target-required source verification through the target workflow and stop dependent work when an input is missing, inaccessible or stale.
 
 ## Pull-request allocation
 
@@ -67,4 +68,5 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
+| ce999a8597488103dae99bf741e5e1c2c68b5eab | Unify consumer and Harness instruction loading | Extend summary source-input gate | The commit adds the target-workflow source-input verification and missing-source recovery obligation to the session-summary continuation contract. |
 | 0c814579a0f2d516567688e2044b9308c8dec340 | Unify consumer and Harness instruction loading | Normalize changed Markdown punctuation | The original commit normalized punctuation in this task record, but a later branch refresh restored the pre-normalized text. Preserve the exact task ownership and reapply the normalization without rewriting history. |
