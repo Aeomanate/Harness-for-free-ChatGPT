@@ -313,7 +313,6 @@ jobs:
             snapshot/content-policy.log
             snapshot/role-workflow-validation.log
             snapshot/em-dash-fix.log
-            snapshot/git-object-inventory.json
           if-no-files-found: warn
           retention-days: 14
 

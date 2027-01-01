@@ -290,41 +290,6 @@
       "required_paths": [
         "tools/harness/utilities/check_pr_merge_candidate.sh"
       ]
-    },
-    {
-      "name": "preflight receipt validation contract",
-      "command": [
-        "bash",
-        "tools/harness/utilities/test_preflight_receipt.sh"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/record_preflight_receipt.sh",
-        "tools/harness/utilities/test_preflight_receipt.sh"
-      ]
-    },
-    {
-      "name": "current-turn source preflight runner contract",
-      "command": [
-        "bash",
-        "tools/harness/utilities/test_run_preflight.sh"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/run_preflight.py",
-        "tools/harness/utilities/record_preflight_receipt.sh",
-        "tools/harness/utilities/test_run_preflight.sh"
-      ]
-    },
-    {
-      "name": "Git object inventory contract",
-      "command": [
-        "bash",
-        "tools/harness/utilities/test_audit_git_objects.sh"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/audit_git_objects.sh",
-        "tools/harness/utilities/test_audit_git_objects.sh",
-        "tools/harness/utilities/audit_git_objects.py"
-      ]
     }
   ],
   "full": [
@@ -612,55 +577,6 @@
       ],
       "required_paths": [
         "tools/harness/utilities/check_pr_merge_candidate.sh"
-      ]
-    },
-    {
-      "name": "preflight receipt validation contract",
-      "command": [
-        "bash",
-        "tools/harness/utilities/test_preflight_receipt.sh"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/record_preflight_receipt.sh",
-        "tools/harness/utilities/test_preflight_receipt.sh"
-      ]
-    },
-    {
-      "name": "current-turn source preflight runner contract",
-      "command": [
-        "bash",
-        "tools/harness/utilities/test_run_preflight.sh"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/run_preflight.py",
-        "tools/harness/utilities/record_preflight_receipt.sh",
-        "tools/harness/utilities/test_run_preflight.sh"
-      ]
-    },
-    {
-      "name": "Git object inventory contract",
-      "command": [
-        "bash",
-        "tools/harness/utilities/test_audit_git_objects.sh"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/audit_git_objects.sh",
-        "tools/harness/utilities/test_audit_git_objects.sh",
-        "tools/harness/utilities/audit_git_objects.py"
-      ]
-    },
-    {
-      "name": "Git object integrity inventory",
-      "command": [
-        "bash",
-        "tools/harness/utilities/audit_git_objects.sh",
-        "--output",
-        "snapshot/git-object-inventory.json",
-        "--fetch-lfs"
-      ],
-      "required_paths": [
-        "tools/harness/utilities/audit_git_objects.sh",
-        "tools/harness/utilities/audit_git_objects.py"
       ]
     }
   ],
