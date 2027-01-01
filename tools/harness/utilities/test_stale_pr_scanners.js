@@ -111,6 +111,7 @@ async function testConsumerScanner() {
     context: { repo: { owner, repo: consumerRepo }, runId: 123, runAttempt: 1 },
     core: { info() {}, warning() {} },
     currentHarnessSha: stableHarnessSha,
+    currentHarnessVersion: '1.23.0',
     syncHeadRef: 'main',
     syncBaseRef: 'dev',
   });
