@@ -286,6 +286,7 @@ The new outstanding-PR counter correctly preserves pre-sync work, but replaying 
 
 | Commit SHA | Original task | Subtask label | Reason |
 |---|---|---|---|
+| 4a075ab1fe6d7f0ece6b19c7852522021599deb0 | Dev release table and mid-working version | Capture release-summary ownership follow-up | The commit records the user's release-summary/execution-log correction and its complete scope; the follow-up task entry was lost during branch refresh, so restore it and map this exact commit. |
 | 628de5c6e2460d325995586ff5b141cc82ac3a0e | Dev release table and mid-working version | Add owner-approved stable release ledger | The initial persistent-ledger direction was superseded; preserve this historical commit's ownership only. |
 | aea67d6a0cc9199da8cd8456edda64088b114051 | Dev release table and mid-working version | Audit historical stable release duplicates | Recorded the initial duplicate audit; its remediation now belongs to publisher reconciliation. |
 | 489bf299248361162def7ec3662e90cd3261e4d3 | Dev release table and mid-working version | Clarify candidate readiness and severity inventory | Clarified owner approval boundaries; stable release execution remains manual. |
@@ -463,3 +464,46 @@ Do not create `release-ledger.json`, a Git-history assignment database, or a sep
 PR #204 merged the corrected stable-batch publisher into `dev`. The post-merge release API audit found 90 releases (19 stable and 71 development pre-releases). All 90 descriptions contain the v4 marker and the exact five-column `PR | Severity | Problem | Change | Author` header; every release has unique PR rows and populated table cells. No PR identity is repeated across stable releases. The historical backfill report records 85 descriptions regenerated, one already-correct description retained and zero unreconstructable releases.
 
 The release objects and version tags are left unchanged by this cleanup. The publisher's future release batches are the functional correction; the previous stable-release consolidation proposal is closed as cosmetic. PR #204's generator fix is merged to `dev`; stable promotion remains owner-controlled and is intentionally pending explicit approval.
+
+
+## Follow-up request - separate release summaries from execution logs (2026-12-28)
+
+> Review also our release notes flow. I see you take as change description the execution log. It's an execution log - name it so and lead appropriately.
+
+The release generator currently derives an interim development release's Change cell from the first bullet in the source PR's `Execution / implementation` section. That section records work performed and validation evidence. It is PR-local execution history and is not release-description content.
+
+### Scope and constraints
+
+- Keep the existing merge-derived version model, immutable tags, dev/main publication boundaries, promotion-window membership, severity ordering and stable-release owner approval unchanged.
+- Keep execution chronology and validation evidence in the source PR's execution section, renamed `Execution log`, with an introductory sentence explaining its purpose.
+- Add an explicit concise `Release summary` field to PR bodies. Its content is editorial release-facing change description, limited to 120 characters.
+- For an interim dev pre-release, use the source PR's Release summary. If the exact promotion inventory later contains the PR, use that inventory row as the authoritative Problem/Change wording.
+- Stable releases continue to use the exact promotion inventory row for Problem and Change.
+- Never derive release-facing Change text from Execution log, Handoff, validation evidence or implementation chronology.
+- Missing or malformed release summaries fail closed for new development releases. Historical migration must explicitly repair affected source PR metadata before regenerating interim descriptions.
+- Keep the planning-process note as a standing assistant instruction: provide a first plan draft, then a deeper plan with the intention of every direction, before implementation.
+
+### Acceptance criteria
+
+- PR body structure requires Problem, Impact, Original task, Release summary, Execution log and Handoff in that order.
+- Release summary is non-empty, editorial and at most 120 characters; it describes the resulting capability or behavior in release-consumer language.
+- Execution log begins with a clear explanation that it records PR-specific implementation and validation activity.
+- The generator reads Release summary for interim Change text and contains no extraction path from Execution log.
+- Stable release wording and membership remain sourced from the exact matching promotion inventory.
+- Tests prove that execution-log bullets never appear in release descriptions, missing summaries fail closed, promotion rows override interim summaries, and stable batch boundaries remain unchanged.
+- Historical release backfill regenerates eligible bodies idempotently; immutable tags and release metadata remain unchanged.
+- Document and validate the revised PR and release contracts.
+
+### Subtasks
+
+- [x] Capture release-summary ownership follow-up | Restore the user's request and exact commit ownership.
+- [ ] Define and enforce the PR release-summary contract | Add the explicit Release summary section and rename/introduce Execution log with its purpose.
+- [ ] Remove execution-log extraction from release generation | Use only the PR Release summary for interim dev Change text.
+- [ ] Preserve promotion inventory authority | Keep exact promotion rows authoritative for stable releases and promoted dev summaries.
+- [ ] Repair affected source PR metadata | Add editorial summaries to merged PRs needed by outstanding interim releases.
+- [ ] Regenerate and audit release descriptions | Bump the schema and verify idempotent notes-only backfill.
+- [ ] Add regression coverage and documentation | Validate content ownership, fail-closed behavior and unchanged version boundaries.
+
+### Pull-request allocation
+
+- Release-summary source correction: Harness PR #221, branch `P1-1-separate-release-summaries-from-execution-logs`.
