@@ -84,6 +84,7 @@ Archive these completed records, preserving their contents and any supporting fi
 - `P2-2-behavior-focused-test-writing-rules` - PR #135 merged.
 - `P2-3-reconcile-completed-task-checklists` - PR #213 merged.
 - `P3-1-versatile-answer-writing-style` - PR #217 merged.
+- `P1-6-separate-local-remote-ci-capability` - PR #225 merged; archive its completed task record and preserve its history.
 
 ### Scope and constraints
 
@@ -100,12 +101,14 @@ Archive these completed records, preserving their contents and any supporting fi
 - The P1-3 archived record accurately identifies PR #116 as its implementation.
 - No active task record or maintained link points to the moved paths.
 - Every archived folder and its files are present at the canonical archive path.
+- The completed PR #225 task record is archived with its original request, subtasks and supporting evidence preserved.
 - Task ownership, Markdown links, content policies, fast checks and exact-head snapshot validation pass.
 
 ### Ordered subtasks
 
 - [x] Reconcile additional completed records | Verify task checklists, merged outcomes, active branches and open PR ownership.
 - [x] Archive additional completed records | Move all thirteen verified folders and preserve their files.
+- [ ] Archive the completed CI capability record | Move the completed PR #225 task record into the canonical archive with its history preserved.
 - [x] Correct archived PR allocation | Record PR #116 for state-safety work and PR #107 as separate related work.
 - [x] Validate archive and references | Check paths, links, ownership, content policies and fast repository checks.
 - [x] Refresh PR handoff | Record current overlap review, exact-head checks and the remaining user action.
