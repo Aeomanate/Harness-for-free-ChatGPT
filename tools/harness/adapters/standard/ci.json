@@ -290,6 +290,18 @@
       "required_paths": [
         "tools/harness/utilities/check_pr_merge_candidate.sh"
       ]
+    },
+    {
+      "name": "Latest stable Harness release resolution behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/resolve-stable-harness-release.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/resolve-stable-harness-release.js",
+        ".github/scripts/resolve-stable-harness-release.test.js"
+      ]
     }
   ],
   "full": [
@@ -577,6 +589,18 @@
       ],
       "required_paths": [
         "tools/harness/utilities/check_pr_merge_candidate.sh"
+      ]
+    },
+    {
+      "name": "Latest stable Harness release resolution behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/resolve-stable-harness-release.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/resolve-stable-harness-release.js",
+        ".github/scripts/resolve-stable-harness-release.test.js"
       ]
     }
   ],

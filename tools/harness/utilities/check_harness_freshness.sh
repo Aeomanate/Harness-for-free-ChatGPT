@@ -109,13 +109,12 @@ check_gate(){
   fi
 
   if [[ "$HARNESS_TESTED_SHA" != "$HARNESS_CURRENT_SHA" ]]; then
-    git -C "$HARNESS_ROOT" merge-base --is-ancestor "$HARNESS_TESTED_SHA" "$HARNESS_CURRENT_SHA" || fail 'Harness dev revision was rewritten or diverged; rerun against the current dev commit'
-    log "BLOCK: tested Harness revision $HARNESS_TESTED_SHA differs from current dev $HARNESS_CURRENT_SHA"
+    log "BLOCK: tested Harness release $HARNESS_TESTED_SHA differs from latest stable release $HARNESS_CURRENT_SHA"
     found=1
   fi
 
   if ((found)); then
-    printf '[harness-freshness] FAIL: update the PR branch and regenerate its work context from the current Harness dev commit\n' >&2
+    printf '[harness-freshness] FAIL: update the PR branch to the latest stable Harness release and regenerate its work context\n' >&2
     return 1
   fi
   log 'PASS: no intervening Harness-owned changes; unrelated target changes do not stale this PR'
@@ -181,8 +180,16 @@ self_test(){
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
   check_self_repository
   log 'self-test: unrelated Harness dev change passes'
-  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$CURRENT_BASE_SHA"; then fail 'Harness dev advance passed consumer freshness gate'; fi
-  log 'self-test: any Harness dev advance blocks consumer PRs'
+  check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$target_harness"
+  log 'self-test: Harness dev-only advance passes consumer stable-release freshness'
+  git -C "$harness" checkout -q -b main "$target_harness"
+  printf 'stable release content\n' > "$harness/stable-release.txt"
+  git -C "$harness" add stable-release.txt
+  git -C "$harness" commit -qm 'publish stable Harness release'
+  stable_release_sha="$(git -C "$harness" rev-parse HEAD)"
+  git -C "$harness" checkout -q dev
+  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$stable_release_sha"; then fail 'stable release advance passed consumer freshness gate'; fi
+  log 'self-test: stable release advance blocks consumer freshness'
   printf 'task two\n' >> "$harness/.ai/tasks/task.md"
   git -C "$harness" commit -qam 'Harness task history change'
   CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
@@ -261,21 +268,26 @@ self_test(){
   else
     fail 'exact current sync PR was blocked by target-base Harness changes'
   fi
-  sync_harness_tested="$(git -C "$harness" rev-parse HEAD)"
   printf 'dev agent rule update\n' >> "$harness/AGENTS.md"
   git -C "$harness" commit -qam 'Harness dev instruction update'
   sync_harness_current="$(git -C "$harness" rev-parse HEAD)"
-  if check_gate_with "$target" "$base" "$sync_base_sha" "$harness" "$sync_harness_tested" "$sync_harness_current" 1; then
-    fail 'exact sync PR bypassed a newer Harness dev instruction'
+  if ! check_gate_with "$target" "$base" "$sync_base_sha" "$harness" "$target_harness" "$target_harness" 1; then
+    fail 'exact sync PR was blocked by a dev-only Harness instruction update'
   fi
-  log 'self-test: exact sync PR still blocks newer Harness dev instructions'
+  log 'self-test: consumer sync PR ignores dev-only Harness changes'
+  ROOT="$harness"; TARGET_HEAD_SHA="$target_harness"; CURRENT_BASE_SHA="$sync_harness_current"
+  if check_self_repository; then fail 'Harness dev instruction update passed own PR freshness gate'; fi
+  log 'self-test: Harness PR freshness still blocks dev instruction updates'
   git -C "$target" checkout "$base" -- .ai/workflows/WORKFLOW.md
   git -C "$target" mv .ai/workflows/WORKFLOW.md app/WORKFLOW.md
   git -C "$target" commit -qm 'move consumer rule outside owned path'
   if check_gate_with "$target" "$base" "$(git -C "$target" rev-parse HEAD)" "$harness" "$target_harness" "$target_harness"; then fail 'consumer Harness rule rename passed'; fi
   log 'self-test: consumer Harness rule rename blocks'
-  if check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$(git -C "$harness" rev-parse HEAD)"; then fail 'Harness tool change passed'; fi
-  log 'self-test: Harness tool change blocks'
+  check_gate_with "$target" "$base" "$base" "$harness" "$target_harness" "$target_harness"
+  log 'self-test: consumer stable pin ignores Harness dev-only tool changes'
+  ROOT="$harness"; TARGET_HEAD_SHA="$target_harness"; CURRENT_BASE_SHA="$(git -C "$harness" rev-parse HEAD)"
+  if check_self_repository; then fail 'Harness tool rename passed own PR freshness gate'; fi
+  log 'self-test: Harness PR freshness blocks Harness tool changes'
   log 'PASS'
 }
 check_gate_with(){
