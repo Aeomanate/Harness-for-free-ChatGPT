@@ -446,6 +446,7 @@ Original request:
 
 - The session workflow's first local-recovery step resolves the exact head and checks exact-head push/PR runs and snapshot artifacts before invoking any local preflight runner or Git Data API fallback.
 - Missing artifacts cause an evidence-based check for a permitted CI trigger; a meaningful task/implementation commit is used when authorized and available.
+- The exact-head source snapshot is built and uploaded immediately after checkout and PR-context resolution, before long validation gates can delay source recovery.
 - Git Data API retrieval is a last resort with bounded, verifiable completeness and an explicit limitation report.
 - The preflight runner referenced by the workflow exists, runs against the installed CI snapshot without Git metadata, and records the manifest's exact commit in its receipt.
 - Regression coverage verifies push-run discovery, exact artifact/manifest matching, trigger-versus-fallback ordering, missing/stale artifact handling, and snapshot-mode receipt generation.
@@ -456,6 +457,7 @@ Original request:
 - [x] Capture snapshot-first preflight correction | Record the user's request, scope, acceptance criteria and implementation order before changing workflow or tooling.
 - [x] Bootstrap preflight from verified CI snapshots | Resolve the head, inspect push and PR runs, install the matching artifact and verify its manifest before local source processing.
 - [ ] Trigger an eligible snapshot run when needed | Inspect CI event conditions and use only a meaningful authorized task/implementation commit; never create no-op commits or alter PR readiness.
+- [x] Publish source snapshots before validation gates | Build and upload exact-head artifacts immediately after checkout and PR-context resolution so later validation stalls do not block source recovery.
 - [x] Restore and adapt the mandatory preflight runner | Ensure the referenced executable exists and supports manifest-backed snapshots without Git metadata.
 - [ ] Restrict Git Data API materialization to the final fallback | Document and test bounded retrieval, completeness checks and honest failure behavior.
 - [ ] Add snapshot-first recovery and snapshot-mode receipt regression tests | Cover exact-head selection, artifact absence/staleness, permitted trigger decisions and manifest-backed receipts.
