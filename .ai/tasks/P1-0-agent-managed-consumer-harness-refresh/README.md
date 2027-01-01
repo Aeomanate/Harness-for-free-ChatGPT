@@ -42,8 +42,8 @@ P1 - Stale shared instructions block consumer work; the agent must own proactive
 - [x] Clarify agent refresh ownership | Define proactive detection and agent execution in the session workflow.
 - [x] Clarify consumer integration contract | Explain agent-managed PR preparation and owner-controlled review and merge.
 - [x] Reconcile existing refresh guidance | Remove ambiguity while preserving dev-first sequencing and CI read-only behavior.
-- [ ] Validate documentation changes | Check links, repetition, workflow consistency and the complete diff.
-- [ ] Validate exact PR head | Run required fast validation and record evidence in the PR handoff.
+- [x] Validate documentation changes | Check links, repetition, workflow consistency and the complete diff.
+- [x] Validate exact PR head | Run required fast validation and record evidence in the PR handoff.
 - [x] Repair CI validation findings | Map the rejected commit and normalize task-record punctuation.
 - [x] Clarify CI boundary | State the agent and CI responsibilities for consumer pin refresh.
 - [x] Preserve repository authorization | Limit agent-managed refresh to user-authorized consumer work.
