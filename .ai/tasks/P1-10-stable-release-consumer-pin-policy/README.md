@@ -1,0 +1,50 @@
+# Stable-release consumer Harness pin policy
+
+## Original request
+
+"Ok. You must correct this auto-refresh harness pin in the harness repo if the problem wasn't fixed yet. Continue"
+
+## Severity
+
+Substantial
+
+## Priority
+
+P1 - The current consumer freshness contract rejects the user's selected stable Harness release whenever the development branch advances.
+
+## Context and constraints
+
+- The current Harness dev workflow requires consumer gitlinks and reusable-workflow callers to equal the current Harness `dev` head.
+- Merged PR #222 made agent-managed consumer refreshes follow Harness `dev`; that behavior conflicts with the stable-release pin contract now requested by the user.
+- The archived task `harness-versioning-consumer-refresh` records that consumers choose their own refs and CI never rewrites consumer pins. The current user decision narrows this to the latest stable Harness release.
+- At task capture, the latest stable release is `1.23.0`; the latest dev pre-release is `1.23.20-dev`.
+- Consumer CI must validate exact immutable revisions. CI remains read-only and must not update gitlinks, caller refs, branches or PRs.
+- A newer stable release may require a reviewed consumer refresh; a dev-only commit must not.
+- Harness's own feature-PR freshness checks continue to compare against Harness `dev`.
+- Scope is this Harness repository only. Do not modify consumer repositories. Target the Harness `dev` branch and keep the PR draft until the user decides otherwise.
+
+## Acceptance criteria
+
+- Consumer CI requires the committed Harness gitlink and every reusable-workflow caller to use the same exact commit.
+- The selected consumer pin is validated against the latest stable Harness release tag and commit.
+- Advancing Harness `dev` without publishing a new stable release does not fail consumer freshness or stale-consumer notifications.
+- Publishing a newer stable release makes older consumer pins stale through the existing read-only freshness mechanism.
+- Missing, malformed or unresolvable stable release metadata fails closed with actionable diagnostics.
+- Harness's own PR freshness gate continues to detect intervening Harness-owned changes on `dev`.
+- Consumer integration and session workflows describe stable-release refreshes and remove the mandatory dev-first consumer refresh sequence.
+- Automated tests cover stable tag selection, dev-only movement, stable-release advancement, invalid release metadata and existing target-base freshness behavior.
+- Documentation links, formatting, repetition review, task/commit traceability and exact-head CI pass.
+
+## Subtasks
+
+- [ ] Capture stable-pin correction plan | Record the request, scope, dependencies, acceptance criteria and ordered implementation plan.
+- [ ] Resolve latest stable release | Select and validate the highest stable release tag and commit.
+- [ ] Correct consumer CI freshness | Compare consumer pins with the latest stable release rather than Harness dev.
+- [ ] Correct stale consumer notifications | Trigger stale status only when the stable release advances.
+- [ ] Replace dev-first refresh guidance | Keep agent-managed reviewed refreshes tied to stable releases.
+- [ ] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
+- [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
+
+## Pull-request allocation
+
+- Unassigned
