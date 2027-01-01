@@ -10,13 +10,13 @@ A repository-neutral set of assistant workflows, shell tools and CI building blo
 
 ## Contents
 
-- [`.ai/`](.ai/README.md) — shared standards, workflows and templates.
-- [`tools/harness/core/`](tools/harness/core/README.md) — repository-neutral snapshots, adapter execution, validation and work-context packaging.
-- [`tools/harness/utilities/`](tools/harness/utilities/README.md) — optional reusable maintenance tools.
-- [`tools/harness/adapters/standard/`](tools/harness/adapters/standard/README.md) — shared baseline validation used by Harness CI.
-- [`tools/harness/integration/`](tools/harness/integration/README.md) — canonical consumer setup, AI-instruction composition, CI and work-context guide.
-- [`tools/harness/session/`](tools/harness/session/README.md) — session patch-tool contract and invocation.
-- `.github/` — CI wiring for validating this Harness repository and the reusable consumer workflow.
+- [`.ai/`](.ai/README.md) - shared standards, workflows and templates.
+- [`tools/harness/core/`](tools/harness/core/README.md) - repository-neutral snapshots, adapter execution, validation and work-context packaging.
+- [`tools/harness/utilities/`](tools/harness/utilities/README.md) - optional reusable maintenance tools.
+- [`tools/harness/adapters/standard/`](tools/harness/adapters/standard/README.md) - shared baseline validation used by Harness CI.
+- [`tools/harness/integration/`](tools/harness/integration/README.md) - canonical consumer setup, AI-instruction composition, CI and work-context guide.
+- [`tools/harness/session/`](tools/harness/session/README.md) - session patch-tool contract and invocation.
+- `.github/` - CI wiring for validating this Harness repository and the reusable consumer workflow.
 
 ## Branch routing and cleanup
 
