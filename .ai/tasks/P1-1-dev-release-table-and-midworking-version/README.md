@@ -503,12 +503,12 @@ The release generator currently derives an interim development release's Change 
 ### Subtasks
 
 - [x] Capture release-summary ownership follow-up | Restore the user's request and exact commit ownership.
-- [ ] Define and enforce the PR release-summary contract | Add the explicit Release summary section and rename/introduce Execution log with its purpose.
-- [ ] Remove execution-log extraction from release generation | Use only the PR Release summary for interim dev Change text.
-- [ ] Preserve promotion inventory authority | Keep exact promotion rows authoritative for stable releases and promoted dev summaries.
-- [ ] Repair affected source PR metadata | Add editorial summaries to merged PRs needed by outstanding interim releases.
+- [x] Define and enforce the PR release-summary contract | Add the explicit Release summary section and rename/introduce Execution log with its purpose.
+- [x] Remove execution-log extraction from release generation | Use only the PR Release summary for interim dev Change text.
+- [x] Preserve promotion inventory authority | Keep exact promotion rows authoritative for stable releases and promoted dev summaries.
+- [x] Repair affected source PR metadata | Add editorial summaries to merged PRs needed by outstanding interim releases.
 - [ ] Regenerate and audit release descriptions | Bump the schema and verify idempotent notes-only backfill.
-- [ ] Add regression coverage and documentation | Validate content ownership, fail-closed behavior and unchanged version boundaries.
+- [x] Add regression coverage and documentation | Validate content ownership, fail-closed behavior and unchanged version boundaries.
 
 ### Pull-request allocation
 
