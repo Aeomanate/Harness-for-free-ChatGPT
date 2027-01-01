@@ -9,11 +9,12 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
 - In a consuming repository, treat the target and Harness instructions as one combined mandatory set. Start with the generated work-context `INDEX.md` and `manifest.json`; read both root indexes and root agent entrypoints as the paired preflight defined there; then complete the full Harness and target reading orders and read the canonical consumer integration guide before task-specific analysis or repository action. The target index retains authority over its own required project documents; the Harness index retains authority over every shared standard and workflow.
 - Inspect nested `AGENTS.md`, `CLAUDE.md`, editor/agent files and other tool-specific instructions during the preflight; load each applicable nested instruction before acting within its documented scope. Do not assume the root entrypoint is the whole consumer instruction set.
-- Then reread the active task record and only the artefacts needed to establish its current state.
+- Resolve the current repository's default branch, active branch and active pull request; record the exact head before inspection.
+- For Harness work, discover the task owner through the canonical task procedure. Use the complete backlog procedure for backlog questions, continuation or resumption, reprioritization, and task selection; use focused owner verification for a known task.
+- Then reread the owning task record and only the artefacts needed to establish its current state.
 - Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
 - A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
-- Verify current branches, PRs, exact heads and relevant CI evidence from the Connector after reading. Do not infer current state from the summary.
 - If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
 
 ## Resolve repository state
@@ -66,12 +67,12 @@ Follow the [target repository integration guide](../../tools/harness/integration
 
 ## Start in the Harness repository itself
 
-1. Read the active task record and only the artefacts needed to establish its current state. Read the root README and `INDEX.md` for repository orientation.
-2. Load this workflow and follow the root `INDEX.md` reading order. Read folder-management instructions and navigation indexes only when changing structure or navigation.
-3. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
-4. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
-5. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
-6. Find the canonical content owner before reading or editing dependent files.
+After the session start/continuation gate has established the current repository state and owning task, use the following exact-head snapshot procedure:
+
+1. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
+2. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
+3. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
+4. Find the canonical content owner before reading or editing dependent files.
 
 ## PR review
 
