@@ -71,4 +71,4 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 
 - PR #216
 
-- [ ] Preserve branch routing README anchor | Keep the existing workflow reference valid after the README rewrite.
+- [x] Preserve branch routing README anchor | Keep the existing workflow reference valid after the README rewrite.
