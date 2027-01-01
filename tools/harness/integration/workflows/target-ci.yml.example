@@ -48,7 +48,7 @@ jobs:
               owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT',
             });
             const version = release.data.tag_name || '';
-            if (release.data.draft || release.data.prerelease || !/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.0$/.test(version)) {
+            if (release.data.draft || release.data.prerelease || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.0$/.test(version)) {
               core.setFailed('Latest Harness release is not a published stable version.');
               return;
             }

@@ -94,7 +94,7 @@ check_gate(){
   merge_base="$(git -C "$ROOT" merge-base "$TARGET_HEAD_SHA" "$CURRENT_BASE_SHA")" || fail 'cannot find the PR/base merge base; refresh the PR branch before validation'
   if [[ "$merge_base" != "$CURRENT_BASE_SHA" ]]; then
     if ((SYNCHRONIZATION_PR)); then
-      log 'exact current synchronization PR: skip target-base Harness-path comparison only; current Harness dev comparison remains active'
+      log 'exact current synchronization PR: skip target-base Harness-path comparison only; latest stable Harness release comparison remains active'
     else
       PATH_FROM="$merge_base"; PATH_TO="$CURRENT_BASE_SHA"
       target_paths="$(changed_paths "$ROOT" "$merge_base" "$CURRENT_BASE_SHA")" || fail 'cannot compare PR/base revisions'
