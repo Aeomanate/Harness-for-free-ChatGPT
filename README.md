@@ -40,6 +40,14 @@ Harness owns shared standards, workflows, tools, baseline adapter, reusable CI a
 | [`tools/harness/session/`](tools/harness/session/README.md) | Session patch-tool documentation |
 | [`.github/workflows/consumer-ci.yml`](.github/workflows/consumer-ci.yml) | Reusable consumer CI implementation |
 
+## Branch routing and cleanup
+
+All code-integration PRs target `dev`. The only PR allowed into `main` is a release promotion from the exact current `dev` head; the only reverse-direction PR is the exact current `main` → `dev` synchronization. The required `validate` status check protects both long-lived branches.
+
+Keep one owning PR for each root problem. Compare open development PRs, unmerged task branches and recent `dev` merges before continuing work, then repeat the review after every `dev` merge. See the [PR uniqueness and consolidation procedure](.ai/workflows/PR_REVIEW.md#pr-uniqueness-and-consolidation).
+
+For stale or merged branch removal, follow the [redundant branch cleanup procedure](.ai/workflows/WORKFLOW.md#redundant-branch-cleanup). Maintenance-only refreshes merge the exact current `dev` into an existing feature branch; cleanup-sink PRs retire work already integrated into `dev`.
+
 ## Harness development and releases
 
 Harness uses `main ← dev ← feature/*`: feature PRs target `dev`, each accepted development merge publishes a pre-release, and a separate promotion moves reviewed `dev` to stable `main`. Stable promotion is an explicit release decision; `main` is synchronized back into `dev` before the next feature integration.
