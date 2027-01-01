@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — foundational governance gate; it must be established before further implementation work and prevents untracked requests or unverifiable commit ownership.
+P1 - foundational governance gate; it must be established before further implementation work and prevents untracked requests or unverifiable commit ownership.
 
 ## Context and constraints
 
@@ -82,7 +82,7 @@ P1 — foundational governance gate; it must be established before further imple
 - Harness PR #102 targets `dev` and fixes pre-integration commits whose trees predate `.ai/tasks`, preserving the configured warning and append-only repair policy.
 
 
-## Follow-up request — flexible task traceability and workflow improvement
+## Follow-up request - flexible task traceability and workflow improvement
 
 Original request (2026-12-23):
 
@@ -156,7 +156,7 @@ Original request (2026-12-23):
 - Exact PR head `0a09de864511cc171cf55eb0a8140cb5f5fbbb9b` passed commit-message validation, PR body validation, workflow-definition validation, fast and full repository checks, repetition review, patch-applier contract, report uploads and exact-head snapshot build in CI run [51377975981](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/51377975981).
 
 
-## Follow-up request — CI task-mapping repair hint
+## Follow-up request - CI task-mapping repair hint
 
 Original request (2026-12-24):
 
@@ -214,7 +214,7 @@ Original request (2026-12-24):
 - The run validates the repaired task label and expanded shell variables in the helper command. Full checks were skipped because the PR was still draft; run the ready-for-review gate before merge.
 
 
-## Follow-up — pre-integration commits without task trees
+## Follow-up - pre-integration commits without task trees
 
 **Trigger:** While preparing the consumer's preservation-only branch archive, exact-head CI rejected a pre-integration commit whose tree predates `.ai/tasks`, despite the consumer explicitly configuring pre-integration validation as warning-only.
 
@@ -260,7 +260,7 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - The checker resolves missing-tree commits against current PR-head task history, warns on late resolution, accepts unresolved pre-integration commits only under warning policy, and keeps enforced unresolved ownership blocking with the full-SHA repair hint.
 
 
-## Follow-up finding — promotion-discovered historical task subject mapping
+## Follow-up finding - promotion-discovered historical task subject mapping
 
 **Finding (2026-12-26):** The first `dev` → `main` promotion validation found an older task-status commit whose subject omitted the required detail separator. The current task history contains one exact task/subtask owner, but the subject parser requires an explicit full-SHA mapping for this malformed historical subject.
 
@@ -285,7 +285,7 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - [x] Correct mapping ownership | Place the SHA mapping in the README named by its original task title.
 - [x] Add remaining status mappings | Preserve each additional historical status commit with its own exact SHA mapping.
 
-## Follow-up finding — descriptive placeholder wording in commit subjects
+## Follow-up finding - descriptive placeholder wording in commit subjects
 
 **Finding (2026-12-26):** The commit-subject validator rejects the ordinary descriptive word `placeholder` anywhere in a subject. A valid, task-mapped commit that describes a historical placeholder subject is rejected even though it contains no unresolved template or missing value. The affected user-authored commit must remain unchanged.
 
@@ -318,3 +318,77 @@ The PR-range validator computes the legacy warning policy but unconditionally ru
 - The CI task-mapping repair-hint follow-up merged as PR #99; exact-head full CI run #51532063231 and version validation run #51532063268 passed.
 - The descriptive-placeholder follow-up merged as PR #143; exact-head full CI run #51958998602 and version validation run #51958998603 passed.
 - Both changes preserve historical commits and use append-only task mapping; no authored history was rewritten.
+
+
+## Follow-up request - make backlog discovery and task execution reliable
+
+Original request (2026-12-28):
+
+> Ok. Find the reason why you didn't answer me about current backlog. Provide another plan for fixing these instructions. You must know how to tackle the backlog and tasks.
+
+Follow-up authorization:
+
+> Ok. Proceed with changes.
+
+### Finding
+
+The existing rules require task-first capture, active/archive task searches and PR-overlap checks. The agent failed because it did not execute a complete repository inventory before answering a current-backlog question. The workflow also lacked a dedicated procedure for deriving task state from task records and live GitHub state, presenting a complete backlog, and selecting the next task.
+
+### Scope and constraints
+
+- Make `TASKS_AND_COMMITS.md` the canonical owner of backlog discovery, task selection, task-state interpretation and task execution order.
+- Make `WORKFLOW.md` require backlog discovery before answering backlog questions, resuming work or selecting a task.
+- Preserve the existing task folder format, priority/subpriority ordering, append-only history, task-first commit gate and no-standalone-PR rule for backlog-only capture.
+- Use task records as the source of original requests, scope, dependencies, acceptance criteria and progress.
+- Derive current execution state from task checklists, dependencies, active branches, open PRs, merged PRs and exact current repository state.
+- Inspect all active task records for a complete backlog answer. Search archived records when establishing ownership, recovering prior decisions or checking whether a request was already completed.
+- Compare open PRs, unmerged task branches and merged PRs in the current development release window before selecting or opening work.
+- Keep semantic task ownership and state classification under agent/reviewer judgment. Add automation only when it can deterministically reduce repeated mechanical work.
+- Keep Harness repository work within this repository and preserve user review, readiness and merge authority.
+
+### Acceptance criteria
+
+- A current-backlog question triggers a complete active-task inventory and a live PR/branch/release-window reconciliation before the answer.
+- A task continuation triggers current task-record, branch, PR and dependency verification before implementation resumes.
+- The workflow defines consistent derived states: Ready, In progress, Blocked, Deferred, Awaiting review and Complete, with evidence required for each.
+- Backlog reports include task link, priority/subpriority, derived state, remaining work, dependencies and current PR/branch or required owner action.
+- Task selection always checks existing active and archived owners, current PRs, unmerged branches and merged work in the current release window.
+- Existing matching tasks receive follow-up scope while preserving their original request and historical subtask labels.
+- New task creation requires a distinct independently reviewable user-requested outcome with no suitable existing owner.
+- The session workflow has one consistent preflight order: mandatory shared reading set, live repository state, task discovery/current-state reconciliation, then task-specific work.
+- Implementation order is explicit: task plan commit, ordered subtasks, validation, overlap review, handoff and archive after verified completion.
+- Documentation links, task/commit checks, workflow validation and applicable Harness fast checks pass.
+
+### Pull-request allocation
+
+- Harness PR #218 targets `dev` and owns the backlog inventory, task-state and task-execution workflow update.
+
+### Backlog audit finding
+
+The complete active-task inventory and archived-task ownership search found the previously discussed complex-shell-to-Python migration absent from current task records. It is captured as `.ai/tasks/P2-4-migrate-complex-harness-scripts-to-python/README.md`. The user-approved scheduling condition (Harness PR #1 and PR #2 merged) is satisfied; implementation remains pending. The existing P1-0 session patch-applier distribution task retains its separate stable-channel and independent-consumer acceptance work.
+
+### Ordered subtasks
+
+- [x] Capture backlog-discovery failure | Record this request and its complete implementation plan.
+- [x] Define task-state interpretation | Derive state from task records, dependencies and GitHub evidence.
+- [x] Define complete backlog inventory | Require active-task, PR, branch and release-window reconciliation.
+- [x] Define task selection and resumption | Extend existing owners and resume work using verified state.
+- [x] Unify session startup order | Resolve the full preflight before task-specific discovery.
+- [x] Define backlog reporting contract | Show remaining work, dependencies and owner actions with evidence.
+- [x] Validate workflow consistency | Check links, task rules, workflow structure and relevant tests.
+- [x] Review final diff and handoff | Confirm scope, overlap, exact-head checks and owner review state.
+- [x] Correct severity guidance punctuation | Restore clear grammar after Markdown punctuation normalization.
+- [x] Define backlog discovery | Add canonical inventory, state derivation and selection workflow.
+- [x] Unify session task discovery | Align startup order and require live backlog reconciliation.
+- [x] Require backlog reconciliation | Link the backlog procedure from root agent instructions.
+- [x] Record backlog PR allocation | Link the focused implementation to PR #218.
+- [x] Reconcile backlog subtasks | Record implementation progress and exact commit ownership.
+- [x] Capture deferred script migration | Restore the missing deferred modernization outcome as task P2-4.
+
+- [x] Normalize changed Markdown punctuation | Apply the current content policy to the changed task records and workflow documentation.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 6f46f41035bebe5dc8c3790ec30c134babb42234 | Task-first request capture and historical commit traceability | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
