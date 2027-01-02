@@ -45,12 +45,13 @@ P2 - Add on-demand access to Git history without changing the lightweight snapsh
 - [x] Add archive integrity tests | Verify history, refs, commit identity, credentials and extraction.
 - [x] Add explicit repo-clone retrieval request | Keep ordinary snapshot retrieval lightweight.
 - [x] Update canonical recovery guidance | Document when and how to request the full repository archive.
-- [ ] Validate and review implementation | Pass focused tests and exact-head CI without changing snapshot behavior.
-- [ ] Merge and use the new request | Merge to dev and retrieve the full archive from the resulting exact-head CI run.
+- [x] Validate and review implementation | Pass focused tests and exact-head CI without changing snapshot behavior.
+- [x] Use the repo-clone request | Download and extract the exact-head archive as a working Git repository.
+- [ ] Merge implementation into dev | Merge PR #231 after required status checks pass.
 
 ## Pull-request allocation
 
-- PR #231: P2-1 - Repo cloning for AI from CI (draft, targets dev)
+- PR #231: P2 - Repo cloning for AI from CI (ready, targets dev)
 
 ## Implementation plan
 
@@ -75,8 +76,8 @@ Upload the clone archive as a second artifact named `repo-clone-<exact-head-sha>
 
 ## Progress evidence
 
-- Exact-head push CI run #3884 passed. The existing source snapshot and separate repo-clone artifacts were both uploaded for the same head.
-- The repo-clone contract test passed, including snapshot preservation, direct extraction, exact commit/tree, branch/tag refs, history, object connectivity, archive digest/size and credential rejection.
-- Local shell syntax validation passed for 29 scripts; Markdown link validation scanned 86 files with no missing local targets.
-- Exact-head preflight opened all 19 required sources on the current implementation head before PR creation.
-- The repo-clone artifact was downloaded from its exact CI run and extracted as a working Git repository. Its HEAD and Git history were verified.
+- The exact-head push run for the PR head uploaded the existing source snapshot and separate repo-clone artifact. The repo-clone contract test, both artifact builds/uploads, content policy and workflow validation passed.
+- Ready-for-review CI run #3894 passed PR commit/body gates, workflow validation, full repository checks, repetition review, patch-applier contract and enforcement. The subsequent body-only validation run #3896 passed.
+- Local shell syntax validation passed for 29 scripts; Markdown link validation scanned 86 files with no missing local targets; `git diff --check` passed.
+- Exact-head preflight opened all 19 required sources on the final implementation head.
+- The repo-clone artifact was downloaded from its exact CI run, its sidecar digest and byte count were verified, and it was extracted directly as a working Git repository. Git reported the exact head, refs and full reachable history.
