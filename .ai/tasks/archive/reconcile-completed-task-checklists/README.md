@@ -12,7 +12,7 @@ Additive
 
 ## Priority
 
-P2 — improves backlog accuracy and prevents repeated work without changing runtime behavior or release history.
+P2 - improves backlog accuracy and prevents repeated work without changing runtime behavior or release history.
 
 ## Problem
 

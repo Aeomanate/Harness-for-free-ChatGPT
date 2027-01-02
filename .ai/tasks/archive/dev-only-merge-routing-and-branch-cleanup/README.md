@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — Prevents bypass of the integration branch and makes routine branch cleanup safe and repeatable.
+P1 - Prevents bypass of the integration branch and makes routine branch cleanup safe and repeatable.
 
 ## Context and constraints
 
@@ -55,7 +55,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - Trusted connector cleanup fallback: [PR #193](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/193), merged to `dev`, promoted by [PR #195](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/195), then synchronized by [PR #196](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/196).
 - Cleanup-sink and maintenance-merge clarifications: [PR #150](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/150), targeting `dev`.
 
-## Follow-up finding — zero-file-diff cleanup sink PRs
+## Follow-up finding - zero-file-diff cleanup sink PRs
 
 **Finding (2026-12-26):** The final cleanup-sink step can be misunderstood when the sink tree matches the retained branch. GitHub accepts a PR with zero changed files when the sink still has a unique merge commit ahead of the retained branch; closing that PR unmerged triggers the close-event merge-deleter. This was verified with the refresh-helper cleanup.
 
@@ -73,7 +73,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Clarify zero-diff sink retirement | Explain the final sink PR when its file diff is empty.
 - [x] Clarify maintenance-only merge exceptions | Separate branch refresh merges and cleanup sinks from code integration.
 
-## Follow-up finding — required check context casing
+## Follow-up finding - required check context casing
 
 **Finding (2026-12-26):** The active `MainProtect` ruleset requires the exact status context `validate`, but the workflow job was named `validate`. GitHub therefore does not recognize the successful job as the required check and blocks an otherwise green PR merge.
 
@@ -100,7 +100,7 @@ P1 — Prevents bypass of the integration branch and makes routine branch cleanu
 - [x] Verify protected merge gate | Confirm active MainProtect requires `validate` on main and dev; exact-head PR checks passed.
 
 
-## Follow-up finding — final stale branch audit (2026-12-27)
+## Follow-up finding - final stale branch audit (2026-12-27)
 
 The current branch inventory has no open PRs and only two non-retained branch refs. Both source PRs are closed unmerged; their remaining commits were checked against the exact current `dev` implementation before cleanup.
 
@@ -121,7 +121,7 @@ Repository safeguards were checked: `delete_branch_on_merge` is enabled; active 
 - [x] Verify final repository state | Confirm only main and dev remain and retained heads are unchanged.
 
 
-## Follow-up finding — low-trust issue-close cache access (2026-12-27)
+## Follow-up finding - low-trust issue-close cache access (2026-12-27)
 
 The new `issues.closed` trigger calls a reusable workflow with write permissions. Actionlint correctly rejects the caller while its cache access remains unrestricted for this low-trust event. Explicitly disable cache access on the caller job; retain the existing least-privilege token permissions and deletion safeguards.
 
@@ -130,7 +130,7 @@ The new `issues.closed` trigger calls a reusable workflow with write permissions
 - [x] Restrict issue-close cache access | Disable cache access for the low-trust issue-close caller.
 - [x] Revalidate workflow and deletion behavior | Pass actionlint and both PR-close/issue-close behavior tests.
 
-## Follow-up finding — connector-driven PR closure (2026-12-27)
+## Follow-up finding - connector-driven PR closure (2026-12-27)
 
 Closing final sink PRs through the GitHub Connector records an issue-level `closed` event but does not start the existing `pull_request.closed` merge-deleter workflow. The sink refs therefore remain present. The reusable deleter must retain its issue-close support and add an explicit `/delete-branch` comment fallback for connector-driven closures, while ignoring ordinary issues, unrecognized comments and untrusted authors and preserving all existing same-repository, protected-branch, open-PR and exact-head safeguards.
 
@@ -143,7 +143,7 @@ Closing final sink PRs through the GitHub Connector records an issue-level `clos
 
 
 
-## Follow-up finding — connector closure needs an explicit cleanup trigger (2026-12-27)
+## Follow-up finding - connector closure needs an explicit cleanup trigger (2026-12-27)
 
 Closing a cleanup PR through the GitHub Connector records the issue as closed but does not dispatch the `pull_request.closed` workflow event; the existing `issues.closed` trigger also did not start a run for the closed PR. Keep automatic deletion on normal PR-close events, and add a guarded owner/member slash-command fallback for connector-driven cleanup.
 
@@ -186,7 +186,7 @@ Closing a cleanup PR through the GitHub Connector records the issue as closed bu
 | f703e76e026d2c5d06d4ff915b9eb0e3380493b1 | Dev-only merge routing and branch cleanup | Retire residual PR #204 restoration branch | Preserve the existing record commit whose subject omitted the required colon/detail separator; do not rewrite history. |
 
 
-## Follow-up finding — explicit connector cleanup command (2026-12-27)
+## Follow-up finding - explicit connector cleanup command (2026-12-27)
 
 The GitHub Connector can close a cleanup PR without starting either the `pull_request.closed` or `issues.closed` cleanup workflow. A trusted collaborator therefore needs an explicit, auditable fallback on the already-closed PR. Accept only an exact newly-created `/delete-branch` comment from an owner, member or collaborator; resolve the PR again and run the same protected-branch, same-repository, open-PR and exact-head safeguards. Ordinary/edited comments, untrusted authors, ordinary issues and open PRs must not delete anything.
 
@@ -211,7 +211,7 @@ The GitHub Connector can close a cleanup PR without starting either the `pull_re
 
 
 
-## Final verification — branch cleanup completed (2026-12-27)
+## Final verification - branch cleanup completed (2026-12-27)
 
 The two superseded source branches and their disposable cleanup sinks have been retired. PRs #190 and #191 were closed unmerged; trusted `/delete-branch` requests ran the main-branch merge-deleter, which removed both exact sink refs. The final repository inventory contains only `main` and `dev`, with no open PRs. The stable release 1.23.0 is on main; the required main-to-dev synchronization is complete and did not create a sync-only development release.
 
@@ -220,7 +220,7 @@ The two superseded source branches and their disposable cleanup sinks have been 
 - [x] Record verified cleanup completion | Mark the final source/sink retirement and exact branch inventory checks complete.
 
 
-## Follow-up finding — residual PR #204 restoration branch cleanup (2026-12-28)
+## Follow-up finding - residual PR #204 restoration branch cleanup (2026-12-28)
 
 A final branch inventory after closing the release-consolidation proposal found one additional same-repository branch, `P1-1-restore-pr204-release-ledger-merge`. It contained one unique merge commit whose tree matched current `dev`; all useful changes were already reachable from `dev`, and no open PR referenced the branch. The repository's `delete_branch_on_merge` setting was enabled.
 

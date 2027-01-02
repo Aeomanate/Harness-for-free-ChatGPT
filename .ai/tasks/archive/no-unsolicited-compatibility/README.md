@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — Shared default behavior affects every consumer change and can silently expand implementation scope and maintenance cost.
+P1 - Shared default behavior affects every consumer change and can silently expand implementation scope and maintenance cost.
 
 ## Context and constraints
 

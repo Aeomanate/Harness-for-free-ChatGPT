@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P0 — The newly merged reusable consumer workflow fails at its event-routing step with a JavaScript syntax error. This prevents consumer validation from reaching freshness, baseline or target checks.
+P0 - The newly merged reusable consumer workflow fails at its event-routing step with a JavaScript syntax error. This prevents consumer validation from reaching freshness, baseline or target checks.
 
 ## Problem and evidence
 
@@ -61,7 +61,7 @@ The existing unit tests cover `routeConsumerCi` but do not execute the inline Gi
 
 
 
-## Follow-up finding — reusable workflow helper unavailable in consumer workspace
+## Follow-up finding - reusable workflow helper unavailable in consumer workspace
 
 **Observed defect:** Harness PR #160 moved event routing into `.github/scripts/route-consumer-ci-event.js`, but the reusable consumer workflow required that path before checking out the Harness workflow repository. In a real Klawing consumer run, the path resolved inside the consumer workspace and failed with `MODULE_NOT_FOUND`; target checkout and all later validation steps were skipped.
 

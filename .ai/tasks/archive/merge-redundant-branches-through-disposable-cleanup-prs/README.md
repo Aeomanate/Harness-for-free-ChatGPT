@@ -11,7 +11,7 @@ Additive
 
 ## Priority
 
-P2 — Adds a reusable cleanup procedure without blocking current release or feature work.
+P2 - Adds a reusable cleanup procedure without blocking current release or feature work.
 
 ## Context and constraints
 
@@ -54,11 +54,11 @@ P2 — Adds a reusable cleanup procedure without blocking current release or fea
 
 ## Pull-request allocation
 
-- [PR #111](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/111) — open, ready for review, targeting `dev`.
+- [PR #111](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/111) - merged into `dev`.
 
 
 ## Verification summary
 
 - The cleanup procedure and all previously executed source/sink retirements have historical evidence in [the verification report](artefacts/verification.md).
 - Earlier exact-head full CI passed 13 checks with 0 skipped and 0 failed; Harness version validation passed.
-- The branch was synchronized with current `dev` after PR #108 merged. A fresh exact-head full CI and version validation are required before this PR is merged.
+- PR #111 merged into `dev`; the implementation and both source/sink retirement demonstrations are complete. See the linked PR for its final review and merge record.

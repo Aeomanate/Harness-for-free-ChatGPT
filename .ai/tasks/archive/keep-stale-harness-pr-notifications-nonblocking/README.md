@@ -10,7 +10,7 @@ Substantial
 
 ## Priority
 
-P1 — A missing optional PR-comment permission must not fail the required Harness freshness scan on a protected dev push.
+P1 - A missing optional PR-comment permission must not fail the required Harness freshness scan on a protected dev push.
 
 ## Problem and evidence
 
@@ -54,7 +54,7 @@ The freshness check is the required, machine-readable blocker. A PR comment is s
 - Ready for review; merge only after exact-head checks remain green.
 
 
-## Follow-up — consumer stale-PR comments can still fail dev scans (2026-12-27)
+## Follow-up - consumer stale-PR comments can still fail dev scans (2026-12-27)
 
 Klawing dev-push run `52108493239` correctly published the failed `Harness freshness` check run `161033379466` for stale PR #7, then failed the scan when `notify-stale-consumer-prs.js` received HTTP 403 from `issues.createComment`. Its `notifyOnce` path also does not protect `issues.listComments`. This is the same optional-comment failure already fixed for the Harness-owned PR scanner in PR #166.
 
@@ -68,7 +68,7 @@ The consumer scanner must keep check creation/update mandatory and fail-closed, 
 - [x] Validate exact PR head | PR #192 exact-head full CI passed; see run #52111161572.
 - [x] Merge consumer notification fix to dev | PR #192 merged to `dev` after exact-head checks passed.
 
-### PR allocation — consumer notification follow-up
+### PR allocation - consumer notification follow-up
 
 - Branch: `P1-0-consumer-stale-comment-permissions`
 - Base: `dev`

@@ -17,5 +17,5 @@ Source: fast repetition report from the first complete migration commit (25 chan
 
 - No historical evidence or independently owned task context was removed.
 - The only actionable content duplication in this migration was removed from migration task; `TASKS_AND_COMMITS.md` remains the single policy owner.
-- The report's earlier migration-path references describe an intermediate draft. The final active task path is `P4-0-granular-task-priorities/`.
+- At migration completion, the active task path was `P4-0-granular-task-priorities/`; the completed record now resides in the task archive.
 - Remaining clusters are intentional historical evidence or separate task acceptance/dependency context. No further changes are justified by this migration's scope.

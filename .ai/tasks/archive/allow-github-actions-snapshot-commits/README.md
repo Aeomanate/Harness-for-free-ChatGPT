@@ -10,7 +10,7 @@ Fixes
 
 ## Priority
 
-P1 — consumer Harness integration is blocked by task validation rejecting its own generated one-shot request-consumption commits.
+P1 - consumer Harness integration is blocked by task validation rejecting its own generated one-shot request-consumption commits.
 
 ## Context and constraints
 
