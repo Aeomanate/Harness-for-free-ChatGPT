@@ -38,6 +38,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Test repo-clone archive contract
+        if: always() && steps.checkout.outcome == 'success'
+        shell: bash
+        run: bash tools/harness/core/test_repo_clone.sh
+
       - name: Route dev pushes as scan-only maintenance
         id: validation_route
         if: always() && steps.checkout.outcome == 'success'
@@ -75,13 +80,15 @@ jobs:
             printf '[snapshot] archive draft PR head %s\n' "$PR_HEAD_SHA"
             git worktree add --detach "$snapshot_worktree" "$PR_HEAD_SHA"
             GITHUB_REF_NAME="$PR_HEAD_REF" HARNESS_WORKSPACE_ROOT="$snapshot_worktree" \
-              bash "$snapshot_worktree/tools/harness/core/build_snapshot.sh"
+              bash "$snapshot_worktree/tools/harness/core/build_snapshot.sh" --repo-clone
             cp "$snapshot_worktree/snapshot/source.tar.gz" snapshot/source.tar.gz
             cp "$snapshot_worktree/snapshot/snapshot.json" snapshot/snapshot.json
+            cp "$snapshot_worktree/snapshot/repo-clone.tar.gz" snapshot/repo-clone.tar.gz
+            cp "$snapshot_worktree/snapshot/repo-clone.json" snapshot/repo-clone.json
             git worktree remove --force "$snapshot_worktree"
           else
             printf '[snapshot] archive selected push commit %s\n' "$(git rev-parse HEAD)"
-            bash tools/harness/core/build_snapshot.sh
+            bash tools/harness/core/build_snapshot.sh --repo-clone
           fi
 
       - name: Upload source snapshot
@@ -92,6 +99,18 @@ jobs:
           path: |
             snapshot/source.tar.gz
             snapshot/snapshot.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Upload full repository clone
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/repo-clone.tar.gz') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: repo-clone-${{ steps.pr_context.outputs.head_sha || github.sha }}
+          path: |
+            snapshot/repo-clone.tar.gz
+            snapshot/repo-clone.json
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
