@@ -37,10 +37,10 @@ P1 - The mandatory consumer preflight cannot complete against the generated work
 
 ## Subtasks
 
-- [ ] Capture paired preflight failure and plan | Record the exact package-mode failure, ownership boundaries and acceptance criteria before implementation.
-- [ ] Implement paired-root path mapping | Resolve target `.harness/...` links through the paired Harness root without duplicating files.
-- [ ] Add package-mapping regression coverage | Verify mapped sources, receipts, unsafe paths and missing paired sources.
-- [ ] Restore Harness preflight ignore rules | Add and test the documented root `.gitignore` entries.
+- [x] Capture paired preflight failure and plan | Record the exact package-mode failure, ownership boundaries and acceptance criteria before implementation.
+- [x] Implement paired-root path mapping | Resolve target `.harness/...` links through the paired Harness root without duplicating files.
+- [x] Add package-mapping regression coverage | Verify mapped sources, receipts, unsafe paths and missing paired sources.
+- [x] Restore Harness preflight ignore rules | Add and test the documented root `.gitignore` entries.
 - [ ] Run exact-head snapshot preflight | Verify package manifest, both root instruction sets and revision-bound receipts.
 - [ ] Validate and review the PR | Fix findings and pass the complete exact-head Harness CI gate.
 - [ ] Merge and record the outcome | Merge through the protected `dev` PR after user authorization.

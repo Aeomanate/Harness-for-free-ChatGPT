@@ -3,6 +3,13 @@ set -Eeuo pipefail
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
+ROOT="$(cd "$HERE/../../.." && pwd -P)"
+for pattern in '/snapshot/' '__pycache__/' '*.py[cod]'; do
+  if ! grep -Fqx "$pattern" "$ROOT/.gitignore"; then
+    echo "Harness .gitignore is missing required entry: $pattern" >&2
+    exit 1
+  fi
+done
 TARGET="$TMP/target"
 HARNESS="$TMP/harness"
 PACKAGE="$TMP/package"
@@ -11,7 +18,9 @@ printf '# Generated package index\n' > "$PACKAGE/INDEX.md"
 printf '{"target_revision":"fixture","harness_revision":"fixture"}\n' > "$PACKAGE/manifest.json"
 
 # Target fixture deliberately has no INDEX.md; integration fallback must read every standards/workflows file and nested agent instructions.
-mkdir -p "$TARGET/.ai/standards" "$TARGET/.ai/workflows" "$TARGET/.ai/tasks/demo" "$TARGET/src" "$HARNESS/.ai/standards" "$HARNESS/.ai/workflows" "$HARNESS/tools/harness/utilities"
+mkdir -p "$TARGET/.ai/standards" "$TARGET/.ai/workflows" "$TARGET/.ai/tasks/demo" "$TARGET/src" "$HARNESS/.ai/standards" "$HARNESS/.ai/workflows" "$HARNESS/tools/harness/utilities" "$HARNESS/tools/harness/integration"
+cp "$ROOT/.gitignore" "$TARGET/.gitignore"
+cp "$ROOT/.gitignore" "$HARNESS/.gitignore"
 cp "$HERE/record_preflight_receipt.sh" "$HARNESS/tools/harness/utilities/record_preflight_receipt.sh"
 printf '# Target README\n' > "$TARGET/README.md"
 printf '# Target agent instructions\n' > "$TARGET/AGENTS.md"
@@ -53,22 +62,81 @@ jq -e '.summary.complete == true and .manifest.invocation_id != null and any(.so
 jq -e '.summary.complete == true and .manifest.invocation_id != null' "$HARNESS/snapshot/preflight-receipt.json" >/dev/null
 if grep -Fq 'External reference source' "$TARGET/snapshot/preflight-receipt.json"; then echo "receipt leaked source contents" >&2; exit 1; fi
 printf 'PASS: package-first reading, paired roots, target fallback, nested instructions, task and external inputs\n'
+git -C "$TARGET" check-ignore -q snapshot/preflight-receipt.json
+git -C "$HARNESS" check-ignore -q snapshot/preflight-receipt.json
 
-# Installed CI snapshots have no .git metadata; the verified manifest supplies the revision.
+# Consumer package mode must resolve .harness links through the paired root.
+cat > "$TARGET/INDEX.md" <<'EOF'
+# Target index
+
+## Mandatory reading order
+
+1. [Harness index](.harness/INDEX.md)
+2. [Harness integration guide](.harness/tools/harness/integration/README.md)
+3. [Target README](README.md)
+4. [Target agent instructions](AGENTS.md)
+5. [Target standards](.ai/standards/README.md)
+6. [Target workflows](.ai/workflows/README.md)
+EOF
+cat > "$TARGET/.ai/standards/README.md" <<'EOF'
+# Target standards
+
+- [Domain standard](domain.md)
+EOF
+cat > "$TARGET/.ai/workflows/README.md" <<'EOF'
+# Target workflows
+
+- [Build workflow](build.md)
+EOF
+cat > "$HARNESS/tools/harness/integration/README.md" <<'EOF'
+# Harness integration guide
+
+Consumer integration contract fixture.
+EOF
+git -C "$TARGET" add INDEX.md .ai/standards/README.md .ai/workflows/README.md
+git -C "$TARGET" commit -qm 'Add linked consumer index fixture'
+git -C "$HARNESS" add tools/harness/integration/README.md
+git -C "$HARNESS" commit -qm 'Add Harness integration guide fixture'
+INDEXED_OUTPUT="$(python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" --task-record .ai/tasks/demo/README.md)"
+printf '%s\n' "$INDEXED_OUTPUT" | grep -q 'target/.harness/INDEX.md'
+printf '%s\n' "$INDEXED_OUTPUT" | grep -q 'target/.harness/tools/harness/integration/README.md'
+jq -e 'any(.sources[]; .label == ".harness/INDEX.md" and .type == "external") and any(.sources[]; .label == ".harness/tools/harness/integration/README.md" and .type == "external")' "$TARGET/snapshot/preflight-receipt.json" >/dev/null
+git -C "$TARGET" check-ignore -q snapshot/preflight-receipt.json
+git -C "$HARNESS" check-ignore -q snapshot/preflight-receipt.json
+printf 'PASS: consumer .harness links resolve through the paired Harness root\n'
+if python3 "$HERE/run_preflight.py" --root "$TARGET" --package-root "$PACKAGE" --task-record .ai/tasks/demo/README.md >/dev/null 2>&1; then
+  echo "preflight accepted .harness links without a paired root" >&2
+  exit 1
+fi
+MAPPED_SOURCE="$HARNESS/tools/harness/integration/README.md"
+mv "$MAPPED_SOURCE" "$MAPPED_SOURCE.missing"
+if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" --task-record .ai/tasks/demo/README.md >/dev/null 2>&1; then
+  echo "preflight accepted a missing mapped Harness source" >&2
+  exit 1
+fi
+mv "$MAPPED_SOURCE.missing" "$MAPPED_SOURCE"
+printf 'PASS: missing paired roots and mapped Harness sources fail closed\n'
+
+# Installed paired CI snapshots have no .git metadata; each verified manifest supplies its revision.
 SNAPSHOT_TARGET="$TMP/snapshot-target"
+SNAPSHOT_HARNESS="$TMP/snapshot-harness"
 cp -a "$TARGET" "$SNAPSHOT_TARGET"
-rm -rf "$SNAPSHOT_TARGET/.git" "$SNAPSHOT_TARGET/snapshot"
-SNAPSHOT_REVISION="$(git -C "$TARGET" rev-parse HEAD)"
-jq -n --arg revision "$SNAPSHOT_REVISION" --arg ref "snapshot-ref" --arg repository "fixture/target" \
+cp -a "$HARNESS" "$SNAPSHOT_HARNESS"
+rm -rf "$SNAPSHOT_TARGET/.git" "$SNAPSHOT_TARGET/snapshot" "$SNAPSHOT_HARNESS/.git" "$SNAPSHOT_HARNESS/snapshot"
+SNAPSHOT_TARGET_REVISION="$(git -C "$TARGET" rev-parse HEAD)"
+SNAPSHOT_HARNESS_REVISION="$(git -C "$HARNESS" rev-parse HEAD)"
+jq -n --arg revision "$SNAPSHOT_TARGET_REVISION" --arg ref "snapshot-target-ref" --arg repository "fixture/target" \
   '{schema_version:1,repository:$repository,ref:$ref,commit:$revision,tree:"0000000000000000000000000000000000000000"}' > "$SNAPSHOT_TARGET/_snapshot_manifest.json"
-[[ ! -e "$SNAPSHOT_TARGET/.git" ]] || { echo "snapshot fixture unexpectedly contains Git metadata" >&2; exit 1; }
-SNAPSHOT_OUTPUT="$(python3 "$HERE/run_preflight.py" --root "$SNAPSHOT_TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" --task-record .ai/tasks/demo/README.md)"
-for expected in 'Generated package index' 'Target README' 'Harness index' 'Active task source'; do
+jq -n --arg revision "$SNAPSHOT_HARNESS_REVISION" --arg ref "snapshot-harness-ref" --arg repository "fixture/harness" \
+  '{schema_version:1,repository:$repository,ref:$ref,commit:$revision,tree:"0000000000000000000000000000000000000000"}' > "$SNAPSHOT_HARNESS/_snapshot_manifest.json"
+[[ ! -e "$SNAPSHOT_TARGET/.git" && ! -e "$SNAPSHOT_HARNESS/.git" ]] || { echo "snapshot fixture unexpectedly contains Git metadata" >&2; exit 1; }
+SNAPSHOT_OUTPUT="$(python3 "$HERE/run_preflight.py" --root "$SNAPSHOT_TARGET" --paired-root "$SNAPSHOT_HARNESS" --package-root "$PACKAGE" --task-record .ai/tasks/demo/README.md)"
+for expected in 'Generated package index' 'Target README' 'target/.harness/INDEX.md' 'Harness index' 'Active task source'; do
   grep -Fq "$expected" <<< "$SNAPSHOT_OUTPUT" || { echo "snapshot preflight source missing: $expected" >&2; exit 1; }
 done
-jq -e --arg revision "$SNAPSHOT_REVISION" '.repository.revision == $revision and .repository.branch == "snapshot-ref" and .summary.complete == true' "$SNAPSHOT_TARGET/snapshot/preflight-receipt.json" >/dev/null || { echo "manifest-backed snapshot receipt failed" >&2; exit 1; }
-printf 'PASS: installed snapshot preflight uses manifest revision without Git metadata\n'
-
+jq -e --arg revision "$SNAPSHOT_TARGET_REVISION" '.repository.revision == $revision and .repository.branch == "snapshot-target-ref" and .summary.complete == true' "$SNAPSHOT_TARGET/snapshot/preflight-receipt.json" >/dev/null || { echo "target snapshot receipt failed" >&2; exit 1; }
+jq -e --arg revision "$SNAPSHOT_HARNESS_REVISION" '.repository.revision == $revision and .repository.branch == "snapshot-harness-ref" and .summary.complete == true' "$SNAPSHOT_HARNESS/snapshot/preflight-receipt.json" >/dev/null || { echo "Harness snapshot receipt failed" >&2; exit 1; }
+printf 'PASS: paired installed snapshots use both manifest revisions without Git metadata\n'
 rm "$TARGET/.ai/workflows/build.md"
 if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --package-root "$PACKAGE" --source missing-workflow=.ai/workflows/build.md >/dev/null 2>&1; then
   echo "missing mandatory workflow source was accepted" >&2

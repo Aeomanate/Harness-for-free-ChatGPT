@@ -162,7 +162,7 @@ def directory_sources(root: Path, directory: str) -> list[str]:
     )
 
 
-def discover_root(root: Path, allow_missing_index: bool) -> list[tuple[str, str, Path]]:
+def discover_root(root: Path, allow_missing_index: bool, paired_root: Path | None = None) -> list[tuple[str, str, Path]]:
     root = root.resolve()
     if git(root, "rev-parse", "--show-toplevel") != str(root):
         fail(f"root is not a top-level Git worktree: {root}")
@@ -208,7 +208,14 @@ def discover_root(root: Path, allow_missing_index: bool) -> list[tuple[str, str,
     unique = list(dict.fromkeys(ordered))
     sources = []
     for relative in unique:
-        path = safe_file(root, relative)
+        if relative == ".harness" or relative.startswith(".harness/"):
+            if paired_root is None:
+                fail(f"target index link {relative!r} requires a paired Harness root")
+            if relative == ".harness":
+                fail("target index must link a file under .harness/, not the directory itself")
+            path = safe_file(paired_root, relative[len(".harness/"):])
+        else:
+            path = safe_file(root, relative)
         source_id = re.sub(r"[^A-Za-z0-9._:-]", "-", f"{root.name}-{relative}")
         sources.append((source_id, relative, path))
     return sources
@@ -362,7 +369,11 @@ def main() -> int:
     for index, root in enumerate(roots):
         root_sets.append((
             root,
-            discover_root(root, allow_missing_index=(index == 0 and bool(args.package_root))),
+            discover_root(
+                root,
+                allow_missing_index=(index == 0 and bool(args.package_root)),
+                paired_root=(roots[1] if index == 0 and len(roots) > 1 else None),
+            ),
         ))
     task_sources = parse_repo_extra(roots[0], args.task_record, args.source)
     attachment_items = []
