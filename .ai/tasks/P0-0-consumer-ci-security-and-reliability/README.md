@@ -554,3 +554,47 @@ The Harness dev revision at discovery is `8dd8dc8b077d4ccf2518227273c9a6b86dd3cb
 - Branch: `P0-0-fix-consumer-merge-candidate-base-validation`
 - Base: `dev`
 - PR: [#224](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/224).
+
+
+## Follow-up finding - target checkout removes reusable workflow source (2027-01-02)
+
+### Request and observed state
+
+Request: fix the consumer CI failure and continue the dependent Resume Builder work.
+
+Resume Builder consumer run #53323163913 failed in the reusable workflow after the exact Harness workflow-source checkout. The workflow checks out its own source into `.harness-workflow/`, then checks out the target repository at the workspace root. The target checkout uses the default `clean: true`; its cleanup removes the untracked `.harness-workflow/` directory. The next GitHub Script step therefore fails to require `.harness-workflow/.github/scripts/resolve-stable-harness-release.js`.
+
+The same path is used by the earlier event-routing step. That step currently succeeds because it runs before target checkout; the baseline-resolution step runs after target checkout and fails. This is a workspace lifecycle defect, not a missing script in the pinned Harness revision.
+
+### Scope and constraints
+
+- Preserve the exact reusable-workflow source checkout and its revision binding.
+- Preserve target checkout with recorded submodules and full Git history.
+- Ensure target checkout cannot delete the Harness workflow source directory.
+- Keep all existing target validation, pin freshness, evidence and isolation gates unchanged.
+- Add a regression test that exercises the workflow's source-preservation contract, not a brittle test for arbitrary source wording.
+- Keep this fix in Harness, the canonical owner of the reusable workflow. Consumer repositories should not duplicate Harness scripts or work around the path.
+
+### Acceptance criteria
+
+- The exact Harness workflow source remains available at `.harness-workflow/` after target checkout.
+- Baseline resolver and subsequent workflow steps can load their scripts from that directory.
+- Regression coverage fails if the target checkout is configured to clean the workspace after the Harness source checkout without an equivalent safe preservation strategy.
+- Existing workflow-definition validation and all Harness fast checks pass.
+- Exact-head full validation and version validation pass before merge.
+- A real Resume Builder consumer run generates its paired work-context artifact and completes preflight.
+
+### Ordered subtasks
+
+- [x] Capture checkout-lifecycle failure | Record exact run and source/target checkout ordering.
+- [ ] Preserve Harness workflow source across target checkout | Prevent target checkout cleanup from deleting the reusable workflow source.
+- [ ] Add regression coverage | Verify the workflow source preservation contract.
+- [ ] Validate exact PR head | Run focused tests, workflow validation, fast checks and ready-only full CI.
+- [ ] Refresh Resume Builder consumer pin | Update the target gitlink and reusable callers to the current Harness dev revision in a focused target PR.
+- [ ] Resume GoITeens general-resume PR | Refresh PR #81 and pass exact-head paired preflight and full CI.
+
+### Pull-request allocation
+
+- Branch: `task/consumer-ci-workflow-source-preservation`
+- Base: `dev`
+- PR: pending.
