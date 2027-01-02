@@ -313,6 +313,18 @@
         "tools/harness/utilities/record_preflight_receipt.sh",
         "tools/harness/utilities/test_run_preflight.sh"
       ]
+    },
+    {
+      "name": "Latest stable Harness release resolution behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/resolve-stable-harness-release.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/resolve-stable-harness-release.js",
+        ".github/scripts/resolve-stable-harness-release.test.js"
+      ]
     }
   ],
   "full": [
@@ -623,6 +635,18 @@
         "tools/harness/utilities/run_preflight.py",
         "tools/harness/utilities/record_preflight_receipt.sh",
         "tools/harness/utilities/test_run_preflight.sh"
+      ]
+    },
+    {
+      "name": "Latest stable Harness release resolution behavior",
+      "command": [
+        "node",
+        "--test",
+        ".github/scripts/resolve-stable-harness-release.test.js"
+      ],
+      "required_paths": [
+        ".github/scripts/resolve-stable-harness-release.js",
+        ".github/scripts/resolve-stable-harness-release.test.js"
       ]
     }
   ],

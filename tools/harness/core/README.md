@@ -8,6 +8,7 @@ Repository-neutral shell tools consumed through the Harness submodule. Do not co
 - [`run-adapter-checks.sh`](run-adapter-checks.sh) - execute adapter `fast`, `full` and `pr` command groups; includes contract self-tests.
 - [`check_syntax.sh`](check_syntax.sh) - validate shell syntax under `tools/harness/`.
 - [`check_markdown_links.sh`](check_markdown_links.sh) - validate local Markdown links/images, reference labels, GitHub-style heading fragments and explicit HTML IDs/names.
+- [`consumer-pin-policy.json`](consumer-pin-policy.json) - permanent marker shipped with the first stable release containing stable consumer-pin enforcement; preserve it in later releases.
 
 The CI uploads `repo-snapshot-<sha>` and `repo-clone-<sha>` as separate artifacts for eligible exact-head runs. Retrieve the source snapshot for routine work; download the full repository archive only when Git history or refs are required. The archive contains a directly usable `.git` directory.
 
