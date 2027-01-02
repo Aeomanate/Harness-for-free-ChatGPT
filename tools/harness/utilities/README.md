@@ -16,6 +16,10 @@ These tools are optional; use them when their output is relevant to the task.
 - [`publish_version.sh`](publish_version.sh) - derive `1.M.D-dev` pre-releases and `1.M.0` stable releases from first-parent merge counters; render PR/severity/problem/change/author tables from the dev promotion inventory, use the PR Release summary for interim dev notes until promotion, keep execution logs PR-local, and backfill existing release descriptions once from immutable tags and merged PR metadata without changing tags or release metadata. It requires each main-merge source to be reachable from `dev` and allows metadata-only merge commits when dev content matches the latest main source.
 - [`test_versioning.sh`](test_versioning.sh) - exercise merge-derived counters, integrated feature sources outside first-parent history, rejection of unintegrated main sources, pre-release/stable channels, sync reset, idempotence, tag integrity and protected-branch immutability. Release-note composition and missing-PR behavior are covered by `.github/scripts/build-release-notes.test.js`.
 
+- [`record_preflight_receipt.sh`](record_preflight_receipt.sh) - validate a revision-bound manifest of required repository and materialized external sources; emit a metadata-only receipt with source hashes and completeness status. Read status is an explicit agent attestation.
+- [`run_preflight.py`](run_preflight.py) - emit generated work-context index/manifest first, then each repository's indexed instructions (or target fallback standards/workflows and nested agent files), task-required inputs and fresh per-repository receipts.
+- [`test_run_preflight.sh`](test_run_preflight.sh) - verify indexed source ordering, paired repository roots, task inputs, external attachments, receipt freshness and missing-source failure.
+- [`test_preflight_receipt.sh`](test_preflight_receipt.sh) - exercise complete, optional-missing, missing, inaccessible, stale, partial and external-source receipt cases.
 
 ## Synchronization freshness
 
