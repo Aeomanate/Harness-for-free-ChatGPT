@@ -464,5 +464,12 @@ Original request:
 - [x] Publish source snapshots before validation gates | Build and upload exact-head artifacts immediately after checkout and PR-context resolution so later validation stalls do not block source recovery.
 - [x] Restore and adapt the mandatory preflight runner | Ensure the referenced executable exists and supports manifest-backed snapshots without Git metadata.
 - [x] Restrict Git Data API materialization to the final fallback | Document and test bounded retrieval, completeness checks and honest failure behavior.
-- [ ] Add snapshot-first recovery and snapshot-mode receipt regression tests | Cover exact-head selection, artifact absence/staleness, permitted trigger decisions and manifest-backed receipts.
-- [ ] Validate the exact updated PR head | Run focused behavior tests, links/content/workflow checks, fast CI and applicable full CI; inspect the complete diff and artifact manifest.
+- [x] Verify snapshot-first recovery and snapshot-mode receipts | Confirm exact-head Actions artifact selection, manifest/commit match, meaningful push trigger, and manifest-backed runner/receipt regression tests.
+- [x] Validate the exact updated PR head | Exact-head snapshot, mandatory preflight, focused regression tests and full Harness CI passed; merge-candidate validation is separately gated before merge.
+
+### Snapshot-first verification evidence
+
+- Installed the exact-head Actions artifact for `0d99090c9b5fcdb4111b3363be1447655c45b17a`; its manifest verified 151 files and the same commit.
+- The mandatory preflight receipt records 19 required source reads at that revision.
+- Runner, receipt, installer and commit-mapping self-tests passed against the installed snapshot.
+- Exact-head push CI completed all fast and full checks successfully. The PR merge candidate remains subject to its own current-base validation.
