@@ -21,7 +21,7 @@ Run the complete mandatory reading sequence from the root `INDEX.md` before any 
 Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with the block below, before status, history, links or plans. Copy it verbatim; do not shorten or paraphrase it. The block is a directive for the next turn, not evidence that preflight was completed.
 
 > **MANDATORY EVERY-TURN PREFLIGHT**
-> 1. Every incoming user turn—including continuations, `Continue`, status/why questions, approvals and short replies—triggers preflight before any response or action. No keyword or length exemption.
+> 1. Every incoming user turn (including continuations, `Continue`, status/why questions, approvals and short replies) triggers preflight before any response or action. No keyword or length exemption.
 > 2. Read current Harness `INDEX.md`, `README.md`, `AGENTS.md`, `.ai` entrypoints, all indexed standards/workflows and active task. Verify branch, exact revision, PR and CI state.
 > 3. Consumer work: start with generated work-context `INDEX.md`/`manifest.json`; read both target and Harness entrypoints, complete both reading sets, integration guide and applicable nested agent/tool instructions.
 > 4. Read task-required baselines, notes, examples, specs and artefacts from documented paths. Missing, inaccessible or stale sources: stop dependent work, report the exact blocker and continue only independent work.
