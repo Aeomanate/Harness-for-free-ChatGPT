@@ -25,6 +25,8 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 
 ## Acceptance criteria
 
+- The stale-consumer scanner activates only when the latest published stable release contains the explicit consumer-pin policy marker; pre-policy stable releases leave existing consumers on their pinned workflow.
+
 - Consumer CI requires the committed Harness gitlink and every reusable-workflow caller to use the same exact commit.
 - The selected consumer pin is validated against the latest stable Harness release tag and commit.
 - Advancing Harness `dev` without publishing a new stable release does not fail consumer freshness or stale-consumer notifications.
@@ -36,6 +38,8 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - Documentation links, formatting, repetition review, task/commit traceability and exact-head CI pass.
 
 ## Subtasks
+
+- [ ] Gate consumer scans on policy-bearing stable release | Add a stable-release marker and tests that preserve legacy consumers until publication.
 
 - [x] Capture stable-pin correction plan | Record the request, scope, dependencies, acceptance criteria and ordered implementation plan.
 - [x] Resolve latest stable release | Select and validate the highest stable release tag and commit.
