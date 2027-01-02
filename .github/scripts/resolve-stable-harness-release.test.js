@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { POLICY_MARKER_PATH, validateStableHarnessRelease, resolveLatestStableHarnessRelease } = require('./resolve-stable-harness-release');
+const { POLICY_MARKER_PATH, validateStableHarnessRelease, resolveLatestStableHarnessRelease, resolveConsumerHarnessBaseline } = require('./resolve-stable-harness-release');
 const sha = 'a'.repeat(40);
 test('resolves the latest published stable release to its commit', async () => {
   const calls = [];
@@ -67,6 +67,54 @@ test('fails closed when stable policy marker lookup fails for reasons other than
     getContent: async () => { throw Object.assign(new Error('upstream unavailable'), { status: 500 }); },
   } } };
   await assert.rejects(resolveLatestStableHarnessRelease({ github }), /upstream unavailable/);
+});
+
+test('selects the legacy dev baseline while the latest stable release lacks the policy marker', async () => {
+  const devSha = 'd'.repeat(40);
+  const github = { rest: {
+    repos: {
+      getLatestRelease: async () => ({ data: { tag_name: '1.23.0', draft: false, prerelease: false } }),
+      getCommit: async () => ({ data: { sha } }),
+      getContent: async () => { throw Object.assign(new Error('Not Found'), { status: 404 }); },
+    },
+    git: { getRef: async (args) => {
+      assert.deepEqual(args, { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT', ref: 'heads/dev' });
+      return { data: { object: { sha: devSha } } };
+    } },
+  } };
+  assert.deepEqual(await resolveConsumerHarnessBaseline({ github }), {
+    version: 'legacy-dev', sha: devSha, policyActive: false, channel: 'dev',
+    stableVersion: '1.23.0', stableSha: sha,
+  });
+});
+
+test('selects the stable release baseline after the policy marker activates', async () => {
+  const calls = [];
+  const github = { rest: {
+    repos: {
+      getLatestRelease: async () => ({ data: { tag_name: '1.24.0', draft: false, prerelease: false } }),
+      getCommit: async () => ({ data: { sha } }),
+      getContent: async () => ({ data: { type: 'file', encoding: 'base64', content: Buffer.from(JSON.stringify({ schema_version: 1, policy: 'stable-release', active: true })).toString('base64') } }),
+    },
+    git: { getRef: async () => { calls.push('dev-ref'); throw new Error('dev ref must not be read after activation'); } },
+  } };
+  assert.deepEqual(await resolveConsumerHarnessBaseline({ github }), {
+    version: '1.24.0', sha, policyActive: true, channel: 'stable',
+    stableVersion: '1.24.0', stableSha: sha,
+  });
+  assert.deepEqual(calls, []);
+});
+
+test('fails closed when the legacy dev baseline cannot be resolved', async () => {
+  const github = { rest: {
+    repos: {
+      getLatestRelease: async () => ({ data: { tag_name: '1.23.0', draft: false, prerelease: false } }),
+      getCommit: async () => ({ data: { sha } }),
+      getContent: async () => { throw Object.assign(new Error('Not Found'), { status: 404 }); },
+    },
+    git: { getRef: async () => ({ data: { object: { sha: 'invalid' } } }) },
+  } };
+  await assert.rejects(resolveConsumerHarnessBaseline({ github }), /does not resolve to a full commit SHA/);
 });
 
 test('keeps the policy activation marker present in every Harness source release', () => {

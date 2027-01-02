@@ -33,6 +33,28 @@ async function resolvePolicyActivation({ github, owner, repo, ref }) {
     throw error;
   }
 }
+async function resolveConsumerHarnessBaseline({ github }) {
+  const stable = await resolveLatestStableHarnessRelease({ github });
+  if (stable.policyActive) {
+    return { ...stable, channel: 'stable', stableVersion: stable.version, stableSha: stable.sha };
+  }
+  if (!github?.rest?.git?.getRef) throw new Error('GitHub git ref lookup method is required for the legacy dev baseline');
+  const response = await github.rest.git.getRef({
+    owner: 'Aeomanate',
+    repo: 'Harness-for-free-ChatGPT',
+    ref: 'heads/dev',
+  });
+  const devSha = String(response?.data?.object?.sha || '');
+  if (!COMMIT_SHA.test(devSha)) throw new Error('Current Harness dev ref does not resolve to a full commit SHA');
+  return {
+    version: 'legacy-dev',
+    sha: devSha,
+    policyActive: false,
+    channel: 'dev',
+    stableVersion: stable.version,
+    stableSha: stable.sha,
+  };
+}
 async function resolveLatestStableHarnessRelease({ github }) {
   if (!github?.rest?.repos?.getLatestRelease || !github?.rest?.repos?.getCommit || !github?.rest?.repos?.getContent) {
     throw new Error('GitHub release, commit and content lookup methods are required');
@@ -46,4 +68,4 @@ async function resolveLatestStableHarnessRelease({ github }) {
   const policyActive = await resolvePolicyActivation({ github, owner, repo, ref: release.tag_name });
   return { ...resolved, policyActive };
 }
-module.exports = { POLICY_MARKER_PATH, validateStableHarnessRelease, resolvePolicyActivation, resolveLatestStableHarnessRelease };
+module.exports = { POLICY_MARKER_PATH, validateStableHarnessRelease, resolvePolicyActivation, resolveLatestStableHarnessRelease, resolveConsumerHarnessBaseline };

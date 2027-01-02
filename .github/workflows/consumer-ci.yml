@@ -83,19 +83,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Resolve latest stable Harness release
-        id: stable_release
+      - name: Resolve active consumer Harness baseline
+        id: harness_baseline
         if: steps.route.outputs.run == 'true' && steps.checkout.outcome == 'success'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
           script: |
-            const { resolveLatestStableHarnessRelease } = require('./.harness-workflow/.github/scripts/resolve-stable-harness-release.js');
-            const release = await resolveLatestStableHarnessRelease({ github });
-            core.setOutput('version', release.version);
-            core.setOutput('sha', release.sha);
-            core.setOutput('policy_active', String(release.policyActive));
-            core.info('[harness-ci] latest stable Harness release ' + release.version + ' at ' + release.sha + '; consumer policy active=' + release.policyActive);
+            const { resolveConsumerHarnessBaseline } = require('./.harness-workflow/.github/scripts/resolve-stable-harness-release.js');
+            const baseline = await resolveConsumerHarnessBaseline({ github });
+            core.setOutput('version', baseline.version);
+            core.setOutput('sha', baseline.sha);
+            core.setOutput('policy_active', String(baseline.policyActive));
+            core.setOutput('channel', baseline.channel);
+            core.setOutput('stable_version', baseline.stableVersion);
+            core.setOutput('stable_sha', baseline.stableSha);
+            core.info('[harness-ci] selected Harness baseline channel=' + baseline.channel + ' sha=' + baseline.sha + '; latest stable release=' + baseline.stableVersion + ' at ' + baseline.stableSha + '; policy active=' + baseline.policyActive);
 
       - name: Select exact reusable-workflow revision and pinned nested modules
         id: refresh
@@ -114,8 +117,12 @@ jobs:
           HARNESS_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           HARNESS_WORKFLOW_REF: ${{ job.workflow_ref }}
           HARNESS_WORKFLOW_SHA: ${{ job.workflow_sha }}
-          LATEST_STABLE_HARNESS_VERSION: ${{ steps.stable_release.outputs.version }}
-          LATEST_STABLE_HARNESS_SHA: ${{ steps.stable_release.outputs.sha }}
+          HARNESS_BASELINE_VERSION: ${{ steps.harness_baseline.outputs.version }}
+          HARNESS_BASELINE_SHA: ${{ steps.harness_baseline.outputs.sha }}
+          HARNESS_BASELINE_CHANNEL: ${{ steps.harness_baseline.outputs.channel }}
+          HARNESS_POLICY_ACTIVE: ${{ steps.harness_baseline.outputs.policy_active }}
+          LATEST_STABLE_HARNESS_VERSION: ${{ steps.harness_baseline.outputs.stable_version }}
+          LATEST_STABLE_HARNESS_SHA: ${{ steps.harness_baseline.outputs.stable_sha }}
         run: |
           set -Eeuo pipefail
           fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
@@ -181,13 +188,26 @@ jobs:
           harness_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
           [[ "$LATEST_STABLE_HARNESS_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.0$ ]] || fail "Latest stable Harness version is invalid: $LATEST_STABLE_HARNESS_VERSION"
           [[ "$LATEST_STABLE_HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Latest stable Harness release SHA is invalid'
-          harness_current_sha="$LATEST_STABLE_HARNESS_SHA"
-          harness_current_version="$LATEST_STABLE_HARNESS_VERSION"
-          git -C "$HARNESS_ABS" fetch --no-tags origin "$harness_current_sha" || fail "Cannot fetch latest stable Harness release commit $harness_current_sha"
+          [[ "$HARNESS_BASELINE_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Selected Harness baseline SHA is invalid'
+          case "$HARNESS_BASELINE_CHANNEL" in
+            stable)
+              [[ "$HARNESS_POLICY_ACTIVE" == true ]] || fail 'Stable baseline selected while the policy marker is inactive'
+              [[ "$HARNESS_BASELINE_VERSION" == "$LATEST_STABLE_HARNESS_VERSION" ]] || fail 'Stable baseline version differs from the latest stable release'
+              [[ "$HARNESS_BASELINE_SHA" == "$LATEST_STABLE_HARNESS_SHA" ]] || fail 'Stable baseline SHA differs from the latest stable release'
+              ;;
+            dev)
+              [[ "$HARNESS_POLICY_ACTIVE" == false && "$HARNESS_BASELINE_VERSION" == legacy-dev ]] || fail 'Legacy dev baseline metadata is inconsistent'
+              ;;
+            *) fail "Unsupported Harness baseline channel: $HARNESS_BASELINE_CHANNEL" ;;
+          esac
+          harness_current_sha="$HARNESS_BASELINE_SHA"
+          harness_current_version="$HARNESS_BASELINE_VERSION"
+          harness_baseline_channel="$HARNESS_BASELINE_CHANNEL"
+          git -C "$HARNESS_ABS" fetch --no-tags origin "$harness_current_sha" || fail "Cannot fetch selected Harness baseline commit $harness_current_sha"
           echo "harness_current_sha=$harness_current_sha" >> "$GITHUB_OUTPUT"
           echo "harness_current_version=$harness_current_version" >> "$GITHUB_OUTPUT"
           [[ "$HARNESS_WORKFLOW_SHA" == "$pinned_sha" ]] || fail "Reusable workflow SHA $HARNESS_WORKFLOW_SHA does not match committed Harness gitlink $pinned_sha"
-          [[ "$pinned_sha" == "$harness_current_sha" ]] || fail "Harness pin is stale: committed $pinned_sha, latest stable release $harness_current_version is $harness_current_sha; prepare a reviewed consumer pin-refresh PR, then rebuild the work context"
+          [[ "$pinned_sha" == "$harness_current_sha" ]] || fail "Harness pin is stale: committed $pinned_sha, selected $harness_baseline_channel baseline $harness_current_version is $harness_current_sha; prepare a reviewed consumer pin-refresh PR, then rebuild the work context"
           tested_sha="$(git -C "$root" rev-parse HEAD)"
           current_base_sha="$tested_sha"
           synchronization_pr=false
@@ -215,32 +235,40 @@ jobs:
               --harness-root "$HARNESS_ABS" --harness-tested "$HARNESS_WORKFLOW_SHA" --harness-current "$harness_current_sha")
             if [[ "$synchronization_pr" == true ]]; then
               freshness_args+=(--synchronization-pr)
-              printf '[harness-ci] exact current sync PR: target-base Harness changes are included in the merge candidate; latest stable Harness release freshness remains enforced\n'
+              printf '[harness-ci] exact current sync PR: target-base Harness changes are included in the merge candidate; selected Harness baseline freshness remains enforced\n'
             fi
             bash "$HARNESS_ABS/tools/harness/utilities/check_harness_freshness.sh" "${freshness_args[@]}"
-            printf '[harness-ci] freshness verified against target base %s and stable Harness release %s (%s)\n' "$current_base_sha" "$harness_current_version" "$harness_current_sha"
+            printf '[harness-ci] freshness verified against target base %s and %s Harness baseline %s (%s)\n' "$current_base_sha" "$harness_baseline_channel" "$harness_current_version" "$harness_current_sha"
           fi
           mkdir -p "$RUNNER_TEMP/harness-ci"
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
             --arg target_current_base_sha "$current_base_sha" --arg harness_current_sha "$harness_current_sha" \
             --arg harness_current_version "$harness_current_version" \
-          --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
+            --arg harness_baseline_channel "$harness_baseline_channel" \
+            --arg harness_policy_active "$HARNESS_POLICY_ACTIVE" \
+            --arg latest_stable_harness_version "$LATEST_STABLE_HARNESS_VERSION" \
+            --arg latest_stable_harness_sha "$LATEST_STABLE_HARNESS_SHA" \
+            --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_baseline "$harness_baseline" --arg harness_pinned_sha "$pinned_sha" \
             --arg commit_check_mode "$COMMIT_CHECK_MODE" --arg synchronization_pr "$synchronization_pr" \
             --arg commit_integration_date "$commit_integration_date" --arg pre_integration_mode "$pre_integration_mode" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,target_current_base_sha:$target_current_base_sha,synchronization_pr:($synchronization_pr=="true"),harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_current_sha:$harness_current_sha,harness_current_version:$harness_current_version,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,target_current_base_sha:$target_current_base_sha,synchronization_pr:($synchronization_pr=="true"),harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_current_sha:$harness_current_sha,harness_current_version:$harness_current_version,harness_baseline_channel:$harness_baseline_channel,harness_policy_active:($harness_policy_active=="true"),latest_stable_harness_version:$latest_stable_harness_version,latest_stable_harness_sha:$latest_stable_harness_sha,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
             echo "harness_current_sha=$harness_current_sha"
             echo "harness_current_version=$harness_current_version"
+            echo "harness_baseline_channel=$harness_baseline_channel"
+            echo "harness_policy_active=$HARNESS_POLICY_ACTIVE"
+            echo "latest_stable_harness_version=$LATEST_STABLE_HARNESS_VERSION"
+            echo "latest_stable_harness_sha=$LATEST_STABLE_HARNESS_SHA"
             echo "current_base_sha=$current_base_sha"
             echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
             echo "harness_baseline=$harness_baseline"
             echo "tested_target_sha=$tested_sha"
             echo "synchronization_pr=$synchronization_pr"
           } >> "$GITHUB_OUTPUT"
-          echo "[harness-ci] tested target=$tested_sha Harness baseline=$harness_baseline stable_release=$harness_current_version workflow=$harness_sha pinned=$pinned_sha"
+          echo "[harness-ci] tested target=$tested_sha workflow_version=$harness_baseline baseline_channel=$harness_baseline_channel baseline=$harness_current_version workflow=$harness_sha pinned=$pinned_sha"
 
 
       - name: Publish the PR Harness freshness check
@@ -276,13 +304,13 @@ jobs:
 
       - name: Notify stale consumer PRs after scheduled scan and integration-branch push
         id: stale_prs
-        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && steps.refresh.outputs.harness_current_version != '' && steps.stable_release.outputs.policy_active == 'true' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && steps.refresh.outputs.harness_current_version != '' && steps.harness_baseline.outputs.policy_active == 'true' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
           HARNESS_CURRENT_VERSION: ${{ steps.refresh.outputs.harness_current_version }}
-          HARNESS_POLICY_ACTIVE: ${{ steps.stable_release.outputs.policy_active }}
+          HARNESS_POLICY_ACTIVE: ${{ steps.harness_baseline.outputs.policy_active }}
           SYNC_HEAD_REF: ${{ inputs.synchronization-head-ref }}
           SYNC_BASE_REF: ${{ inputs.synchronization-base-ref }}
         with:

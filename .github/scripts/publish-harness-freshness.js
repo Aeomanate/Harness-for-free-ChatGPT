@@ -33,14 +33,14 @@ function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, c
   const evidence = [
     ['current base SHA', currentBaseSha],
     ['tested Harness SHA', harnessTestedSha],
-    ['latest stable Harness release SHA', currentHarnessSha],
+    ['selected Harness baseline SHA', currentHarnessSha],
   ];
   const missing = evidence
     .filter(([, value]) => !validSha(value))
     .map(([label]) => label);
   const mismatches = [];
   if (validSha(harnessTestedSha) && validSha(currentHarnessSha) && harnessTestedSha !== currentHarnessSha) {
-    mismatches.push('tested Harness SHA does not match latest stable Harness release SHA');
+    mismatches.push('tested Harness SHA does not match selected Harness baseline SHA');
   }
 
   const successful = refreshOutcome === 'success' && missing.length === 0 && mismatches.length === 0;
@@ -48,10 +48,10 @@ function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, c
   if (successful) {
     narrative = 'Harness and consumer instruction context passed the freshness gate.';
   } else if (refreshOutcome !== 'success') {
-    narrative = 'Harness stable-release validation failed. Update the PR branch from its current base, regenerate the work context and reread changed instructions.';
+    narrative = 'Harness baseline validation failed. Update the PR branch from its current base, regenerate the work context and reread changed instructions.';
   } else {
     const problems = missing.map((item) => 'missing or invalid ' + item).concat(mismatches);
-    narrative = 'Harness stable-release freshness evidence is incomplete or inconsistent: ' + problems.join('; ') + '. This check fails closed; refresh the consumer branch and rerun CI.';
+    narrative = 'Harness baseline freshness evidence is incomplete or inconsistent: ' + problems.join('; ') + '. This check fails closed; refresh the consumer branch and rerun CI.';
   }
 
   const fields = ['HARNESS_FRESHNESS_V1'];
@@ -64,10 +64,10 @@ function freshnessDecision({ refreshOutcome, currentBaseSha, harnessTestedSha, c
     state: successful ? 'success' : 'failure',
     conclusion: successful ? 'success' : 'failure',
     description: successful
-      ? 'Harness freshness passed; tested revision matches latest stable release.'
+      ? 'Harness freshness passed; tested revision matches selected Harness baseline.'
       : refreshOutcome !== 'success'
-        ? 'Harness stable-release validation failed; refresh the PR branch.'
-        : 'Harness stable-release freshness evidence is missing or inconsistent; refresh the PR branch.',
+        ? 'Harness baseline validation failed; refresh the PR branch.'
+        : 'Harness baseline freshness evidence is missing or inconsistent; refresh the PR branch.',
     fields,
     narrative,
   };

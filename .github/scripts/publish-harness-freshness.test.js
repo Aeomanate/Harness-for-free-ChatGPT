@@ -43,7 +43,7 @@ test('missing current Harness SHA publishes failure', async () => {
   const result = await f.run();
   assert.equal(result.state, 'failure');
   assert.equal(f.calls.statuses[0].state, 'failure');
-  assert.match(result.narrative, /missing or invalid latest stable Harness release SHA/);
+  assert.match(result.narrative, /missing or invalid selected Harness baseline SHA/);
   assert.equal(f.calls.statuses[0].description, 'FAIL b=- t=- c=-');
 });
 
