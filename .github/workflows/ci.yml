@@ -60,6 +60,42 @@ jobs:
             const { resolvePrContext } = require('./.github/scripts/resolve-pr-context.js');
             await resolvePrContext({ github, context, core, runnerTemp: process.env.RUNNER_TEMP });
 
+      - name: Build exact-head source snapshot
+        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true'))
+        shell: bash
+        env:
+          PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
+          PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref || github.ref_name }}
+          PR_DRAFT: ${{ steps.pr_context.outputs.draft }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p snapshot
+          if [[ "$PR_DRAFT" == true ]]; then
+            snapshot_worktree="$RUNNER_TEMP/pr-head-snapshot"
+            printf '[snapshot] archive draft PR head %s\n' "$PR_HEAD_SHA"
+            git worktree add --detach "$snapshot_worktree" "$PR_HEAD_SHA"
+            GITHUB_REF_NAME="$PR_HEAD_REF" HARNESS_WORKSPACE_ROOT="$snapshot_worktree" \
+              bash "$snapshot_worktree/tools/harness/core/build_snapshot.sh"
+            cp "$snapshot_worktree/snapshot/source.tar.gz" snapshot/source.tar.gz
+            cp "$snapshot_worktree/snapshot/snapshot.json" snapshot/snapshot.json
+            git worktree remove --force "$snapshot_worktree"
+          else
+            printf '[snapshot] archive selected push commit %s\n' "$(git rev-parse HEAD)"
+            bash tools/harness/core/build_snapshot.sh
+          fi
+
+      - name: Upload source snapshot
+        if: always() && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/source.tar.gz') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: repo-snapshot-${{ steps.pr_context.outputs.head_sha || github.sha }}
+          path: |
+            snapshot/source.tar.gz
+            snapshot/snapshot.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
       - name: Enforce dev-only merge routing and branch synchronization
         id: dev_sync_gate
         if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && steps.pr_context.outputs.number != '' && (steps.pr_context.outputs.base_ref == 'dev' || steps.pr_context.outputs.base_ref == 'main')
@@ -316,42 +352,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-
-      - name: Build exact-head source snapshot
-        if: always() && steps.checkout.outcome == 'success' && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true'))
-        shell: bash
-        env:
-          PR_HEAD_SHA: ${{ steps.pr_context.outputs.head_sha || github.sha }}
-          PR_HEAD_REF: ${{ steps.pr_context.outputs.head_ref || github.ref_name }}
-          PR_DRAFT: ${{ steps.pr_context.outputs.draft }}
-        run: |
-          set -Eeuo pipefail
-          mkdir -p snapshot
-          if [[ "$PR_DRAFT" == true ]]; then
-            snapshot_worktree="$RUNNER_TEMP/pr-head-snapshot"
-            printf '[snapshot] archive draft PR head %s\n' "$PR_HEAD_SHA"
-            git worktree add --detach "$snapshot_worktree" "$PR_HEAD_SHA"
-            GITHUB_REF_NAME="$PR_HEAD_REF" HARNESS_WORKSPACE_ROOT="$snapshot_worktree" \
-              bash "$snapshot_worktree/tools/harness/core/build_snapshot.sh"
-            cp "$snapshot_worktree/snapshot/source.tar.gz" snapshot/source.tar.gz
-            cp "$snapshot_worktree/snapshot/snapshot.json" snapshot/snapshot.json
-            git worktree remove --force "$snapshot_worktree"
-          else
-            printf '[snapshot] archive selected push commit %s\n' "$(git rev-parse HEAD)"
-            bash tools/harness/core/build_snapshot.sh
-          fi
-
-      - name: Upload source snapshot
-        if: always() && steps.validation_route.outputs.run_validation == 'true' && (github.event_name == 'push' || (steps.pr_context.outputs.number != '' && steps.pr_context.outputs.draft == 'true')) && hashFiles('snapshot/source.tar.gz') != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: repo-snapshot-${{ steps.pr_context.outputs.head_sha || github.sha }}
-          path: |
-            snapshot/source.tar.gz
-            snapshot/snapshot.json
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
 
       - name: Enforce full validation result
         id: validation_result
