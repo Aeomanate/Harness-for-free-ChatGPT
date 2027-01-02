@@ -483,3 +483,12 @@ Original request:
 - Work-context rebuild and feature-refresh wording appears in both Harness and consumer entrypoints; retained because each entrypoint serves a distinct operating context.
 - Two PR10 credential-redaction notes are separate review-pass artefacts; retained.
 - Removed the duplicated release-table ready-for-review sentence from `.ai/workflows/WORKFLOW.md`.
+- The top-30 report also exposed two overlapping session-summary carry-forward sections; PR #229 owns their consolidation and semantic regression coverage.
+
+### Summary-contract verification evidence
+
+- Installed the exact-head Actions artifact for `c21c8900b6c5f746e98cae8af9fc56abb6167a52`; its manifest verified 153 files.
+- The current-turn preflight receipt records 19 required sources and the exact head revision.
+- The summary validator self-test and full role/workflow validator passed; the validator reports 16 advisory inline-shell-example warnings.
+- Harness shell syntax validation passed for all 28 scripts.
+- Fast run `53289723302` passed all 30 adapter checks and content-policy checks; its only failure was PR-body format validation using the body payload captured before the corrected six-section body was saved. A fresh run is required to verify the corrected body.
