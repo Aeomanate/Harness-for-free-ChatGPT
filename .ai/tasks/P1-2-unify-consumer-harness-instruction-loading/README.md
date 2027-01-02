@@ -51,12 +51,13 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
 - [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
-- [x] Reconcile original and follow-up PR allocation | Preserve PR #105 as the merged original and identify PR #215 as the active follow-up.
+- [x] Reconcile original and follow-up PR allocation | Preserve PR #105 as the merged original, PR #215 as the snapshot-first follow-up and PR #229 as the summary-contract consolidation.
 
 ## Pull-request allocation
 
 - Original Harness PR: #105 (merged to `dev` on 2026-12-24).
-- Follow-up Harness PR: #215 (open, Ready for review).
+- Follow-up Harness PR #215: merged to `dev` on 2027-01-02 (snapshot-first preflight).
+- Follow-up Harness PR #229: open, Ready for review (summary carry-forward consolidation).
 
 ## Validation evidence
 
@@ -137,7 +138,7 @@ Original request:
 - If a required source is missing, inaccessible or stale, stop the dependent operation and report the exact missing input and the smallest user action needed. Continue independent work where safe.
 - A prior summary may identify likely source paths but cannot establish source contents, availability or current state.
 - Keep target-specific source names and domain requirements in the consumer repository; Harness owns only the reusable continuation rule.
-- Extend this existing task and PR #215; do not create a duplicate PR.
+- Extend this existing task; PR #215 owns snapshot-first preflight and PR #229 owns summary-contract consolidation.
 
 ### Acceptance criteria
 
@@ -271,7 +272,7 @@ Original request:
 - Make the receipt auditable and revision-bound. A receipt records source access and hashes; it cannot prove comprehension or independently prove that a model consumed the displayed contents. The workflow must state this limitation honestly.
 - Keep consumer-specific source names and requirements in the consuming repository.
 - Fix actionable in-scope validation failures already present on this PR, including test isolation from inherited workspace-root environment variables.
-- Keep this work in PR #215 and preserve all earlier task requests and commit ownership.
+- Keep the original preflight implementation in PR #215; use PR #229 for the missed summary-contract consolidation.
 
 ### Acceptance criteria
 
@@ -295,7 +296,7 @@ Original request:
 - [x] Correct inherited workspace-root test isolation | Ensure fixture tests operate on their own repositories and output paths.
 - [x] Integrate the runner into canonical continuation workflow | Define the required invocation, receipt review and honest attestation boundary.
 - [ ] Validate exact refreshed PR head | Run focused tests, link/content checks, fast CI, full CI and complete diff review.
-- [ ] Prepare PR #215 for review | Update handoff evidence and readiness only after all in-scope findings are resolved.
+- [x] Prepare PR #215 for review | PR #215 merged after exact-head and merge-candidate validation; PR #229 owns the remaining summary-contract consolidation.
 
 ## Historical commit mappings
 
@@ -408,7 +409,7 @@ Original request:
 
 ### Acceptance criteria
 
-- The canonical workflow contains one explicit summary carry-forward contract with a short exact block that can be copied verbatim to the top of every summary.
+- The canonical workflow contains one explicit every-turn summary carry-forward contract with a short exact block that can be copied verbatim to the top of every summary.
 - The root agent entrypoint links to the existing contract anchor and the anchor resolves.
 - The session workflow requires the first assistant response to report the workflow step and actual read set before other user-facing content.
 - The contract preserves the full existing mandatory reading order and current-turn receipt semantics.
@@ -422,7 +423,8 @@ Original request:
 - [x] Require first-response read report | Report workflow step, exact revision, sources actually read and missing inputs before other response content.
 - [x] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
 - [x] Ignore generated preflight artifacts | Keep generated outputs ignored in both Harness and consumer roots; document the target rule.
-- [ ] Validate summary carry-forward behavior | Check links, content policy, focused tests and exact-head Harness validation.
+- [x] Consolidate summary carry-forward contract | Replace duplicate workflow sections with one every-turn preflight block covering consumer pairing, task sources, personal context, evidence reporting and action authorization.
+- [x] Validate summary carry-forward behavior | Check links, content policy, focused validator self-tests and exact-head Harness validation.
 
 - [x] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
 - [x] Complete summary preflight task bookkeeping | Mark the implementation and ownership repair as complete while leaving exact-head validation pending.
@@ -481,3 +483,16 @@ Original request:
 - Work-context rebuild and feature-refresh wording appears in both Harness and consumer entrypoints; retained because each entrypoint serves a distinct operating context.
 - Two PR10 credential-redaction notes are separate review-pass artefacts; retained.
 - Removed the duplicated release-table ready-for-review sentence from `.ai/workflows/WORKFLOW.md`.
+- The top-30 report exposed two overlapping session-summary carry-forward sections; PR #229 consolidated them and added semantic regression coverage.
+
+### Summary-contract verification evidence
+
+- Installed the exact-head Actions artifact for `c21c8900b6c5f746e98cae8af9fc56abb6167a52`; its manifest verified 153 files.
+- The current-turn preflight receipt records 19 required sources and the exact head revision.
+- The summary validator self-test and full role/workflow validator passed; the validator reports 16 advisory inline-shell-example warnings.
+- Harness shell syntax validation passed for all 28 scripts.
+- Installed the exact-head Actions artifact for `b446877d953a6c74b19996542cb8a36211ca1d65`; its manifest verified 153 files and the current-turn receipt recorded 19 required sources.
+- `validate_role_workflow_docs.js --self-test`, the full role/workflow validator and shell syntax checks passed. The validator reports 16 advisory inline-shell-example warnings.
+- The push CI run `53289890983` passed all 30 fast adapter checks and content-policy checks; its only failure was a PR-body format check using the body payload captured before the corrected six-section body was saved. The corrected body passed the local `check_pr_body.sh` invariant.
+- Exact merge-candidate run `53290089457` checked out `ecaf0bac8b11d6a4490befc9ade514520207798e` and passed all 30 full adapter checks. Harness version validation `53290089575` and the subsequent PR-body validation run `53290312849` passed.
+- Top-30 repetition review found no identical files and no remaining duplicate summary contract. Remaining clusters are historical task mappings/CI evidence or intentionally repeated cross-entrypoint guidance.

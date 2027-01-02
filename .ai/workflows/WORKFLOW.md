@@ -4,7 +4,7 @@ This file owns session lifecycle, repository synchronization and safe handoff.
 
 ## Session start and continuation gate
 
-Run the complete mandatory reading sequence from the root `INDEX.md` at the beginning of every new session **and every continuation** after interruption, context compaction, a generated summary or a handoff from another assistant/model. This is a hard gate before any user-facing answer or repository action, not merely before editing.
+Run the complete mandatory reading sequence from the root `INDEX.md` before any user-facing response or repository action on every incoming user turn. This includes session starts, continuations, status/explanation questions, approvals and short replies; no keyword or message-length exemption applies. Message intent determines authorized actions, not whether preflight runs.
 
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
 - In a consuming repository, treat the target and Harness instructions as one combined mandatory set. Start with the generated work-context `INDEX.md` and `manifest.json`; read both root indexes and root agent entrypoints as the paired preflight defined there; then complete the full Harness and target reading orders and read the canonical consumer integration guide before task-specific analysis or repository action. The target index retains authority over its own required project documents; the Harness index retains authority over every shared standard and workflow.
@@ -18,32 +18,17 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 
 ## Session summary carry-forward contract
 
-Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with a clearly labelled **MANDATORY NEXT ACTION - RELOAD CURRENT REPOSITORY INSTRUCTIONS** block. Use the following explicit instruction so the next session can complete the full preflight:
+Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with the block below, before status, history, links or plans. Copy it verbatim; do not shorten or paraphrase it. The block is a directive for the next turn, not evidence that preflight was completed.
 
-> Before any response or repository action, reread the current repository's root `INDEX.md`, `README.md`, `AGENTS.md`, `.ai/README.md`, every standard listed in `.ai/standards/README.md`, every workflow listed in `.ai/workflows/README.md`, and the active task record. Do not rely on this summary as a substitute. Verify current branches, PRs, exact heads and CI evidence after the reading gate.
+> **MANDATORY EVERY-TURN PREFLIGHT**
+> 1. Every incoming user turn (including continuations, `Continue`, status/why questions, approvals and short replies) triggers preflight before any response or action. No keyword or length exemption.
+> 2. Read current Harness `INDEX.md`, `README.md`, `AGENTS.md`, `.ai` entrypoints, all indexed standards/workflows and active task. Verify branch, exact revision, PR and CI state.
+> 3. Consumer work: start with generated work-context `INDEX.md`/`manifest.json`; read both target and Harness entrypoints, complete both reading sets, integration guide and applicable nested agent/tool instructions.
+> 4. Read task-required baselines, notes, examples, specs and artefacts from documented paths. Missing, inaccessible or stale sources: stop dependent work, report the exact blocker and continue only independent work.
+> 5. Read this summary as navigation and retrieve relevant personal context. First response reports workflow step, repository and exact revision, sources actually read, personal-context retrieval status and blockers. No progress update first.
+> 6. Prior summaries/receipts/reports are navigation only. Status/why do not authorize actions; approvals apply only to the pending explicit scope (`+` only confirms the immediately preceding approval). Never claim preflight passed if required sources are incomplete.
 
-For work in a consuming repository, the same summary block must additionally say:
-
-> Start with the generated work-context `INDEX.md` and `manifest.json`. Read both the target and Harness root indexes and root agent entrypoints, complete both repositories' full mandatory reading sets, read the canonical Harness integration guide, and discover/load applicable nested agent instructions before task-specific analysis or repository action.
-
-The block must appear at the top of the summary, before task status, plans or historical detail. It must be present even when the summary is brief or generated automatically. A summary may identify likely files and last-known status, but must state that these are navigation hints requiring fresh verification. It must never imply that the next session has completed the preflight; only the continuing session can report completion after actually rereading the sources. If a summary format or generator is introduced later, it must emit this block by default.
-
-After the paired repository preflight, the summary must also direct the next session to follow the target repository's canonical workflow for task-required source inputs. Read the complete authoritative baseline, required user-provided notes, reference examples, specifications and task artefacts before relying on their contents. Verify each required input directly at its documented path or attachment location. A path mentioned in a summary does not prove that the source exists or is current. If a required input is missing, inaccessible or stale, stop the operation that depends on it, report the exact source and the smallest action needed to recover it, and continue independent work where safe. Keep the names and domain-specific source requirements in the target repository's workflow; this shared contract defines only the reusable continuation obligation.
-
-## Session-summary carry-forward contract
-
-Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work MUST begin with the following block, before status, history, links or other notes. Copy it verbatim; do not shorten it into a vague reminder.
-
-> **MANDATORY CONTINUATION PREFLIGHT**
-> 1. Before any response or repository action, reread the current repository's root `INDEX.md`, `README.md`, `AGENTS.md`, assistant-operations index, every standard in the standards index and every workflow in the workflow index. Read the active task record and all task-required sources.
-> 2. For consumer work, first read the generated work-context `INDEX.md` and `manifest.json`, then complete the paired target + Harness root-entrypoint and full mandatory reading sets, including the canonical consumer integration guide.
-> 3. Open and inspect the actual current source contents. Previous summaries, receipts and reports are navigation hints only; they never satisfy this continuation's reading gate or establish current repository/PR/CI state.
-> 4. The first user-facing response after preflight must report the current workflow step, repository and exact revision, the mandatory files actually read, task-specific sources read, and any missing, inaccessible or truncated sources. Never claim a source was read unless its current contents were opened and inspected.
-> 5. If a mandatory source cannot be read completely, stop repository work and report the exact missing source. Continue only independent work that does not depend on it.
-
-The first response in every new or resumed repository-work session must start with the current workflow step and the completed preflight report. The report lists actual sources opened during the current session/continuation, not sources claimed by an earlier summary. Include source paths and branch/revision context so the user can audit the report. State missing or incomplete sources explicitly. Do not place a progress update, generic greeting or inferred status ahead of this report.
-
-The summary block is an instruction for the next assistant, not evidence that the next assistant has complied. The next assistant must execute the complete current-turn reading gate above before responding or acting. A prior receipt is likewise insufficient; generate and inspect a fresh receipt where the runner is required. The receipt proves source access and hashes only, not comprehension.
+The block must be the first content in every summary, including automatically generated or brief summaries. The next assistant must execute the complete preflight on current sources before replying. A prior summary, receipt or report never proves current compliance. Where the runner is required, run it after exact-head snapshot or work-context recovery and inspect fresh receipts; receipts prove access and hashes, not comprehension.
 
 ## Resolve repository state
 
@@ -133,7 +118,7 @@ After minimal root-entrypoint discovery and exact branch/head resolution, bootst
 
 ## Mandatory current-turn source preflight
 
-Run the preflight runner at every session start and continuation after the repository source has been bootstrapped from its verified exact-head snapshot or generated consumer work-context package. This is the first task-specific source-reading action and must finish before task-specific responses or repository actions. The runner is not a bootstrap mechanism: do not invoke it before snapshot/package recovery. It reads the current indexed instruction set, emits source contents into the current tool result and writes a fresh revision-bound receipt. A summary or receipt from an earlier turn never satisfies this gate, even when the Git revision is unchanged.
+Run the preflight runner on every incoming user turn after the repository source has been bootstrapped from its verified exact-head snapshot or generated consumer work-context package. This is the first task-specific source-reading action and must finish before any user-facing response or repository action. The runner is not a bootstrap mechanism: do not invoke it before snapshot/package recovery. It reads the current indexed instruction set, emits the source contents into the current tool result and writes a fresh revision-bound receipt. A summary or receipt from an earlier turn never satisfies this gate, even when the Git revision is unchanged.
 
 For an installed Harness CI snapshot without Git metadata, the runner and receipt helper use the verified `_snapshot_manifest.json` commit/ref. They verify each emitted source against its recorded content hash; do not initialize a synthetic Git repository or substitute a different revision.
 

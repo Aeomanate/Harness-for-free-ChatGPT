@@ -76,6 +76,73 @@ function checkWorkflowDocument(root, relativePath) {
   return findings;
 }
 
+function checkSummaryCarryForwardContract(root) {
+  const relativePath = '.ai/workflows/WORKFLOW.md';
+  const absolutePath = path.join(root, relativePath);
+  if (!fs.existsSync(absolutePath)) return [];
+
+  const content = fs.readFileSync(absolutePath, 'utf8');
+  const findings = [];
+  const headings = [...content.matchAll(/^##\s+Session[- ]summary carry-forward contract\s*$/gim)];
+  if (headings.length !== 1) {
+    return [{
+      location: relativePath,
+      reason: 'workflow must contain exactly one canonical session-summary carry-forward contract',
+    }];
+  }
+
+  const gateStart = content.search(/^## Session start and continuation gate\s*$/im);
+  const summaryStart = headings[0].index;
+  const runnerStart = content.search(/^## Mandatory current-turn source preflight\s*$/im);
+  if (gateStart < 0 || summaryStart < 0 || runnerStart < 0) {
+    findings.push({ location: relativePath, reason: 'current-turn gate, summary contract and runner procedure must all be defined' });
+    return findings;
+  }
+
+  const gateEndOffset = content.slice(gateStart + 1).search(/^## /m);
+  const gateSection = content.slice(gateStart, gateEndOffset < 0 ? content.length : gateStart + 1 + gateEndOffset);
+  if (!/every incoming user turn/i.test(gateSection) || !/before any user-facing response or repository action/i.test(gateSection)) {
+    findings.push({ location: relativePath, reason: 'session gate must run before a response or action on every incoming user turn' });
+  }
+
+  const summaryEndOffset = content.slice(summaryStart + 1).search(/^## /m);
+  const summarySection = content.slice(summaryStart, summaryEndOffset < 0 ? content.length : summaryStart + 1 + summaryEndOffset);
+  const labels = [...summarySection.matchAll(/^>\s*\*\*MANDATORY EVERY-TURN PREFLIGHT\*\*\s*$/gim)];
+  if (labels.length !== 1) {
+    findings.push({ location: relativePath, reason: 'canonical summary contract must contain exactly one copyable every-turn preflight block' });
+    return findings;
+  }
+
+  const blockStart = labels[0].index;
+  const blockEndOffset = summarySection.slice(blockStart).search(/\n\s*\n/);
+  const block = summarySection.slice(blockStart, blockEndOffset < 0 ? summarySection.length : blockStart + blockEndOffset);
+  const required = [
+    ['every-turn trigger and no exemptions', /every incoming user turn[\s\S]*no keyword or length exemption/i],
+    ['paired consumer reading sets', /consumer work[\s\S]*both target and Harness[\s\S]*both reading sets/i],
+    ['generated work-context manifest', /generated work-context[\s\S]*manifest\.json/i],
+    ['nested agent and tool instructions', /nested agent\/tool instructions/i],
+    ['task-required source verification', /task-required[\s\S]*documented paths/i],
+    ['personal-context retrieval and reporting', /retrieve relevant personal context[\s\S]*personal-context retrieval status/i],
+    ['actual source and revision reporting', /workflow step[\s\S]*repository and exact revision[\s\S]*sources actually read/i],
+    ['summary and receipt navigation-only rule', /prior summaries\/receipts\/reports are navigation only/i],
+    ['authorization boundaries', /status\/why do not authorize actions[\s\S]*pending explicit scope/i],
+    ['fail-closed source handling', /stop dependent work[\s\S]*never claim preflight passed if required sources are incomplete/i],
+  ];
+  for (const [label, pattern] of required) {
+    if (!pattern.test(block)) findings.push({ location: relativePath, reason: 'summary preflight block is missing ' + label });
+  }
+  if (!/must begin with the block below[\s\S]*before status, history, links or plans/i.test(summarySection)) {
+    findings.push({ location: relativePath, reason: 'summary preflight block must be required at the top of every handoff' });
+  }
+
+  const runnerEndOffset = content.slice(runnerStart + 1).search(/^## /m);
+  const runnerSection = content.slice(runnerStart, runnerEndOffset < 0 ? content.length : runnerStart + 1 + runnerEndOffset);
+  if (!/every incoming user turn/i.test(runnerSection)) {
+    findings.push({ location: relativePath, reason: 'preflight runner procedure must apply on every incoming user turn' });
+  }
+  return findings;
+}
+
 function walkMarkdown(directory, relativeRoot, result = []) {
   if (!fs.existsSync(directory)) return result;
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -201,6 +268,7 @@ function validate(root) {
 
   for (const roleFile of roleFiles) findings.push(...checkRoleDocument(root, roleFile));
   for (const workflowFile of workflowFiles) findings.push(...checkWorkflowDocument(root, workflowFile));
+  findings.push(...checkSummaryCarryForwardContract(root));
 
   const canonicalFiles = [
     ...walkMarkdown(rolesDirectory, root),
@@ -268,6 +336,46 @@ function selfTest() {
     write('.ai/workflows/REVIEW.md', '# Review workflow\n\nSee [standards](../standards/README.md).\n\n```bash\nbash scripts/inspect.sh\n```\n');
     write('scripts/inspect.sh', '#!/bin/sh\n');
     write('.ai/roles/ANALYST/workflows/RESEARCH.md', '# Research\n\n## Procedure\n');
+    const summaryContract = [
+      '# Session workflow',
+      '## Session start and continuation gate',
+      'Run the full preflight before any user-facing response or repository action on every incoming user turn.',
+      '## Session summary carry-forward contract',
+      'Every generated summary must begin with the block below, before status, history, links or plans.',
+      '> **MANDATORY EVERY-TURN PREFLIGHT**',
+      '> 1. Every incoming user turn requires preflight; no keyword or length exemption.',
+      '> 2. Read current Harness indexes and every indexed standard and workflow.',
+      '> 3. Consumer work: read generated work-context INDEX.md/manifest.json, both target and Harness entrypoints, both reading sets, integration guide and nested agent/tool instructions.',
+      '> 4. Read task-required baselines, notes and artefacts from documented paths.',
+      '> 5. Read this summary as navigation and retrieve relevant personal context; report workflow step, repository and exact revision, sources actually read and personal-context retrieval status.',
+      '> 6. Prior summaries/receipts/reports are navigation only. Status/why do not authorize actions; approvals apply only to the pending explicit scope (+ only confirms the immediately preceding approval).',
+      '> 7. Missing sources: stop dependent work; never claim preflight passed if required sources are incomplete.',
+      '## Mandatory current-turn source preflight',
+      'Run the preflight runner on every incoming user turn after snapshot or package recovery.',
+    ].join('\n');
+    write('.ai/workflows/WORKFLOW.md', summaryContract);
+    write('.ai/workflows/README.md', '# Workflows\n\n- [Review workflow](REVIEW.md)\n- [Session workflow](WORKFLOW.md)\n');
+    assert.deepEqual(validate(root), []);
+
+    write('.ai/workflows/WORKFLOW.md', summaryContract.replace(
+      '## Session summary carry-forward contract',
+      '## Session summary carry-forward contract\n\n## Session-summary carry-forward contract',
+    ));
+    assert.ok(validate(root).some(item => item.reason.includes('exactly one canonical session-summary carry-forward contract')));
+
+    write('.ai/workflows/WORKFLOW.md', summaryContract.replace(
+      'retrieve relevant personal context',
+      'retrieve relevant request context',
+    ).replace('personal-context retrieval status', 'retrieval status'));
+    assert.ok(validate(root).some(item => item.reason.includes('personal-context retrieval and reporting')));
+
+    write('.ai/workflows/WORKFLOW.md', summaryContract.replace(
+      'Status/why do not authorize actions',
+      'Status questions require preflight',
+    ));
+    assert.ok(validate(root).some(item => item.reason.includes('authorization boundaries')));
+
+    write('.ai/workflows/WORKFLOW.md', summaryContract);
     assert.deepEqual(validate(root), []);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -312,4 +420,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { validate, checkRoleDocument, checkWorkflowDocument, checkIndex, checkDescriptiveLinks, checkHistoryNarrative, checkInlineCommands };
+module.exports = { validate, checkRoleDocument, checkWorkflowDocument, checkSummaryCarryForwardContract, checkIndex, checkDescriptiveLinks, checkHistoryNarrative, checkInlineCommands };
