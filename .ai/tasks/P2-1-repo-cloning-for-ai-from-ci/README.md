@@ -51,3 +51,24 @@ P2 — Add on-demand access to Git history without changing the lightweight snap
 ## Pull-request allocation
 
 - Unassigned
+
+## Implementation plan
+
+### Draft options
+
+- Replacing the source snapshot with a full clone would make routine retrieval unnecessarily large and break the established snapshot contract.
+- Rebuilding Git history from Git Data API responses or importing a bundle would require reconstruction and would not satisfy the requested archive behavior.
+- Publishing a separate archive of a real CI clone preserves the snapshot and provides a directly usable repository when history is needed.
+
+### Accepted intent, scope and outcome
+
+Keep the current source snapshot and its retrieval flow unchanged. Extend the snapshot builder with an explicit repo-clone output option. For eligible snapshot CI runs, create a standalone clone from the CI checkout's common Git directory, check out the exact target commit, retain available refs/history, and archive the resulting working repository including its .git directory. This also handles the draft-PR worktree, whose .git file is only a pointer to the runner's common Git directory.
+
+Upload the clone archive as a second artifact named `repo-clone-<exact-head-sha>`. The agent's separate **repo clone** request selects and downloads that artifact from the exact CI run, then extracts it directly. The default request remains the existing lightweight source snapshot. Do not add manual workflow dispatch, alter the existing snapshot artifact, or create an additional CI run.
+
+### Dependencies and safeguards
+
+- Reuse the existing `fetch-depth: 0` checkout and the current exact-head selection for push and draft-PR snapshots.
+- Keep checkout credentials disabled; reject any credential-bearing local Git configuration before archiving.
+- Test that extraction produces a functioning Git working tree at the exact requested commit with history and refs intact.
+- Validate that the existing snapshot artifact remains byte-for-byte contract-compatible and is still the default retrieval path.
