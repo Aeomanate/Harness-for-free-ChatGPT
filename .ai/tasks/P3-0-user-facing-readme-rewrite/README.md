@@ -48,12 +48,12 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 
 ## Progress
 
-- Consumer pin contract: PR #228 introduces staged activation. Existing pre-policy consumers continue using the workflow behavior at their pinned revision; the first policy-bearing stable release activates stable-pin checks. New integrations wait for that release and reviewed migrations update the gitlink and every reusable-workflow caller to its exact commit.
+- Consumer pin contract: PR #228 adds a marker-controlled transition from the legacy dev freshness baseline to stable-release pin enforcement. The setup path requires the policy-bearing release, and upgrades move the gitlink and every reusable-workflow caller together.
 - README: added the consumer journey, owner decisions, capabilities, ownership boundaries, repository map and Harness release summary.
 - Validation: all local README links and anchors resolve; source claims match the current consumer CI and work-context contracts; direct positive phrasing is used throughout.
 - Task ownership: added an exact SHA mapping for the initial capture commit.
 - Overlap: after PR #228 merged, PR #216 is the only open dev PR. PR #228 owns stable pin policy; PR #216 owns the root README overview. PR #234 only refreshed this feature branch; the canonical integration guide and target example remain owned by PR #228.
-- PR handoff: PR #216 remains a draft while its branch is refreshed and the README is reconciled with the stable-release pin policy. Exact-head full validation is required before the ready-for-review handoff and merge.
+- PR handoff: PR #216 remains a draft while final README and PR validation completes. Exact-head full validation is required before the ready-for-review handoff and merge.
 
 ## Historical commit mappings
 
@@ -61,11 +61,11 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 |---|---|---|---|
 | cbb6b7e9d29e76bd579f63fba34dbc02287594b2 | Rewrite the user-facing README | Capture original request and plan | Restored the task record after branch refresh removed it; preserve the repair commit's ownership without rewriting history. |
 | 41e7818ff67246c2844e0c3a4d26092312129572 | Rewrite the user-facing README | Capture original request and plan | Preserve the initial task-capture commit's exact ownership despite its missing subject metadata. |
-| 4dcf5adab82ba65e1f6f5f0acbad50ac09c4a97b | Rewrite the user-facing README | Verify consumer pin contract | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
-| 4d40b1c7a9d2b2c4183da27c5fb821da4869722f | Rewrite the user-facing README | Rewrite root README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
-| 2733c2b5dc310a58b661a891be98e30b75423b95 | Rewrite the user-facing README | Rewrite root README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
-| ae62203697097d73300fc902635dbcf8ef8e3315 | Rewrite the user-facing README | Rewrite root README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
-| 367a1469542f24f9637cae78b2916cf6b54b265d | Rewrite the user-facing README | Validate README | Preserve exact ownership where this commit's task tree repeated the subtask in progress. |
+| 4dcf5adab82ba65e1f6f5f0acbad50ac09c4a97b | Rewrite the user-facing README | Verify consumer pin contract | Aligns the initial submodule pin with consumer CI freshness. |
+| 4d40b1c7a9d2b2c4183da27c5fb821da4869722f | Rewrite the user-facing README | Rewrite root README | Introduces the consumer journey and Harness capability overview. |
+| 2733c2b5dc310a58b661a891be98e30b75423b95 | Rewrite the user-facing README | Rewrite root README | Tightens the integration overview and removes excess detail. |
+| ae62203697097d73300fc902635dbcf8ef8e3315 | Rewrite the user-facing README | Rewrite root README | Condenses the capability map and repository navigation. |
+| 367a1469542f24f9637cae78b2916cf6b54b265d | Rewrite the user-facing README | Validate README | Repairs the release-workflow link after the README rewrite. |
 | 03dae1853232127de026b6f18157a192d27293ff | Rewrite the user-facing README | Normalize changed Markdown punctuation | Preserve the punctuation-normalization commit without rewriting its history. |
 
 ## Pull-request allocation
@@ -85,16 +85,16 @@ PR #228 has merged the stable-release consumer pin policy into `dev`. It changes
 - Keep this PR focused on the root user-facing README.
 - Preserve the integration guide and target workflow example as the canonical detailed setup owners.
 - Describe the active consumer pin baseline and staged policy activation accurately.
-- Existing pre-policy consumers retain the workflow behavior at their pinned revision until a reviewed migration updates the gitlink and every caller to the exact first policy-bearing stable release.
-- New integrations wait for that policy-bearing stable release; the current latest stable release remains pre-policy.
+- Keep already-integrated repositories operational on their pinned workflow revision; an approved upgrade moves the gitlink and every caller together to the first stable release that carries the marker.
+- The current latest stable tag is pre-policy, so the canonical setup example enforces a wait until activation is published.
 - Preserve the user's direct-positive-writing requirement throughout the README.
 - Do not duplicate PR #228's implementation or change its canonical integration example.
 
 ### Acceptance criteria
 
 - The README describes the same exact immutable pin across the Harness submodule gitlink and every reusable-workflow caller.
-- The README explains that stable-release enforcement activates with the first published stable release containing the policy marker.
-- The README describes the pre-policy behavior for existing consumers and links to the canonical integration guide for migration and setup.
+- The README identifies the published policy marker as the signal that changes the consumer pin baseline.
+- The README summarizes the upgrade path for existing installations and delegates its procedure to the canonical integration guide.
 - The initial setup example remains owned by PR #228 and is not reimplemented in this README PR.
 - All README links, anchors, capability claims and policy statements match current dev.
 - The README remains compact and uses direct positive phrasing.
