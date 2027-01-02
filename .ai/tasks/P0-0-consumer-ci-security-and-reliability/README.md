@@ -587,7 +587,7 @@ The same path is used by the earlier event-routing step. That step currently suc
 ### Ordered subtasks
 
 - [x] Capture checkout-lifecycle failure | Record exact run and source/target checkout ordering.
-- [ ] Preserve Harness workflow source across target checkout | Prevent target checkout cleanup from deleting the reusable workflow source.
+- [x] Preserve Harness workflow source across target checkout | Disable destructive cleanup on the target checkout and verify both required Harness scripts remain present immediately afterward.
 - [ ] Add regression coverage | Verify the workflow source preservation contract.
 - [ ] Validate exact PR head | Run focused tests, workflow validation, fast checks and ready-only full CI.
 - [ ] Refresh Resume Builder consumer pin | Update the target gitlink and reusable callers to the current Harness dev revision in a focused target PR.
@@ -598,3 +598,5 @@ The same path is used by the earlier event-routing step. That step currently suc
 - Branch: `task/consumer-ci-workflow-source-preservation`
 - Base: `dev`
 - PR: pending.
+
+| 9a80afdab9fc4293982a9b3678a362394702580e | Consumer CI checkout source preservation | Preserve Harness workflow source across target checkout | Kept the separately checked-out reusable workflow source outside target checkout cleanup and added an immediate post-checkout file-presence gate. |
