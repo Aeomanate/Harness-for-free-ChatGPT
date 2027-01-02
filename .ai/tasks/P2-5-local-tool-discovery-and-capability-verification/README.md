@@ -38,6 +38,7 @@ P2 - Improves reliable use of the current execution environment; higher-priority
 - [x] Define local capability discovery | Add the canonical session procedure for locating and verifying relevant local tools.
 - [x] Document verified local tool inventory | Record paths, versions and smoke-test evidence in a task artefact.
 - [x] Validate discovery procedure | Fast CI passed content policy, workflow definitions, adapter checks and repetition review; the browser smoke test passed.
+- [ ] Preserve snapshot-first recovery guidance | Ensure the local tool workflow points to canonical exact-head CI snapshot bootstrap and Git Data API last-resort rules.
 - [ ] Review PR scope and handoff | Confirm overlap review, exact-head validation and owner review state.
 
 ## Pull-request allocation
