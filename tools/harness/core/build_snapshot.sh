@@ -74,7 +74,7 @@ if ((REPO_CLONE)); then
   COMMON_GIT_DIR="$(git rev-parse --path-format=absolute --git-common-dir)"
   [[ -d "$COMMON_GIT_DIR" && ! -L "$COMMON_GIT_DIR" ]] || fail "Git common directory is missing or unsafe: $COMMON_GIT_DIR"
 
-  if git -C "$ROOT" config --local --no-includes --get-regexp '^(http\\..*extraheader|credential\\.)' >/dev/null 2>&1; then
+  if git -C "$ROOT" config --local --no-includes --get-regexp '^(http\..*extraheader|credential\.)' >/dev/null 2>&1; then
     fail 'CI checkout contains credential-bearing Git configuration; refusing to archive it'
   fi
   if git -C "$ROOT" remote | while IFS= read -r remote; do git -C "$ROOT" remote get-url "$remote"; done | grep -Eq '^https?://[^/@]+@'; then
