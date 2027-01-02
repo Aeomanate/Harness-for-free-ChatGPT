@@ -39,7 +39,7 @@ P2 - Improves reliable use of the current execution environment; higher-priority
 - [x] Document verified local tool inventory | Record paths, versions and smoke-test evidence in a task artefact.
 - [x] Validate discovery procedure | Fast CI passed content policy, workflow definitions, adapter checks and repetition review; the browser smoke test passed.
 - [x] Preserve snapshot-first recovery guidance | Consolidate one canonical capability section and point Harness/consumer recovery to exact-head CI snapshots before Git Data API fallback.
-- [ ] Review PR scope and handoff | Confirm overlap review, exact-head validation and owner review state.
+- [x] Review PR scope and handoff | Confirmed current-dev refresh, single canonical capability/bootstrap sections, exact-head snapshot and owner readiness; full candidate CI remains the final merge gate.
 
 ## Pull-request allocation
 
