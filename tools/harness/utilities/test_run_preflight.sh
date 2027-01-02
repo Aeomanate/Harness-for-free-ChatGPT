@@ -116,6 +116,23 @@ if python3 "$HERE/run_preflight.py" --root "$TARGET" --paired-root "$HARNESS" --
 fi
 mv "$MAPPED_SOURCE.missing" "$MAPPED_SOURCE"
 printf 'PASS: missing paired roots and mapped Harness sources fail closed\n'
+python3 - "$HERE/run_preflight.py" "$TARGET" <<'PYTEST'
+import contextlib
+import io
+import pathlib
+import runpy
+import sys
+
+namespace = runpy.run_path(sys.argv[1])
+with contextlib.redirect_stderr(io.StringIO()):
+    try:
+        namespace["safe_file"](pathlib.Path(sys.argv[2]), "../outside.md")
+    except SystemExit:
+        pass
+    else:
+        raise SystemExit("preflight accepted a path-traversal component")
+PYTEST
+printf 'PASS: unsafe mapped paths fail closed\n'
 
 # Installed paired CI snapshots have no .git metadata; each verified manifest supplies its revision.
 SNAPSHOT_TARGET="$TMP/snapshot-target"
