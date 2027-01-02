@@ -39,7 +39,7 @@ P2 — Add on-demand access to Git history without changing the lightweight snap
 
 ## Subtasks
 
-- [ ] Capture repo-clone request and design | Preserve snapshot behavior and define separate full-checkout artifact contract.
+- [ ] Capture repo-clone request | Preserve snapshot behavior and define separate full-checkout artifact contract.
 - [ ] Add full-checkout archive option | Package the actual CI workspace and .git metadata without reconstruction.
 - [ ] Publish separate CI clone artifact | Upload exact-head archive alongside the existing source snapshot.
 - [ ] Add archive integrity tests | Verify history, refs, commit identity, credentials and extraction.
