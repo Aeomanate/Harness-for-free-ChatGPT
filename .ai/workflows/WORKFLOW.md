@@ -89,6 +89,71 @@ Do not infer one capability from another. Connector access does not prove that a
 
 Report these fields without collapsing them into one generic blocker: **local execution**, **remote observation**, **remote CI trigger**, **exact-head CI result**, **validation mode/scope**, **snapshot artifact status and manifest head**, **repository/head**, **workflow/event**, **evidence link**, **missing checks or next permitted event**.
 
+## Local tool discovery and capability verification
+
+Before reporting a task-required capability as unavailable, inspect the current execution environment. The inventory is task-scoped; do not dump the complete PATH or assume that the local session and hosted CI runner have identical tools.
+
+1. Identify the concrete capability needed by the task, such as a shell, version-control client, language runtime, build system, test runner, browser, document converter or media utility.
+2. Check relevant executables with `command -v` (or the platform equivalent). Record the resolved path and query the tool's version. Check relevant libraries separately through their runtime's import or package-resolution mechanism.
+3. Verify the capability at the level the task needs. A version string proves that an executable responds; a minimal command, test or runtime probe establishes whether it can perform the required operation.
+4. For browser automation, inspect the automation library and browser executable independently. Playwright's managed-browser listing describes its own browser cache; also check system-installed Chromium/Chrome/Firefox binaries. When using a system browser, pass its exact executable path to the automation library and run a minimal page-navigation or DOM smoke test. Record the browser version returned by the launched process.
+5. Classify each relevant result as locally runtime-verified, installed but not runtime-verified, available only in hosted CI, or unavailable in the inspected environment. Do not infer local availability from a CI workflow or CI availability from a local installation.
+6. Report only the relevant subset, with paths, versions and verification results. Keep environment-specific inventories in the owning task artefact; shared workflow documentation describes the method rather than promising a fixed toolset.
+7. Do not install packages, download browser binaries or change the environment without explicit user approval. If a required capability is absent, first check for an already-installed equivalent before reporting the blocker.
+
+A useful shell preflight is:
+
+```sh
+for name in chromium chromium-browser google-chrome firefox git node npm python3 pytest playwright; do
+  path=$(command -v "$name" 2>/dev/null || true)
+  if [ -n "$path" ]; then
+    printf '%-18s %s\n' "$name" "$path"
+  fi
+done
+```
+
+For example, `chromium --version` and `playwright --version` establish separate executable versions. A successful Playwright launch with an explicit system-browser path establishes that the two tools work together in the current environment.
+
+## Local and remote CI capability
+
+Assess local execution, remote observation and remote CI execution independently. A missing local checkout establishes only that local repository commands and tests cannot run in the current workspace.
+
+### Capability states
+
+- **Local execution:** `available`, `partial` or `unavailable`. Base this on the actual checkout, required tools, dependencies and permissions in the current environment.
+- **Remote observation:** `available`, `unavailable` or `unknown`. This describes whether the GitHub Connector can inspect the relevant repository, workflow definitions, refs, PRs, runs and logs.
+- **Remote CI trigger:** `available`, `pending`, `blocked` or `unknown`. `Available` requires an enabled workflow, a matching event/action and branch filter, satisfied job-level conditions, required permissions and a permitted repository operation that can produce the event. `Pending` means a valid trigger exists but has not occurred; name the actor or lifecycle event still required. `Blocked` requires evidence that no permitted trigger can run the required validation or that a required permission/condition is unavailable.
+- **Exact-head CI result:** `absent`, `queued`, `in progress`, `passed`, `failed`, `cancelled`, `skipped` or `stale/unrelated`. A skipped, cancelled, absent or stale run is never a pass.
+
+Do not infer one capability from another. Connector access does not prove that a workflow can run; a missing checkout does not prove that GitHub-hosted CI cannot run; a configured workflow event does not prove that its job-level conditions will pass.
+
+### Decision procedure
+
+1. Resolve the repository, target branch, exact current head, active PR and base/head relationship through the Connector. Keep those identities in the report.
+2. Assess local execution separately. If the checkout or required tools are missing, state exactly which local checks are unavailable.
+3. For broad repository inspection, use the current repository's canonical recovery path. In Harness, follow **Start in the Harness repository itself**: inspect exact-head push and PR runs, install and verify the matching Actions snapshot, and use the Git Data API materializer only when no permitted CI event can produce the snapshot or a diagnosed artifact failure prevents recovery. In a consumer, follow the target integration guide and verify the generated work-context package and manifest at their exact target and Harness revisions. In a consumer, follow the target integration guide and verify the generated work-context package/manifest at its exact target and Harness revisions. If the applicable recovery path cannot complete, restrict work to focused Connector reads/checks and do not claim local or repository-wide validation.
+4. Independently inspect the relevant workflow at the current repository revision. Verify that it is enabled and inspect its event types, action filters, branch filters, job-level `if` conditions, routing helpers, step-level conditions and permissions. A matching `on` declaration alone does not prove that the required job or step will execute.
+5. Identify the permitted event that can produce the required validation:
+   - A meaningful commit pushed to a short-lived branch can use a configured `push` event. Do not create a no-op or evidence-only commit just to start CI.
+   - PR opened/reopened/ready/edited events are usable only when their configured action and job conditions match. The user owns draft-to-ready transitions; never change readiness to obtain CI without explicit authorization.
+   - If same-repository PR `synchronize` is deliberately suppressed because the corresponding push event validates the same commit, inspect that push run. A skipped duplicate event is not evidence that the commit was validated.
+   - Respect branch-specific routing. A workflow may start on a protected-branch push while its validation route intentionally runs scan-only checks.
+6. Inspect workflow runs for the exact commit and event. Match the workflow identity, event, branch, PR association and tested commit. For PR events, inspect the event/PR head and the proposed merge ref according to the workflow's semantics; do not assume the run's `head_sha` is always the PR source SHA.
+7. Classify the run accurately. Queued/in-progress means pending; completed success means passed only for the matching validation; failure means failed; cancellation and skip remain distinct; a run for another head is stale/unrelated. Inspect step outcomes to identify its actual scope: scan-only, format-only, fast or full. Never describe a fast or format-only run as full validation.
+8. Check snapshot output separately from the CI result. Verify whether the workflow's conditions expected an artifact for that event, then inspect the artifact name and manifest commit. In the current Harness CI, snapshot generation is configured for eligible push events and draft-PR events; a non-draft PR full-validation event does not itself promise a snapshot artifact. A missing artifact is a separate snapshot limitation, not proof that CI did not run or that its checks failed. A successful CI run does not prove that a snapshot artifact was uploaded or that its manifest matches the intended head.
+9. If no permitted event exists, or a required permission/condition prevents it, report the exact workflow rule or permission and the evidence. Do not substitute manual dispatch or a reassurance rerun. Follow the CI resource budget in the execution standards.
+
+### Regression scenarios
+
+- **Missing local checkout, remote CI available:** the Connector can read the PR and workflow; the workflow is enabled; a matching permitted push or PR lifecycle event exists. Report local execution unavailable, remote observation available and remote CI available/pending. Inspect the matching exact-head run after the event. Never report CI blocked because the checkout is missing.
+- **Missing local checkout, remote CI unavailable:** the Connector cannot inspect the workflow/run evidence, or the workflow is disabled/has no matching permitted trigger, or its required job condition/permission cannot be satisfied. Report local execution and remote CI separately, identify the evidence gap or concrete blocker, and do not claim a run passed.
+- **Duplicate PR synchronize event:** when the configured job intentionally skips a same-repository synchronize event, find the corresponding push run for the same commit. If no matching run exists, validation remains absent/pending; the skip is not a pass.
+- **Stale successful run:** a successful run belongs to an earlier head or a different PR/event. Report it as stale/unrelated and do not use it as current-head validation.
+
+### Required status report
+
+Report these fields without collapsing them into one generic blocker: **local execution**, **remote observation**, **remote CI trigger**, **exact-head CI result**, **validation mode/scope**, **snapshot artifact status and manifest head**, **repository/head**, **workflow/event**, **evidence link**, **missing checks or next permitted event**.
+
 ## Start in a consuming repository
 
 Follow the [target repository integration guide](../../tools/harness/integration/README.md) for the single canonical procedure covering submodule setup, AI-instruction discovery and reorganization, instruction authority, CI wiring, work-context creation and reading order. Do not duplicate those consumer-specific steps or rules in this workflow.
