@@ -102,7 +102,7 @@ jobs:
       protected_branches: main,dev
 ```
 
-Use the consumer's actual long-lived branch names instead of copying `main,dev` blindly. A consumer with a different branch model must list its own protected branches and patterns. Pin the reusable workflow to the exact commit SHA of the latest stable Harness release, matching the submodule gitlink. The workflow needs `contents: write` only for the final Git ref deletion and `pull-requests: read` to detect other open PRs. It does not modify PR state, merge anything, run CI or touch release tags.
+Use the consumer's actual long-lived branch names instead of copying `main,dev` blindly. A consumer with a different branch model must list its own protected branches and patterns. Pin the reusable workflow to the exact commit SHA of the latest stable Harness release containing the active consumer pin policy, matching the submodule gitlink. The example verifies the policy marker before recording the pin. If the latest stable release lacks that marker, wait for the first policy-bearing stable release before integrating. Existing consumers retain their current pin behavior during this rollout. The workflow needs `contents: write` only for the final Git ref deletion and `pull-requests: read` to detect other open PRs. It does not modify PR state, merge anything, run CI or touch release tags.
 
 A close event is the cleanup trigger for both merged and unmerged PRs. If another open PR still uses the same source branch, cleanup is deferred; that later PR's close event gets another cleanup attempt. If new commits were pushed after closure, cleanup is skipped so unrelated work is not lost. Fork branches are never deleted by the target repository workflow.
 
@@ -125,16 +125,21 @@ For a staged `main <- dev <- feature/*` repository, a typical caller pushes to `
 Choose one stable path; examples use `.harness/`.
 
 ~~~sh
+set -euo pipefail
 git submodule add https://github.com/Aeomanate/Harness-for-free-ChatGPT.git .harness
 stable_tag="$(curl -fsSL https://api.github.com/repos/Aeomanate/Harness-for-free-ChatGPT/releases/latest | jq -er '.tag_name')"
-git -C .harness fetch --tags
-git -C .harness checkout "$stable_tag"
+git -C .harness fetch --tags origin
+git -C .harness checkout --detach "$stable_tag"
+if ! git -C .harness show "HEAD:tools/harness/core/consumer-pin-policy.json" | jq -e '.schema_version == 1 and .policy == "stable-release" and .active == true' >/dev/null; then
+  printf 'Latest stable Harness release %s does not yet include the active consumer pin policy. Wait for the first policy-bearing stable release before integrating.\n' "$stable_tag" >&2
+  exit 1
+fi
 git -C .harness rev-parse HEAD
 git add .gitmodules .harness
 git commit -m "Add shared work harness submodule"
 ~~~
 
-Commit the gitlink. The target records the exact commit for the latest stable Harness release. Set every reusable-workflow caller to that same commit SHA. CI passes the exact selected SHA; manual work-context builds should pass the committed gitlink SHA with `--harness-commit`.
+Commit the gitlink. The target records the exact commit for the latest stable Harness release containing the active policy marker. Set every reusable-workflow caller to that same commit SHA. CI passes the exact selected SHA; manual work-context builds should pass the committed gitlink SHA with `--harness-commit`.
 
 Use the canonical URL `https://github.com/Aeomanate/Harness-for-free-ChatGPT.git`. Initialize only the Harness submodule after cloning with `git submodule update --init -- .harness`.
 
@@ -273,7 +278,7 @@ Example consumer configuration:
 
 The timestamp is the exact UTC time when the Harness submodule was first integrated. The checker uses each commit's author timestamp; a commit strictly before the configured timestamp is legacy, while a commit at or after it is enforced. Set `pre_integration_mode` to `enforce` when the consumer wants old commits to become blocking. If no integration timestamp is configured, automatic mode enforces every commit. Do not use PR-number cutoffs or weaken other CI gates.
 
-The optional `synchronization-head-ref` and `synchronization-base-ref` inputs identify one same-repository branch synchronization PR. Configure both or neither. Commit-subject validation is skipped only when the PR's head/base refs match that configured direction, the head belongs to the same repository, and both PR SHAs equal the current remote source and target refs. The exemption is recorded in the revision manifest and commit-check report. For that exact current synchronization PR, the consumer freshness gate also skips only the target-base Harness-path comparison: the merge candidate already includes the current target branch, so those base-side changes are the synchronization being validated rather than stale feature work. It still compares the tested Harness workflow SHA with the latest stable Harness release commit and runs merge-candidate, workflow, target and repetition checks. Stale heads/bases, forks, other branch pairs and ordinary feature PRs receive normal commit and freshness validation. The default is no exemption.
+The optional `synchronization-head-ref` and `synchronization-base-ref` inputs identify one same-repository branch synchronization PR. Configure both or neither. Commit-subject validation is skipped only when the PR's head/base refs match that configured direction, the head belongs to the same repository, and both PR SHAs equal the current remote source and target refs. The exemption is recorded in the revision manifest and commit-check report. For that exact current synchronization PR, the consumer freshness gate also skips only the target-base Harness-path comparison: the merge candidate already includes the current target branch, so those base-side changes are the synchronization being validated rather than stale feature work. It still compares the tested Harness workflow SHA with the latest policy-bearing stable Harness release commit and runs merge-candidate, workflow, target and repetition checks. Stale heads/bases, forks, other branch pairs and ordinary feature PRs receive normal commit and freshness validation. The default is no exemption.
 
 The reusable workflow routes branch pushes before checkout: if an open PR already owns the branch, the push run exits without duplicating validation. It validates the configured Harness path as a direct submodule gitlink, rejects symlink escapes, verifies the `.gitmodules` URL and submodule origin are the canonical Harness repository, and initializes only that submodule (not arbitrary target submodules). It selects the exact Harness reusable-workflow commit exposed by `job.workflow_repository`, `job.workflow_ref` and `job.workflow_sha`, then initializes nested modules at the gitlink revisions recorded by that commit (never remote branch tips). The selected workflow commit is checked against the committed `.harness/` gitlink and the commit resolved from the latest stable GitHub Release. Any mismatch fails the run; the agent prepares a focused, reviewed consumer pin-refresh PR, then rebuilds the work context. The agent owns detection, branch/PR preparation, exact-SHA updates, validation and follow-through without waiting for a separate user reminder. The consumer owner retains review, readiness, approval and merge authority.
 
@@ -295,19 +300,19 @@ Each counted dev merge creates an immutable `1.M.D-dev` tag and a GitHub pre-rel
 
 After each main release, merge `main` back into `dev` before accepting another feature PR. The repository automatically deletes merged feature branches; release tags are independent Git refs and remain intact.
 
-This release policy applies only to Harness. Consumers independently choose their own branches, CI workflow count, release model and tag policy; the submodule and reusable-workflow callers must still pin the latest stable Harness release by exact commit SHA.
+This release policy applies only to Harness. Consumers independently choose their own branches, CI workflow count, release model and tag policy. Once the policy marker is present in a published stable release, the submodule and reusable-workflow callers pin that exact release commit. Before then, existing consumer pins remain unchanged and new integrations wait for the policy-bearing release.
 
 ## Post-integration Harness refresh
 
-Harness pin changes are explicit, agent-managed and reviewed. For consumer work explicitly authorized by the user, the agent proactively resolves the latest published stable Harness release and checks the consumer gitlink and every reusable-workflow caller against its exact commit SHA at session start and continuation. Harness `dev` commits and development pre-releases do not trigger consumer refreshes. When a new stable release is published, the agent performs the stable-release refresh sequence below, including preparing and validating the focused consumer PR. The agent continues after owner-controlled merges by verifying the new repository state and refreshing affected feature PRs only after their stable-release freshness failures appear. The consumer owner retains PR review, readiness, approval and merge authority. CI remains read-only: it never mutates pins, branches or PRs, and never creates a CI-generated pin-update PR. Consumers use one exact immutable commit SHA; no mutable release alias is used.
+Harness pin changes are explicit, agent-managed and reviewed. For consumer work explicitly authorized by the user, the agent resolves the latest stable Harness release and inspects its policy marker at session start and continuation. While the marker is absent, existing consumers using the development workflow retain the legacy dev baseline; no stable pin refresh is prepared, and new integrations wait for the policy-bearing release. When the marker appears in a published stable release, the agent compares the consumer gitlink and every reusable-workflow caller with that exact commit SHA, then prepares the focused reviewed refresh PR when needed. The agent continues after owner-controlled merges by verifying the new repository state and refreshing affected feature PRs only after their stable-release freshness failures appear. The consumer owner retains PR review, readiness, approval and merge authority. CI remains read-only: it never mutates pins, branches or PRs, and never creates a CI-generated pin-update PR. Consumers use one exact immutable commit SHA; no mutable release alias is used.
 
-The Harness stale-consumer scanner remains in legacy mode while the latest published stable release lacks `tools/harness/core/consumer-pin-policy.json`. The marker activates stable-pin enforcement with the first policy-bearing stable release.
+Consumer CI selects the legacy dev baseline and the stale-consumer scanner remains disabled while the latest published stable release lacks `tools/harness/core/consumer-pin-policy.json`. The marker activates exact stable-pin enforcement and stale-consumer scanning together in the first policy-bearing stable release.
 
 ### Migration from pre-policy pins
 
-A consumer pinned to a commit that predates this policy continues to execute the workflow code at that commit. The policy activates only after a reviewed consumer PR updates both `.harness` and every reusable-workflow caller to the exact commit of the first stable release containing it. Updating only one side fails the exact-SHA gate. Publishing the release alone does not change the workflow code at the consumer's pinned commit.
+A consumer pinned to a commit that predates this policy continues to execute the workflow code at that commit. New development-workflow code selects the legacy dev baseline while the latest stable release lacks the marker. The policy activates for a consumer after a reviewed PR updates both `.harness` and every reusable-workflow caller to the exact commit of the first stable release containing it. Updating only one side fails the exact-SHA gate. Publishing the release alone does not change the workflow code at the consumer's pinned commit.
 
-1. When a new stable Harness release is published, proactively create a focused PR to the consumer's selected integration branch. Update `.harness` and every reusable-workflow caller to the exact same stable-release commit SHA. Do not refresh consumers because Harness `dev` advances.
+1. When the first policy-bearing stable Harness release is published, proactively create a focused PR to the consumer's selected integration branch. Update `.harness` and every reusable-workflow caller to the exact same stable-release commit SHA. Do not refresh consumers because Harness `dev` advances.
 2. Validate the consumer pin-refresh PR through the consumer's normal owner-controlled PR process. Do not update feature PR branches as part of this integration-branch refresh.
 3. After the refresh PR merges, let the consumer's integration-branch scan publish `Harness freshness` failures for open feature PRs that still carry the prior stable-release context. Do not refresh those feature branches before their failure is observed.
 4. After each feature PR fails, stop implementation on that PR. Read the failing check and changed paths, then update that branch's `.harness` gitlink and every reusable-workflow caller to the exact latest stable-release SHA without rewriting its implementation history.
@@ -315,13 +320,13 @@ A consumer pinned to a commit that predates this policy continues to execute the
 6. Read the generated package index and manifest first. Reread both repositories' root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Apply the changed rules to the implementation before resuming.
 7. Rerun the freshness check and fast validation. Keep each PR blocked until its exact latest stable pin and work context are verified. Full validation remains the pre-merge gate.
 
-The exact configured same-repository `main` → `dev` synchronization PR may skip only target-base path comparison after its refs and SHAs match current remote refs. It must still use the exact latest stable Harness release commit. The canonical local gate checks the PR merge candidate so this narrow exception does not hide a stale ordinary feature PR.
+The exact configured same-repository `main` → `dev` synchronization PR may skip only target-base path comparison after its refs and SHAs match current remote refs. It must still use the exact latest policy-bearing stable Harness release commit. The canonical local gate checks the PR merge candidate so this narrow exception does not hide a stale ordinary feature PR.
 
 ## Harness-scoped PR freshness
 
-Exact configured synchronization PRs are a narrow exception to the target-base path comparison only when the same-repository head/base refs and SHAs match current remote refs. The merge candidate already includes the current target branch; the latest stable Harness release commit is still checked. Stale synchronization refs and ordinary feature PRs are not exempt.
+Exact configured synchronization PRs are a narrow exception to the target-base path comparison only when the same-repository head/base refs and SHAs match current remote refs. The merge candidate already includes the current target branch; the latest policy-bearing stable Harness release commit is still checked. Stale synchronization refs and ordinary feature PRs are not exempt.
 
-An open PR does not become stale merely because application code changes on its target branch or Harness `dev` advances. CI compares the PR head's actual merge base with the current consumer base and requires the tested Harness workflow revision to equal the latest stable Harness release commit.
+An open PR does not become stale merely because application code changes on its target branch or Harness `dev` advances. CI compares the PR head's actual merge base with the current consumer base and requires the tested Harness workflow revision to equal the latest policy-bearing stable Harness release commit.
 
 - Consumer-side Harness changes include the gitlink, Harness CI caller/configuration, Harness overlay, root/nested agent entrypoints, `.ai/` instructions/templates, GitHub integration configuration and consumer-local Harness scripts. `.ai/tasks/` records and generated artefacts are excluded as task history, not shared agent rules.
 - Harness-repository changes include root and nested agent entrypoints/index instructions, shared standards/workflows/roles, portable Harness tools, reusable consumer workflow definitions and supporting CI scripts.

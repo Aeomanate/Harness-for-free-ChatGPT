@@ -31,7 +31,7 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Require latest stable Harness release pin
+      - name: Require policy-bearing stable Harness release pin
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ github.token }}
@@ -52,16 +52,42 @@ jobs:
               core.setFailed('Latest Harness release is not a published stable version.');
               return;
             }
+            let marker;
+            try {
+              const response = await github.rest.repos.getContent({
+                owner: 'Aeomanate',
+                repo: 'Harness-for-free-ChatGPT',
+                path: 'tools/harness/core/consumer-pin-policy.json',
+                ref: version,
+              });
+              const file = response.data;
+              if (!file || file.type !== 'file' || file.encoding !== 'base64' || typeof file.content !== 'string') {
+                core.setFailed('The latest stable Harness release has an invalid consumer pin policy marker.');
+                return;
+              }
+              marker = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+            } catch (error) {
+              const status = Number(error?.status || error?.statusCode || error?.response?.status || 0);
+              if (status === 404) {
+                core.setFailed('Latest stable Harness release ' + version + ' does not contain the active consumer pin policy. Wait for the first policy-bearing stable release before integrating.');
+                return;
+              }
+              throw error;
+            }
+            if (marker.schema_version !== 1 || marker.policy !== 'stable-release' || marker.active !== true) {
+              core.setFailed('Latest stable Harness release ' + version + ' has an unsupported consumer pin policy marker.');
+              return;
+            }
             const resolved = await github.rest.repos.getCommit({
               owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT', ref: version,
             });
             const expected = resolved.data.sha;
             if (!/^[0-9a-f]{40}$/.test(expected || '')) {
-              core.setFailed('Latest stable Harness release did not resolve to a full commit SHA.');
+              core.setFailed('Policy-bearing stable Harness release did not resolve to a full commit SHA.');
               return;
             }
             if (pin[1] !== expected) {
-              core.setFailed('Harness gitlink is stale. Latest stable release ' + version + ' resolves to ' + expected + '; prepare a reviewed consumer pin-refresh PR, then rebuild and reread the work context.');
+              core.setFailed('Harness gitlink is stale. Policy-bearing stable release ' + version + ' resolves to ' + expected + '; prepare a reviewed consumer pin-refresh PR, then rebuild and reread the work context.');
               return;
             }
             const workflowDir = '.github/workflows';
