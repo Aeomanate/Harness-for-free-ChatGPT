@@ -274,7 +274,7 @@ A stable promotion advances `main` before the matching main-to-dev synchronizati
 - The main-to-dev synchronization PR (`main` → `dev`) is exempt only when its PR head SHA exactly equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt. The stable promotion PR (`dev` → `main`) is exempt only when its head SHA equals current `dev`.
 - The synthetic proposed merge-tree check remains mandatory. The synchronization gate does not replace merge-tree preservation validation.
 - A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
-- The Harness freshness gate runs on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev except the exact main-to-dev synchronization PR. The release-table checker retains its separate ready-for-review policy.
+- The Harness freshness gate runs on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev except the exact main-to-dev synchronization PR.
 - After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.
 
 

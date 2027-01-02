@@ -469,7 +469,15 @@ Original request:
 
 ### Snapshot-first verification evidence
 
-- Installed the exact-head Actions artifact for `0d99090c9b5fcdb4111b3363be1447655c45b17a`; its manifest verified 151 files and the same commit.
+- Installed the exact-head Actions artifact for `8b92e8b8982c12bfefdf823a51dcadece44afe58`; its manifest verified 151 files and the same commit.
 - The mandatory preflight receipt records 19 required source reads at that revision.
 - Runner, receipt, installer and commit-mapping self-tests passed against the installed snapshot.
 - Exact-head push CI completed all fast and full checks successfully. The PR merge candidate remains subject to its own current-base validation.
+
+### Top-30 repetition review
+
+- No identical file contents were found.
+- Repeated task titles, historical SHA-mapping rationales and CI result summaries are task-history/evidence records; retained.
+- Work-context rebuild and feature-refresh wording appears in both Harness and consumer entrypoints; retained because each entrypoint serves a distinct operating context.
+- Two PR10 credential-redaction notes are separate review-pass artefacts; retained.
+- Removed the duplicated release-table ready-for-review sentence from `.ai/workflows/WORKFLOW.md`.
