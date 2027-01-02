@@ -18,6 +18,7 @@ These tools are optional; use them when their output is relevant to the task.
 
 - [`record_preflight_receipt.sh`](record_preflight_receipt.sh) - validate a revision-bound manifest of required repository and materialized external sources; emit a metadata-only receipt with source hashes and completeness status. Read status is an explicit agent attestation.
 - [`run_preflight.py`](run_preflight.py) - emit generated work-context index/manifest first, then each repository's indexed instructions (or target fallback standards/workflows and nested agent files), task-required inputs and fresh per-repository receipts.
+- In consumer work-context packages, target `.harness/...` links resolve against the paired Harness root supplied with `--paired-root`; the Harness tree is not copied into the target snapshot.
 - [`test_run_preflight.sh`](test_run_preflight.sh) - verify indexed source ordering, paired repository roots, task inputs, external attachments, receipt freshness and missing-source failure.
 - [`test_preflight_receipt.sh`](test_preflight_receipt.sh) - exercise complete, optional-missing, missing, inaccessible, stale, partial and external-source receipt cases.
 
