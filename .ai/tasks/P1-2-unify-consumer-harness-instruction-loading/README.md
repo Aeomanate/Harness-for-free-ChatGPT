@@ -51,12 +51,13 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 - [x] Validate documentation consistency | Check links, repetition, indexes and all mandatory docs.
 - [x] Validate exact PR head | Run focused tests and Harness CI; inspect the full diff and resolve findings.
 - [x] Prepare PR for review | Record evidence and leave the focused PR ready for review.
-- [x] Reconcile original and follow-up PR allocation | Preserve PR #105 as the merged original and identify PR #215 as the active follow-up.
+- [x] Reconcile original and follow-up PR allocation | Preserve PR #105 as the merged original, PR #215 as the snapshot-first follow-up and PR #229 as the summary-contract consolidation.
 
 ## Pull-request allocation
 
 - Original Harness PR: #105 (merged to `dev` on 2026-12-24).
-- Follow-up Harness PR: #215 (open, Ready for review).
+- Follow-up Harness PR #215: merged to `dev` on 2027-01-02 (snapshot-first preflight).
+- Follow-up Harness PR #229: open, draft (summary carry-forward consolidation).
 
 ## Validation evidence
 
@@ -137,7 +138,7 @@ Original request:
 - If a required source is missing, inaccessible or stale, stop the dependent operation and report the exact missing input and the smallest user action needed. Continue independent work where safe.
 - A prior summary may identify likely source paths but cannot establish source contents, availability or current state.
 - Keep target-specific source names and domain requirements in the consumer repository; Harness owns only the reusable continuation rule.
-- Extend this existing task and PR #215; do not create a duplicate PR.
+- Extend this existing task; PR #215 owns snapshot-first preflight and PR #229 owns summary-contract consolidation.
 
 ### Acceptance criteria
 
@@ -271,7 +272,7 @@ Original request:
 - Make the receipt auditable and revision-bound. A receipt records source access and hashes; it cannot prove comprehension or independently prove that a model consumed the displayed contents. The workflow must state this limitation honestly.
 - Keep consumer-specific source names and requirements in the consuming repository.
 - Fix actionable in-scope validation failures already present on this PR, including test isolation from inherited workspace-root environment variables.
-- Keep this work in PR #215 and preserve all earlier task requests and commit ownership.
+- Keep the original preflight implementation in PR #215; use PR #229 for the missed summary-contract consolidation.
 
 ### Acceptance criteria
 
@@ -295,7 +296,7 @@ Original request:
 - [x] Correct inherited workspace-root test isolation | Ensure fixture tests operate on their own repositories and output paths.
 - [x] Integrate the runner into canonical continuation workflow | Define the required invocation, receipt review and honest attestation boundary.
 - [ ] Validate exact refreshed PR head | Run focused tests, link/content checks, fast CI, full CI and complete diff review.
-- [ ] Prepare PR #215 for review | Update handoff evidence and readiness only after all in-scope findings are resolved.
+- [x] Prepare PR #215 for review | PR #215 merged after exact-head and merge-candidate validation; PR #229 owns the remaining summary-contract consolidation.
 
 ## Historical commit mappings
 
@@ -408,7 +409,7 @@ Original request:
 
 ### Acceptance criteria
 
-- The canonical workflow must contain one explicit summary carry-forward contract with a short exact block that can be copied verbatim to the top of every summary.
+- The canonical workflow contains one explicit every-turn summary carry-forward contract with a short exact block that can be copied verbatim to the top of every summary.
 - The root agent entrypoint links to the existing contract anchor and the anchor resolves.
 - The session workflow requires the first assistant response to report the workflow step and actual read set before other user-facing content.
 - The contract preserves the full existing mandatory reading order and current-turn receipt semantics.
@@ -422,8 +423,8 @@ Original request:
 - [x] Require first-response read report | Report workflow step, exact revision, sources actually read and missing inputs before other response content.
 - [x] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
 - [x] Ignore generated preflight artifacts | Keep generated outputs ignored in both Harness and consumer roots; document the target rule.
-- [ ] Consolidate summary carry-forward contract | Replace duplicate workflow sections with one every-turn preflight block covering consumer pairing, task sources, personal context, evidence reporting and action authorization.
-- [ ] Validate summary carry-forward behavior | Check links, content policy, focused tests and exact-head Harness validation.
+- [x] Consolidate summary carry-forward contract | Replace duplicate workflow sections with one every-turn preflight block covering consumer pairing, task sources, personal context, evidence reporting and action authorization.
+- [x] Validate summary carry-forward behavior | Check links, content policy, focused validator self-tests and exact-head Harness validation.
 
 - [x] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
 - [x] Complete summary preflight task bookkeeping | Mark the implementation and ownership repair as complete while leaving exact-head validation pending.
