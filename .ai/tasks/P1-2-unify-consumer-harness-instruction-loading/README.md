@@ -116,6 +116,9 @@ Original request:
 | 811d14c02ca27ee7cd3eab0a1483af16f27272b5 | Unify consumer and Harness instruction loading | Scan materialized LFS objects without requiring Git LFS CLI | The commit adds scanning of downloaded LFS objects; map this exact SHA to a unique subtask. |
 | 1d61348c874f5ef18d97e671a8ec19920005b4d2 | Unify consumer and Harness instruction loading | Integrate receipt regression tests into fast and full CI | The task label exceeds the eight-word commit-subject limit; preserve the original commit with an exact SHA mapping. |
 | a59845c8ee6f99501f5c2a7d2aad646850e79728 | Unify consumer and Harness instruction loading | Fix shell variable expansion in receipt and audit tools | The task label exceeds the eight-word commit-subject limit; preserve the original commit with an exact SHA mapping. |
+| 65ff3799627ea3118a382e8d0b3eec3b3a79a0a7 | Unify consumer and Harness instruction loading | Capture snapshot-first preflight correction | Preserve the snapshot-bootstrap request capture commit without rewriting its malformed subject. |
+| 3e00852bf9611d3be10dc37ca7648b01ea087f02 | Unify consumer and Harness instruction loading | Bootstrap preflight from verified CI snapshots | Preserve the exact-head snapshot-first workflow correction without rewriting its subject. |
+| 08ec7a38b8d9d20d791e6d0aa33c14248b7f85a6 | Unify consumer and Harness instruction loading | Restore and adapt the mandatory preflight runner | Preserve the manifest-backed runner and receipt implementation without rewriting its subject. |
 
 
 ## Follow-up request - carry target-required source inputs through continuation
@@ -456,9 +459,9 @@ Original request:
 
 - [x] Capture snapshot-first preflight correction | Record the user's request, scope, acceptance criteria and implementation order before changing workflow or tooling.
 - [x] Bootstrap preflight from verified CI snapshots | Resolve the head, inspect push and PR runs, install the matching artifact and verify its manifest before local source processing.
-- [ ] Trigger an eligible snapshot run when needed | Inspect CI event conditions and use only a meaningful authorized task/implementation commit; never create no-op commits or alter PR readiness.
+- [x] Trigger an eligible snapshot run when needed | Inspect CI event conditions and use only a meaningful authorized task/implementation commit; never create no-op commits or alter PR readiness.
 - [x] Publish source snapshots before validation gates | Build and upload exact-head artifacts immediately after checkout and PR-context resolution so later validation stalls do not block source recovery.
 - [x] Restore and adapt the mandatory preflight runner | Ensure the referenced executable exists and supports manifest-backed snapshots without Git metadata.
-- [ ] Restrict Git Data API materialization to the final fallback | Document and test bounded retrieval, completeness checks and honest failure behavior.
+- [x] Restrict Git Data API materialization to the final fallback | Document and test bounded retrieval, completeness checks and honest failure behavior.
 - [ ] Add snapshot-first recovery and snapshot-mode receipt regression tests | Cover exact-head selection, artifact absence/staleness, permitted trigger decisions and manifest-backed receipts.
 - [ ] Validate the exact updated PR head | Run focused behavior tests, links/content/workflow checks, fast CI and applicable full CI; inspect the complete diff and artifact manifest.
