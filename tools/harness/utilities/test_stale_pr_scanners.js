@@ -112,6 +112,7 @@ async function testConsumerScanner() {
     core: { info() {}, warning() {} },
     currentHarnessSha: stableHarnessSha,
     currentHarnessVersion: '1.23.0',
+    policyActive: true,
     syncHeadRef: 'main',
     syncBaseRef: 'dev',
   });

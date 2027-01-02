@@ -148,6 +148,7 @@ test('scans every eligible open consumer PR and skips only forks', async () => {
     github, context: { repo: { owner: 'consumer', repo: 'ledger' }, runId: 123, runAttempt: 2 }, core,
     currentHarnessSha: sha('4'),
     currentHarnessVersion: '1.23.0',
+    policyActive: true,
   });
   assert.equal(created.length, 2);
   assert.deepEqual(created.map((entry) => entry.sha), [sha('5'), sha('6')]);
@@ -212,4 +213,33 @@ test('skips a stale scan result when a newer freshness status arrives during com
   assert.equal(reads, 2);
   assert.equal(f.calls.created.length, 0);
   assert.equal(f.calls.comments.length, 0);
+});
+
+test('keeps pre-policy consumer PRs untouched until a stable release activates the policy', async () => {
+  let listed = 0;
+  const github = { paginate: async () => { listed += 1; return []; }, rest: {} };
+  const core = { info() {}, warning() {} };
+  const result = await notifyStaleConsumerPrs({
+    github,
+    context: { repo: { owner: 'consumer', repo: 'ledger' }, runId: 123, runAttempt: 1 },
+    core,
+    currentHarnessSha: sha('4'),
+    currentHarnessVersion: '1.23.0',
+    policyActive: false,
+  });
+  assert.deepEqual(result, { scanned: 0, policyActive: false });
+  assert.equal(listed, 0);
+});
+
+test('requires an explicit policy activation state before scanning consumers', async () => {
+  await assert.rejects(
+    notifyStaleConsumerPrs({
+      github: { paginate: async () => [] },
+      context: { repo: { owner: 'consumer', repo: 'ledger' } },
+      core: { info() {}, warning() {} },
+      currentHarnessSha: sha('4'),
+      currentHarnessVersion: '1.23.0',
+    }),
+    /policy activation state is required/,
+  );
 });

@@ -94,7 +94,8 @@ jobs:
             const release = await resolveLatestStableHarnessRelease({ github });
             core.setOutput('version', release.version);
             core.setOutput('sha', release.sha);
-            core.info('[harness-ci] latest stable Harness release ' + release.version + ' at ' + release.sha);
+            core.setOutput('policy_active', String(release.policyActive));
+            core.info('[harness-ci] latest stable Harness release ' + release.version + ' at ' + release.sha + '; consumer policy active=' + release.policyActive);
 
       - name: Select exact reusable-workflow revision and pinned nested modules
         id: refresh
@@ -275,12 +276,13 @@ jobs:
 
       - name: Notify stale consumer PRs after scheduled scan and integration-branch push
         id: stale_prs
-        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && steps.refresh.outputs.harness_current_version != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && steps.refresh.outputs.harness_current_version != '' && steps.stable_release.outputs.policy_active == 'true' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
           HARNESS_CURRENT_VERSION: ${{ steps.refresh.outputs.harness_current_version }}
+          HARNESS_POLICY_ACTIVE: ${{ steps.stable_release.outputs.policy_active }}
           SYNC_HEAD_REF: ${{ inputs.synchronization-head-ref }}
           SYNC_BASE_REF: ${{ inputs.synchronization-base-ref }}
         with:
@@ -288,7 +290,7 @@ jobs:
           script: |
             const harnessDir = process.env.HARNESS_DIR;
             const { notifyStaleConsumerPrs } = require('./' + harnessDir + '/.github/scripts/notify-stale-consumer-prs.js');
-            await notifyStaleConsumerPrs({ github, context, core, currentHarnessSha: process.env.HARNESS_CURRENT_SHA, currentHarnessVersion: process.env.HARNESS_CURRENT_VERSION, syncHeadRef: process.env.SYNC_HEAD_REF, syncBaseRef: process.env.SYNC_BASE_REF });
+            await notifyStaleConsumerPrs({ github, context, core, currentHarnessSha: process.env.HARNESS_CURRENT_SHA, currentHarnessVersion: process.env.HARNESS_CURRENT_VERSION, policyActive: process.env.HARNESS_POLICY_ACTIVE === 'true', syncHeadRef: process.env.SYNC_HEAD_REF, syncBaseRef: process.env.SYNC_BASE_REF });
 
       - name: Validate PR commit subjects
         id: commit_messages

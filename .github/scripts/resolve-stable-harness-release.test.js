@@ -1,18 +1,20 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateStableHarnessRelease, resolveLatestStableHarnessRelease } = require('./resolve-stable-harness-release');
+const { POLICY_MARKER_PATH, validateStableHarnessRelease, resolveLatestStableHarnessRelease } = require('./resolve-stable-harness-release');
 const sha = 'a'.repeat(40);
 test('resolves the latest published stable release to its commit', async () => {
   const calls = [];
   const github = { rest: { repos: {
     getLatestRelease: async (args) => { calls.push(['release', args]); return { data: { tag_name: '1.23.0', draft: false, prerelease: false } }; },
     getCommit: async (args) => { calls.push(['commit', args]); return { data: { sha } }; },
+    getContent: async (args) => { calls.push(['policy', args]); return { data: { type: 'file', encoding: 'base64', content: Buffer.from(JSON.stringify({ schema_version: 1, policy: 'stable-release', active: true })).toString('base64') } }; },
   } } };
-  assert.deepEqual(await resolveLatestStableHarnessRelease({ github }), { version: '1.23.0', sha });
+  assert.deepEqual(await resolveLatestStableHarnessRelease({ github }), { version: '1.23.0', sha, policyActive: true });
   assert.deepEqual(calls, [
     ['release', { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT' }],
     ['commit', { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT', ref: '1.23.0' }],
+    ['policy', { owner: 'Aeomanate', repo: 'Harness-for-free-ChatGPT', path: POLICY_MARKER_PATH, ref: '1.23.0' }],
   ]);
 });
 test('rejects draft and prerelease metadata', () => {
@@ -35,4 +37,31 @@ test('fails when GitHub cannot resolve the latest stable release', async () => {
     getCommit: async () => { throw new Error('tag lookup failed'); },
   } } };
   await assert.rejects(resolveLatestStableHarnessRelease({ github }), /tag lookup failed/);
+});
+
+test('keeps pre-policy consumers in legacy mode when the latest stable release has no marker', async () => {
+  const github = { rest: { repos: {
+    getLatestRelease: async () => ({ data: { tag_name: '1.23.0', draft: false, prerelease: false } }),
+    getCommit: async () => ({ data: { sha } }),
+    getContent: async () => { throw Object.assign(new Error('Not Found'), { status: 404 }); },
+  } } };
+  assert.deepEqual(await resolveLatestStableHarnessRelease({ github }), { version: '1.23.0', sha, policyActive: false });
+});
+
+test('fails closed when the stable policy marker is malformed', async () => {
+  const github = { rest: { repos: {
+    getLatestRelease: async () => ({ data: { tag_name: '1.23.0', draft: false, prerelease: false } }),
+    getCommit: async () => ({ data: { sha } }),
+    getContent: async () => ({ data: { type: 'file', encoding: 'base64', content: Buffer.from('{bad json').toString('base64') } }),
+  } } };
+  await assert.rejects(resolveLatestStableHarnessRelease({ github }), /invalid JSON/);
+});
+
+test('fails closed when stable policy marker lookup fails for reasons other than a missing file', async () => {
+  const github = { rest: { repos: {
+    getLatestRelease: async () => ({ data: { tag_name: '1.23.0', draft: false, prerelease: false } }),
+    getCommit: async () => ({ data: { sha } }),
+    getContent: async () => { throw Object.assign(new Error('upstream unavailable'), { status: 500 }); },
+  } } };
+  await assert.rejects(resolveLatestStableHarnessRelease({ github }), /upstream unavailable/);
 });

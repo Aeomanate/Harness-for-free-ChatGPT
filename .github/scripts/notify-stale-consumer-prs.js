@@ -159,9 +159,14 @@ async function refreshOne({ github, core, owner, repo, pr, currentHarnessSha, cu
   }
 }
 
-async function notifyStaleConsumerPrs({ github, context, core, currentHarnessSha, currentHarnessVersion, syncHeadRef, syncBaseRef }) {
+async function notifyStaleConsumerPrs({ github, context, core, currentHarnessSha, currentHarnessVersion, policyActive, syncHeadRef, syncBaseRef }) {
   if (!/^[0-9a-f]{40}$/.test(currentHarnessSha || '')) throw new Error('Latest stable Harness release SHA is required');
   if (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.0$/.test(currentHarnessVersion || '')) throw new Error('Latest stable Harness release version is required');
+  if (typeof policyActive !== 'boolean') throw new Error('Stable consumer policy activation state is required');
+  if (!policyActive) {
+    core.info('[harness-freshness] latest stable Harness release ' + currentHarnessVersion + ' predates the consumer stable-pin policy; existing consumer PRs remain on their pinned workflow');
+    return { scanned: 0, policyActive: false };
+  }
   const { owner, repo } = context.repo;
   const targetUrl = context.runId
     ? 'https://github.com/' + owner + '/' + repo + '/actions/runs/' + context.runId + '/attempts/' + (context.runAttempt || 1)
@@ -172,6 +177,7 @@ async function notifyStaleConsumerPrs({ github, context, core, currentHarnessSha
   for (const pr of eligible) {
     await refreshOne({ github, core, owner, repo, pr, currentHarnessSha, currentHarnessVersion, syncHeadRef, syncBaseRef, targetUrl });
   }
+  return { scanned: eligible.length, policyActive: true };
 }
 
 module.exports = { notifyStaleConsumerPrs, refreshOne, parseMarker, isExactCurrentSyncPr };
