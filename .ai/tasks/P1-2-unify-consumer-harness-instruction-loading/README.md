@@ -119,6 +119,7 @@ Original request:
 | 65ff3799627ea3118a382e8d0b3eec3b3a79a0a7 | Unify consumer and Harness instruction loading | Capture snapshot-first preflight correction | Preserve the snapshot-bootstrap request capture commit without rewriting its malformed subject. |
 | 3e00852bf9611d3be10dc37ca7648b01ea087f02 | Unify consumer and Harness instruction loading | Bootstrap preflight from verified CI snapshots | Preserve the exact-head snapshot-first workflow correction without rewriting its subject. |
 | 08ec7a38b8d9d20d791e6d0aa33c14248b7f85a6 | Unify consumer and Harness instruction loading | Restore and adapt the mandatory preflight runner | Preserve the manifest-backed runner and receipt implementation without rewriting its subject. |
+| c07cfaa68856a5091d0ba6cb7b34f33b1f5c9df7 | Unify consumer and Harness instruction loading | Publish source snapshots before validation gates | Preserve the exact-head snapshot publication commit without rewriting its subject. |
 
 
 ## Follow-up request - carry target-required source inputs through continuation
