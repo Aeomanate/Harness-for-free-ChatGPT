@@ -30,25 +30,25 @@ The ownership boundaries are coherent. GitHub API behavior stays in `.github/scr
 
 ## Findings and corrections
 
-### F1 — Major: consumer CI activated stable pin enforcement before the marker
+### F1 - Major: consumer CI activated stable pin enforcement before the marker
 
 The resolver returned `policyActive`, but `.github/workflows/consumer-ci.yml` selected the stable SHA unconditionally. The latest stable release `1.23.0` does not contain the marker, and its own reusable workflow still compares consumer pins with the moving `dev` head. Consumers using the new development workflow could therefore fail before policy activation.
 
 **Correction:** `resolveConsumerHarnessBaseline` selects current `dev` while the marker is absent and the latest stable release after activation. The workflow records the selected channel and both stable-release metadata and selected-baseline evidence. The stale-consumer scanner remains gated by marker activation.
 
-### F2 — Major: initial setup recommended a pre-policy stable release
+### F2 - Major: initial setup recommended a pre-policy stable release
 
 The integration example resolved the latest stable release and checked its SHA without validating the marker. That could direct a new consumer to `1.23.0`, whose workflow still expects the legacy dev pin.
 
 **Correction:** the setup instructions and target workflow example verify the marker. They stop with an actionable wait message until a policy-bearing stable release is published. Existing consumers using the development workflow retain their legacy baseline during rollout.
 
-### F3 — Documentation style and rollout clarity
+### F3 - Documentation style and rollout clarity
 
 The root README used an explicit contrast construction for the Harness branch/release policy. Several integration paragraphs also described stable enforcement without its activation condition.
 
 **Correction:** the README now describes Harness ownership positively. The workflow and integration guides distinguish the pre-activation dev baseline from the post-activation stable baseline and explain the wait condition for new integrations.
 
-### F4 — Regression assertion after message terminology change
+### F4 - Regression assertion after message terminology change
 
 The first implementation commit changed the freshness failure message to refer to the selected baseline, while one publisher test still expected the old stable-release wording.
 
