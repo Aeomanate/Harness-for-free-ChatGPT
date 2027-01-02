@@ -39,18 +39,18 @@ P2 - Add on-demand access to Git history without changing the lightweight snapsh
 
 ## Subtasks
 
-- [ ] Capture repo-clone request | Preserve snapshot behavior and define separate full-checkout artifact contract.
-- [ ] Add full-checkout archive option | Package the actual CI workspace and .git metadata without reconstruction.
-- [ ] Publish separate CI clone artifact | Upload exact-head archive alongside the existing source snapshot.
-- [ ] Add archive integrity tests | Verify history, refs, commit identity, credentials and extraction.
-- [ ] Add explicit repo-clone retrieval request | Keep ordinary snapshot retrieval lightweight.
-- [ ] Update canonical recovery guidance | Document when and how to request the full repository archive.
+- [x] Capture repo-clone request | Preserve snapshot behavior and define separate full-checkout artifact contract.
+- [x] Add full-checkout archive option | Package the actual CI workspace and .git metadata without reconstruction.
+- [x] Publish separate CI clone artifact | Upload exact-head archive alongside the existing source snapshot.
+- [x] Add archive integrity tests | Verify history, refs, commit identity, credentials and extraction.
+- [x] Add explicit repo-clone retrieval request | Keep ordinary snapshot retrieval lightweight.
+- [x] Update canonical recovery guidance | Document when and how to request the full repository archive.
 - [ ] Validate and review implementation | Pass focused tests and exact-head CI without changing snapshot behavior.
 - [ ] Merge and use the new request | Merge to dev and retrieve the full archive from the resulting exact-head CI run.
 
 ## Pull-request allocation
 
-- Unassigned
+- PR #231: P2-1 - Repo cloning for AI from CI (draft, targets dev)
 
 ## Implementation plan
 
@@ -72,3 +72,11 @@ Upload the clone archive as a second artifact named `repo-clone-<exact-head-sha>
 - Keep checkout credentials disabled; reject any credential-bearing local Git configuration before archiving.
 - Test that extraction produces a functioning Git working tree at the exact requested commit with history and refs intact.
 - Validate that the existing snapshot artifact remains byte-for-byte contract-compatible and is still the default retrieval path.
+
+## Progress evidence
+
+- Exact-head push CI run #3884 passed. The existing source snapshot and separate repo-clone artifacts were both uploaded for the same head.
+- The repo-clone contract test passed, including snapshot preservation, direct extraction, exact commit/tree, branch/tag refs, history, object connectivity, archive digest/size and credential rejection.
+- Local shell syntax validation passed for 29 scripts; Markdown link validation scanned 86 files with no missing local targets.
+- Exact-head preflight opened all 19 required sources on the current implementation head before PR creation.
+- The repo-clone artifact was downloaded from its exact CI run and extracted as a working Git repository. Its HEAD and Git history were verified.
