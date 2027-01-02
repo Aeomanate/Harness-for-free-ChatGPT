@@ -41,7 +41,7 @@ P1 - The mandatory consumer preflight cannot complete against the generated work
 - [x] Implement paired-root path mapping | Resolve target `.harness/...` links through the paired Harness root without duplicating files.
 - [x] Add package-mapping regression coverage | Verify mapped sources, receipts, unsafe paths and missing paired sources.
 - [x] Restore Harness preflight ignore rules | Add and test the documented root `.gitignore` entries.
-- [ ] Run exact-head snapshot preflight | Verify package manifest, both root instruction sets and revision-bound receipts.
+- [x] Run exact-head snapshot preflight | Verified the exact-head CI package and manifest-backed Harness preflight; all 19 required sources opened and the receipt completed.
 - [ ] Validate and review the PR | Fix findings and pass the complete exact-head Harness CI gate.
 - [ ] Merge and record the outcome | Merge through the protected `dev` PR after user authorization.
 
@@ -51,4 +51,7 @@ P1 - The mandatory consumer preflight cannot complete against the generated work
 
 ## Validation evidence
 
-Record durable PR and artifact links here after exact-head validation. Keep transient run details in the PR handoff and GitHub Actions.
+- Exact-head CI run #3842 completed successfully; its source snapshot contains 155 manifest-listed files, all verified against Git blob hashes and sizes.
+- Manifest-backed preflight on that exact snapshot completed with 19/19 required sources opened and a receipt bound to the exact branch revision.
+- `test_preflight_receipt.sh` passed locally; the exact-head CI run passed the full repository validation, including the expanded paired preflight regression suite.
+- PR #230 remains a draft pending the user-controlled readiness transition.
