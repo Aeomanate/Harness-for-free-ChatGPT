@@ -4,6 +4,18 @@ ROOT="${HARNESS_WORKSPACE_ROOT:-${GITHUB_WORKSPACE:-$(git rev-parse --show-tople
 ROOT="$(cd "$ROOT" && pwd -P)" || { printf 'ERROR: Workspace root is unavailable\n' >&2; exit 1; }
 cd "$ROOT"
 
+REPO_CLONE=0
+usage() {
+  printf 'Usage: build_snapshot.sh [--repo-clone]\\n'
+}
+while (($#)); do
+  case "$1" in
+    --repo-clone) REPO_CLONE=1; shift;;
+    -h|--help) usage; exit 0;;
+    *) printf 'ERROR: Unknown argument: %s\\n' "$1" >&2; exit 2;;
+  esac
+done
+
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 command -v jq >/dev/null 2>&1 || fail 'Required utility missing: jq'
 command -v tar >/dev/null 2>&1 || fail 'Required utility missing: tar'
@@ -20,7 +32,7 @@ printf '[snapshot] prepare exact-head output directory\n'
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd -P)" || fail "Cannot resolve snapshot output directory: $OUT"
 [[ "$OUT" == "$ROOT/snapshot" ]] || fail "Snapshot output escaped the workspace: $OUT"
-for name in files.jsonl submodules.jsonl paths.list source.tar.gz snapshot.json; do
+for name in files.jsonl submodules.jsonl paths.list source.tar.gz snapshot.json repo-clone.tar.gz repo-clone.json; do
   [[ ! -L "$OUT/$name" ]] || fail "Snapshot output file must not be a symbolic link: $OUT/$name"
 done
 : > "$OUT/files.jsonl"
