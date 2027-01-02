@@ -6,7 +6,7 @@
 - Feature branch: `P1-10-stable-release-consumer-pin-policy`.
 - Review base: current `dev`, refreshed through exact-dev maintenance PR #233.
 - Review revision: refreshed feature branch tree.
-- Review status: architecture inventory and behavior review completed; final full PR validation remains pending.
+- Review status: architecture inventory and behavior review completed; exact-head full CI is the required merge gate.
 - Review comments and inline review threads: none were present at review time.
 
 ## Architecture inventory
@@ -76,8 +76,8 @@ The first ready-for-review body check rejected a release summary above the 120-c
 
 - Exact-dev refresh PR #233 merged into the feature branch after its full validation passed.
 - The local merge tree matched GitHub's proposed merge tree; `check_merge_tree_preserves_base.sh` passed.
-- The exact-head repo-clone artifact from CI run #3933 was verified by repository identity, commit, tree, archive size and SHA-256. The working Git repository contained 1,896 reachable commits and 121 refs.
+- The exact-head repo-clone artifact from CI run #3933 was verified by repository identity, commit, tree, archive size and SHA-256. The working Git repository contained 1,924 reachable commits and 121 refs.
 - Mandatory preflight on the exact current PR head opened all 19 required sources.
 - Resolver, freshness-publisher and stale-scanner tests passed locally (38/38 Node tests); the freshness shell self-test and shell syntax validation passed.
 - Content policy checks passed, including ASCII, citation, comment-style and em-dash checks.
-- PR body format validation passed on run #3929. Full 31-check adapter validation, workflow validation and exact-head CI run #3933 passed.
+- The implementation revision passed PR-body format validation, full 31-check adapter validation and workflow validation on CI run #3933. The current task-documentation revision must pass its own exact-head full CI before merge.

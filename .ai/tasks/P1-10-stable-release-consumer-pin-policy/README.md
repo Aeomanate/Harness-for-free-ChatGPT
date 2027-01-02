@@ -21,7 +21,7 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - Consumer CI must validate exact immutable revisions. CI remains read-only and must not update gitlinks, caller refs, branches or PRs.
 - A newer stable release may require a reviewed consumer refresh; a dev-only commit must not.
 - Harness's own feature-PR freshness checks continue to compare against Harness `dev`.
-- Scope is this Harness repository only. Do not modify consumer repositories. Target the Harness `dev` branch and keep the PR draft until the user decides otherwise.
+- Scope is this Harness repository only. Do not modify consumer repositories. Target the Harness `dev` branch. Keep the PR draft until the user explicitly approves readiness; merge only after the required checks pass.
 
 ## Acceptance criteria
 
@@ -50,11 +50,11 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - [x] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
 - [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head full CI after the activation-gate implementation.
 - [x] Reconcile historical commit ownership | Preserve implementation commits with exact SHA mappings rather than rewriting history.
-- [x] Reconcile PR state and current base | Merge current dev into the PR branch, revalidate the exact head and preserve the owner-controlled draft handoff.
+- [x] Reconcile PR state and current base | Merge current dev into the PR branch, revalidate the exact head and preserve the user-controlled readiness and merge handoff.
 
 ## Pull-request allocation
 
-- PR #228: open as a draft; exact-head full CI passed after the current-dev refresh. Await the user's readiness and merge decision.
+- PR #228: open and ready for review; exact-head full CI is required before merge.
 
 
 ## Historical commit mappings
