@@ -140,6 +140,21 @@ TASK
 | 0000000000000000000000000000000000000000 | Historical mapping validation | Restore historical mapping | Resolve ambiguous late task ownership. |
 TASK
   bash "$0" --root "$commit_tree" --subject '[Historical mapping validation] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping that resolves ambiguous late task ownership'
+  # Exact SHA mappings must short-circuit the expensive late-task reconciliation scan.
+  find_probe="$tmp/find-probe"
+  find_bin="$tmp/find-bin"
+  mkdir -p "$find_bin"
+  real_find="$(command -v find)"
+  cat > "$find_bin/find" <<'FIND'
+#!/usr/bin/env bash
+printf 'find\n' >> "$FIND_PROBE_LOG"
+exec "$REAL_FIND" "$@"
+FIND
+  chmod +x "$find_bin/find"
+  FIND_PROBE_LOG="$find_probe" REAL_FIND="$real_find" PATH="$find_bin:$PATH" \
+    bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' \
+      --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping before late-task reconciliation'
+  [[ "$(wc -l < "$find_probe" | tr -d ' ')" == 1 ]] || fail 'Exact SHA mapping did not short-circuit the late-task reconciliation scan'
   bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a SHA mapping for a shortened historical task title'
   bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Wrong historical label: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping when the legacy subtask label differs'
   task_present_commit_tree="$tmp/task-present-commit-tree"
@@ -410,14 +425,6 @@ find_unique_late_task_pair() {
 
 if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
   [[ -n "$HISTORY_ROOT" ]] || fail 'Subject must be: [Original task] actual backlog label: concise detail'
-  find_unique_late_task_pair "$HISTORY_ROOT" "$ROOT"
-  if (( LATE_TASK_MATCHES == 1 )); then
-    printf 'WARNING: commit subject omitted task metadata; accepted through one uniquely appended task/subtask entry: %s / %s. No history rewrite or per-SHA row required.\n' "$LATE_TASK_TITLE" "$LATE_TASK_ITEM"
-    exit 0
-  fi
-  if (( LATE_TASK_MATCHES > 1 )); then
-    printf '[task-check] WARNING: %s late task entries are possible owners; an exact SHA mapping is required to disambiguate.\n' "$LATE_TASK_MATCHES" >&2
-  fi
   SHA_MAPPING_MATCHES=0
   while IFS= read -r -d '' task_file; do
     if awk -F '|' -v wanted_sha="$COMMIT_SHA" '
@@ -453,6 +460,14 @@ if [[ ! "$SUBJECT" =~ ^\[([^]]+)\][[:space:]]+([^:]+):[[:space:]]+(.+)$ ]]; then
     exit 0
   fi
   (( SHA_MAPPING_MATCHES == 0 )) || fail "Ambiguous SHA-specific task mapping for commit $COMMIT_SHA"
+  find_unique_late_task_pair "$HISTORY_ROOT" "$ROOT"
+  if (( LATE_TASK_MATCHES == 1 )); then
+    printf 'WARNING: commit subject omitted task metadata; accepted through one uniquely appended task/subtask entry: %s / %s. No history rewrite or per-SHA row required.\n' "$LATE_TASK_TITLE" "$LATE_TASK_ITEM"
+    exit 0
+  fi
+  if (( LATE_TASK_MATCHES > 1 )); then
+    printf '[task-check] WARNING: %s late task entries are possible owners; an exact SHA mapping is required to disambiguate.\n' "$LATE_TASK_MATCHES" >&2
+  fi
   fail 'Subject must be task-linked, or one unique late task entry or exact commit SHA must be recorded in current task history'
 fi
 TASK="${BASH_REMATCH[1]}"

@@ -4,7 +4,7 @@ This file owns session lifecycle, repository synchronization and safe handoff.
 
 ## Session start and continuation gate
 
-Run the complete mandatory reading sequence from the root `INDEX.md` at the beginning of every new session **and every continuation** after interruption, context compaction, a generated summary or a handoff from another assistant/model. This is a hard gate before any user-facing answer or repository action, not merely before editing.
+Run the complete mandatory reading sequence from the root `INDEX.md` before any user-facing response or repository action on every incoming user turn. This includes session starts, continuations, status/explanation questions, approvals and short replies; no keyword or message-length exemption applies. Message intent determines authorized actions, not whether preflight runs.
 
 - Re-read the current root `INDEX.md`, README, AGENTS, assistant-operations map, every standard in the standards index and every workflow in the workflow index.
 - In a consuming repository, treat the target and Harness instructions as one combined mandatory set. Start with the generated work-context `INDEX.md` and `manifest.json`; read both root indexes and root agent entrypoints as the paired preflight defined there; then complete the full Harness and target reading orders and read the canonical consumer integration guide before task-specific analysis or repository action. The target index retains authority over its own required project documents; the Harness index retains authority over every shared standard and workflow.
@@ -14,12 +14,50 @@ Run the complete mandatory reading sequence from the root `INDEX.md` at the begi
 - Then reread the owning task record and only the artefacts needed to establish its current state.
 - Before planned implementation, resolve the task owner and record the user's request, scope, constraints, dependencies, acceptance criteria and complete subtask plan in the canonical task file; commit that record first. If a task omission is discovered after implementation has begun, continue safe work and repair it with a new task-record commit or exact-SHA mapping as defined in `TASKS_AND_COMMITS.md`; never rewrite existing commits for routine bookkeeping.
 - Search active and archived task records before creating a new task. Extend the best matching parent when the request fits; create a new task only for a distinct user-requested outcome. A prior summary is never a substitute for task capture.
-- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state.
-- If the complete reading set cannot be accessed, stop repository work and report the exact missing source; do not silently proceed from memory.
+- A prior-session summary is a navigation hint only. It may be incomplete or stale; it never substitutes for these source reads, authorizes an action, or establishes current branch/PR/CI state. Every generated summary must carry forward the mandatory first-action block defined below.
+
+## Session summary carry-forward contract
+
+Every assistant-generated session summary, context-compaction summary or handoff that may be used to continue repository work must begin with the block below, before status, history, links or plans. Copy it verbatim; do not shorten or paraphrase it. The block is a directive for the next turn, not evidence that preflight was completed.
+
+> **MANDATORY EVERY-TURN PREFLIGHT**
+> 1. Every incoming user turn (including continuations, `Continue`, status/why questions, approvals and short replies) triggers preflight before any response or action. No keyword or length exemption.
+> 2. Read current Harness `INDEX.md`, `README.md`, `AGENTS.md`, `.ai` entrypoints, all indexed standards/workflows and active task. Verify branch, exact revision, PR and CI state.
+> 3. Consumer work: start with generated work-context `INDEX.md`/`manifest.json`; read both target and Harness entrypoints, complete both reading sets, integration guide and applicable nested agent/tool instructions.
+> 4. Read task-required baselines, notes, examples, specs and artefacts from documented paths. Missing, inaccessible or stale sources: stop dependent work, report the exact blocker and continue only independent work.
+> 5. Read this summary as navigation and retrieve relevant personal context. First response reports workflow step, repository and exact revision, sources actually read, personal-context retrieval status and blockers. No progress update first.
+> 6. Prior summaries/receipts/reports are navigation only. Status/why do not authorize actions; approvals apply only to the pending explicit scope (`+` only confirms the immediately preceding approval). Never claim preflight passed if required sources are incomplete.
+
+The block must be the first content in every summary, including automatically generated or brief summaries. The next assistant must execute the complete preflight on current sources before replying. A prior summary, receipt or report never proves current compliance. Where the runner is required, run it after exact-head snapshot or work-context recovery and inspect fresh receipts; receipts prove access and hashes, not comprehension.
 
 ## Resolve repository state
 
 For either a consuming repository or the Harness repository, use the GitHub Connector to resolve the default branch, active branch/head and active pull request. Record the exact head SHA before inspecting or changing files.
+
+## Local tool discovery and capability verification
+
+Before reporting a task-required capability as unavailable, inspect the current execution environment. The inventory is task-scoped; do not dump the complete PATH or assume that the local session and hosted CI runner have identical tools.
+
+1. Identify the concrete capability needed by the task, such as a shell, version-control client, language runtime, build system, test runner, browser, document converter or media utility.
+2. Check relevant executables with `command -v` (or the platform equivalent). Record the resolved path and query the tool's version. Check relevant libraries separately through their runtime's import or package-resolution mechanism.
+3. Verify the capability at the level the task needs. A version string proves that an executable responds; a minimal command, test or runtime probe establishes whether it can perform the required operation.
+4. For browser automation, inspect the automation library and browser executable independently. Playwright's managed-browser listing describes its own browser cache; also check system-installed Chromium/Chrome/Firefox binaries. When using a system browser, pass its exact executable path to the automation library and run a minimal page-navigation or DOM smoke test. Record the browser version returned by the launched process.
+5. Classify each relevant result as locally runtime-verified, installed but not runtime-verified, available only in hosted CI, or unavailable in the inspected environment. Do not infer local availability from a CI workflow or CI availability from a local installation.
+6. Report only the relevant subset, with paths, versions and verification results. Keep environment-specific inventories in the owning task artefact; shared workflow documentation describes the method rather than promising a fixed toolset.
+7. Do not install packages, download browser binaries or change the environment without explicit user approval. If a required capability is absent, first check for an already-installed equivalent before reporting the blocker.
+
+A useful shell preflight is:
+
+```sh
+for name in chromium chromium-browser google-chrome firefox git node npm python3 pytest playwright; do
+  path=$(command -v "$name" 2>/dev/null || true)
+  if [ -n "$path" ]; then
+    printf '%-18s %s\n' "$name" "$path"
+  fi
+done
+```
+
+For example, `chromium --version` and `playwright --version` establish separate executable versions. A successful Playwright launch with an explicit system-browser path establishes that the two tools work together in the current environment.
 
 ## Local and remote CI capability
 
@@ -38,7 +76,7 @@ Do not infer one capability from another. Connector access does not prove that a
 
 1. Resolve the repository, target branch, exact current head, active PR and base/head relationship through the Connector. Keep those identities in the report.
 2. Assess local execution separately. If the checkout or required tools are missing, state exactly which local checks are unavailable.
-3. For broad repository inspection, use the current repository's canonical recovery path. In Harness, follow **Start in the Harness repository itself**: install and verify an exact-head Actions snapshot when available; otherwise use the Connector Git Data API and snapshot materializer. In a consumer, follow the target integration guide and verify the generated work-context package/manifest at its exact target and Harness revisions. If the applicable recovery path cannot complete, restrict work to focused Connector reads/checks and do not claim local or repository-wide validation.
+3. For broad repository inspection, use the current repository's canonical recovery path. In Harness, follow **Start in the Harness repository itself**: inspect exact-head push and PR runs, install and verify the matching Actions snapshot, and use the Git Data API materializer only when no permitted CI event can produce the snapshot or a diagnosed artifact failure prevents recovery. In a consumer, follow the target integration guide and verify the generated work-context package/manifest at its exact target and Harness revisions. If the applicable recovery path cannot complete, restrict work to focused Connector reads/checks and do not claim local or repository-wide validation.
 4. Independently inspect the relevant workflow at the current repository revision. Verify that it is enabled and inspect its event types, action filters, branch filters, job-level `if` conditions, routing helpers, step-level conditions and permissions. A matching `on` declaration alone does not prove that the required job or step will execute.
 5. Identify the permitted event that can produce the required validation:
    - A meaningful commit pushed to a short-lived branch can use a configured `push` event. Do not create a no-op or evidence-only commit just to start CI.
@@ -67,12 +105,54 @@ Follow the [target repository integration guide](../../tools/harness/integration
 
 ## Start in the Harness repository itself
 
-After the session start/continuation gate has established the current repository state and owning task, use the following exact-head snapshot procedure:
+After minimal root-entrypoint discovery and exact branch/head resolution, bootstrap the current source before invoking the preflight runner or using the Git Data API materializer.
 
-1. Prefer the exact-head Actions artifact `repo-snapshot-<head-sha>`. Install it with `tools/harness/core/install_snapshot.sh` and verify that its manifest commit equals the active branch head before broad scans or whole-repository checks.
-2. If unavailable, use `tools/harness/core/fetch_repo_snapshot.sh` with GitHub Connector Git Data API responses and unique blob retrieval. Run prepare, ingest, status and materialize, then verify the manifest commit.
-3. If neither snapshot path completes, state the limitation and use focused Connector reads/checks only. Never call a partial bundle a full snapshot or use a stale artifact.
-4. Find the canonical content owner before reading or editing dependent files.
+1. Reuse a snapshot already present in the current session only when its manifest repository and commit match the active repository and exact head. A prior summary, artifact name or successful CI status alone is insufficient.
+2. Inspect GitHub Actions runs for the exact head. Query `push` and `pull_request` events separately. For a same-repository PR, the `synchronize` job may be deliberately skipped; inspect the matching branch `push` run first. Verify workflow identity, branch, event, PR association and tested commit rather than relying on a run's `head_sha` alone.
+3. In the matching run's artifacts, look for `repo-snapshot-<head-sha>`. Download that artifact and install it with `tools/harness/core/install_snapshot.sh --artifact <downloaded-zip> --output <snapshot-dir>`. Verify that `_snapshot_manifest.json` names this repository and its `commit` exactly equals the active head before using the snapshot.
+   - **Repo clone request:** only when Git history, refs or Git metadata are needed, separately request `repo clone`. In the same exact-head run, download `repo-clone-<head-sha>`, verify `repo-clone.json` names the repository and exact commit, and verify the archive SHA-256 and byte count against the sidecar. Extract with `tar --no-same-owner -xzf repo-clone.tar.gz -C <destination>`; the archive contains a top-level `repository/` directory with a complete working tree and its `.git` directory. Verify `git -C <destination>/repository rev-parse HEAD` equals the requested head. Do not run the snapshot installer, `git init`, fetch, bundle import or Git Data API reconstruction. Do not download this larger artifact for ordinary source inspection.
+4. If no matching artifact exists, inspect the current `.github/workflows/ci.yml` event filters, job conditions, routing and snapshot-step conditions. In the current Harness workflow, a push to a short-lived branch can produce the source snapshot; the same-repository PR `synchronize` event is not the snapshot trigger. If no matching push run exists and a meaningful authorized task or implementation change is ready, commit and push that change on the task branch, then wait for the exact-head push run and artifact. Do not create a no-op/evidence-only commit, use manual dispatch, or change PR draft/ready state to obtain a snapshot.
+5. The CI workflow builds and uploads the exact-head snapshot immediately after checkout and PR-context resolution, before the long validation gates. Inspect the artifact while later validation is still running, and inspect its build/upload outcomes independently of the overall CI conclusion. Accept it only when the artifact name, run context and manifest commit match the active head. If the snapshot step failed or the artifact was not uploaded, identify the failed condition before selecting a fallback.
+6. Use `tools/harness/core/fetch_repo_snapshot.sh` only when the exact-head Actions artifact is unavailable and no permitted CI event can produce it, or when the matching snapshot build/upload has a diagnosed failure that cannot be corrected within the authorized work. The Connector Git Data API path requires a complete non-truncated recursive tree and every unique blob response. Connector response limits can prevent large snapshots from completing; verify `status` reports every unique blob present, then verify the materialized manifest commit. Any missing blob or truncated tree means the snapshot is incomplete.
+7. If neither snapshot path completes, use focused Connector reads/checks only and report the exact limitation. Never claim broad repository inspection or ask the user to upload the repository while the configured Actions snapshot path remains accessible.
+8. Find the canonical content owner before reading or editing dependent files.
+
+## Mandatory current-turn source preflight
+
+Run the preflight runner on every incoming user turn after the repository source has been bootstrapped from its verified exact-head snapshot or generated consumer work-context package. This is the first task-specific source-reading action and must finish before any user-facing response or repository action. The runner is not a bootstrap mechanism: do not invoke it before snapshot/package recovery. It reads the current indexed instruction set, emits the source contents into the current tool result and writes a fresh revision-bound receipt. A summary or receipt from an earlier turn never satisfies this gate, even when the Git revision is unchanged.
+
+For an installed Harness CI snapshot without Git metadata, the runner and receipt helper use the verified `_snapshot_manifest.json` commit/ref. They verify each emitted source against its recorded content hash; do not initialize a synthetic Git repository or substitute a different revision.
+
+Harness repository (set `ACTIVE_TASK_RECORD` to the current task record first):
+
+```bash
+python3 tools/harness/utilities/run_preflight.py \
+  --root "$PWD" \
+  --task-record "$ACTIVE_TASK_RECORD" \
+  --receipt-dir snapshot
+```
+
+Consumer repository with the Harness submodule (set `ACTIVE_TASK_RECORD` to the target task record and `WORK_CONTEXT_DIR` to the extracted package directory first):
+
+```bash
+python3 .harness/tools/harness/utilities/run_preflight.py \
+  --root "$PWD" \
+  --paired-root "$PWD/.harness" \
+  --package-root "$WORK_CONTEXT_DIR" \
+  --task-record "$ACTIVE_TASK_RECORD" \
+  --receipt-dir snapshot \
+  --external-source source-id=source-label=/absolute/path/to/required-attachment.txt
+```
+
+Both repository roots must ignore generated preflight output. Harness uses the root `.gitignore` rules `/snapshot/`, `__pycache__/` and `*.py[cod]`; each consuming repository must add the same rules to its own `.gitignore` before running the paired preflight. The regression test verifies receipt and bytecode ignore behavior in both roots.
+
+For paired consumer work, `--package-root` is required and its generated `INDEX.md` and `manifest.json` are emitted first. The runner then reads each repository root index and mandatory entrypoints, every standard and workflow linked from their indexes, and nested agent/tool instruction files. When a target index is absent, it reads all files under target `.ai/standards/` and `.ai/workflows/` and discovers nested agent/tool instruction files. The active task record and additional `--source ID=relative-path` or `--external-source ID=LABEL=absolute-path` inputs are emitted after both instruction roots. Repeat `--paired-root` for each additional repository instruction root. It emits each source between explicit delimiters and generates one `snapshot/preflight-receipt.json` per repository. Receipts contain source identities, hashes, byte counts, exact revision, invocation ID and completion status; they contain no source contents or external absolute paths.
+
+Inspect the complete current tool output. If output is truncated, a required source is missing, unreadable or stale, the preflight is incomplete. Reopen affected sources directly in complete sections and rerun before continuing. The runner removes a previous receipt before starting, so a failed run cannot leave an earlier success receipt in place.
+
+The receipt proves that the runner opened and emitted the identified source bytes for this invocation. The source list and read status remain an agent attestation; neither the receipt nor tool output proves semantic comprehension. The assistant must inspect the emitted contents. Never describe the receipt as proof that the model understood a source.
+
+A required source that is missing, inaccessible, stale or unverified blocks dependent work. Report the exact source and smallest recovery action. Optional work may continue only when independent of the missing source. Keep receipts under ignored `snapshot/` and include a sanitized receipt in the session handoff when it materially supports the work.
 
 ## PR review
 
@@ -109,24 +189,27 @@ Follow the independently loadable [PR review workflow](PR_REVIEW.md) and load th
 
 ## Harness freshness failure and context refresh
 
-The exact current configured same-repository synchronization PR is a narrow exception: its merge candidate already includes the current target branch, so only the target-base path comparison is skipped after the exact ref/SHA classifier passes. The tested Harness revision must still equal current Harness dev. Stale/fork synchronization PRs and all ordinary PRs targeting dev-including task, maintenance and documentation branches-receive the normal freshness gate.
+Consumer freshness uses the active Harness baseline. While the latest published stable release lacks the policy marker, consumers using the development workflow retain the current Harness `dev` head as their legacy baseline. Once the marker is present, the baseline becomes the latest published stable release. The committed submodule gitlink and every reusable-workflow caller must use the same exact commit SHA. After activation, Harness `dev` commits and development pre-releases do not make consumer pins stale. This consumer policy is separate from Harness's own PR freshness gate, which continues to compare Harness feature branches with current Harness `dev`.
 
-A failed `Harness freshness` check is a hard stop for implementation on that PR. It means shared instructions, scripts or the consumer's Harness integration changed after the work context was last validated.
+A failed `Harness freshness` check is a hard stop for implementation on that consumer PR. It means the consumer's base changed in Harness-owned paths or the validated Harness commit no longer matches the active Harness baseline.
 
-The agent owns proactive refresh execution throughout consumer work that the user has authorized. At session start and continuation, compare the consumer's committed Harness gitlink and every reusable-workflow caller with the exact current Harness `dev` SHA. When Harness `dev` advances, the agent initiates and carries out the consumer refresh sequence below without waiting for a separate user reminder. "Agent-managed" includes inspecting repository state, creating or updating the maintenance branch and PR, applying the exact pin changes, validating the PR, monitoring owner-controlled integration, and continuing the downstream feature refreshes. The active task's repository scope and explicit cross-repository authorization still apply; a Harness dependency alone does not authorize work in an independent consumer repository. The user retains review, readiness, approval and merge authority for consumer PRs; pause only at those owner-controlled transitions and resume the sequence when the repository state changes. CI remains read-only and never creates or updates pin-refresh PRs.
+The agent owns proactive consumer pin-refresh execution throughout consumer work that the user has authorized. At session start and continuation, resolve the latest published non-prerelease Harness GitHub Release and inspect its policy marker. While the marker is absent, keep existing consumer pins unchanged, preserve the legacy dev baseline for consumers using the development workflow, and defer new integrations. Once the marker is present, compare its release commit with the consumer's committed gitlink and every reusable-workflow caller. The first policy-bearing stable release activates the reviewed consumer refresh sequence below. The active task's repository scope and explicit cross-repository authorization still apply; a Harness dependency alone does not authorize work in an independent consumer repository. The user retains consumer PR review, readiness, approval and merge authority. CI remains read-only and never creates or updates pin-refresh PRs.
 
-1. When Harness dev advances, the agent proactively refreshes the consumer dev branch first through a focused, reviewed PR. Set the .harness gitlink and every reusable-workflow caller to the exact current Harness dev SHA. The agent performs these repository updates and prepares the PR; CI does not mutate pins, branches or PRs. Do not use mutable refs or silently alter a pin.
-2. Validate the exact consumer-dev refresh PR, resolve its CI findings and keep it available for the consumer owner to review and merge. Do not refresh feature PR branches yet. After the owner merges it, verify the merge and current consumer dev head before proceeding.
-3. After the dev refresh merges, allow the consumer dev-push scan to publish Harness freshness failures on open feature PRs that still carry the old Harness context. Do not refresh those feature branches before their failure is observed.
-4. For each failed feature PR, read the check and changed-path list. Determine whether the change is in Harness, the consumer or both; stop implementation on that PR until its context is refreshed.
-5. Update that feature branch's .harness gitlink and every reusable-workflow caller to the exact current Harness dev SHA, preserving implementation and commit history. Do not rewrite commits.
-6. Rebuild the work-context ZIP from the exact PR head and selected Harness commit. Verify the generated manifest's target head, current target base, selected Harness workflow SHA, current Harness dev SHA and committed gitlink.
-7. Read the generated package index and manifest first. Then reread both repositories' root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Complete both repositories' mandatory reading sets if their shared instruction roots changed.
-8. Compare the existing implementation and active task plan against the new requirements. Record changed decisions/subtasks in the owning task, then revise the implementation so it follows the updated rules. A reread without applying the changed requirements is not completion.
+### Migration from pre-policy pins
+
+A consumer whose gitlink and reusable-workflow callers point to a commit that predates this policy continues to execute the workflow code at that commit. New development-workflow code selects the legacy dev baseline while the latest stable release lacks the marker. The stable-release policy activates for a consumer after a reviewed PR updates both the gitlink and every caller to the exact commit of the first stable release containing it. Updating only one side fails the exact-SHA gate. Publishing the release alone does not change a consumer's pinned workflow.
+
+1. Resolve the latest stable release and inspect its policy marker. While the marker is absent, retain existing consumer pins and preserve the legacy dev baseline. Once the marker is present, verify that the consumer gitlink and every reusable-workflow caller use the exact stable release SHA. If they match, continue without refreshing.
+2. When a newer policy-bearing stable release makes the consumer pin stale, prepare a focused PR to the consumer's selected integration branch. Update the submodule gitlink and every reusable-workflow caller to the same exact stable-release SHA. Do not use mutable refs or silently alter a pin.
+3. Validate the exact consumer refresh PR and keep it available for the consumer owner to review and merge. After the owner merges it, verify the merge and current integration-branch head before proceeding.
+4. Let the consumer's scheduled or integration-branch scan publish `Harness freshness` failures on open feature PRs that still carry the prior stable-release context. Do not refresh those feature branches before their failure is observed.
+5. For each failed feature PR, read the check and changed-path list. Determine whether the change is in Harness or the consumer, then stop implementation on that PR until its context is refreshed.
+6. Update that feature branch's submodule gitlink and every reusable-workflow caller to the exact active stable-release SHA, preserving implementation and commit history. Do not rewrite commits.
+7. Rebuild the work-context ZIP from the exact PR head and selected Harness commit. Verify the generated manifest's target head, current target base, selected Harness workflow SHA, active baseline channel and SHA, latest stable release metadata and committed gitlink.
+8. Read the generated package index and manifest first. Then reread both repositories' root indexes/agent entrypoints and every changed instruction, standard, workflow, template, integration config and script. Apply the changed requirements to the implementation and task plan before resuming.
 9. Rerun the freshness check and relevant fast validation. Resume implementation only after freshness passes. Full validation remains the pre-merge gate.
 
-Do not refresh a PR merely because unrelated application files changed on its base. If the failing check reports a comparison or ownership error, treat it as a real blocker and resolve the comparison; never override or ignore it. Stale notifications must not change PR draft/ready state; the user retains review, ready-for-review and merge authority.
-
+After policy activation, do not refresh a PR merely because unrelated application files changed on its base or Harness `dev` advanced. Before activation, the legacy dev baseline retains the existing dev-based freshness behavior. If the failing check reports a comparison or ownership error, treat it as a real blocker and resolve the comparison; never override or ignore it. Stale notifications must not change PR draft/ready state; the user retains review, ready-for-review and merge authority.
 
 ## Git and handoff
 
@@ -205,5 +288,33 @@ A stable promotion advances `main` before the matching main-to-dev synchronizati
 - The main-to-dev synchronization PR (`main` → `dev`) is exempt only when its PR head SHA exactly equals the freshly fetched current `main` head; a fork or stale branch merely named `main` is not exempt. The stable promotion PR (`dev` → `main`) is exempt only when its head SHA equals current `dev`.
 - The synthetic proposed merge-tree check remains mandatory. The synchronization gate does not replace merge-tree preservation validation.
 - A missing/unresolvable branch ref is a failure, not a reason to skip the gate.
-- The Harness freshness gate runs on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev except the exact main-to-dev synchronization PR. The release-table checker retains its separate ready-for-review policy.
+- The Harness freshness gate runs on PR opened, synchronize, reopened and ready-for-review events for every PR targeting dev except the exact main-to-dev synchronization PR.
 - After synchronization, confirm the next feature merge increments the development counter from D=0 to D=1.
+
+
+## Git object history inventory
+
+Use `tools/harness/utilities/audit_git_objects.sh` when repository-integrity work requires an inventory of the Git objects available in a full local clone. The inventory covers reachable and unreachable objects present in the local object database, including commit and tag metadata, trees, historical blobs and materialized Git LFS objects. It records object IDs, refs, counts, generic finding categories and coverage without reproducing matched content.
+
+Harness repository command:
+
+```bash
+bash tools/harness/utilities/audit_git_objects.sh \
+  --output snapshot/git-object-inventory.json \
+  --fetch-lfs
+```
+
+Consumer repository command:
+
+```bash
+HARNESS_WORKSPACE_ROOT="$(git rev-parse --show-toplevel)" \
+  bash .harness/tools/harness/utilities/audit_git_objects.sh \
+  --output snapshot/git-object-inventory.json \
+  --fetch-lfs
+```
+
+The inventory reports generic confidentiality markers, common credential patterns, binary-format review requirements and object-store coverage. A custom pattern list may be supplied with `--denylist` or `--denylist-env`; keep sensitive pattern values outside the repository. The report stores the pattern-list hash and count without reproducing pattern values. Strict mode fails on credential matches, custom-pattern matches or incomplete coverage. CI runs the generic inventory with Git LFS fetching and archives its report; it does not require a custom pattern list or apply a document-specific clearance gate.
+
+Use a full checkout (`fetch-depth: 0`) so all advertised branches and tags are present. The scanner includes unreachable objects already present in the local object database. It cannot inspect server-side objects that GitHub does not advertise or make fetchable. If LFS pointers exist, coverage remains incomplete until their corresponding LFS objects are available and scanned; use `--fetch-lfs` when Git LFS and network access are available. Release assets are outside Git history and require a separate repository-release inventory.
+
+A non-text Git blob or LFS object is tagged `binary-review-required` and makes coverage incomplete. The scanner checks printable strings in binary data, but it does not decompress arbitrary archives or establish that opaque media is safe. Use format-specific extraction and review for ZIP-based documents, PDFs, images and other non-text objects. Do not mark the inventory complete while any binary-review count or missing-LFS count remains.

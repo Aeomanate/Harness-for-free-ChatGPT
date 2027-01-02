@@ -43,15 +43,15 @@ test('missing current Harness SHA publishes failure', async () => {
   const result = await f.run();
   assert.equal(result.state, 'failure');
   assert.equal(f.calls.statuses[0].state, 'failure');
-  assert.match(result.narrative, /missing or invalid current Harness dev SHA/);
+  assert.match(result.narrative, /missing or invalid selected Harness baseline SHA/);
   assert.equal(f.calls.statuses[0].description, 'FAIL b=- t=- c=-');
 });
 
-test('tested Harness revision different from current dev publishes failure', async () => {
+test('tested Harness revision different from selected baseline publishes failure', async () => {
   const f = fixture({ harnessTestedSha: sha('b'), currentHarnessSha: sha('d') });
   const result = await f.run();
   assert.equal(result.state, 'failure');
-  assert.match(result.narrative, /does not match current Harness dev SHA/);
+  assert.match(result.narrative, /does not match selected Harness baseline SHA/);
 });
 
 test('failed refresh preserves the previous successful revision marker', async () => {

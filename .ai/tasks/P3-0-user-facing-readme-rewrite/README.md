@@ -48,12 +48,12 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 
 ## Progress
 
-- Consumer pin contract: consumer CI requires the submodule gitlink and reusable-workflow callers to use the same exact current Harness `dev` commit. The integration guide's initial `main` checkout example now fetches and pins `dev`; manual work-context generation retains its tested `main` default.
+- Consumer pin contract: PR #228 introduces staged activation. Existing pre-policy consumers continue using the workflow behavior at their pinned revision; the first policy-bearing stable release activates stable-pin checks. New integrations wait for that release and reviewed migrations update the gitlink and every reusable-workflow caller to its exact commit.
 - README: added the consumer journey, owner decisions, capabilities, ownership boundaries, repository map and Harness release summary.
 - Validation: all local README links and anchors resolve; source claims match the current consumer CI and work-context contracts; direct positive phrasing is used throughout.
 - Task ownership: added an exact SHA mapping for the initial capture commit.
-- Overlap: reviewed open PRs #214 and #215, active branches and dev merges since synchronization PR #196; no duplicate outcome was found.
-- PR handoff: PR #216 is open as a draft. Exact-head CI [run #52290041968](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52290041968) passed commit-message/body checks, workflow definitions, fast checks, repetition review, patch-applier contract and snapshot generation. Harness freshness passed; version validation [run #52290041952](https://github.com/Aeomanate/Harness-for-free-ChatGPT/actions/runs/52290041952) passed. Full repository checks remain for the user-controlled ready transition.
+- Overlap: after PR #228 merged, PR #216 is the only open dev PR. PR #228 owns stable pin policy; PR #216 owns the root README overview. PR #234 only refreshed this feature branch; the canonical integration guide and target example remain owned by PR #228.
+- PR handoff: PR #216 remains a draft while its branch is refreshed and the README is reconciled with the stable-release pin policy. Exact-head full validation is required before the ready-for-review handoff and merge.
 
 ## Historical commit mappings
 
@@ -71,6 +71,7 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 ## Pull-request allocation
 
 - PR #216
+- PR #234: maintenance-only merge of exact current dev into this feature branch; no independent implementation.
 
 - [x] Preserve branch routing README anchor | Keep the existing workflow reference valid after the README rewrite.
 
@@ -101,9 +102,9 @@ PR #228 has merged the stable-release consumer pin policy into `dev`. It changes
 
 ### Subtasks
 
-- [ ] Capture stable-release guidance follow-up | Record PR #228 policy dependency and updated acceptance.
-- [ ] Refresh feature branch from current dev | Merge the exact current dev head and reread changed instructions.
-- [ ] Reconcile README pin guidance | Describe the active baseline and marker-gated stable activation.
-- [ ] Reconcile initial setup example ownership | Adopt PR #228's canonical example and remove duplicate dev-pin work.
+- [x] Capture stable-release guidance follow-up | Record PR #228 policy dependency and updated acceptance.
+- [x] Refresh feature branch from current dev | Merge the exact current dev head and reread changed instructions.
+- [x] Reconcile README pin guidance | Describe the active baseline and marker-gated stable activation.
+- [x] Reconcile initial setup example ownership | Adopt PR #228's canonical example and remove duplicate dev-pin work.
 - [ ] Validate final README and PR | Verify claims, links, anchors, style, repetition and exact-head CI.
 - [ ] Complete PR handoff | Update overlap review, PR body and readiness after validation.

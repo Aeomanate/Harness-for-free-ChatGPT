@@ -23,7 +23,7 @@ The [consumer integration guide](tools/harness/integration/README.md) owns the d
 - **CI scope:** adopt the reusable Harness baseline and choose project checks in [the target overlay](tools/harness/integration/README.md#add-the-target-overlay).
 - **Governance:** branch protection, required checks, merge permissions and cleanup settings remain owner-controlled.
 - **Optional automation:** choose the closed-PR branch cleanup workflow when useful.
-- **Harness revision:** reusable consumer CI requires the `.harness` gitlink and every Harness workflow caller to use the same exact current Harness `dev` commit. Pin updates are explicit, reviewed changes; CI reports stale pins.
+- **Harness revision:** consumer CI checks the `.harness` gitlink and every reusable-workflow caller against one exact active baseline. Existing pre-policy consumers continue using the workflow behavior at their pinned revision. Stable-release enforcement activates with the first published stable release containing the policy marker; new integrations wait for that release, and reviewed migrations update the gitlink and all callers to its exact commit together.
 
 Harness owns shared standards, workflows, tools, baseline adapter, reusable CI and the integration contract. Consumers own application code, domain requirements, project workflows, project checks, release policy and repository governance. Both instruction sets load together for generated work-context tasks.
 
@@ -40,8 +40,12 @@ Harness owns shared standards, workflows, tools, baseline adapter, reusable CI a
 | [`tools/harness/session/`](tools/harness/session/README.md) | Session patch-tool documentation |
 | [`.github/workflows/consumer-ci.yml`](.github/workflows/consumer-ci.yml) | Reusable consumer CI implementation |
 
+## Branch routing and cleanup
+
+Harness implementation PRs target `dev`. Stable promotion moves the exact current `dev` head to `main` through an explicit release PR; a `main`-to-`dev` synchronization follows before the next feature integration. The active `MainProtect` ruleset requires the `validate` check on both retained branches. See the [PR uniqueness and consolidation review](.ai/workflows/PR_REVIEW.md#pr-uniqueness-and-consolidation) and the [redundant branch cleanup procedure](.ai/workflows/WORKFLOW.md#redundant-branch-cleanup).
+
 ## Harness development and releases
 
 Harness uses `main ← dev ← feature/*`: feature PRs target `dev`, each accepted development merge publishes a pre-release, and a separate promotion moves reviewed `dev` to stable `main`. Stable promotion is an explicit release decision; `main` is synchronized back into `dev` before the next feature integration.
 
-Consumers choose their own branch, PR, CI and release models. See the [Harness release flow](INDEX.md#harness-release-flow) for versioning and publication details.
+Consumers choose their own branch, PR, CI and release models. See the [Harness release flow](#harness-development-and-releases) for versioning and publication details.
