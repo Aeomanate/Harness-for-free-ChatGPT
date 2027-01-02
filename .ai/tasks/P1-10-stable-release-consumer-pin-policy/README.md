@@ -44,13 +44,13 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - [x] Replace dev-first refresh guidance | Keep agent-managed reviewed refreshes tied to stable releases.
 - [x] Document policy-bearing release rollout | Explain that pre-policy consumers keep their pinned workflow behavior until both gitlink and caller move to the first stable release containing this policy.
 - [x] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
-- [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
+- [x] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
 - [x] Reconcile historical commit ownership | Preserve implementation commits with exact SHA mappings rather than rewriting history.
-- [ ] Reconcile PR state and current base | Record the live PR state, merge current dev and revalidate the exact head.
+- [x] Reconcile PR state and current base | Merge current dev into the PR branch, revalidate the exact head and preserve the owner-controlled draft handoff.
 
 ## Pull-request allocation
 
-- PR #228: open and currently ready for review; exact-head validation must be repeated after the current-dev refresh.
+- PR #228: open as a draft; exact-head full CI passed after the current-dev refresh. Await the user's readiness and merge decision.
 
 
 ## Historical commit mappings
