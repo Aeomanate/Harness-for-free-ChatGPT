@@ -1,6 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { POLICY_MARKER_PATH, validateStableHarnessRelease, resolveLatestStableHarnessRelease } = require('./resolve-stable-harness-release');
 const sha = 'a'.repeat(40);
 test('resolves the latest published stable release to its commit', async () => {
@@ -35,6 +37,7 @@ test('fails when GitHub cannot resolve the latest stable release', async () => {
   const github = { rest: { repos: {
     getLatestRelease: async () => ({ data: { tag_name: '1.23.0', draft: false, prerelease: false } }),
     getCommit: async () => { throw new Error('tag lookup failed'); },
+    getContent: async () => { throw new Error('marker lookup should not run after tag resolution fails'); },
   } } };
   await assert.rejects(resolveLatestStableHarnessRelease({ github }), /tag lookup failed/);
 });
@@ -64,4 +67,10 @@ test('fails closed when stable policy marker lookup fails for reasons other than
     getContent: async () => { throw Object.assign(new Error('upstream unavailable'), { status: 500 }); },
   } } };
   await assert.rejects(resolveLatestStableHarnessRelease({ github }), /upstream unavailable/);
+});
+
+test('keeps the policy activation marker present in every Harness source release', () => {
+  const markerPath = path.resolve(__dirname, '../../tools/harness/core/consumer-pin-policy.json');
+  const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'));
+  assert.deepEqual(marker, { schema_version: 1, policy: 'stable-release', active: true });
 });
