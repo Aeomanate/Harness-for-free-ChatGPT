@@ -45,7 +45,9 @@ SNAPSHOT_MANIFEST_SHA="$(sha256sum "$SOURCE/snapshot/snapshot.json" | awk '{prin
 bash "$SOURCE/tools/harness/core/build_snapshot.sh" --repo-clone
 [[ "$(sha256sum "$SOURCE/snapshot/source.tar.gz" | awk '{print $1}')" == "$SNAPSHOT_ARCHIVE_SHA" ]] || { echo "ERROR: source snapshot archive changed" >&2; exit 1; }
 [[ "$(sha256sum "$SOURCE/snapshot/snapshot.json" | awk '{print $1}')" == "$SNAPSHOT_MANIFEST_SHA" ]] || { echo "ERROR: source snapshot manifest changed" >&2; exit 1; }
-jq -e --arg head "$HEAD" --arg tree "$TREE" '.commit == $head and .tree == $tree and .archive == "repo-clone.tar.gz" and (.refs | length >= 3)' "$SOURCE/snapshot/repo-clone.json" >/dev/null
+ARCHIVE_SHA="$(sha256sum "$SOURCE/snapshot/repo-clone.tar.gz" | awk '{print $1}')"
+ARCHIVE_BYTES="$(wc -c < "$SOURCE/snapshot/repo-clone.tar.gz" | tr -d ' ')"
+jq -e --arg head "$HEAD" --arg tree "$TREE" --arg archive_sha "$ARCHIVE_SHA" --argjson archive_bytes "$ARCHIVE_BYTES" '.commit == $head and .tree == $tree and .archive == "repo-clone.tar.gz" and .archive_sha256 == $archive_sha and .archive_bytes == $archive_bytes and (.refs | length >= 3)' "$SOURCE/snapshot/repo-clone.json" >/dev/null
 mkdir "$TMP/extracted"
 tar -xzf "$SOURCE/snapshot/repo-clone.tar.gz" -C "$TMP/extracted"
 CLONE="$TMP/extracted/repository"
@@ -56,7 +58,8 @@ git -C "$CLONE" show-ref --verify --quiet refs/heads/main
 git -C "$CLONE" show-ref --verify --quiet refs/heads/history
 git -C "$CLONE" show-ref --verify --quiet refs/tags/v1
 [[ "$(git -C "$CLONE" rev-list --all --count)" == 3 ]] || { echo "ERROR: full commit history was not preserved" >&2; exit 1; }
-[[ -z "$(git -C "$CLONE" config --local --no-includes --get-regexp '^(http\\..*extraheader|credential\\.|includeIf\\.)' || true)" ]] || { echo "ERROR: archive contains credential configuration" >&2; exit 1; }
+git -C "$CLONE" fsck --full --no-reflogs --connectivity-only >/dev/null
+[[ -z "$(git -C "$CLONE" config --local --no-includes --get-regexp '^(http\..*extraheader|credential\.|includeIf\.)' || true)" ]] || { echo "ERROR: archive contains credential configuration" >&2; exit 1; }
 if tar -tzf "$SOURCE/snapshot/source.tar.gz" | grep -Eq '(^|/)\.git(/|$)'; then
   echo "ERROR: source snapshot unexpectedly contains Git metadata" >&2
   exit 1
