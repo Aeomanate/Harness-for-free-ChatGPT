@@ -50,6 +50,7 @@ P4 - housekeeping that corrects completed task state and keeps the active backlo
 ## Pull-request allocation
 
 - [PR #219](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/219) - merged into dev (merge commit 5472e28a34ff0a1b251bbf324ced5ff491b3bb65).
+- PR #235 - open draft, targeting `dev`; owns the eight-record archive follow-up.
 
 
 ## Follow-up request - verify open PRs and continue with backlog (2026-12-28)
@@ -132,7 +133,7 @@ Original request:
 ### Current repository state
 
 - PRs #228 and #216 have merged into dev; their exact-head full validation and post-merge CI/version/release workflows succeeded.
-- Current dev has no open PRs and the branch inventory contains only main and dev.
+- At follow-up capture, dev had no open PRs and the branch inventory contained only main and dev. The archive follow-up now has its own draft PR.
 - The latest development release is 1.23.29-dev.
 - The active task inventory contains eight additional records whose Harness-owned work is complete and whose implementation PRs are merged.
 - P1-1 task-first traceability remains active because its task record retains a separate consumer PR #41 handoff. That independent repository is outside the current authorization; preserve the task record and leave that follow-up untouched.
@@ -189,8 +190,8 @@ Archive destinations use the task name without the priority/subpriority prefix:
 ### Ordered subtasks
 
 - [x] Capture post-merge archive scope | Record the current no-open-PR state, merged evidence and completed task list.
-- [ ] Reconcile completed task records | Mark remaining subtasks and PR allocations complete using exact merged evidence.
-- [ ] Archive completed task folders | Move eight completed task folders to unprefixed archive paths with every file preserved.
-- [ ] Update maintained references | Rewrite the P1-10 artefact self-link and verify no active references to old paths.
+- [x] Reconcile completed task records | Updated stale merge/validation status and PR allocations for all eight records.
+- [x] Archive completed task folders | Moved all eight task folders to unprefixed archive paths, preserving every file.
+- [x] Update maintained references | Updated the P1-10 review artefact self-reference and confirmed no active old-path references.
 - [ ] Validate archive inventory | Check the 37-folder count, file preservation, links, ownership and exact-head CI.
 - [ ] Complete PR handoff | Update overlap review, PR body, readiness and merge evidence.

@@ -39,7 +39,7 @@ Clarification:
 
 ## Pull-request allocation
 
-- PR #214 targeting `dev`.
+- PR #214 targeting `dev` - merged into dev (merge commit b8aa62e3feebeb73e3f7b5bd1f4ee03f9e052fb0).
 
 ## Subtasks
 

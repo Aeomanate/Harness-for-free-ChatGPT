@@ -22,7 +22,7 @@ P1 - The mandatory consumer preflight cannot complete against the generated work
 - The current consumer target index also uses plain path references instead of Markdown links. The target repository will normalize its index in its own consumer PR; this Harness task must test the canonical linked form and the paired-root mapping.
 - The current Harness `dev` tree has no root `.gitignore`, despite the session workflow requiring `/snapshot/`, `__pycache__/` and `*.py[cod]` to be ignored. Restore the documented Harness-owned rules here. Consumer repositories must add the corresponding `/snapshot/` rule in their own `.gitignore`.
 - Keep receipts revision-bound and preserve the existing manifest-backed snapshot mode. Do not initialize a synthetic Git repository or duplicate the Harness snapshot under the target root.
-- Keep the consumer dev-first pin policy. The separate stable-release policy PR #228 is open and unmerged; it is not part of this task.
+- PR #228 delivered the independent stable-release consumer pin policy and merged into dev on 2027-01-02. This paired-preflight task retains its own outcome and ownership.
 - Do not modify consumer repositories from this Harness PR.
 
 ## Acceptance criteria
@@ -43,11 +43,11 @@ P1 - The mandatory consumer preflight cannot complete against the generated work
 - [x] Restore Harness preflight ignore rules | Add and test the documented root `.gitignore` entries.
 - [x] Run exact-head snapshot preflight | Verified the exact-head CI package and manifest-backed Harness preflight; all 19 required sources opened and the receipt completed.
 - [x] Validate and review the PR | Completed the overlap review, fixed the executable-mode and PR-body findings, and passed full exact-head PR validation.
-- [ ] Merge and record the outcome | Merge through the protected `dev` PR after user authorization.
+- [x] Merge and record the outcome | PR #230 merged into dev (merge commit 7404c047160a8d4adb0f62ada144bc9fc78568a3).
 
 ## Pull-request allocation
 
-- Harness PR #230: ready for review; target `dev`.
+- Harness PR #230: merged into dev (merge commit 7404c047160a8d4adb0f62ada144bc9fc78568a3).
 
 ## Validation evidence
 

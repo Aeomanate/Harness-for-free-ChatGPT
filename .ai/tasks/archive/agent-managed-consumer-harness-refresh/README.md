@@ -50,7 +50,7 @@ P1 - Stale shared instructions block consumer work; the agent must own proactive
 
 ## Pull-request allocation
 
-- Harness PR: [#222](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/222)
+- Harness PR: [#222](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/222) - merged into dev (merge commit 61fc0690a4cca3d1b34366ba43706731a290d9c9).
 
 
 ## Historical commit mappings
