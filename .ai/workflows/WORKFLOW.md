@@ -89,6 +89,10 @@ Do not infer one capability from another. Connector access does not prove that a
 
 Report these fields without collapsing them into one generic blocker: **local execution**, **remote observation**, **remote CI trigger**, **exact-head CI result**, **validation mode/scope**, **snapshot artifact status and manifest head**, **repository/head**, **workflow/event**, **evidence link**, **missing checks or next permitted event**.
 
+## Start in a consuming repository
+
+Follow the [target repository integration guide](../../tools/harness/integration/README.md) for the single canonical procedure covering submodule setup, AI-instruction discovery and reorganization, instruction authority, CI wiring, work-context creation and reading order. Do not duplicate those consumer-specific steps or rules in this workflow.
+
 ## Local tool discovery and capability verification
 
 Before reporting a task-required capability as unavailable, inspect the current execution environment. The inventory is task-scoped; do not dump the complete PATH or assume that the local session and hosted CI runner have identical tools.
@@ -131,7 +135,7 @@ Do not infer one capability from another. Connector access does not prove that a
 
 1. Resolve the repository, target branch, exact current head, active PR and base/head relationship through the Connector. Keep those identities in the report.
 2. Assess local execution separately. If the checkout or required tools are missing, state exactly which local checks are unavailable.
-3. For broad repository inspection, use the current repository's canonical recovery path. In Harness, follow **Start in the Harness repository itself**: inspect exact-head push and PR runs, install and verify the matching Actions snapshot, and use the Git Data API materializer only when no permitted CI event can produce the snapshot or a diagnosed artifact failure prevents recovery. In a consumer, follow the target integration guide and verify the generated work-context package and manifest at their exact target and Harness revisions. In a consumer, follow the target integration guide and verify the generated work-context package/manifest at its exact target and Harness revisions. If the applicable recovery path cannot complete, restrict work to focused Connector reads/checks and do not claim local or repository-wide validation.
+3. For broad repository inspection, use the current repository's canonical recovery path. In Harness, follow **Start in the Harness repository itself**: inspect exact-head push and PR runs, install and verify the matching Actions snapshot, and use the Git Data API materializer only when no permitted CI event can produce the snapshot or a diagnosed artifact failure prevents recovery. In a consumer, follow the target integration guide and verify the generated work-context package/manifest at its exact target and Harness revisions. If the applicable recovery path cannot complete, restrict work to focused Connector reads/checks and do not claim local or repository-wide validation.
 4. Independently inspect the relevant workflow at the current repository revision. Verify that it is enabled and inspect its event types, action filters, branch filters, job-level `if` conditions, routing helpers, step-level conditions and permissions. A matching `on` declaration alone does not prove that the required job or step will execute.
 5. Identify the permitted event that can produce the required validation:
    - A meaningful commit pushed to a short-lived branch can use a configured `push` event. Do not create a no-op or evidence-only commit just to start CI.
