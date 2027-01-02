@@ -54,6 +54,18 @@ The first implementation commit changed the freshness failure message to refer t
 
 **Correction:** the assertion and test name were updated. The next fast CI run passed.
 
+### F5 - Content policy caught report typography
+
+The review report initially used em-dash separators in its finding headings. The content-policy auto-fix detected those characters and required a committed correction.
+
+**Correction:** changed the report headings to ASCII hyphen separators. The exact-head fast CI run then passed content policy.
+
+### F6 - PR body format required a shorter summary and explicit overlap field
+
+The first ready-for-review body check rejected a release summary above the 120-character limit and an overlap entry without the required `Reviewed:` field label.
+
+**Correction:** shortened the release summary to 112 characters and added the explicit field label. PR body validation passed in CI run #3929.
+
 ## Validation evidence
 
 - Exact-dev refresh PR #233 merged into the feature branch after its full validation passed.
@@ -62,4 +74,4 @@ The first implementation commit changed the freshness failure message to refer t
 - Mandatory preflight on the refreshed feature head opened all 19 required sources.
 - Resolver, freshness-publisher and stale-scanner tests passed locally after the assertion correction.
 - `check_harness_freshness.sh --self-test` and shell syntax validation passed.
-- Exact-head fast CI passed after the code and setup corrections. Full ready-for-review validation remains the final gate.
+- Exact-head fast CI passed after the code and setup corrections. PR body format validation passed on run #3929. Full ready-for-review validation remains the final gate.

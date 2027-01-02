@@ -102,7 +102,9 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 
 - Consumer CI selects the legacy dev baseline while the latest stable release lacks the policy marker, then switches to the exact stable commit after activation.
 - The initial setup example verifies the marker and stops with a clear wait instruction while the latest stable release is pre-policy.
-- Focused tests and fast CI passed after the implementation and setup changes. Full ready-for-review validation remains pending.
+- Focused tests and fast CI passed after the implementation and setup changes.
+- The current PR body passed its required format check in CI run #3929.
+- Full ready-for-review validation is being triggered on the next synchronized feature-branch head.
 - Review report: `artefacts/pr228-review.md`.
 
 ### Subtasks
