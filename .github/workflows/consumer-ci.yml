@@ -81,7 +81,24 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          clean: false
           persist-credentials: false
+
+      - name: Verify Harness workflow source survived target checkout
+        id: verify_harness_source
+        if: steps.route.outputs.run == 'true' && steps.checkout.outcome == 'success'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for script in \
+            .harness-workflow/.github/scripts/route-consumer-ci-event.js \
+            .harness-workflow/.github/scripts/resolve-stable-harness-release.js; do
+            if [[ ! -f "$script" || -L "$script" ]]; then
+              echo "[harness-ci] ERROR: reusable workflow source was removed or replaced during target checkout: $script" >&2
+              exit 1
+            fi
+          done
+          echo "[harness-ci] exact Harness workflow source remains available after target checkout"
 
       - name: Resolve active consumer Harness baseline
         id: harness_baseline
