@@ -46,10 +46,11 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - [x] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
 - [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
 - [x] Reconcile historical commit ownership | Preserve implementation commits with exact SHA mappings rather than rewriting history.
+- [ ] Reconcile PR state and current base | Record the live PR state, merge current dev and revalidate the exact head.
 
 ## Pull-request allocation
 
-- Draft PR #228: https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/228
+- PR #228: open and currently ready for review; exact-head validation must be repeated after the current-dev refresh.
 
 
 ## Historical commit mappings
@@ -59,6 +60,7 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 | 1ec1e924532f027146f559f4d5a133e07f595e1b | Stable-release consumer Harness pin policy | Correct consumer CI freshness | This implementation commit separates consumer stable-release freshness from Harness's own development-branch freshness. |
 | a9e361e2c73f97e21cea661cc8b719dbbf25d535 | Stable-release consumer Harness pin policy | Replace dev-first refresh guidance | This implementation commit replaces the consumer's dev-first refresh sequence with reviewed stable-release refreshes. |
 | 12581e981e387203a5034a5d4b5269fa1dce8321 | Stable-release consumer Harness pin policy | Replace dev-first refresh guidance | This implementation commit updates the remaining integration documentation and stable-release refresh guidance. |
+| 01e708a764571f9f8bd9d6e9c765e244b85a3f99 | Stable-release consumer Harness pin policy | Document policy-bearing release rollout | The final documentation commit uses a task-title spelling variant; this row preserves exact ownership without rewriting the published commit. |
 
 
 ### Migration-note verification
