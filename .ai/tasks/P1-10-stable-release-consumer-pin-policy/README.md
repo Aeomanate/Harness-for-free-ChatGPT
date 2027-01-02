@@ -66,3 +66,10 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - Added the policy activation rule to the root README, canonical consumer integration guide and Harness session workflow.
 - Pre-policy consumers continue executing their pinned workflow until one reviewed PR updates both the submodule gitlink and every reusable-workflow caller to the exact first stable release commit containing the policy.
 - Partial updates fail the exact-SHA gate; publication alone does not rewrite a consumer's pinned workflow.
+
+
+### Top-30 repetition review
+
+- No identical files were found.
+- Removed the duplicated dev-only freshness sentence from the integration guide; the policy remains stated once in the post-integration refresh section and is referenced by the canonical workflow.
+- Remaining repeated clusters are historical task mappings/CI evidence or intentional cross-entrypoint guidance between the workflow and consumer integration guide.
