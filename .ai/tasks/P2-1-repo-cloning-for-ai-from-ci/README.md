@@ -52,6 +52,7 @@ P2 - Add on-demand access to Git history without changing the lightweight snapsh
 ## Pull-request allocation
 
 - PR #231: P2 - Repo cloning for AI from CI (merged into dev)
+- PR #232: P2 - Repo cloning for AI from CI - #9 - Record merged outcome (task-record closeout)
 
 ## Implementation plan
 
