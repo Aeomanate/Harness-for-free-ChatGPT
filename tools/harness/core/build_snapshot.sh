@@ -68,7 +68,7 @@ rm "$OUT/paths.list" "$OUT/files.jsonl" "$OUT/submodules.jsonl"
 printf '[snapshot] commit=%s files=%s submodules=%s archive_bytes=%s\n' "$(git rev-parse HEAD)" "$(jq '.files|length' "$OUT/snapshot.json")" "$(jq '.submodules|length' "$OUT/snapshot.json")" "$(wc -c < "$OUT/source.tar.gz" | tr -d ' ')"
 
 if ((REPO_CLONE)); then
-  need sha256sum
+  command -v sha256sum >/dev/null 2>&1 || fail 'Required utility missing: sha256sum'
   SOURCE_HEAD="$(git rev-parse HEAD)"
   SOURCE_TREE="$(git rev-parse 'HEAD^{tree}')"
   COMMON_GIT_DIR="$(git rev-parse --path-format=absolute --git-common-dir)"
