@@ -408,7 +408,7 @@ Original request:
 
 ### Acceptance criteria
 
-- The canonical workflow contains one explicit summary carry-forward contract with a short exact block that can be copied verbatim to the top of every summary.
+- The canonical workflow must contain one explicit summary carry-forward contract with a short exact block that can be copied verbatim to the top of every summary.
 - The root agent entrypoint links to the existing contract anchor and the anchor resolves.
 - The session workflow requires the first assistant response to report the workflow step and actual read set before other user-facing content.
 - The contract preserves the full existing mandatory reading order and current-turn receipt semantics.
@@ -422,6 +422,7 @@ Original request:
 - [x] Require first-response read report | Report workflow step, exact revision, sources actually read and missing inputs before other response content.
 - [x] Repair canonical summary contract and root link | Add the missing workflow anchor and make the root agent entrypoint link resolve.
 - [x] Ignore generated preflight artifacts | Keep generated outputs ignored in both Harness and consumer roots; document the target rule.
+- [ ] Consolidate summary carry-forward contract | Replace duplicate workflow sections with one every-turn preflight block covering consumer pairing, task sources, personal context, evidence reporting and action authorization.
 - [ ] Validate summary carry-forward behavior | Check links, content policy, focused tests and exact-head Harness validation.
 
 - [x] Record summary preflight implementation progress | Update completed subtasks and preserve exact ownership of the task-record and workflow commits.
