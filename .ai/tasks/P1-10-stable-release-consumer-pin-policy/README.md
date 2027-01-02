@@ -98,12 +98,19 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - The marker-bearing stable release must activate stable pin checks and stale-consumer scanning together.
 - Regression tests cover both activation states, malformed marker metadata and unavailable release/dev refs.
 
+### Resolution
+
+- Consumer CI selects the legacy dev baseline while the latest stable release lacks the policy marker, then switches to the exact stable commit after activation.
+- The initial setup example verifies the marker and stops with a clear wait instruction while the latest stable release is pre-policy.
+- Focused tests and fast CI passed after the implementation and setup changes. Full ready-for-review validation remains pending.
+- Review report: `artefacts/pr228-review.md`.
+
 ### Subtasks
 
-- [ ] Preserve legacy pin mode until activation | Select current dev while the stable policy marker is absent.
-- [ ] Gate consumer workflow enforcement | Require stable SHA only after marker activation.
-- [ ] Gate initial consumer setup | Reject pre-policy stable releases with an actionable message.
-- [ ] Align stable rollout documentation | Explain the current pre-policy release and activation condition.
-- [ ] Add staged activation regression tests | Cover legacy dev, active stable, malformed marker and lookup failures.
-- [ ] Refresh the feature branch | Merge the exact current dev head before final review.
+- [x] Preserve legacy pin mode until activation | Select current dev while the stable policy marker is absent.
+- [x] Gate consumer workflow enforcement | Require stable SHA only after marker activation.
+- [x] Gate initial consumer setup | Reject pre-policy stable releases with an actionable message.
+- [x] Align stable rollout documentation | Explain the current pre-policy release and activation condition.
+- [x] Add staged activation regression tests | Cover legacy dev, active stable, malformed marker and lookup failures.
+- [x] Refresh the feature branch | Merge the exact current dev head before final review.
 - [ ] Revalidate the final PR head | Run focused, fast and full validation after all corrections.
