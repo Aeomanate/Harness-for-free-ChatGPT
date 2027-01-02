@@ -12,7 +12,7 @@ Additive
 
 ## Priority
 
-P2 — Add on-demand access to Git history without changing the lightweight snapshot workflow.
+P2 - Add on-demand access to Git history without changing the lightweight snapshot workflow.
 
 ## Context and constraints
 
