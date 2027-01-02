@@ -36,7 +36,11 @@ export GITHUB_REPOSITORY="fixture/repo"
 export GITHUB_REF_NAME="main"
 export HARNESS_WORKSPACE_ROOT="$SOURCE"
 
+mkdir "$SOURCE/snapshot"
+ln -s "$TMP/unused" "$SOURCE/snapshot/repo-clone.tar.gz"
 bash "$SOURCE/tools/harness/core/build_snapshot.sh"
+[[ -L "$SOURCE/snapshot/repo-clone.tar.gz" ]] || { echo "ERROR: default snapshot unexpectedly touched the repo-clone output" >&2; exit 1; }
+rm "$SOURCE/snapshot/repo-clone.tar.gz"
 [[ -f "$SOURCE/snapshot/source.tar.gz" && -f "$SOURCE/snapshot/snapshot.json" ]] || { echo "ERROR: default source snapshot missing" >&2; exit 1; }
 [[ ! -e "$SOURCE/snapshot/repo-clone.tar.gz" ]] || { echo "ERROR: default request unexpectedly built a full clone" >&2; exit 1; }
 SNAPSHOT_ARCHIVE_SHA="$(sha256sum "$SOURCE/snapshot/source.tar.gz" | awk '{print $1}')"

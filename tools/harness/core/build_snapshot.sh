@@ -32,9 +32,14 @@ printf '[snapshot] prepare exact-head output directory\n'
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd -P)" || fail "Cannot resolve snapshot output directory: $OUT"
 [[ "$OUT" == "$ROOT/snapshot" ]] || fail "Snapshot output escaped the workspace: $OUT"
-for name in files.jsonl submodules.jsonl paths.list source.tar.gz snapshot.json repo-clone.tar.gz repo-clone.json; do
+for name in files.jsonl submodules.jsonl paths.list source.tar.gz snapshot.json; do
   [[ ! -L "$OUT/$name" ]] || fail "Snapshot output file must not be a symbolic link: $OUT/$name"
 done
+if ((REPO_CLONE)); then
+  for name in repo-clone.tar.gz repo-clone.json; do
+    [[ ! -L "$OUT/$name" ]] || fail "Repo-clone output file must not be a symbolic link: $OUT/$name"
+  done
+fi
 : > "$OUT/files.jsonl"
 : > "$OUT/submodules.jsonl"
 : > "$OUT/paths.list"
