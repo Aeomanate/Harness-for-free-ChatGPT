@@ -42,16 +42,17 @@ P1 - The mandatory consumer preflight cannot complete against the generated work
 - [x] Add package-mapping regression coverage | Verify mapped sources, receipts, unsafe paths and missing paired sources.
 - [x] Restore Harness preflight ignore rules | Add and test the documented root `.gitignore` entries.
 - [x] Run exact-head snapshot preflight | Verified the exact-head CI package and manifest-backed Harness preflight; all 19 required sources opened and the receipt completed.
-- [ ] Validate and review the PR | Fix findings and pass the complete exact-head Harness CI gate.
+- [x] Validate and review the PR | Completed the overlap review, fixed the executable-mode and PR-body findings, and passed full exact-head PR validation.
 - [ ] Merge and record the outcome | Merge through the protected `dev` PR after user authorization.
 
 ## Pull-request allocation
 
-- Harness PR: pending; target `dev`.
+- Harness PR #230: ready for review; target `dev`.
 
 ## Validation evidence
 
-- Exact-head CI run #3842 completed successfully; its source snapshot contains 155 manifest-listed files, all verified against Git blob hashes and sizes.
-- Manifest-backed preflight on that exact snapshot completed with 19/19 required sources opened and a receipt bound to the exact branch revision.
-- `test_preflight_receipt.sh` passed locally; the exact-head CI run passed the full repository validation, including the expanded paired preflight regression suite.
-- PR #230 remains a draft pending the user-controlled readiness transition.
+- Exact-head CI run #3847 completed successfully, including full repository validation and PR body format validation.
+- The final exact-head source snapshot contains 155 manifest-listed files; all 155 were verified against Git blob hashes and sizes.
+- Manifest-backed preflight on the exact branch revision completed with 19/19 required sources opened and a complete receipt.
+- The expanded `test_run_preflight.sh` suite passed in CI, including paired-root mapping, missing-root/source rejection, unsafe-path rejection and paired snapshot receipts.
+- `test_preflight_receipt.sh` passed locally; Harness freshness and required validation checks passed.
