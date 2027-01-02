@@ -152,8 +152,8 @@ exec "$REAL_FIND" "$@"
 FIND
   chmod +x "$find_bin/find"
   FIND_PROBE_LOG="$find_probe" REAL_FIND="$real_find" PATH="$find_bin:$PATH" \
-    bash "$0" --root "$duplicate_root" --subject '[Duplicate task ownership] Record current task: Preserve the exact owner' \
-      --history-root "$ambiguous_late" --commit "$ambiguous_sha" >/dev/null || fail 'Self-test rejected an exact SHA mapping before late-task reconciliation'
+    bash "$0" --root "$commit_tree" --subject 'Forgot task metadata in this commit' \
+      --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping before late-task reconciliation'
   [[ "$(wc -l < "$find_probe" | tr -d ' ')" == 1 ]] || fail 'Exact SHA mapping did not short-circuit the late-task reconciliation scan'
   bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Restore historical mapping: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected a SHA mapping for a shortened historical task title'
   bash "$0" --root "$commit_tree" --subject '[Legacy shortened task title] Wrong historical label: Keep existing commit traceable' --history-root "$ambiguous_late" --commit 0000000000000000000000000000000000000000 >/dev/null || fail 'Self-test rejected an exact SHA mapping when the legacy subtask label differs'
