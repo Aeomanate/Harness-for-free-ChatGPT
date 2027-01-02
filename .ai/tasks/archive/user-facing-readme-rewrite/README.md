@@ -52,8 +52,8 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 - README: added the consumer journey, owner decisions, capabilities, ownership boundaries, repository map and Harness release summary.
 - Validation: all local README links and anchors resolve; source claims match the current consumer CI and work-context contracts; direct positive phrasing is used throughout.
 - Task ownership: added an exact SHA mapping for the initial capture commit.
-- Overlap: after PR #228 merged, PR #216 is the only open dev PR. PR #228 owns stable pin policy; PR #216 owns the root README overview. PR #234 only refreshed this feature branch; the canonical integration guide and target example remain owned by PR #228.
-- PR handoff: PR #216 remains a draft while final README and PR validation completes. Exact-head full validation is required before the ready-for-review handoff and merge.
+- Overlap: after PR #228 merged, PR #216 was the only open dev PR. PR #228 owns stable pin policy; PR #216 owns the root README overview. PR #234 refreshed this feature branch; the canonical integration guide and target example remain owned by PR #228.
+- PR handoff: PR #216 exact-head full CI run #3947 passed; the PR merged into dev (merge commit 1892111b071ff35eab82f1b3023aa21977c3a305).
 
 ## Historical commit mappings
 
@@ -70,8 +70,8 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 
 ## Pull-request allocation
 
-- PR #216
-- PR #234: maintenance-only merge of exact current dev into this feature branch; no independent implementation.
+- PR #216: merged into dev (merge commit 1892111b071ff35eab82f1b3023aa21977c3a305); exact-head full CI run #3947 passed.
+- PR #234: maintenance-only refresh merged into this feature branch (merge commit 18ec7bc133b36cabd157fa4629229f7ebeafac5c); no independent implementation.
 
 - [x] Preserve branch routing README anchor | Keep the existing workflow reference valid after the README rewrite.
 
@@ -106,5 +106,5 @@ PR #228 has merged the stable-release consumer pin policy into `dev`. It changes
 - [x] Refresh feature branch from current dev | Merge the exact current dev head and reread changed instructions.
 - [x] Reconcile README pin guidance | Describe the active baseline and marker-gated stable activation.
 - [x] Reconcile initial setup example ownership | Adopt PR #228's canonical example and remove duplicate dev-pin work.
-- [ ] Validate final README and PR | Verify claims, links, anchors, style, repetition and exact-head CI.
-- [ ] Complete PR handoff | Update overlap review, PR body and readiness after validation.
+- [x] Validate final README and PR | Claims, links, anchors, style and repetition passed; exact-head full CI run #3947 passed.
+- [x] Complete PR handoff | Updated overlap review and PR body, marked ready, and merged PR #216 into dev.

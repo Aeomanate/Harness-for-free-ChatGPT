@@ -43,4 +43,4 @@ P2 - Improves reliable use of the current execution environment; higher-priority
 
 ## Pull-request allocation
 
-- Harness PR #220 targets `dev`.
+- Harness PR #220 merged into dev (merge commit bbc7d3af88398565f330b6d660e32884739d706d).

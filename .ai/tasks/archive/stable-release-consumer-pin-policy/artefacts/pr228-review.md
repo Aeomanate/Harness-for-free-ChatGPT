@@ -6,14 +6,14 @@
 - Feature branch: `P1-10-stable-release-consumer-pin-policy`.
 - Review base: current `dev`, refreshed through exact-dev maintenance PR #233.
 - Review revision: refreshed feature branch tree.
-- Review status: architecture inventory and behavior review completed; exact-head full CI is the required merge gate.
+- Review status: architecture inventory, behavior review and exact-head full CI completed; PR #228 merged into dev.
 - Review comments and inline review threads: none were present at review time.
 
 ## Architecture inventory
 
 | File or group | Responsibility | Placement |
 |---|---|---|
-| `.ai/tasks/P1-10-stable-release-consumer-pin-policy/README.md` | Owns the user request, acceptance criteria, staged rollout follow-up and subtasks. | Task record |
+| `.ai/tasks/archive/stable-release-consumer-pin-policy/README.md` | Owns the user request, acceptance criteria, staged rollout follow-up and subtasks. | Task record |
 | `.ai/workflows/WORKFLOW.md` | Owns agent behavior for consumer pin freshness, activation and migration. | Shared workflow |
 | `.github/workflows/consumer-ci.yml` | Orchestrates baseline resolution, gitlink/caller checks, freshness evidence and optional stale-PR scanning. | Reusable CI workflow |
 | `.github/scripts/resolve-stable-harness-release.js` | Resolves the latest stable release, validates the marker and selects the active baseline. | GitHub-specific CI helper |
@@ -80,4 +80,4 @@ The first ready-for-review body check rejected a release summary above the 120-c
 - Mandatory preflight on the exact current PR head opened all 19 required sources.
 - Resolver, freshness-publisher and stale-scanner tests passed locally (38/38 Node tests); the freshness shell self-test and shell syntax validation passed.
 - Content policy checks passed, including ASCII, citation, comment-style and em-dash checks.
-- The implementation revision passed PR-body format validation, full 31-check adapter validation and workflow validation on CI run #3933. The current task-documentation revision must pass its own exact-head full CI before merge.
+- The final implementation and task-documentation revision passed PR-body format validation, full 31-check adapter validation and workflow validation on CI run #3937 before merge.

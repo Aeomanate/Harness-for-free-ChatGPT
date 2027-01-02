@@ -45,11 +45,12 @@ P4 - housekeeping that corrects completed task state and keeps the active backlo
 - [x] Reconcile and archive completed records | Record merged PRs #111/#52 and move both task folders with their artefacts.
 - [x] Validate archived task inventory | Confirm both archive paths, artefacts, local links, task ownership and fast repository checks.
 - [x] Complete PR handoff | Link PR #219, record validation scope and preserve the draft review gate.
-- [ ] User review and merge | Await the user's review and explicit merge decision.
+- [x] User review and merge | PR #219 merged into dev after the required checks passed.
 
 ## Pull-request allocation
 
-- [PR #219](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/219) - draft, targeting `dev`; the user controls readiness and merge.
+- [PR #219](https://github.com/Aeomanate/Harness-for-free-ChatGPT/pull/219) - merged into dev (merge commit 5472e28a34ff0a1b251bbf324ced5ff491b3bb65).
+- PR #235 - open draft, targeting `dev`; owns the eight-record archive follow-up.
 
 
 ## Follow-up request - verify open PRs and continue with backlog (2026-12-28)
@@ -121,3 +122,76 @@ Archive these completed records, preserving their contents and any supporting fi
 - All fourteen archive destinations exist, their former active paths are absent, and the active task-record scan found no links to the moved paths.
 - The completed PR #225 task record is archived with its original request, subtasks and history preserved.
 - The expanded PR handoff records the current overlap review and user-controlled review/merge state.
+
+
+## Follow-up request - archive newly completed task records (2027-01-02)
+
+Original request:
+
+> Continue
+
+### Current repository state
+
+- PRs #228 and #216 have merged into dev; their exact-head full validation and post-merge CI/version/release workflows succeeded.
+- At follow-up capture, dev had no open PRs and the branch inventory contained only main and dev. The archive follow-up now has its own draft PR.
+- The latest development release is 1.23.29-dev.
+- The active task inventory contains eight additional records whose Harness-owned work is complete and whose implementation PRs are merged.
+- P1-1 task-first traceability remains active because its task record retains a separate consumer PR #41 handoff. That independent repository is outside the current authorization; preserve the task record and leave that follow-up untouched.
+- Other active tasks with unchecked implementation work or owner actions remain active.
+
+### Additional archival scope
+
+Archive these eight completed task folders and preserve every file and artefact:
+
+- P1-0-agent-managed-consumer-harness-refresh - PR #222 merged.
+- P1-3-paired-consumer-preflight-package-mapping - PR #230 merged.
+- P1-9-explicit-cross-repository-authorization - PR #214 merged.
+- P1-10-stable-release-consumer-pin-policy - PR #228 merged.
+- P2-1-repo-cloning-for-ai-from-ci - PRs #231 and #232 merged.
+- P2-5-local-tool-discovery-and-capability-verification - PR #220 merged.
+- P3-0-user-facing-readme-rewrite - PR #216 merged.
+- P4-3-archive-completed-task-records - PR #219 merged; archive this completed archival task record with its new follow-up.
+
+Archive destinations use the task name without the priority/subpriority prefix:
+
+- .ai/tasks/archive/agent-managed-consumer-harness-refresh/
+- .ai/tasks/archive/paired-consumer-preflight-package-mapping/
+- .ai/tasks/archive/explicit-cross-repository-authorization/
+- .ai/tasks/archive/stable-release-consumer-pin-policy/
+- .ai/tasks/archive/repo-cloning-for-ai-from-ci/
+- .ai/tasks/archive/local-tool-discovery-and-capability-verification/
+- .ai/tasks/archive/user-facing-readme-rewrite/
+- .ai/tasks/archive/archive-completed-task-records/
+
+### Scope and constraints
+
+- Preserve original task titles, original requests, severity/priority, historical subtask labels, commit mappings, decisions and supporting artefacts.
+- Reconcile stale task status against the exact merged PR evidence before moving folders.
+- Keep the P1-1 task-first traceability record active while its separate consumer PR #41 handoff remains outside current authorization.
+- Keep every other task with unchecked implementation work, owner actions or open-PR follow-ups active.
+- Update maintained links to moved paths in the same PR; preserve historical references and exact commit history.
+- Move folders without priority/subpriority prefixes and preserve all files byte-for-byte unless a task-state or maintained-link correction is required.
+- Keep the archive PR limited to the eight verified completed task records and this archival task's own closeout.
+
+### Acceptance criteria
+
+- All eight listed task folders are archived at their canonical unprefixed paths.
+- P1-3 records PR #230 as merged and marks its final merge subtask complete.
+- P1-10 records PR #228 as merged and marks exact-head validation complete.
+- P3-0 records PR #216 as merged and marks final validation and handoff complete.
+- P4-3 records PR #219 as merged and all previous archival subtasks complete.
+- The other four task records accurately record their merged PRs and preserve their existing completed checklists.
+- P1-10's review artefact self-reference points to its archive path.
+- No active task record, index or maintained entrypoint points to any former task path.
+- The archive contains 37 task folders after the eight additions.
+- All original files and supporting artefacts are preserved at their archive destinations.
+- Task-path/ownership validation, Markdown links, content policy, fast checks and exact-head full CI pass.
+
+### Ordered subtasks
+
+- [x] Capture post-merge archive scope | Record the current no-open-PR state, merged evidence and completed task list.
+- [x] Reconcile completed task records | Updated stale merge/validation status and PR allocations for all eight records.
+- [x] Archive completed task folders | Moved all eight task folders to unprefixed archive paths, preserving every file.
+- [x] Update maintained references | Updated the P1-10 review artefact self-reference and confirmed no active old-path references.
+- [ ] Validate archive inventory | Check the 37-folder count, file preservation, links, ownership and exact-head CI.
+- [ ] Complete PR handoff | Update overlap review, PR body, readiness and merge evidence.
