@@ -83,6 +83,19 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Resolve latest stable Harness release
+        id: stable_release
+        if: steps.route.outputs.run == 'true' && steps.checkout.outcome == 'success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { resolveLatestStableHarnessRelease } = require('./.harness-workflow/.github/scripts/resolve-stable-harness-release.js');
+            const release = await resolveLatestStableHarnessRelease({ github });
+            core.setOutput('version', release.version);
+            core.setOutput('sha', release.sha);
+            core.info('[harness-ci] latest stable Harness release ' + release.version + ' at ' + release.sha);
+
       - name: Select exact reusable-workflow revision and pinned nested modules
         id: refresh
         if: steps.route.outputs.run == 'true' && steps.checkout.outcome == 'success'
@@ -100,6 +113,8 @@ jobs:
           HARNESS_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           HARNESS_WORKFLOW_REF: ${{ job.workflow_ref }}
           HARNESS_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          LATEST_STABLE_HARNESS_VERSION: ${{ steps.stable_release.outputs.version }}
+          LATEST_STABLE_HARNESS_SHA: ${{ steps.stable_release.outputs.sha }}
         run: |
           set -Eeuo pipefail
           fail(){ echo "[harness-ci] ERROR: $*" >&2; exit 2; }
@@ -163,11 +178,15 @@ jobs:
           nested_status="$(git -C "$HARNESS_ABS" submodule status --recursive)" || fail 'Cannot inspect nested submodule pins'
           if grep -Eq '^[+-U]' <<< "$nested_status"; then fail "Nested submodules do not match recorded gitlinks:\n$nested_status"; fi
           harness_sha="$(git -C "$HARNESS_ABS" rev-parse HEAD)"
-          git -C "$HARNESS_ABS" fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev || fail 'Harness dev branch is unavailable'
-          harness_current_sha="$(git -C "$HARNESS_ABS" rev-parse --verify "refs/remotes/origin/dev^{commit}")" || fail 'Cannot resolve current Harness dev revision'
+          [[ "$LATEST_STABLE_HARNESS_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.0$ ]] || fail "Latest stable Harness version is invalid: $LATEST_STABLE_HARNESS_VERSION"
+          [[ "$LATEST_STABLE_HARNESS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail 'Latest stable Harness release SHA is invalid'
+          harness_current_sha="$LATEST_STABLE_HARNESS_SHA"
+          harness_current_version="$LATEST_STABLE_HARNESS_VERSION"
+          git -C "$HARNESS_ABS" fetch --no-tags origin "$harness_current_sha" || fail "Cannot fetch latest stable Harness release commit $harness_current_sha"
           echo "harness_current_sha=$harness_current_sha" >> "$GITHUB_OUTPUT"
+          echo "harness_current_version=$harness_current_version" >> "$GITHUB_OUTPUT"
           [[ "$HARNESS_WORKFLOW_SHA" == "$pinned_sha" ]] || fail "Reusable workflow SHA $HARNESS_WORKFLOW_SHA does not match committed Harness gitlink $pinned_sha"
-          [[ "$pinned_sha" == "$harness_current_sha" ]] || fail "Harness pin is stale: committed $pinned_sha, current dev $harness_current_sha; manually update the consumer gitlink and caller refs, then rebuild the work context"
+          [[ "$pinned_sha" == "$harness_current_sha" ]] || fail "Harness pin is stale: committed $pinned_sha, latest stable release $harness_current_version is $harness_current_sha; prepare a reviewed consumer pin-refresh PR, then rebuild the work context"
           tested_sha="$(git -C "$root" rev-parse HEAD)"
           current_base_sha="$tested_sha"
           synchronization_pr=false
@@ -181,6 +200,7 @@ jobs:
               echo "target_head_sha=$PR_HEAD_SHA"
               echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
               echo "harness_current_sha=$harness_current_sha"
+              echo "harness_current_version=$harness_current_version"
             } >> "$GITHUB_OUTPUT"
             bash "$HARNESS_ABS/tools/harness/utilities/check_pr_merge_candidate.sh" \
               --root "$root" --merge-candidate "$tested_sha" \
@@ -194,30 +214,32 @@ jobs:
               --harness-root "$HARNESS_ABS" --harness-tested "$HARNESS_WORKFLOW_SHA" --harness-current "$harness_current_sha")
             if [[ "$synchronization_pr" == true ]]; then
               freshness_args+=(--synchronization-pr)
-              printf '[harness-ci] exact current sync PR: target-base Harness changes are included in the merge candidate; Harness dev freshness remains enforced\n'
+              printf '[harness-ci] exact current sync PR: target-base Harness changes are included in the merge candidate; latest stable Harness release freshness remains enforced\n'
             fi
             bash "$HARNESS_ABS/tools/harness/utilities/check_harness_freshness.sh" "${freshness_args[@]}"
-            printf '[harness-ci] freshness verified against target base %s and Harness dev %s\n' "$current_base_sha" "$harness_current_sha"
+            printf '[harness-ci] freshness verified against target base %s and stable Harness release %s (%s)\n' "$current_base_sha" "$harness_current_version" "$harness_current_sha"
           fi
           mkdir -p "$RUNNER_TEMP/harness-ci"
           jq -cn --arg event "$GITHUB_EVENT_NAME" --arg tested_target_sha "$tested_sha" \
             --arg target_head_sha "$PR_HEAD_SHA" --arg target_base_sha "$PR_BASE_SHA" \
             --arg target_current_base_sha "$current_base_sha" --arg harness_current_sha "$harness_current_sha" \
+            --arg harness_current_version "$harness_current_version" \
           --arg harness_workflow_repository "$HARNESS_WORKFLOW_REPOSITORY" --arg harness_workflow_ref "$HARNESS_WORKFLOW_REF" \
             --arg harness_workflow_sha "$harness_sha" --arg harness_baseline "$harness_baseline" --arg harness_pinned_sha "$pinned_sha" \
             --arg commit_check_mode "$COMMIT_CHECK_MODE" --arg synchronization_pr "$synchronization_pr" \
             --arg commit_integration_date "$commit_integration_date" --arg pre_integration_mode "$pre_integration_mode" \
-            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,target_current_base_sha:$target_current_base_sha,synchronization_pr:($synchronization_pr=="true"),harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_current_sha:$harness_current_sha,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
+            '{schema_version:1,event:$event,tested_target_sha:$tested_target_sha,target_head_sha:$target_head_sha,target_base_sha:$target_base_sha,target_current_base_sha:$target_current_base_sha,synchronization_pr:($synchronization_pr=="true"),harness_workflow_repository:$harness_workflow_repository,harness_workflow_ref:$harness_workflow_ref,harness_workflow_sha:$harness_workflow_sha,harness_current_sha:$harness_current_sha,harness_current_version:$harness_current_version,harness_baseline:$harness_baseline,harness_pinned_sha:$harness_pinned_sha,commit_check_mode:$commit_check_mode,commit_integration_date:$commit_integration_date,pre_integration_mode:$pre_integration_mode}' > "$RUNNER_TEMP/harness-ci/revisions.json"
           {
             echo "harness_sha=$harness_sha"
             echo "harness_current_sha=$harness_current_sha"
+            echo "harness_current_version=$harness_current_version"
             echo "current_base_sha=$current_base_sha"
             echo "harness_workflow_sha=$HARNESS_WORKFLOW_SHA"
             echo "harness_baseline=$harness_baseline"
             echo "tested_target_sha=$tested_sha"
             echo "synchronization_pr=$synchronization_pr"
           } >> "$GITHUB_OUTPUT"
-          echo "[harness-ci] tested target=$tested_sha Harness baseline=$harness_baseline workflow=$harness_sha pinned=$pinned_sha"
+          echo "[harness-ci] tested target=$tested_sha Harness baseline=$harness_baseline stable_release=$harness_current_version workflow=$harness_sha pinned=$pinned_sha"
 
 
       - name: Publish the PR Harness freshness check
@@ -251,13 +273,14 @@ jobs:
             core.info('[harness-freshness] ' + result.narrative);
             core.info('[harness-freshness] published ' + result.state + ' status for ' + context.payload.pull_request.head.sha);
 
-      - name: Notify stale consumer PRs after scheduled refresh and dev push
+      - name: Notify stale consumer PRs after scheduled scan and integration-branch push
         id: stale_prs
-        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
+        if: ${{ !cancelled() && steps.route.outputs.run == 'true' && steps.refresh.outputs.harness_current_sha != '' && steps.refresh.outputs.harness_current_version != '' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'dev')) }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HARNESS_DIR: ${{ inputs.harness-dir }}
           HARNESS_CURRENT_SHA: ${{ steps.refresh.outputs.harness_current_sha }}
+          HARNESS_CURRENT_VERSION: ${{ steps.refresh.outputs.harness_current_version }}
           SYNC_HEAD_REF: ${{ inputs.synchronization-head-ref }}
           SYNC_BASE_REF: ${{ inputs.synchronization-base-ref }}
         with:
@@ -265,7 +288,7 @@ jobs:
           script: |
             const harnessDir = process.env.HARNESS_DIR;
             const { notifyStaleConsumerPrs } = require('./' + harnessDir + '/.github/scripts/notify-stale-consumer-prs.js');
-            await notifyStaleConsumerPrs({ github, context, core, currentHarnessSha: process.env.HARNESS_CURRENT_SHA, syncHeadRef: process.env.SYNC_HEAD_REF, syncBaseRef: process.env.SYNC_BASE_REF });
+            await notifyStaleConsumerPrs({ github, context, core, currentHarnessSha: process.env.HARNESS_CURRENT_SHA, currentHarnessVersion: process.env.HARNESS_CURRENT_VERSION, syncHeadRef: process.env.SYNC_HEAD_REF, syncBaseRef: process.env.SYNC_BASE_REF });
 
       - name: Validate PR commit subjects
         id: commit_messages
@@ -598,9 +621,9 @@ jobs:
           if [[ "$SCAN_ONLY" == true ]]; then
             failed=0
             if [[ "$CHECKOUT_OUTCOME" == success && "$REFRESH_OUTCOME" == success && -n "$HARNESS_CURRENT_SHA" ]]; then
-              echo "[harness-ci] passed: current Harness dev resolution"
+              echo "[harness-ci] passed: latest stable Harness release resolution"
             else
-              echo "[harness-ci] failed or unavailable: current Harness dev resolution ($CHECKOUT_OUTCOME, $REFRESH_OUTCOME)" >&2
+              echo "[harness-ci] failed or unavailable: latest stable Harness release resolution ($CHECKOUT_OUTCOME, $REFRESH_OUTCOME)" >&2
               failed=1
             fi
             if [[ "$STALE_SCAN_OUTCOME" == success ]]; then
