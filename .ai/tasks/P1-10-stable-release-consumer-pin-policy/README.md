@@ -42,6 +42,7 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - [x] Correct consumer CI freshness | Compare consumer pins with the latest stable release rather than Harness dev.
 - [x] Correct stale consumer notifications | Trigger stale status only when the stable release advances.
 - [x] Replace dev-first refresh guidance | Keep agent-managed reviewed refreshes tied to stable releases.
+- [ ] Document policy-bearing release rollout | Explain that pre-policy consumer pins retain old freshness behavior until both gitlink and caller move to the first stable release containing this policy.
 - [x] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
 - [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
 - [x] Reconcile historical commit ownership | Preserve implementation commits with exact SHA mappings rather than rewriting history.
