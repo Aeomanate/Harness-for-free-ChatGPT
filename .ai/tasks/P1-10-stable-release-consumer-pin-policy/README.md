@@ -70,15 +70,14 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 ### Migration-note verification
 
 - Added the policy activation rule to the root README, canonical consumer integration guide and Harness session workflow.
-- Migration requires one reviewed PR to update the submodule gitlink and every reusable-workflow caller to the same exact policy-bearing release SHA. Partial updates fail the exact-SHA gate.
-- Partial updates fail the exact-SHA gate; publication alone does not rewrite a consumer's pinned workflow.
+- Migration requires one reviewed pin-refresh PR that applies the exact policy-bearing release SHA to the submodule and all workflow callers. One-sided updates fail; release publication leaves existing pins unchanged.
 
 
 ### Top-30 repetition review
 
-- Reviewed all 30 phrase clusters from the exact-head repetition report; no identical files were found in the two scanned Markdown files.
-- Removed redundant resolution text that repeated acceptance criteria and validation evidence.
-- Remaining matches are historical task-title mappings, required policy terminology and cross-entrypoint guidance shared by the session workflow and integration guide.
+- Inspected the exact-head repetition inventory; it found no identical files.
+- Consolidated repeated migration and resolution statements in the task record.
+- Remaining matches are expected ownership records and shared policy terminology.
 
 
 ## Follow-up: staged activation enforcement
@@ -88,7 +87,7 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - The latest published stable release is `1.23.0`, and its tag resolves to `bebbe6cc6cafc7ce20c0856790eca2e029eba093`.
 - The policy marker `tools/harness/core/consumer-pin-policy.json` is absent from that release.
 - The workflow shipped in `1.23.0` still compares the committed consumer pin with the current Harness `dev` head.
-- The new consumer workflow resolves the marker but currently enforces the stable SHA unconditionally. A consumer using the new workflow before marker activation can therefore fail, while the setup example can recommend a stable revision whose own workflow still enforces `dev`.
+- At the start of this follow-up, the new consumer workflow resolved the marker but enforced the stable SHA unconditionally. That could fail existing dev-pinned consumers before activation, and the setup example could recommend a stable revision whose workflow still expected `dev`.
 
 ### Scope and acceptance
 

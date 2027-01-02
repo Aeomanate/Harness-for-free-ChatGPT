@@ -68,16 +68,16 @@ The first ready-for-review body check rejected a release summary above the 120-c
 
 ## Repetition review
 
-- Reviewed all 30 phrase clusters from the exact-head repetition report.
-- The report found no identical files. The main avoidable duplication was the task record's resolution paragraph repeating its acceptance criteria and the review report's validation summary; the resolution paragraph has been consolidated.
-- Remaining clusters are historical task-title mappings, shared policy terms and necessary references between the task record and its review artefact.
+- The 30-cluster inventory found no identical files.
+- The avoidable duplication was in the task record's migration and resolution summaries; both have been consolidated.
+- Remaining clusters are historical task-title mappings, shared policy terms and cross-entrypoint references.
 
 ## Validation evidence
 
 - Exact-dev refresh PR #233 merged into the feature branch after its full validation passed.
 - The local merge tree matched GitHub's proposed merge tree; `check_merge_tree_preserves_base.sh` passed.
-- The exact-head repo-clone artifact from CI run #3931 was verified by repository identity, commit, tree, archive size and SHA-256. The working Git repository contained 1,895 reachable commits and 121 refs.
+- The exact-head repo-clone artifact from CI run #3933 was verified by repository identity, commit, tree, archive size and SHA-256. The working Git repository contained 1,896 reachable commits and 121 refs.
 - Mandatory preflight on the exact current PR head opened all 19 required sources.
 - Resolver, freshness-publisher and stale-scanner tests passed locally (38/38 Node tests); the freshness shell self-test and shell syntax validation passed.
 - Content policy checks passed, including ASCII, citation, comment-style and em-dash checks.
-- PR body format validation passed on run #3929. Full 31-check adapter validation, workflow validation and exact-head CI run #3931 passed.
+- PR body format validation passed on run #3929. Full 31-check adapter validation, workflow validation and exact-head CI run #3933 passed.
