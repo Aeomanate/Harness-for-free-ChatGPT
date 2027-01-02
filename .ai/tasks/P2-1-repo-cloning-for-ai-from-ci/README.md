@@ -47,11 +47,11 @@ P2 - Add on-demand access to Git history without changing the lightweight snapsh
 - [x] Update canonical recovery guidance | Document when and how to request the full repository archive.
 - [x] Validate and review implementation | Pass focused tests and exact-head CI without changing snapshot behavior.
 - [x] Use the repo-clone request | Download and extract the exact-head archive as a working Git repository.
-- [ ] Merge implementation into dev | Merge PR #231 after required status checks pass.
+- [x] Merge implementation into dev | Merge PR #231 after required status checks pass.
 
 ## Pull-request allocation
 
-- PR #231: P2 - Repo cloning for AI from CI (ready, targets dev)
+- PR #231: P2 - Repo cloning for AI from CI (merged into dev)
 
 ## Implementation plan
 
@@ -77,7 +77,7 @@ Upload the clone archive as a second artifact named `repo-clone-<exact-head-sha>
 ## Progress evidence
 
 - The exact-head push run for the PR head uploaded the existing source snapshot and separate repo-clone artifact. The repo-clone contract test, both artifact builds/uploads, content policy and workflow validation passed.
-- Ready-for-review CI run #3894 passed PR commit/body gates, workflow validation, full repository checks, repetition review, patch-applier contract and enforcement. The subsequent body-only validation run #3896 passed.
+- Exact-head CI run #3897 passed PR commit/body gates, workflow validation, fast and full repository checks, repetition review, patch-applier contract, artifact uploads and enforcement. The subsequent body-only validation run #3899 passed.
 - Local shell syntax validation passed for 29 scripts; Markdown link validation scanned 86 files with no missing local targets; `git diff --check` passed.
 - Exact-head preflight opened all 19 required sources on the final implementation head.
-- The repo-clone artifact was downloaded from its exact CI run, its sidecar digest and byte count were verified, and it was extracted directly as a working Git repository. Git reported the exact head, refs and full reachable history.
+- The repo-clone artifact was downloaded again after PR #231 merged. Its sidecar digest and byte count were verified, then it was extracted directly as a working Git repository. Git reported the exact PR head, 1,911 reachable commits and 120 refs; the extracted tree exactly matched the current dev merge tree.
