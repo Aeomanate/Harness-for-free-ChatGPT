@@ -79,3 +79,31 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - No identical files were found.
 - Removed the duplicated dev-only freshness sentence from the integration guide; the policy remains stated once in the post-integration refresh section and is referenced by the canonical workflow.
 - Remaining repeated clusters are historical task mappings/CI evidence or intentional cross-entrypoint guidance between the workflow and consumer integration guide.
+
+
+## Follow-up: staged activation enforcement
+
+### Evidence and impact
+
+- The latest published stable release is `1.23.0`, and its tag resolves to `bebbe6cc6cafc7ce20c0856790eca2e029eba093`.
+- The policy marker `tools/harness/core/consumer-pin-policy.json` is absent from that release.
+- The workflow shipped in `1.23.0` still compares the committed consumer pin with the current Harness `dev` head.
+- The new consumer workflow resolves the marker but currently enforces the stable SHA unconditionally. A consumer using the new workflow before marker activation can therefore fail, while the setup example can recommend a stable revision whose own workflow still enforces `dev`.
+
+### Scope and acceptance
+
+- Preserve the existing dev-based freshness baseline while the latest stable release lacks the policy marker. This keeps consumers already using the development workflow operational during rollout.
+- Switch consumer CI to exact stable-release enforcement only after the marker is present in the latest published stable release.
+- The initial consumer integration example must require a policy-bearing stable release and fail with an actionable wait instruction while the latest stable release is pre-policy. Do not silently select a development pin for new integrations.
+- The marker-bearing stable release must activate stable pin checks and stale-consumer scanning together.
+- Regression tests cover both activation states, malformed marker metadata and unavailable release/dev refs.
+
+### Subtasks
+
+- [ ] Preserve legacy pin mode until activation | Select current dev while the stable policy marker is absent.
+- [ ] Gate consumer workflow enforcement | Require stable SHA only after marker activation.
+- [ ] Gate initial consumer setup | Reject pre-policy stable releases with an actionable message.
+- [ ] Align stable rollout documentation | Explain the current pre-policy release and activation condition.
+- [ ] Add staged activation regression tests | Cover legacy dev, active stable, malformed marker and lookup failures.
+- [ ] Refresh the feature branch | Merge the exact current dev head before final review.
+- [ ] Revalidate the final PR head | Run focused, fast and full validation after all corrections.
