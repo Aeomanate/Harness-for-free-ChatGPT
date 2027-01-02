@@ -57,7 +57,7 @@ P1 - Mandatory instruction composition governs every consumer session and must b
 
 - Original Harness PR: #105 (merged to `dev` on 2026-12-24).
 - Follow-up Harness PR #215: merged to `dev` on 2027-01-02 (snapshot-first preflight).
-- Follow-up Harness PR #229: open, draft (summary carry-forward consolidation).
+- Follow-up Harness PR #229: open, Ready for review (summary carry-forward consolidation).
 
 ## Validation evidence
 
@@ -483,7 +483,7 @@ Original request:
 - Work-context rebuild and feature-refresh wording appears in both Harness and consumer entrypoints; retained because each entrypoint serves a distinct operating context.
 - Two PR10 credential-redaction notes are separate review-pass artefacts; retained.
 - Removed the duplicated release-table ready-for-review sentence from `.ai/workflows/WORKFLOW.md`.
-- The top-30 report also exposed two overlapping session-summary carry-forward sections; PR #229 owns their consolidation and semantic regression coverage.
+- The top-30 report exposed two overlapping session-summary carry-forward sections; PR #229 consolidated them and added semantic regression coverage.
 
 ### Summary-contract verification evidence
 
@@ -491,4 +491,8 @@ Original request:
 - The current-turn preflight receipt records 19 required sources and the exact head revision.
 - The summary validator self-test and full role/workflow validator passed; the validator reports 16 advisory inline-shell-example warnings.
 - Harness shell syntax validation passed for all 28 scripts.
-- Fast run `53289723302` passed all 30 adapter checks and content-policy checks; its only failure was PR-body format validation using the body payload captured before the corrected six-section body was saved. A fresh run is required to verify the corrected body.
+- Installed the exact-head Actions artifact for `b446877d953a6c74b19996542cb8a36211ca1d65`; its manifest verified 153 files and the current-turn receipt recorded 19 required sources.
+- `validate_role_workflow_docs.js --self-test`, the full role/workflow validator and shell syntax checks passed. The validator reports 16 advisory inline-shell-example warnings.
+- The push CI run `53289890983` passed all 30 fast adapter checks and content-policy checks; its only failure was a PR-body format check using the body payload captured before the corrected six-section body was saved. The corrected body passed the local `check_pr_body.sh` invariant.
+- Exact merge-candidate run `53290089457` checked out `ecaf0bac8b11d6a4490befc9ade514520207798e` and passed all 30 full adapter checks. Harness version validation `53290089575` and the subsequent PR-body validation run `53290312849` passed.
+- Top-30 repetition review found no identical files and no remaining duplicate summary contract. Remaining clusters are historical task mappings/CI evidence or intentionally repeated cross-entrypoint guidance.
