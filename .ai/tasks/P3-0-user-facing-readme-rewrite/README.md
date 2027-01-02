@@ -73,3 +73,37 @@ P3 - Improve the repository's first-contact experience and make the consumer int
 - PR #216
 
 - [x] Preserve branch routing README anchor | Keep the existing workflow reference valid after the README rewrite.
+
+
+## Follow-up - align the README with the stable-release consumer pin policy (2027-01-02)
+
+PR #228 has merged the stable-release consumer pin policy into `dev`. It changes the setup contract that this README rewrite previously described as a current-`dev` pin. The canonical `target-ci.yml.example` now waits for a policy-bearing stable release and validates the exact release SHA across the gitlink and reusable-workflow callers.
+
+### Scope and constraints
+
+- Keep this PR focused on the root user-facing README.
+- Preserve the integration guide and target workflow example as the canonical detailed setup owners.
+- Describe the active consumer pin baseline and staged policy activation accurately.
+- Existing pre-policy consumers retain the workflow behavior at their pinned revision until a reviewed migration updates the gitlink and every caller to the exact first policy-bearing stable release.
+- New integrations wait for that policy-bearing stable release; the current latest stable release remains pre-policy.
+- Preserve the user's direct-positive-writing requirement throughout the README.
+- Do not duplicate PR #228's implementation or change its canonical integration example.
+
+### Acceptance criteria
+
+- The README describes the same exact immutable pin across the Harness submodule gitlink and every reusable-workflow caller.
+- The README explains that stable-release enforcement activates with the first published stable release containing the policy marker.
+- The README describes the pre-policy behavior for existing consumers and links to the canonical integration guide for migration and setup.
+- The initial setup example remains owned by PR #228 and is not reimplemented in this README PR.
+- All README links, anchors, capability claims and policy statements match current dev.
+- The README remains compact and uses direct positive phrasing.
+- The refreshed PR contains only the user-facing README outcome, with task ownership, overlap review and exact-head validation complete.
+
+### Subtasks
+
+- [ ] Capture stable-release guidance follow-up | Record PR #228 policy dependency and updated acceptance.
+- [ ] Refresh feature branch from current dev | Merge the exact current dev head and reread changed instructions.
+- [ ] Reconcile README pin guidance | Describe the active baseline and marker-gated stable activation.
+- [ ] Reconcile initial setup example ownership | Adopt PR #228's canonical example and remove duplicate dev-pin work.
+- [ ] Validate final README and PR | Verify claims, links, anchors, style, repetition and exact-head CI.
+- [ ] Complete PR handoff | Update overlap review, PR body and readiness after validation.
