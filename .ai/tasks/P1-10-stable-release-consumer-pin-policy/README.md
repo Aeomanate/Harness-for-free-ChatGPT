@@ -39,7 +39,7 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 
 ## Subtasks
 
-- [ ] Gate consumer scans on policy-bearing stable release | Add a stable-release marker and tests that preserve legacy consumers until publication.
+- [x] Gate consumer scans on policy-bearing stable release | Add a stable-release marker and tests that preserve legacy consumers until publication.
 
 - [x] Capture stable-pin correction plan | Record the request, scope, dependencies, acceptance criteria and ordered implementation plan.
 - [x] Resolve latest stable release | Select and validate the highest stable release tag and commit.
@@ -48,7 +48,7 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - [x] Replace dev-first refresh guidance | Keep agent-managed reviewed refreshes tied to stable releases.
 - [x] Document policy-bearing release rollout | Explain that pre-policy consumers keep their pinned workflow behavior until both gitlink and caller move to the first stable release containing this policy.
 - [x] Add behavior regression coverage | Test stable selection, dev-only movement, stable advancement and failure cases.
-- [x] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head CI.
+- [ ] Validate exact PR head | Run focused tests, repository checks, overlap review and exact-head full CI after the activation-gate implementation.
 - [x] Reconcile historical commit ownership | Preserve implementation commits with exact SHA mappings rather than rewriting history.
 - [x] Reconcile PR state and current base | Merge current dev into the PR branch, revalidate the exact head and preserve the owner-controlled draft handoff.
 
