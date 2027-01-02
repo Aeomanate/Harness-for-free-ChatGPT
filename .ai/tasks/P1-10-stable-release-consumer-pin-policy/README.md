@@ -70,15 +70,15 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 ### Migration-note verification
 
 - Added the policy activation rule to the root README, canonical consumer integration guide and Harness session workflow.
-- Pre-policy consumers continue executing their pinned workflow until one reviewed PR updates both the submodule gitlink and every reusable-workflow caller to the exact first stable release commit containing the policy.
+- Migration requires one reviewed PR to update the submodule gitlink and every reusable-workflow caller to the same exact policy-bearing release SHA. Partial updates fail the exact-SHA gate.
 - Partial updates fail the exact-SHA gate; publication alone does not rewrite a consumer's pinned workflow.
 
 
 ### Top-30 repetition review
 
-- No identical files were found.
-- Removed the duplicated dev-only freshness sentence from the integration guide; the policy remains stated once in the post-integration refresh section and is referenced by the canonical workflow.
-- Remaining repeated clusters are historical task mappings/CI evidence or intentional cross-entrypoint guidance between the workflow and consumer integration guide.
+- Reviewed all 30 phrase clusters from the exact-head repetition report; no identical files were found in the two scanned Markdown files.
+- Removed redundant resolution text that repeated acceptance criteria and validation evidence.
+- Remaining matches are historical task-title mappings, required policy terminology and cross-entrypoint guidance shared by the session workflow and integration guide.
 
 
 ## Follow-up: staged activation enforcement
@@ -100,12 +100,9 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 
 ### Resolution
 
-- Consumer CI selects the legacy dev baseline while the latest stable release lacks the policy marker, then switches to the exact stable commit after activation.
-- The initial setup example verifies the marker and stops with a clear wait instruction while the latest stable release is pre-policy.
-- Focused tests and fast CI passed after the implementation and setup changes.
-- The current PR body passed its required format check in CI run #3929.
-- Full ready-for-review validation is being triggered on the next synchronized feature-branch head.
-- Review report: `artefacts/pr228-review.md`.
+- Staged baseline selection, marker-gated setup and regression coverage are implemented.
+- Exact-head clone, mandatory preflight and validation evidence are recorded in `artefacts/pr228-review.md`.
+- Final full validation is attached to this task-record commit.
 
 ### Subtasks
 
@@ -115,4 +112,4 @@ P1 - The current consumer freshness contract rejects the user's selected stable 
 - [x] Align stable rollout documentation | Explain the current pre-policy release and activation condition.
 - [x] Add staged activation regression tests | Cover legacy dev, active stable, malformed marker and lookup failures.
 - [x] Refresh the feature branch | Merge the exact current dev head before final review.
-- [ ] Revalidate the final PR head | Run focused, fast and full validation after all corrections.
+- [x] Revalidate the final PR head | Run focused, fast and full validation after all corrections.
